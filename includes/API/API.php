@@ -1418,15 +1418,6 @@ class API extends WP_REST_Controller {
     }
 
     /**
-     * Check if a given request has access to get parents.
-     *
-     * @since 2.1.19
-     *
-     * @param WP_REST_Request $request Full details about the request.
-     *
-     * @return bool|WP_Error True if the request has read access, WP_Error object otherwise.
-     */
-    /**
      * Whether the current user may read a doc returned by a tree route.
      *
      * An unpublished doc needs read_post, and nothing under a hidden doc is
@@ -1446,6 +1437,15 @@ class API extends WP_REST_Controller {
         return \WeDevs\WeDocs\DocVisibility::is_visible( $doc );
     }
 
+    /**
+     * Check if a given request has access to get parents.
+     *
+     * @since 2.1.19
+     *
+     * @param WP_REST_Request $request Full details about the request.
+     *
+     * @return bool|WP_Error True if the request has read access, WP_Error object otherwise.
+     */
     public function get_parents_permissions_check( $request ) {
         $doc = $this->get_doc( $request['id'] );
 
