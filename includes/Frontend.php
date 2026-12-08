@@ -288,7 +288,7 @@ class Frontend {
      * (and its feed) or a doc_tag archive leaves it empty, and WP_Query only
      * resolves it to every searchable type, docs included, later on.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.4
      *
      * @param WP_Query $query
      *

@@ -1423,7 +1423,7 @@ class API extends WP_REST_Controller {
      * An unpublished doc needs read_post, and nothing under a hidden doc is
      * shown, so the route does not depend on the REST guard alone.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.4
      *
      * @param \WP_Post $doc Doc.
      *
