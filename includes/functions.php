@@ -1662,3 +1662,32 @@ function wedocs_comments_template() {
 
     echo do_blocks( $markup ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
+
+if ( ! function_exists( 'wedocs_sanitize_tag_name' ) ) {
+    /**
+     * Validate an HTML tag name against a whitelist.
+     *
+     * Neither esc_html() nor esc_attr() is a safe escaper for tag names: a value
+     * like "img src=x onerror=alert(1)" has no < > or quotes, survives both,
+     * and turns into an element with attributes once printed after "<".
+     * Only a strict whitelist is safe here.
+     *
+     * @since 2.3.1
+     * @since WEDOCS_SINCE Moved to includes/functions.php, added $allowed.
+     *
+     * @param mixed    $tag      The raw tag name.
+     * @param string   $fallback Fallback tag when not whitelisted.
+     * @param string[] $allowed  Optional list of allowed tag names.
+     *
+     * @return string A safe, whitelisted tag name.
+     */
+    function wedocs_sanitize_tag_name( $tag, $fallback = 'h3', $allowed = [] ) {
+        if ( empty( $allowed ) || ! is_array( $allowed ) ) {
+            $allowed = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' ];
+        }
+
+        $tag = is_string( $tag ) ? strtolower( trim( $tag ) ) : '';
+
+        return in_array( $tag, $allowed, true ) ? $tag : $fallback;
+    }
+}
