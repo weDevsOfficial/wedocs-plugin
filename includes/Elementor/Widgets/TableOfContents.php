@@ -504,7 +504,7 @@ class TableOfContents extends Widget_Base {
     /**
      * Allowed tags for the title, matching the "Title HTML Tag" control.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.5
      *
      * @var string[]
      */
@@ -516,7 +516,7 @@ class TableOfContents extends Widget_Base {
      * The saved value is not checked against the select options by
      * Elementor, so it must be whitelisted before it is printed as a tag.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.5
      *
      * @param array $settings Widget settings.
      *

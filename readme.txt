@@ -3,9 +3,9 @@ Contributors: tareq1988, wedevs
 Donate link: https://wedocs.co/
 Tags: docs, documentation, knowledge base, wiki, ai-powered knowledgebase
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.6.4
+Stable tag: 2.6.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -254,6 +254,9 @@ Please report security bugs found in the source code of the weDocs plugin throug
 ---
 
 ## Changelog
+
+**v2.6.5 (15 Dec, 2026)**
+- **Security:** A Contributor could make the Title HTML Tag of the weDocs Table of Contents Elementor widget run script when an admin previewed the post, or when visitors opened it once published. The tag is now limited to the options the widget offers.
 
 **v2.6.4 (8 Dec, 2026)**
 - **Security:** Visitors could read the title and content of draft, pending and private docs, and the sections and articles under them, through the docs REST route when its address was typed in different letter case. Those docs are now hidden there too.
