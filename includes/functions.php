@@ -1667,7 +1667,7 @@ if ( ! function_exists( 'wedocs_sanitize_tag_name' ) ) {
     /**
      * Validate an HTML tag name against a whitelist.
      *
-     * esc_html() and esc_attr() are NOT safe escapers for tag names: a value
+     * Neither esc_html() nor esc_attr() is a safe escaper for tag names: a value
      * like "img src=x onerror=alert(1)" has no < > or quotes, survives both,
      * and turns into an element with attributes once printed after "<".
      * Only a strict whitelist is safe here.
