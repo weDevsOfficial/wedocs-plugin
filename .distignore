@@ -24,6 +24,7 @@ tests
 .nvmrc
 .travis.yml
 .travis.ci
+.php_cs
 .php_cs.dist
 phpcs.xml
 phpcs.xml.dist
@@ -32,6 +33,7 @@ phpunit.xml.dist
 
 # Build / tooling config
 tailwind.config.js
+tailwind.blocks.config.js
 tailwind.scoped-forms.js
 postcss.config.js
 webpack.config.js
@@ -40,6 +42,7 @@ pnpm-lock.yaml
 .npmrc
 composer.json
 composer.lock
+appsero.json
 
 # Docs / misc
 readme.md
@@ -47,6 +50,8 @@ README.md
 CHANGELOG.md
 CLAUDE.md
 FILTERS.md
+RELEASE_NOTES.md
+glossary-list.png
 *.zip
 *.log
 

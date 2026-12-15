@@ -13,7 +13,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function initializeHelpBlock(block) {
 	const triggerButton = block.querySelector('[data-track]');
-	const modalDataScript = block.querySelector('.need-more-help-modal-data');
+	// Only trust the JSON script that render.php prints. Post content can
+	// carry a div/code with the same class, but kses strips <script> tags
+	// for users without unfiltered_html, so they cannot forge this element.
+	const modalDataScript = block.querySelector('script[type="application/json"].need-more-help-modal-data');
 
 	if (!triggerButton || !modalDataScript) {
 		return;
@@ -216,37 +219,39 @@ function createModal(modalData) {
 	const fieldId = 'wedocs-help-' + Math.random().toString(36).slice(2, 8);
 
 	if (modalData.modalStyles) {
-		modal.style.cssText += modalData.modalStyles;
+		modal.style.cssText += toText(modalData.modalStyles);
 	}
 
+	// Style strings are applied through the CSSOM below, never interpolated
+	// into the markup, so a quote in them cannot break out of an attribute.
 	modal.innerHTML = `
 		<div class="modal-overlay"></div>
-		<div class="modal-content" style="${modalData.modalContentStyles || ''}">
+		<div class="modal-content">
 			<div class="modal-header">
-				<h2 style="${modalData.headingStyles || ''}">${escapeHtml(modalData.title)}</h2>
+				<h2>${escapeHtml(modalData.title)}</h2>
 				<button type="button" class="modal-close" aria-label="Close">×</button>
 			</div>
 			<form class="modal-form">
 				<div class="form-field">
-					<label for="${fieldId}-name" style="${modalData.labelStyles || ''}">${escapeHtml(modalData.nameLabel)}</label>
+					<label for="${fieldId}-name">${escapeHtml(modalData.nameLabel)}</label>
 					<input id="${fieldId}-name" type="text" name="name" required>
 				</div>
 				<div class="form-field">
-					<label for="${fieldId}-email" style="${modalData.labelStyles || ''}">${escapeHtml(modalData.emailLabel)}</label>
+					<label for="${fieldId}-email">${escapeHtml(modalData.emailLabel)}</label>
 					<input id="${fieldId}-email" type="email" name="email" required placeholder="${escapeHtml(modalData.emailPlaceholder || '')}">
 				</div>
 				${modalData.showSubject ? `
 					<div class="form-field">
-						<label for="${fieldId}-subject" style="${modalData.labelStyles || ''}">${escapeHtml(modalData.subjectLabel)}</label>
+						<label for="${fieldId}-subject">${escapeHtml(modalData.subjectLabel)}</label>
 						<input id="${fieldId}-subject" type="text" name="subject">
 					</div>
 				` : ''}
 				<div class="form-field">
-					<label for="${fieldId}-message" style="${modalData.labelStyles || ''}">${escapeHtml(modalData.messageLabel)}</label>
+					<label for="${fieldId}-message">${escapeHtml(modalData.messageLabel)}</label>
 					<textarea id="${fieldId}-message" name="message" required rows="4"></textarea>
 				</div>
-				<div class="form-submit" style="justify-content: ${escapeHtml(modalData.buttonAlignment || 'flex-start')}">
-					<button type="submit" style="${modalData.buttonStyles || ''}">
+				<div class="form-submit">
+					<button type="submit">
 						${escapeHtml(modalData.submitText)}
 					</button>
 				</div>
@@ -254,12 +259,30 @@ function createModal(modalData) {
 		</div>
 	`;
 
+	applyStyles(modal.querySelector('.modal-content'), modalData.modalContentStyles);
+	applyStyles(modal.querySelector('.modal-header h2'), modalData.headingStyles);
+	modal.querySelectorAll('.form-field label').forEach(function(label) {
+		applyStyles(label, modalData.labelStyles);
+	});
+	modal.querySelector('.form-submit').style.justifyContent = toText(modalData.buttonAlignment) || 'flex-start';
+	applyStyles(modal.querySelector('.form-submit button'), modalData.buttonStyles);
+
 	return modal;
 }
 
+function toText(value) {
+	return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
+function applyStyles(element, styles) {
+	const css = toText(styles);
+	if (element && css) {
+		element.style.cssText = css;
+	}
+}
+
 function escapeHtml(unsafe) {
-	if (!unsafe) return '';
-	return unsafe
+	return toText(unsafe)
 		.replace(/&/g, "&amp;")
 		.replace(/</g, "&lt;")
 		.replace(/>/g, "&gt;")

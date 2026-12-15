@@ -501,11 +501,36 @@ class TableOfContents extends Widget_Base {
         $this->end_controls_section();
     }
 
+    /**
+     * Allowed tags for the title, matching the "Title HTML Tag" control.
+     *
+     * @since 2.6.5
+     *
+     * @var string[]
+     */
+    const TITLE_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'div', 'span' ];
+
+    /**
+     * Get the whitelisted title tag.
+     *
+     * The saved value is not checked against the select options by
+     * Elementor, so it must be whitelisted before it is printed as a tag.
+     *
+     * @since 2.6.5
+     *
+     * @param array $settings Widget settings.
+     *
+     * @return string
+     */
+    protected function get_title_tag( $settings ) {
+        return wedocs_sanitize_tag_name( $settings['title_tag'] ?? 'h3', 'h3', self::TITLE_TAGS );
+    }
+
     protected function render() {
         $settings = $this->get_settings_for_display();
 
         $title = $settings['title'] ?? __('On This Page', 'wedocs');
-        $title_tag = $settings['title_tag'] ?? 'h3';
+        $title_tag = $this->get_title_tag( $settings );
         $heading_levels = $settings['heading_levels'] ?? ['2', '3'];
         $collapsible = ($settings['collapsible'] ?? '') === 'yes';
         $collapsed_default = ($settings['collapsed_default'] ?? '') === 'yes';
@@ -595,7 +620,7 @@ class TableOfContents extends Widget_Base {
                         </svg>
                     </button>
                 <?php endif; ?>
-                <<?php echo esc_html($title_tag); ?> class="wedocs-toc__title">
+                <<?php echo tag_escape( $title_tag ); ?> class="wedocs-toc__title">
                     <?php echo esc_html($title); ?>
                     <?php if ($collapsible): ?>
                         <button type="button" class="wedocs-toc__toggle" aria-expanded="<?php echo $collapsed_default ? 'false' : 'true'; ?>">
@@ -604,7 +629,7 @@ class TableOfContents extends Widget_Base {
                             </svg>
                         </button>
                     <?php endif; ?>
-                </<?php echo esc_html($title_tag); ?>>
+                </<?php echo tag_escape( $title_tag ); ?>>
             </div>
 
             <nav class="wedocs-toc__body" <?php if ($collapsed_default): ?>style="display: none;" <?php endif; ?>>
@@ -884,7 +909,10 @@ class TableOfContents extends Widget_Base {
     protected function content_template() {
     ?>
         <#
-            var titleTag=settings.title_tag || 'h3' ;
+            var titleTag=settings.title_tag;
+            if ( [ 'h2', 'h3', 'h4', 'h5', 'div', 'span' ].indexOf( titleTag ) === -1 ) {
+                titleTag='h3' ;
+            }
             var collapsible=settings.collapsible==='yes' ;
             var collapsed=settings.collapsed_default==='yes' ;
             var sticky=settings.sticky==='yes' ;
@@ -932,7 +960,7 @@ class TableOfContents extends Widget_Base {
      */
     protected function render_editor_preview($settings) {
         $title = $settings['title'] ?? __('On This Page', 'wedocs');
-        $title_tag = $settings['title_tag'] ?? 'h3';
+        $title_tag = $this->get_title_tag( $settings );
         $show_numbers = ($settings['show_numbers'] ?? '') === 'yes';
         $collapsible = ($settings['collapsible'] ?? '') === 'yes';
         $collapsed_default = ($settings['collapsed_default'] ?? '') === 'yes';
@@ -967,7 +995,7 @@ class TableOfContents extends Widget_Base {
                 <?php if ($sticky): ?>style="position: sticky; top: <?php echo intval($sticky_offset); ?>px;" <?php endif; ?>>
 
                 <div class="wedocs-toc__header">
-                    <<?php echo esc_html($title_tag); ?> class="wedocs-toc__title">
+                    <<?php echo tag_escape( $title_tag ); ?> class="wedocs-toc__title">
                         <?php echo esc_html($title); ?>
                         <?php if ($collapsible): ?>
                             <button type="button" class="wedocs-toc__toggle" aria-expanded="<?php echo $collapsed_default ? 'false' : 'true'; ?>">
@@ -976,7 +1004,7 @@ class TableOfContents extends Widget_Base {
                                 </svg>
                             </button>
                         <?php endif; ?>
-                    </<?php echo esc_html($title_tag); ?>>
+                    </<?php echo tag_escape( $title_tag ); ?>>
                 </div>
 
                 <nav class="wedocs-toc__body" <?php if ($collapsed_default): ?>style="display: none;" <?php endif; ?>>
