@@ -114,29 +114,6 @@ if ( ! function_exists( 'wedocs_sanitize_css_length' ) ) {
 }
 
 /**
- * Validate an HTML heading/inline tag name against a whitelist.
- *
- * esc_attr() is NOT a safe escaper for tag names — a value like
- * "h3 onclick=alert(1)" survives it and breaks out into attributes.
- * Only a strict whitelist is safe here.
- *
- * @since 2.3.1
- *
- * @param mixed  $tag      The raw tag name.
- * @param string $fallback Fallback tag when not whitelisted.
- *
- * @return string A safe, whitelisted tag name.
- */
-if ( ! function_exists( 'wedocs_sanitize_tag_name' ) ) {
-    function wedocs_sanitize_tag_name( $tag, $fallback = 'h3' ) {
-        $allowed = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' ];
-        $tag     = is_string( $tag ) ? strtolower( trim( $tag ) ) : '';
-
-        return in_array( $tag, $allowed, true ) ? $tag : $fallback;
-    }
-}
-
-/**
  * Process WordPress color class and add to appropriate output
  *
  * @param string $parsed_color The parsed color value
