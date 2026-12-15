@@ -1673,7 +1673,7 @@ if ( ! function_exists( 'wedocs_sanitize_tag_name' ) ) {
      * Only a strict whitelist is safe here.
      *
      * @since 2.3.1
-     * @since WEDOCS_SINCE Moved to includes/functions.php, added $allowed.
+     * @since 2.6.5 Moved to includes/functions.php, added $allowed.
      *
      * @param mixed    $tag      The raw tag name.
      * @param string   $fallback Fallback tag when not whitelisted.
