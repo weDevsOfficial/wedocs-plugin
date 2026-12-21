@@ -30,6 +30,9 @@ class DocVisibility {
     public function __construct() {
         add_action( 'template_redirect', [ $this, 'hide_single_doc' ], 1 );
         add_filter( 'rest_docs_query', [ $this, 'exclude_from_rest_query' ] );
+        add_filter( 'rest_post_search_query', [ $this, 'exclude_from_rest_search' ] );
+        // After Frontend::docs_search_filter(), which narrows a search with post__in.
+        add_action( 'pre_get_posts', [ $this, 'exclude_from_main_query' ], 20 );
         add_filter( 'wp_sitemaps_posts_query_args', [ $this, 'exclude_from_sitemap' ], 10, 2 );
         add_filter( 'rest_request_before_callbacks', [ $this, 'guard_rest_item' ], 10, 3 );
     }
@@ -122,10 +125,94 @@ class DocVisibility {
      * @return array
      */
     public function exclude_from_rest_query( $args ) {
-        $hidden = self::hidden_ids();
+        return self::restrict_query_args( $args );
+    }
 
-        if ( $hidden ) {
-            $args['post__not_in'] = array_merge( isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : [], $hidden );
+    /**
+     * Leave hidden docs out of the core search endpoint (/wp/v2/search).
+     *
+     * @since 2.6.6
+     *
+     * @param array $args WP_Query args.
+     *
+     * @return array
+     */
+    public function exclude_from_rest_search( $args ) {
+        $post_types = isset( $args['post_type'] ) ? (array) $args['post_type'] : [];
+
+        if ( ! in_array( 'docs', $post_types, true ) && ! in_array( 'any', $post_types, true ) ) {
+            return $args;
+        }
+
+        return self::restrict_query_args( $args );
+    }
+
+    /**
+     * Leave hidden docs out of the front-end search, archives and feeds.
+     *
+     * A single doc is answered by hide_single_doc() instead.
+     *
+     * @since 2.6.6
+     *
+     * @param \WP_Query $query Query.
+     *
+     * @return void
+     */
+    public function exclude_from_main_query( $query ) {
+        if ( is_admin() || ! $query->is_main_query() || $query->is_singular() ) {
+            return;
+        }
+
+        // post_type is still raw here: a search or a doc_tag archive leaves it
+        // empty and WP_Query resolves it to docs, among others, later on.
+        $post_types = array_filter( (array) $query->get( 'post_type' ) );
+
+        if ( $post_types ) {
+            if ( ! in_array( 'docs', $post_types, true ) && ! in_array( 'any', $post_types, true ) ) {
+                return;
+            }
+        } elseif ( ! $query->is_search() && ! $query->is_tax() ) {
+            return;
+        }
+
+        $args = self::restrict_query_args(
+            [
+                'post__in'     => (array) $query->get( 'post__in' ),
+                'post__not_in' => (array) $query->get( 'post__not_in' ),
+            ]
+        );
+
+        $query->set( 'post__in', $args['post__in'] );
+        $query->set( 'post__not_in', $args['post__not_in'] );
+    }
+
+    /**
+     * Take hidden docs out of WP_Query args.
+     *
+     * WP_Query ignores post__not_in as soon as post__in is set, so the hidden
+     * ids are removed from post__in as well. A post__in left empty would mean
+     * "no restriction", hence the [ 0 ] that matches nothing.
+     *
+     * @since 2.6.6
+     *
+     * @param array    $args    WP_Query args.
+     * @param int|null $user_id User to judge visibility for. Defaults to the current user.
+     *
+     * @return array
+     */
+    public static function restrict_query_args( $args, $user_id = null ) {
+        $hidden = self::hidden_ids( $user_id );
+
+        if ( ! $hidden ) {
+            return $args;
+        }
+
+        $excluded             = isset( $args['post__not_in'] ) ? array_map( 'intval', (array) $args['post__not_in'] ) : [];
+        $args['post__not_in'] = array_values( array_unique( array_merge( $excluded, $hidden ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+
+        if ( ! empty( $args['post__in'] ) ) {
+            $allowed          = array_values( array_diff( array_map( 'intval', (array) $args['post__in'] ), $hidden ) );
+            $args['post__in'] = $allowed ? $allowed : [ 0 ];
         }
 
         return $args;
@@ -149,13 +236,7 @@ class DocVisibility {
             return $args;
         }
 
-        $hidden = self::hidden_ids( 0 );
-
-        if ( $hidden ) {
-            $args['post__not_in'] = array_merge( isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : [], $hidden ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
-        }
-
-        return $args;
+        return self::restrict_query_args( $args, 0 );
     }
 
     /**

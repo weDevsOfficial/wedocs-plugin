@@ -1222,8 +1222,6 @@ class API extends WP_REST_Controller {
             'posts_per_page' => $request['per_page'],
             'paged'          => $request['page'],
             's'              => $request['query'],
-            // Leave out sections and articles under a doc the user cannot read.
-            'post__not_in'   => \WeDevs\WeDocs\DocVisibility::hidden_ids(),
         ];
 
         if ( $request['in'] ) {
@@ -1236,6 +1234,9 @@ class API extends WP_REST_Controller {
                 $args['post__in'] = $post__in;
             }
         }
+
+        // post__in overrides post__not_in in WP_Query, so hidden docs leave both.
+        $args = \WeDevs\WeDocs\DocVisibility::restrict_query_args( $args );
 
         $query  = new WP_Query( $args );
         $docs   = $query->get_posts();
