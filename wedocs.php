@@ -47,6 +47,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
+// Loaded here, not through Composer's autoload.files: a tool that requires
+// vendor/autoload.php before WordPress (vendor/bin/phpunit) would run the file
+// too early, and Composer never includes it a second time.
+require_once __DIR__ . '/includes/functions.php';
 require_once plugin_dir_path(__FILE__) . 'assets/build/blocks/helpers/block-styles.php';
 // require_once __DIR__ . '/includes/captcha-config.php'; // todo add later
 
