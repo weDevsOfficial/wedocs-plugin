@@ -15,7 +15,7 @@ import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
-import { ArticleCount, LastEditor, SectionIcon } from './parts';
+import { ArticleCount, EntryIcon, LastEditor, SectionIcon } from './parts';
 import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
 
@@ -44,6 +44,7 @@ const DocRow = memo(
                 className="size-4 shrink-0 text-muted-foreground transition-transform group-not-open/doc:-rotate-90 rtl:group-not-open/doc:rotate-90"
               />
               <StatusDot status={ doc.status } />
+              <EntryIcon name={ doc.icon } className="size-5 text-primary" />
               <h2
                 title={ doc.title }
                 className="min-w-0 flex-1 truncate text-base font-semibold"
@@ -66,7 +67,7 @@ const DocRow = memo(
                   key={ section.id }
                   className="flex min-h-13 items-center gap-3 border-b px-4 last:border-b-0 md:ps-11 md:pe-5"
                 >
-                  <SectionIcon id={ section.id } className="size-4.5" />
+                  <SectionIcon section={ section } className="size-4.5" />
                   <button
                     type="button"
                     title={ section.title }

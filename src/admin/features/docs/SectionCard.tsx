@@ -21,12 +21,12 @@ interface CardFaceProps {
 
 export const CardFace = memo(
   ( { section, lifted = false, onOpen }: CardFaceProps ): JSX.Element => {
-    const { articles, editor, id, modified, status, title } = section;
+    const { articles, editor, modified, status, title } = section;
 
     return (
       <CardSurface
         title={ title }
-        icon={ <SectionIcon id={ id } className="size-5" /> }
+        icon={ <SectionIcon section={ section } className="size-5" /> }
         // Published is what a section normally is; anything else is worth a mark.
         mark={ status === 'publish' ? null : <StatusDot status={ status } /> }
         lifted={ lifted }

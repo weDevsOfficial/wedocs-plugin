@@ -1,7 +1,7 @@
 /** Which docs show, in what order, where a moved section ends up, and how long ago something was. */
 
 import { placesFor } from '@/features/docs/EntryDialog';
-import { visibleDocs } from '@/features/docs/model';
+import { findIcons, visibleDocs } from '@/features/docs/model';
 import { moveTo } from '@/shared/board/layout';
 import { timeSince } from '@/shared/utils/dates';
 
@@ -142,4 +142,26 @@ test( 'an article can go into every section, and into the articles of its own do
       { id: 20, name: 'T2 / T20', usable: true },
     ]
   );
+} );
+
+test( 'an icon is found by its name, with a space or a hyphen, and by its words', () => {
+  const icon = ( name: string, words: string ) => ( {
+    name,
+    words,
+    shapes: [],
+  } );
+  const icons = [
+    icon( 'credit-card', 'money payment billing price' ),
+    icon( 'wallet', 'money payment billing price' ),
+    icon( 'rocket', 'start guide begin' ),
+  ];
+  const found = ( search: string ) =>
+    findIcons( icons, search ).map( ( { name } ) => name );
+
+  expect( found( ' ' ) ).toHaveLength( 3 );
+  expect( found( 'Credit card' ) ).toEqual( [ 'credit-card' ] );
+  expect( found( 'credit-card' ) ).toEqual( [ 'credit-card' ] );
+  expect( found( ' MONEY ' ) ).toEqual( [ 'credit-card', 'wallet' ] );
+  expect( found( 'money wall' ) ).toEqual( [ 'wallet' ] );
+  expect( found( 'money rocket' ) ).toEqual( [] );
 } );

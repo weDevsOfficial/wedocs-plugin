@@ -9,6 +9,7 @@ import { __ } from '@wordpress/i18n';
 import type {
   Doc,
   DocStatus,
+  EntryIconData,
   EntryValues,
   Section,
 } from '@/features/docs/types';
@@ -18,10 +19,13 @@ import { createWrites } from '@/shared/utils/writes';
 interface State {
   /** Left out until the first load has answered. */
   readonly docs?: readonly Doc[];
+  /** Left out until something needs them. */
+  readonly icons?: readonly EntryIconData[];
 }
 
 type Action =
   | { readonly type: 'SET_DOCS'; readonly docs: readonly Doc[] }
+  | { readonly type: 'SET_ICONS'; readonly icons: readonly EntryIconData[] }
   | {
       readonly type: 'MOVE_SECTION';
       readonly sectionId: number;
@@ -40,6 +44,7 @@ interface Row {
   readonly slug: string;
   readonly link: string;
   readonly comments: number;
+  readonly icon: string;
 }
 
 interface SectionRow extends Row {
@@ -67,6 +72,7 @@ const base = ( { modified, edit_url: editUrl, ...row }: Row ) => ( {
   slug: row.slug,
   link: row.link,
   comments: row.comments,
+  icon: row.icon,
 } );
 
 const toDoc = ( row: DocRow ): Doc => ( {
@@ -150,6 +156,7 @@ function reducer( state: State = {}, action: Action ): State {
     const shown = new Map( state.docs?.map( ( doc ) => [ doc.id, doc ] ) );
 
     return {
+      ...state,
       // A doc that did not change stays the same object: the board draws only the others again.
       docs: action.docs.map( ( doc ) => {
         const old = shown.get( doc.id );
@@ -169,6 +176,7 @@ function reducer( state: State = {}, action: Action ): State {
     );
 
     return {
+      ...state,
       docs: state.docs.map( ( doc ) => {
         if ( doc.id === action.docId ) {
           return {
@@ -191,7 +199,9 @@ function reducer( state: State = {}, action: Action ): State {
     };
   }
 
-  return state;
+  return action.type === 'SET_ICONS'
+    ? { ...state, icons: action.icons }
+    : state;
 }
 
 interface Thunk {
@@ -330,6 +340,23 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
   selectors: {
     getDocs( state: State ): readonly Doc[] | undefined {
       return state.docs;
+    },
+    /**
+     * Every icon a doc or a section can have. Asking for them loads them, once.
+     * @param state
+     */
+    getIcons( state: State ): readonly EntryIconData[] | undefined {
+      return state.icons;
+    },
+  },
+  resolvers: {
+    getIcons() {
+      return async ( { dispatch }: Thunk ): Promise< void > => {
+        dispatch( {
+          type: 'SET_ICONS',
+          icons: await request< EntryIconData[] >( restPath( '/icons' ) ),
+        } );
+      };
     },
   },
 } );

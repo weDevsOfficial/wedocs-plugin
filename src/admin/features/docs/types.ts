@@ -21,6 +21,8 @@ export interface Entry {
   readonly link?: string;
   /** Number of approved comments. */
   readonly comments?: number;
+  /** Name of its icon, empty for none. Not shown for an article. */
+  readonly icon?: string;
 }
 
 export type Article = Entry;
@@ -62,6 +64,19 @@ export interface EntryValues {
   readonly status?: DocStatus;
   readonly parent?: number;
   readonly isVendor?: boolean;
+  /** Empty to remove it. */
+  readonly icon?: string;
+}
+
+/** An SVG tag with its attributes. */
+export type Shape = readonly [ string, Readonly< Record< string, string > > ];
+
+/** An icon a doc or a section can have. */
+export interface EntryIconData {
+  readonly name: string;
+  /** More words that find it. */
+  readonly words: string;
+  readonly shapes: readonly Shape[];
 }
 
 /** What the screen can do with a doc, a section or an article. All reject with an `ApiError`. */

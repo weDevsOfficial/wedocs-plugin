@@ -1,6 +1,6 @@
 /** The docs store: what a load makes of the board route, and how a move is shown, saved and undone. */
 
-import { dispatch, select } from '@wordpress/data';
+import { dispatch, resolveSelect, select } from '@wordpress/data';
 
 import { request } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
@@ -45,7 +45,7 @@ const writes = () =>
   send.mock.calls
     .filter( ( [ , options ] ) => options )
     .map( ( [ path, { data } ] ) => [ path, data ] );
-const { load, moveSection } = dispatch( docsStore );
+const { load, moveSection, saveEntry } = dispatch( docsStore );
 
 beforeEach( async () => {
   send.mockReset().mockResolvedValue( board );
@@ -218,4 +218,41 @@ test( 'a refused move is taken off the board when the one after it succeeds', as
     [ 1, 12, 11 ],
     [ 2, 21 ],
   ] );
+} );
+
+test( 'an icon is saved by itself, and the docs load again with it', async () => {
+  send.mockResolvedValueOnce( { id: 11 } );
+  send.mockResolvedValue( [ doc( 1, section( 11, { icon: 'rocket' } ) ) ] );
+  await saveEntry( 11, { icon: 'rocket' } );
+  await saveEntry( 11, { icon: '' } );
+
+  expect( writes() ).toEqual( [
+    [ '/docs/11', { icon: 'rocket' } ],
+    [ '/docs/11', { icon: '' } ],
+  ] );
+  expect( select( docsStore ).getDocs()?.[ 0 ]?.sections[ 0 ]?.icon ).toBe(
+    'rocket'
+  );
+} );
+
+test( 'the icons load once, again after an error, and stay when the docs change', async () => {
+  const icons = [ { name: 'rocket', words: 'start', shapes: [] } ];
+  send.mockRejectedValueOnce( { message: 'Down' } );
+  const { getIcons } = resolveSelect( docsStore );
+
+  await expect( getIcons() ).rejects.toEqual( { message: 'Down' } );
+  expect( select( docsStore ).getIcons() ).toBeUndefined();
+  expect( send ).toHaveBeenCalledTimes( 1 );
+
+  await dispatch( docsStore ).invalidateResolution( 'getIcons', [] );
+  send.mockResolvedValue( icons );
+  await getIcons();
+  await getIcons();
+  expect( send.mock.calls ).toEqual( [ [ '/icons' ], [ '/icons' ] ] );
+
+  send.mockResolvedValue( board );
+  await load();
+  send.mockResolvedValue( { updated: [ 12, 11 ] } );
+  await moveSection( 12, 1, [ 12, 11 ] );
+  expect( select( docsStore ).getIcons() ).toEqual( icons );
 } );

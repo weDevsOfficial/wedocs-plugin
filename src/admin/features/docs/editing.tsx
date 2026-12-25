@@ -10,6 +10,7 @@ import {
   LockOpen,
   Pencil,
   Plus,
+  Shapes,
   SquarePen,
   Store,
   Trash2,
@@ -25,6 +26,7 @@ import { CAPS, useCan } from '@/shared/hooks/useCan';
 import type { ApiError } from '@/shared/utils/request';
 
 import { EntryDialog } from './EntryDialog';
+import { IconDialog } from './IconDialog';
 import type { Doc, Entry, EntryActions, EntryType, EntryValues } from './types';
 
 interface Editing {
@@ -32,6 +34,7 @@ interface Editing {
   readonly create: ( type: EntryType, parent: number ) => void;
   readonly quickEdit: ( type: EntryType, entry: Entry ) => void;
   readonly trash: ( type: EntryType, entry: Entry ) => void;
+  readonly changeIcon: ( entry: Entry ) => void;
   /** Saves one value and says so. */
   readonly set: ( entry: Entry, values: EntryValues, done: string ) => void;
   readonly setPrivate: ( entry: Entry, isPrivate: boolean ) => void;
@@ -53,7 +56,8 @@ type Subject =
       readonly entry?: Entry;
       readonly parent: number;
     }
-  | { readonly kind: 'trash'; readonly type: EntryType; readonly entry: Entry };
+  | { readonly kind: 'trash'; readonly type: EntryType; readonly entry: Entry }
+  | { readonly kind: 'icon'; readonly entry: Entry };
 
 // Sections and articles that go to Trash with it.
 function countBelow( docs: readonly Doc[], { id }: Entry ): number {
@@ -177,6 +181,7 @@ export function EditingProvider( {
       quickEdit: ( type, entry ) =>
         show( { kind: 'form', type, entry, parent: entry.parent ?? 0 } ),
       trash: ( type, entry ) => show( { kind: 'trash', type, entry } ),
+      changeIcon: ( entry ) => show( { kind: 'icon', entry } ),
       set: ( { id }, values, done ) =>
         void report( actions.save( id, values ), done ),
       setPrivate: ( { id }, isPrivate ) =>
@@ -218,6 +223,14 @@ export function EditingProvider( {
           entry={ subject.entry }
           below={ countBelow( docs, subject.entry ) }
           onTrash={ actions.trash }
+        />
+      ) : null }
+      { actions && subject?.kind === 'icon' ? (
+        <IconDialog
+          key={ dialog.key }
+          { ...opened }
+          entry={ subject.entry }
+          onSave={ actions.save }
         />
       ) : null }
     </EditingContext.Provider>
@@ -289,6 +302,9 @@ export const AddButton = memo(
   }
 );
 
+export const iconLabel = ( { icon }: Entry ): string =>
+  icon ? __( 'Change icon', 'wedocs' ) : __( 'Add icon', 'wedocs' );
+
 interface EntryMenuProps {
   readonly type: EntryType;
   readonly entry: Entry & { readonly isVendor?: boolean };
@@ -352,6 +368,15 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
         >
           <SquarePen aria-hidden="true" />
           { __( 'Quick edit', 'wedocs' ) }
+        </DropdownMenuItem>
+      ) : null }
+      { type !== 'article' && editing && editUrl ? (
+        <DropdownMenuItem
+          data-testid="wedocs-action-icon"
+          onClick={ () => editing.changeIcon( entry ) }
+        >
+          <Shapes aria-hidden="true" />
+          { iconLabel( entry ) }
         </DropdownMenuItem>
       ) : null }
       { link ? (

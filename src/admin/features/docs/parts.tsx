@@ -1,38 +1,130 @@
 /** The small pieces the board, the list and the side panel share. */
 
 import { Avatar, AvatarFallback, AvatarImage } from '@wedevs/plugin-ui';
+import { useSelect } from '@wordpress/data';
 import { createInterpolateElement } from '@wordpress/element';
 import { _n, sprintf } from '@wordpress/i18n';
 import { Folder } from 'lucide-react';
+import { createElement } from 'react';
 import type { JSX } from 'react';
 
-import type { Section } from './types';
+import { docsStore } from '@/stores/docs';
 
-const FOLDER = [
-  'fill-violet-500 text-violet-500',
-  'fill-sky-500 text-sky-500',
-  'fill-orange-500 text-orange-500',
-  'fill-emerald-500 text-emerald-500',
-  'fill-pink-500 text-pink-500',
-] as const;
+import type { Section, Shape } from './types';
+
+// What an icon is made of. Any other tag is not drawn.
+const TAGS = [ 'path', 'circle', 'rect', 'line', 'polyline', 'ellipse' ];
 
 /**
- * A folder in a colour that stays with the section wherever it moves.
+ * The shapes of an icon, drawn like the other icons of the app.
  * @param root0
- * @param root0.id
+ * @param root0.shapes
  * @param root0.className
  */
-export function SectionIcon( {
-  id,
+export function Drawing( {
+  shapes,
   className,
 }: {
-  readonly id: number;
+  readonly shapes: readonly Shape[];
   readonly className: string;
 } ): JSX.Element {
   return (
-    <Folder
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={ 2 }
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
-      className={ `shrink-0 ${ FOLDER[ id % FOLDER.length ] } ${ className }` }
+      className={ `shrink-0 ${ className }` }
+    >
+      { shapes.map( ( [ tag, attributes ], key ) =>
+        TAGS.includes( tag )
+          ? createElement( tag, { key, ...attributes } )
+          : null
+      ) }
+    </svg>
+  );
+}
+
+const NO_SHAPES: readonly Shape[] = [];
+
+/**
+ * The icon somebody chose for a doc or a section, or what is there without one.
+ * @param root0
+ * @param root0.name
+ * @param root0.className
+ * @param root0.fallback
+ */
+export function EntryIcon( {
+  name,
+  className,
+  fallback = null,
+}: {
+  readonly name?: string;
+  readonly className: string;
+  readonly fallback?: JSX.Element | null;
+} ): JSX.Element | null {
+  const shapes = useSelect(
+    ( select ) => {
+      if ( ! name ) {
+        return undefined;
+      }
+
+      const { getIcons, getResolutionError } = select( docsStore );
+      const icons = getIcons();
+
+      if ( ! icons && ! getResolutionError( 'getIcons' ) ) {
+        // They are on their way: keep the room, so that nothing jumps.
+        return NO_SHAPES;
+      }
+
+      return icons?.find( ( icon ) => icon.name === name )?.shapes;
+    },
+    [ name ]
+  );
+
+  return shapes ? (
+    <Drawing shapes={ shapes } className={ className } />
+  ) : (
+    fallback
+  );
+}
+
+const COLOURS = [
+  'text-violet-500',
+  'text-sky-500',
+  'text-orange-500',
+  'text-emerald-500',
+  'text-pink-500',
+] as const;
+
+/**
+ * Its own icon or a folder, in a colour that stays with the section wherever it moves.
+ * @param root0
+ * @param root0.section
+ * @param root0.className
+ */
+export function SectionIcon( {
+  section: { id, icon },
+  className,
+}: {
+  readonly section: Section;
+  readonly className: string;
+} ): JSX.Element | null {
+  const look = `${ COLOURS[ id % COLOURS.length ] } ${ className }`;
+
+  return (
+    <EntryIcon
+      name={ icon }
+      className={ look }
+      fallback={
+        <Folder
+          aria-hidden="true"
+          className={ `shrink-0 fill-current ${ look }` }
+        />
+      }
     />
   );
 }

@@ -1,7 +1,8 @@
 /** The side panel a card or a row opens: the section's articles and the facts about it. */
 
+import { Button } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
-import { Pencil } from 'lucide-react';
+import { Pencil, Shapes } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -11,7 +12,7 @@ import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 import { dateTime } from '@/shared/utils/dates';
 
 import { ArticleTree } from './ArticleTree';
-import { AddButton } from './editing';
+import { AddButton, iconLabel, useEditing } from './editing';
 import { ArticleCount, LastEditor, SectionIcon } from './parts';
 import type { Doc, Section } from './types';
 
@@ -44,6 +45,8 @@ export function SectionPanel( {
   doc,
   onClose,
 }: SectionPanelProps ): JSX.Element | null {
+  const editing = useEditing();
+
   if ( ! section || ! doc ) {
     return null;
   }
@@ -52,7 +55,7 @@ export function SectionPanel( {
     <SidePanel
       open={ open }
       title={ section.title }
-      icon={ <SectionIcon id={ section.id } className="mt-1 size-7" /> }
+      icon={ <SectionIcon section={ section } className="mt-1 size-7" /> }
       onClose={ onClose }
     >
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
@@ -96,16 +99,30 @@ export function SectionPanel( {
           <Fact name={ __( 'Doc', 'wedocs' ) }>{ doc.title }</Fact>
         </dl>
         { section.editUrl ? (
-          <LinkButton
-            data-testid="wedocs-panel-edit"
-            variant="outline"
-            size="lg"
-            href={ section.editUrl }
-            className="mt-8 h-12 px-5 text-[15px] font-semibold"
-          >
-            <Pencil aria-hidden="true" />
-            { __( 'Edit section', 'wedocs' ) }
-          </LinkButton>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <LinkButton
+              data-testid="wedocs-panel-edit"
+              variant="outline"
+              size="lg"
+              href={ section.editUrl }
+              className="h-12 px-5 text-[15px] font-semibold"
+            >
+              <Pencil aria-hidden="true" />
+              { __( 'Edit section', 'wedocs' ) }
+            </LinkButton>
+            { editing ? (
+              <Button
+                data-testid="wedocs-panel-icon"
+                variant="outline"
+                size="lg"
+                onClick={ () => editing.changeIcon( section ) }
+                className="h-12 px-5 text-[15px] font-semibold"
+              >
+                <Shapes aria-hidden="true" />
+                { iconLabel( section ) }
+              </Button>
+            ) : null }
+          </div>
         ) : null }
       </div>
     </SidePanel>

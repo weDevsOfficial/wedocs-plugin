@@ -2,7 +2,7 @@
 
 import type { BoardColumn } from '@/shared/board/layout';
 
-import type { Doc, DocStatus, Section } from './types';
+import type { Doc, DocStatus, EntryIconData, Section } from './types';
 
 /** A doc as a column of the board, and its sections as the cards. */
 export type DocColumn = Doc & BoardColumn< Section >;
@@ -71,4 +71,21 @@ export function visibleDocs(
     .filter( ( doc ) => matches( doc ) || doc.sections.length > 0 );
 
   return sort === 'site' ? shown : shown.sort( COMPARE[ sort ] );
+}
+
+/**
+ * The icons that have every word of a search in their name or their words.
+ * @param icons
+ * @param search
+ */
+export function findIcons(
+  icons: readonly EntryIconData[],
+  search: string
+): readonly EntryIconData[] {
+  // A name is written with hyphens, and people type a space.
+  const wanted = search.toLowerCase().split( /[\s-]+/ );
+
+  return icons.filter( ( { name, words } ) =>
+    wanted.every( ( word ) => `${ name } ${ words }`.includes( word ) )
+  );
 }

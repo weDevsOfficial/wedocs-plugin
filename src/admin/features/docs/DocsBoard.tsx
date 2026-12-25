@@ -16,7 +16,7 @@ import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
-import { ArticleCount } from './parts';
+import { ArticleCount, EntryIcon } from './parts';
 import { CardFace } from './SectionCard';
 import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
@@ -38,6 +38,7 @@ const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
   return (
     <>
       <StatusDot status={ doc.status } />
+      <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
       <h2
         title={ doc.title }
         className="min-w-0 flex-1 truncate text-xl leading-7.5 font-medium"
