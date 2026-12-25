@@ -98,7 +98,7 @@ const FREE: readonly Shortcode[] = [
         name: 'template',
         default: '',
         description: __(
-          'Template for this page only: cards or help-desk, and with weDocs Pro also blueprint, panel or library. Leave empty for the one under Templates.',
+          'Template for this page only: cards, help-desk or directory, and with weDocs Pro also blueprint, panel, library or tabs. Leave empty for the one under Templates.',
           'wedocs'
         ),
       },

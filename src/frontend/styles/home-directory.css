@@ -1,0 +1,166 @@
+/**
+ * The docs from A to Z: `Frontend\Templates\Directory`. It loads after
+ * site.css, which has the kit and the reset.
+ *
+ * Sizes follow the width of the part, because a theme may keep it narrow.
+ */
+@import './tokens.css';
+
+.wedocs-frontend[data-wedocs-part='docs-home-directory'] {
+  container: wedocs-directory / inline-size;
+}
+
+.wedocs-fe-directory__top {
+  @apply mb-5 grid gap-4;
+
+  .wedocs-fe-search {
+    @apply mb-0;
+  }
+}
+
+.wedocs-fe-directory__heading {
+  @apply font-semibold text-text;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ─── Letters ─── */
+
+.wedocs-fe-directory__bar {
+  @apply mb-8 flex flex-wrap gap-1 border-line py-2;
+  border-style: solid;
+  border-width: 1px 0;
+}
+
+.wedocs-fe-directory__jump {
+  @apply flex items-center justify-center rounded-sm text-sm font-semibold text-muted;
+  min-width: 34px;
+  min-height: 34px;
+
+  &:hover {
+    @apply bg-soft text-accent;
+  }
+}
+
+/* ─── Docs ─── */
+
+.wedocs-fe-directory__list {
+  --columns: 1;
+
+  column-count: var(--columns);
+  column-gap: 40px;
+  transition: opacity 0.15s;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.wedocs-fe-directory__group {
+  /* A gap below and not above: a column starts at its first letter. */
+  padding-bottom: 28px;
+  scroll-margin-top: 96px;
+
+  /* Its letter stays with it. Only a long one goes on in the next column. */
+  &:not(:has(> ul > :nth-child(9))) {
+    break-inside: avoid;
+  }
+}
+
+.wedocs-fe-directory__letter {
+  @apply mb-1 border-line font-semibold text-accent;
+  padding-bottom: 6px;
+  border-style: solid;
+  border-width: 0 0 1px;
+  font-size: 18px;
+  line-height: 1.4;
+  break-after: avoid;
+}
+
+/* The letter that was jumped to. */
+.wedocs-fe-directory__group:target > .wedocs-fe-directory__letter {
+  border-color: var(--wedocs-fe-accent);
+}
+
+.wedocs-fe-directory__doc {
+  break-inside: avoid;
+}
+
+.wedocs-fe-directory__link {
+  @apply flex items-start gap-2 rounded-sm text-base;
+  margin-inline: -8px;
+  padding: 7px 8px;
+  line-height: 1.45;
+
+  &:hover {
+    @apply bg-hover text-accent;
+  }
+
+  /* The next column would cut a ring outside. */
+  &:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  > .wedocs-fe-icon {
+    @apply flex-none text-muted;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    stroke-width: 1.75;
+  }
+
+  &:hover > .wedocs-fe-icon {
+    color: inherit;
+  }
+}
+
+.wedocs-fe-directory__title {
+  @apply font-medium;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wedocs-fe-directory__count {
+  @apply flex-none text-muted;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+@container wedocs-directory (min-width: 560px) {
+  .wedocs-fe-directory__list {
+    --columns: 2;
+  }
+}
+
+@container wedocs-directory (min-width: 760px) {
+  .wedocs-fe-directory__top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
+  }
+
+  .wedocs-fe-directory__heading {
+    font-size: 34px;
+  }
+}
+
+@container wedocs-directory (min-width: 860px) {
+  .wedocs-fe-directory__list--3,
+  .wedocs-fe-directory__list--4 {
+    --columns: 3;
+  }
+}
+
+@container wedocs-directory (min-width: 1100px) {
+  .wedocs-fe-directory__list--4 {
+    --columns: 4;
+  }
+}

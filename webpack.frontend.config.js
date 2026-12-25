@@ -23,6 +23,14 @@ module.exports = {
       __dirname,
       'src/frontend/styles/home-help-desk.css'
     ),
+    'home-directory': path.resolve(
+      __dirname,
+      'src/frontend/styles/home-directory.css'
+    ),
+    'article-compact': path.resolve(
+      __dirname,
+      'src/frontend/styles/article-compact.css'
+    ),
     'article-reader': path.resolve(
       __dirname,
       'src/frontend/styles/article-reader.css'

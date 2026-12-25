@@ -213,11 +213,89 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * The titles in the order of the page, each with the letter it stands under.
+	 *
+	 * @param string $page HTML.
+	 *
+	 * @return array<string, string[]>
+	 */
+	private function directory( $page ) {
+		$dom = new DOMDocument();
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $page, LIBXML_NOERROR );
+		$path   = new DOMXPath( $dom );
+		$groups = [];
+
+		foreach ( $path->query( '//li[@class="wedocs-fe-directory__group"]' ) as $group ) {
+			$titles = [];
+
+			foreach ( $path->query( './/span[@class="wedocs-fe-directory__title"]', $group ) as $title ) {
+				$titles[] = $title->textContent;
+			}
+
+			$groups[ $path->query( 'h3', $group )->item( 0 )->textContent ] = $titles;
+			$this->assertSame( 1, $path->query( '//nav/a[@href="#' . $group->getAttribute( 'id' ) . '"]' )->length, 'Its letter in the bar leads there.' );
+		}
+
+		return $groups;
+	}
+
+	public function test_directory_has_every_doc_from_a_to_z() {
+		foreach ( [ 'zebra', 'Éclair', 'eagle', '“Quoted”', '3D models', 'Apple 10', 'apple 9', 'সাহায্য', '?!' ] as $title ) {
+			$this->tree( [ 'post_title' => $title ] );
+		}
+
+		$this->assertSame(
+			[
+				'#'  => [ '?!', '3D models' ],
+				'A'  => [ 'apple 9', 'Apple 10' ],
+				'E'  => [ 'eagle', 'Éclair' ],
+				'Q'  => [ '“Quoted”' ],
+				'Z'  => [ 'zebra' ],
+				'স' => [ 'সাহায্য' ],
+			],
+			$this->directory( do_shortcode( '[wedocs template="directory"]' ) )
+		);
+	}
+
+	public function test_directory_gives_away_nothing_the_reader_may_not_read() {
+		$this->tree( [ 'post_title' => 'Open' ] );
+		$this->tree( [ 'post_title' => 'Hidden', 'post_status' => 'private' ] );
+		$this->tree( [ 'post_title' => 'Later', 'post_status' => 'draft' ] );
+		$locked = $this->tree( [ 'post_title' => 'Locked', 'post_excerpt' => 'Locked excerpt', 'post_content' => 'Locked words', 'post_password' => 'x' ] );
+
+		$page = do_shortcode( '[wedocs template="directory"]' );
+
+		foreach ( [ 'Hidden', 'Later', 'Locked excerpt', 'Locked words', 'Take a payment' ] as $kept ) {
+			$this->assertStringNotContainsString( $kept, $page );
+		}
+
+		$this->assertStringContainsString( "wedocs-home-doc-$locked[0]", $page, 'As in Cards: its page asks for the password.' );
+	}
+
+	public function test_directory_follows_its_options() {
+		$this->tree();
+		$this->store( [ 'home' => 'directory', 'heading' => 'Our <docs>', 'columns' => 4 ] );
+
+		$page = do_shortcode( '[wedocs]' );
+
+		$this->assertStringContainsString( 'Our &lt;docs&gt;</h2>', $page );
+		$this->assertStringContainsString( 'wedocs-fe-directory__list--4', $page );
+		$this->assertStringContainsString( '1 article', $page );
+		$this->assertStringNotContainsString( 'wedocs-home-letters', $page, 'One letter needs no bar.' );
+
+		$this->store( [ 'home' => 'directory', 'icons' => 'off', 'count' => 'off' ] );
+		$page = do_shortcode( '[wedocs]' );
+
+		$this->assertStringNotContainsString( '1 article', $page );
+		$this->assertStringNotContainsString( '<svg class="wedocs-fe-icon" ', $page );
+	}
+
 	public function test_an_icon_that_is_not_ours_draws_nothing() {
 		[ $doc ] = $this->tree();
 		update_post_meta( $doc, '_wedocs_icon', '"><script>alert(1)</script>' );
 
-		foreach ( [ 'cards', 'help-desk' ] as $template ) {
+		foreach ( [ 'cards', 'help-desk', 'directory' ] as $template ) {
 			$this->assertStringNotContainsString( 'alert(1)', do_shortcode( "[wedocs template=\"$template\"]" ) );
 		}
 	}
@@ -239,5 +317,6 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 
 		// Each doc's sections are a query of their own, as in Cards; nothing else is.
 		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'help-desk' ) );
+		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'directory' ) );
 	}
 }

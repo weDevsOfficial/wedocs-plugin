@@ -34,6 +34,7 @@ class TemplateFields {
                     'blueprint' => __( 'Blueprint', 'wedocs' ),
                     'panel'     => __( 'Panel', 'wedocs' ),
                     'library'   => __( 'Library', 'wedocs' ),
+                    'tabs'      => __( 'Tabs', 'wedocs' ),
                 ],
                 [ self::class, 'home_preview' ]
             ) + $home,

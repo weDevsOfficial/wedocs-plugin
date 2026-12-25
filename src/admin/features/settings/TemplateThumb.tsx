@@ -47,6 +47,35 @@ const THUMBS: Readonly< Record< string, readonly Bar[] > > = {
       ];
     } ),
   ],
+  'home-directory': [
+    [ 4, 5, 50, 6, DARK ],
+    [ 104, 4, 52, 8, PAPER ],
+    ...times( 9, ( i ) => [ [ 4 + i * 9, 18, 5, 5, i ? undefined : ACCENT ] ] ),
+    ...times( 6, ( i ) => {
+      const x = 4 + ( i % 3 ) * 54;
+      const y = 31 + Math.floor( i / 3 ) * 24;
+      return [
+        [ x, y, 5, 5, ACCENT ],
+        [ x, y + 7, 44, 1 ],
+        [ x, y + 10, 34, 2, DARK ],
+        [ x, y + 15, 28, 2, DARK ],
+      ];
+    } ),
+  ],
+  'home-tabs': [
+    [ 50, 4, 60, 6, DARK ],
+    [ 6, 17, 148, 12, PAPER ],
+    ...times( 4, ( i ) => [
+      [ 9 + i * 36, 20, 32, 6, i ? undefined : ACCENT ],
+    ] ),
+    ...times( 3, ( i ) => [
+      [ 6 + i * 50, 36, 46, 38, PAPER ],
+      [ 11 + i * 50, 42, 26, 4, DARK ],
+      ...times( 3, ( line ): readonly Bar[] => [
+        [ 11 + i * 50, 51 + line * 7, 34 - line * 4, 2 ],
+      ] ),
+    ] ),
+  ],
   'home-blueprint': [
     [ 6, 8, 54, 7, DARK ],
     ...times( 2, ( i ) => [
@@ -93,6 +122,15 @@ const THUMBS: Readonly< Record< string, readonly Bar[] > > = {
     [ 0, 9, 70, 2, ACCENT ],
     [ 46, 18, 66, 8, DARK ],
     ...times( 5, ( i ): readonly Bar[] => [ [ 46, 34 + i * 8, 68, 3 ] ] ),
+  ],
+  'article-compact': [
+    ...times( 9, ( i ) => [ [ 5, 6 + i * 8, 24, 2 ] ] ),
+    [ 34, 0, 1, 76 ],
+    [ 41, 6, 44, 5, DARK ],
+    ...times( 5, ( i ) => [ [ 41, 16 + i * 5, 72, 2 ] ] ),
+    [ 41, 44, 30, 4, DARK ],
+    ...times( 4, ( i ) => [ [ 41, 53 + i * 5, 72, 2 ] ] ),
+    ...times( 5, ( i ) => [ [ 126, 8 + i * 6, 26, 2 ] ] ),
   ],
   'article-blueprint': [
     ...nav,

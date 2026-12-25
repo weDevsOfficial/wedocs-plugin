@@ -17,6 +17,10 @@ const loaders: Record< string, Loader > = {
     import(
       /* webpackChunkName: "docs-home-help-desk" */ './parts/home/help-desk'
     ),
+  'docs-home-directory': () =>
+    import(
+      /* webpackChunkName: "docs-home-directory" */ './parts/home/directory'
+    ),
   faq: () => import( /* webpackChunkName: "faq" */ './parts/faq' ),
   feedback: () =>
     import( /* webpackChunkName: "feedback" */ './parts/feedback' ),

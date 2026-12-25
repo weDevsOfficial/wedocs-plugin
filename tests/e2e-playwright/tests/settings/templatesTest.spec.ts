@@ -32,6 +32,7 @@ test.beforeAll(async ({ browser }) => {
   await new BasicLoginPage(page).basicLogin(Users.adminUsername, Users.adminPassword);
   settings = new SettingsPage(page);
   await settings.open();
+  await createShortcodePage(page, 'e2e-directory', 'E2E Directory', '[wedocs template="directory"]');
   await createShortcodePage(page, 'e2e-help-desk', 'E2E Help Desk', `[wedocs template="help-desk" heading="${heading}"]`);
 
   visitor = await (await browser.newContext()).newPage();
@@ -70,6 +71,7 @@ test.describe('Templates', () => {
 
     await expect(page.getByTestId(S.lockedChoice('templates.home', 'blueprint'))).toBeVisible();
     await expect(page.getByTestId(S.choice('templates.home', 'blueprint'))).toHaveCount(0);
+    await expect(page.getByTestId(S.lockedChoice('templates.home', 'tabs'))).toBeVisible();
 
     // Only the options of the chosen template show.
     await expect(page.getByTestId(S.field('templates.heading'))).toHaveCount(0);
@@ -81,9 +83,11 @@ test.describe('Templates', () => {
   });
 
   test('TM0003 : Only who may change the settings sees a preview', async () => {
-    await settings.choose('templates.article', 'reader');
-
     const frame = page.getByTestId(S.preview).nth(1);
+
+    await settings.choose('templates.article', 'compact');
+    await expect(frame.contentFrame().locator('body.wedocs-article--compact')).toBeAttached();
+    await settings.choose('templates.article', 'reader');
     await expect(frame.contentFrame().locator('body.wedocs-article--reader')).toBeAttached();
     const address = (await frame.getAttribute('src'))!;
 
@@ -122,5 +126,25 @@ test.describe('Templates', () => {
     await page.getByTestId(D.removeIcon).click();
     await expect(page.getByTestId(Selectors.admin.form)).toHaveCount(0);
     expect(await drawing()).toBe(before);
+  });
+
+  test('TM0005 : Directory lists the docs by their first letter, and a letter jumps to its docs', async () => {
+    await front.openPath('/e2e-directory/');
+
+    const part = visitor.locator(F.directoryPart);
+    const letter = DocData.baseline.title[0].toUpperCase();
+    const group = part.getByTestId(F.docsList).locator('> li').filter({ has: visitor.getByRole('heading', { name: letter, exact: true }) });
+    await expect(group.getByTestId(F.docOf(docId))).toContainText(DocData.baseline.title);
+
+    // A site whose docs all start with one letter needs no letters to jump to.
+    const jump = part.getByTestId(F.letters).getByRole('link', { name: letter, exact: true });
+
+    if ((await part.getByRole('heading', { level: 3 }).count()) > 1) {
+      await jump.click();
+      await expect(visitor).toHaveURL(new RegExp(`#${await group.getAttribute('id')}$`));
+      await expect(group).toBeInViewport();
+    } else {
+      await expect(jump).toHaveCount(0);
+    }
   });
 });

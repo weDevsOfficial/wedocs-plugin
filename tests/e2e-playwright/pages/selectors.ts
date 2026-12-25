@@ -76,6 +76,11 @@ export const Selectors = {
     choice: (key: string, value: string) => `wedocs-setting-${key}-${value}`,
     lockedChoice: (key: string, value: string) => `wedocs-setting-${key}-${value}-locked`,
     preview: 'wedocs-template-preview',
+    // What a locked panel of Pro shows of itself.
+    sample: 'wedocs-pro-sample',
+    // On the card of an AI provider: whether it has a key.
+    keyStatus: (provider: string) => `wedocs-setting-ai.default_provider-${provider}-status`,
+    save: 'wedocs-settings-save',
     discard: 'wedocs-settings-discard',
   },
 
@@ -109,6 +114,8 @@ export const Selectors = {
     faqAnswer: /^wedocs-faq-answer-\d+-\d+$/,
 
     helpDeskPart: '[data-wedocs-part="docs-home-help-desk"]',
+    directoryPart: '[data-wedocs-part="docs-home-directory"]',
+    letters: 'wedocs-home-letters',
     band: 'wedocs-home-band',
     docOf: (id: number) => `wedocs-home-doc-${id}`,
 

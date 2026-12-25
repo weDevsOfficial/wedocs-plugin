@@ -1,0 +1,236 @@
+/**
+ * The single doc page with smaller type and less room between things, for
+ * long technical docs: `Frontend\Templates\Compact`. It loads after
+ * single-doc.css.
+ */
+@import './tokens.css';
+
+.wedocs-article--compact .wedocs-frontend.wedocs-docpage {
+  grid-template-columns: 248px minmax(0, 1fr);
+  max-width: 1560px;
+  font-size: 15px;
+  line-height: 1.6;
+
+  /* ─── List of docs ─── */
+
+  > .wedocs-sidebar {
+    padding-block: 20px;
+    padding-inline-end: 20px;
+
+    h3.widget-title {
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .wedocs-docpage__picker {
+      margin-bottom: 8px;
+
+      summary {
+        min-height: 36px;
+        padding: 7px 10px;
+      }
+
+      li a {
+        padding-block: 6px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+
+    .wedocs-single-search-input {
+      margin-bottom: 12px;
+
+      :is(.search-field, .search-submit) {
+        height: 36px;
+      }
+
+      .search-field {
+        font-size: 14px;
+      }
+
+      .short-key {
+        inset-block: 7px;
+        height: 22px;
+      }
+    }
+
+    ul.doc-nav-list {
+      > li + li {
+        margin-top: 0;
+      }
+
+      li > a {
+        padding-block: 4px;
+        font-size: 13.5px;
+        line-height: 20px;
+      }
+
+      > li > a {
+        font-size: 14px;
+      }
+
+      /* A line shows what is in a section. */
+      ul.children {
+        margin: 0 0 6px;
+        margin-inline-start: 17px;
+        padding-inline-start: 6px;
+        border: 0 solid var(--doc-line);
+        border-inline-start-width: 1px;
+      }
+    }
+  }
+
+  /* ─── Text ─── */
+
+  > .wedocs-single-content {
+    padding-block: 20px 40px;
+    padding-inline-start: 32px;
+
+    .wedocs-docpage__top {
+      min-height: 32px;
+      margin-bottom: 14px;
+    }
+
+    ol.wedocs-breadcrumb {
+      font-size: 13.5px;
+      line-height: 20px;
+    }
+
+    .wedocs-docpage__meta {
+      font-size: 13px;
+    }
+
+    > article > .entry-header {
+      margin-bottom: 18px;
+
+      .wedocs-docpage__label {
+        margin-bottom: 6px;
+        font-size: 13.5px;
+        line-height: 20px;
+      }
+
+      .entry-title {
+        font-size: 28px;
+        letter-spacing: -0.015em;
+      }
+    }
+
+    .entry-content {
+      > :is(p, ul, ol, dl, blockquote):not(.has-background) {
+        max-width: 760px;
+      }
+
+      :is(p, ul, ol, dl, blockquote, figure, pre, table) {
+        margin-block: 0 12px;
+      }
+
+      li {
+        margin-block: 0 4px;
+      }
+
+      :is(h1, h2, h3, h4, h5, h6) {
+        margin: 22px 0 8px;
+      }
+
+      hr + :is(h2, h3) {
+        margin-top: 0;
+      }
+
+      h2 {
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--doc-line);
+        font-size: 20px;
+      }
+
+      h3 {
+        font-size: 17px;
+      }
+
+      :is(h4, h5, h6) {
+        font-size: 15px;
+      }
+
+      :is(td, th) {
+        padding: 6px 10px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      hr {
+        margin: 22px 0;
+      }
+
+      pre {
+        padding: 12px 14px;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+    }
+  }
+}
+
+/* The headings of the doc, which weDocs Pro has. */
+.wedocs-article--compact .wedocs-frontend.wedocs-docpage:not(#_) > .right-sidebar:has(li) {
+  h3.widget-title {
+    font-size: 13.5px;
+  }
+
+  ul.doc-nav-list a {
+    padding-block: 4px;
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .wedocs-article--compact .wedocs-frontend.wedocs-docpage:not(#_):has(> .right-sidebar li):has(> .wedocs-sidebar) {
+    grid-template-columns: 248px minmax(0, 1fr) 224px;
+
+    > .right-sidebar {
+      padding-inline-start: 28px;
+
+      > div {
+        padding-block: 20px;
+      }
+    }
+  }
+}
+
+@media (max-width: 1023px) {
+  .wedocs-article--compact .wedocs-frontend.wedocs-docpage {
+    grid-template-columns: 220px minmax(0, 1fr);
+
+    > .wedocs-single-content {
+      padding-inline-start: 24px;
+    }
+  }
+}
+
+/* A list that is a drawer keeps the size a finger needs. */
+@media (max-width: 860px) {
+  .wedocs-article--compact .wedocs-frontend.wedocs-docpage {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .wedocs-single-content {
+      padding: 12px 0 32px;
+    }
+
+    > .wedocs-sidebar {
+      padding: 64px 20px 24px;
+
+      .wedocs-docpage__picker summary,
+      .wedocs-single-search-input :is(.search-field, .search-submit) {
+        min-height: 44px;
+      }
+
+      ul.doc-nav-list li > a {
+        padding-block: 9px;
+        font-size: 15px;
+      }
+    }
+  }
+
+  .wedocs-article--compact .wedocs-frontend.wedocs-docpage:not(#_) > .right-sidebar:has(li) ul.doc-nav-list a {
+    padding-block: 9px;
+  }
+}

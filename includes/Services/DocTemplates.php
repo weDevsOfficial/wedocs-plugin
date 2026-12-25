@@ -6,6 +6,8 @@ use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Frontend\Templates\ArticleTemplate;
 use WeDevs\WeDocs\Frontend\Templates\Cards;
 use WeDevs\WeDocs\Frontend\Templates\Classic;
+use WeDevs\WeDocs\Frontend\Templates\Compact;
+use WeDevs\WeDocs\Frontend\Templates\Directory;
 use WeDevs\WeDocs\Frontend\Templates\HelpDesk;
 use WeDevs\WeDocs\Frontend\Templates\HomeTemplate;
 use WeDevs\WeDocs\Frontend\Templates\Reader;
@@ -98,7 +100,7 @@ class DocTemplates implements Hookable {
      * @return bool
      */
     public function hide_admin_bar( $show ) {
-        return $show && ! $this->preview();
+        return $show && ! $this->tried();
     }
 
     /**
@@ -116,7 +118,7 @@ class DocTemplates implements Hookable {
          *
          * @param HomeTemplate[] $templates Templates. Cards stays, whatever is returned.
          */
-        $templates = (array) apply_filters( 'wedocs_docs_home_templates', [ new HelpDesk() ] );
+        $templates = (array) apply_filters( 'wedocs_docs_home_templates', [ new HelpDesk(), new Directory() ] );
 
         return self::by_id( new Cards(), $templates, HomeTemplate::class );
     }
@@ -136,7 +138,7 @@ class DocTemplates implements Hookable {
          *
          * @param ArticleTemplate[] $templates Templates. Classic stays, whatever is returned.
          */
-        $templates = (array) apply_filters( 'wedocs_single_doc_templates', [ new Reader() ] );
+        $templates = (array) apply_filters( 'wedocs_single_doc_templates', [ new Reader(), new Compact() ] );
 
         return self::by_id( new Classic(), $templates, ArticleTemplate::class );
     }
