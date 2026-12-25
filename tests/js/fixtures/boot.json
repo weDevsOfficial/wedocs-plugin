@@ -1,0 +1,22 @@
+{
+  "restRoot": "https://example.test/wp-json/",
+  "nonce": "test-nonce",
+  "version": "3.0.0",
+  "isPro": false,
+  "user": {
+    "id": 1,
+    "name": "Admin",
+    "caps": [
+      "wedocs_manage_docs",
+      "wedocs_manage_settings",
+      "wedocs_manage_migration"
+    ]
+  },
+  "urls": {
+    "admin": "https://example.test/wp-admin/",
+    "docsHome": "https://example.test/docs/",
+    "assets": "https://example.test/wp-content/plugins/wedocs/assets"
+  },
+  "locale": "en_US",
+  "isRtl": false
+}

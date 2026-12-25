@@ -1,0 +1,101 @@
+/**
+ * CSS scope check of the new admin app: `node tests/js/css-scope.js`, after
+ * `pnpm run build:admin`.
+ *
+ * Every rule of assets/dist/app.css has to sit under `.pui-root`, the app
+ * root, so the stylesheet cannot restyle wp-admin around the app. Keyframes
+ * and font faces have no selector to scope. Lists each selector that is not
+ * under `.pui-root` and exits 1 when there is one.
+ */
+
+/* eslint-disable no-console -- a command line tool: printing is what it does. */
+
+const fs = require( 'fs' );
+const path = require( 'path' );
+const postcss = require( 'postcss' );
+
+const file =
+  process.argv[ 2 ] || path.resolve( __dirname, '../../assets/dist/app.css' );
+const root = postcss.parse( fs.readFileSync( file, 'utf8' ) );
+
+// A selector is inside the app when one of its compounds is `.pui-root` (but
+// not a longer class such as `.pui-root-dataviews`) or an `:is()` or `:where()`
+// that opens with it, and what follows that compound is inside it too: a
+// sibling of the app root is not.
+const appRoot = /^(?::(?:is|where)\()?\.pui-root(?![\w-])/;
+
+function isScoped( selector ) {
+  const compounds = [];
+  let depth = 0;
+  let current = '';
+
+  // Split on the combinators outside brackets, keeping each with what follows it.
+  for ( const char of selector ) {
+    if ( char === '(' || char === '[' ) {
+      depth++;
+    } else if ( char === ')' || char === ']' ) {
+      depth--;
+    }
+
+    if ( depth === 0 && /[\s>+~]/.test( char ) ) {
+      if ( current.trim() ) {
+        compounds.push( current.trim() );
+      }
+      current = /\s/.test( char ) ? '' : char;
+      continue;
+    }
+
+    current += char;
+  }
+  compounds.push( current.trim() );
+
+  const at = compounds.findIndex( ( compound ) =>
+    appRoot.test( compound.replace( /^[>+~]/, '' ) )
+  );
+  const next = compounds[ at + 1 ];
+
+  return (
+    at !== -1 &&
+    ! (
+      compounds[ at ].replace( /^[>+~]/, '' ).startsWith( '.' ) &&
+      next &&
+      /^[+~]/.test( next )
+    )
+  );
+}
+
+const outside = [];
+let rules = 0;
+let properties = 0;
+
+root.walkAtRules( 'property', () => properties++ );
+
+root.walkRules( ( rule ) => {
+  if (
+    rule.parent.type === 'atrule' &&
+    /keyframes$/.test( rule.parent.name )
+  ) {
+    return;
+  }
+
+  rules++;
+
+  for ( const selector of rule.selectors ) {
+    if ( ! isScoped( selector.trim() ) ) {
+      outside.push( selector.trim() );
+    }
+  }
+} );
+
+console.log(
+  `${ path.relative( process.cwd(), file ) }: ${ rules } rules, ${
+    outside.length
+  } selectors outside .pui-root`
+);
+outside.forEach( ( selector ) => console.log( `  ${ selector }` ) );
+// `@property` has no selector: it registers a custom property for the whole
+// document. Tailwind registers its own `--tw-*` names, nothing wp-admin reads.
+console.log(
+  `${ properties } @property registrations (document-wide by definition, all --tw-*)`
+);
+process.exit( outside.length ? 1 : 0 );
