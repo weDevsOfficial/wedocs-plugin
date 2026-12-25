@@ -87,7 +87,7 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( PromotionController::class )->addArgument( Promotion::class );
         $this->share_with_implements_tags( FeedbackController::class )->addArguments( [ Voting::class, FeedbackMail::class ] );
         $this->share_with_implements_tags( SearchController::class )->addArguments( [ Search::class, Analytics::class ] );
-        $this->share_with_implements_tags( AnalyticsController::class )->addArgument( Analytics::class );
+        $this->share_with_implements_tags( AnalyticsController::class )->addArguments( [ Analytics::class, DocAccess::class ] );
         $this->share_with_implements_tags( AiController::class )->addArguments( [ DocWriter::class, Models::class, Images::class ] );
         $this->share_with_implements_tags( AiSummaryController::class )->addArgument( Summary::class );
         $this->share_with_implements_tags( FaqGroupsController::class )->addArgument( Faqs::class );

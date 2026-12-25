@@ -105,6 +105,50 @@ class DocListStore {
     }
 
     /**
+     * Get the published docs below one, at any depth, and only those that are
+     * below no unpublished one.
+     *
+     * The same query as wp_list_pages(), so filters on get_pages() still count.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return array<int, \WP_Post[]> In their order, by the ID of the one above them.
+     */
+    public function below( int $id ): array {
+        $children = [];
+        $docs     = get_pages(
+            [
+                'child_of'    => $id,
+                'post_type'   => 'docs',
+                'sort_column' => 'menu_order, post_title',
+            ]
+        );
+
+        foreach ( is_array( $docs ) ? $docs : [] as $doc ) {
+            $children[ (int) $doc->post_parent ][] = $doc;
+        }
+
+        $this->load_icons( $children[ $id ] ?? [] );
+
+        return $children;
+    }
+
+    /**
+     * Get the icons of many docs ready with one query, for icon().
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Post[] $docs Docs.
+     *
+     * @return void
+     */
+    public function load_icons( array $docs ): void {
+        update_meta_cache( 'post', wp_list_pluck( $docs, 'ID' ) );
+    }
+
+    /**
      * Get the name of the icon of a doc.
      *
      * @since WEDOCS_SINCE

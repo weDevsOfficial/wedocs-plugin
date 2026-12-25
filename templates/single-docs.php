@@ -103,16 +103,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
                                 'after'  => '</div>',
                             ] );
 
-                            $children = wp_list_pages( 'title_li=&order=menu_order&child_of=' . $post->ID . '&echo=0&post_type=' . $post->post_type );
-
-                            if ( $children ) {
-                                echo '<div class="article-child well" data-testid="wedocs-doc-children">';
-                                echo '<h3>' . esc_html__( 'Articles', 'wedocs' ) . '</h3>';
-                                echo '<ul>';
-                                echo $children;
-                                echo '</ul>';
-                                echo '</div>';
-                            }
+                            wedocs_get_template_part( 'doc', 'children' );
 
                             $tags_list = wedocs_get_the_doc_tags( $post->ID, '', ', ' );
 

@@ -198,6 +198,22 @@ class DocsHome {
     }
 
     /**
+     * Get the icons of the sections of these docs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array[] $docs See page().
+     *
+     * @return array<int, array[]> See icon(), by the ID of the section.
+     */
+    public function section_icons( array $docs ): array {
+        $sections = array_merge( [], ...array_map( 'array_values', array_column( $docs, 'sections' ) ) );
+        $this->store->load_icons( $sections );
+
+        return array_combine( wp_list_pluck( $sections, 'ID' ), array_map( [ $this, 'icon' ], $sections ) );
+    }
+
+    /**
      * Get what a doc is about in a few words: its excerpt, else the start of its text.
      *
      * @since WEDOCS_SINCE
@@ -212,7 +228,16 @@ class DocsHome {
         }
 
         // Not get_the_excerpt(): it runs the blocks and shortcodes of every doc of the list.
-        $text = '' === trim( $doc->post_excerpt ) ? strip_shortcodes( excerpt_remove_blocks( $doc->post_content ) ) : $doc->post_excerpt;
+        $text = $doc->post_excerpt;
+
+        if ( '' === trim( $text ) ) {
+            // A heading says little without its text, and two paragraphs are not one word.
+            $text = (string) preg_replace(
+                [ '#<(h[1-6])\b.*?</\1>#is', '#</(?:p|li|div|dt|dd|td|th|blockquote|figcaption)>|<br\b[^>]*>#i' ],
+                [ ' ', '$0 ' ],
+                strip_shortcodes( excerpt_remove_blocks( $doc->post_content ) )
+            );
+        }
 
         return wp_trim_words( $text, 16, '…' );
     }

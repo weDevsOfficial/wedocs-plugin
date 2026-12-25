@@ -105,6 +105,76 @@ class WeDocs_Engagement_Views_Test extends WeDocs_Engagement_TestCase {
 	}
 
 	/**
+	 * A browser that loads a page before its link is clicked says so. The page then has the view counted once it is shown.
+	 */
+	public function test_a_page_that_was_loaded_early_is_counted_when_it_is_opened() {
+		$this->start();
+		$analytics = wedocs_get_container()->get( \WeDevs\WeDocs\Services\Analytics::class );
+		$prerender = wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Prerender::class );
+		$script    = static function () use ( $prerender ) {
+			ob_start();
+			$prerender->print_count();
+			return ob_get_clean();
+		};
+
+		$this->assertSame( '1', $this->views_after_visit( 'PUB_S' ) );
+		$this->assertSame( '', $script(), 'It is counted already.' );
+
+		$_SERVER['HTTP_SEC_PURPOSE'] = 'prefetch;prerender';
+		$this->assertSame( '', $this->views_after_visit( 'PUB' ) );
+		$this->assertSame( $this->docs['PUB'], $analytics->uncounted() );
+		$this->assertStringContainsString( 'analytics\/view', $script() );
+		$this->assertStringNotContainsString( 'X-WP-Nonce', $script(), 'A page for everybody can be cached.' );
+
+		$this->act_as( 'editor' );
+		$this->views_after_visit( 'PUB' );
+		$this->assertSame( 0, $analytics->uncounted(), 'Who can edit the doc is never counted.' );
+		unset( $_SERVER['HTTP_SEC_PURPOSE'] );
+		$this->act_as( '' );
+
+		$report = function ( $doc ) {
+			$request = new WP_REST_Request( 'POST', '/wedocs/v1/analytics/view' );
+			$request->set_body_params( [ 'doc' => $doc ] );
+			$status = rest_do_request( $request )->get_status();
+			wp_cache_flush();
+
+			return [ $status, get_post_meta( (int) $doc, 'wedocs_views', true ) ];
+		};
+
+		$this->assertSame( [ 204, '1' ], $report( $this->docs['PUB'] ) );
+		$this->assertSame( [ 204, '1' ], $report( $this->docs['PUB'] ), 'Once for each visitor.' );
+		$this->assertSame( [ 404, '' ], $report( $this->docs['P_priv'] ) );
+		$this->assertSame( [ 404, '' ], $report( $this->docs['A_hidden'] ), 'Below a doc that is closed.' );
+		$this->assertSame( [ 404, '' ], $report( $this->make_doc( 'PAGE', 'publish', 0, [ 'post_type' => 'page' ] ) ) );
+		$this->assertSame( [ 404, '' ], $report( 99999999 ) );
+		$this->assertSame( 400, $report( 'x' )[0] );
+
+		$_SERVER['HTTP_USER_AGENT'] = 'Googlebot/2.1';
+		$this->assertSame( [ 204, '1' ], $report( $this->docs['PUB'] ) );
+	}
+
+	/**
+	 * Only the page weDocs draws itself names links to load early, and a site can say no.
+	 */
+	public function test_which_pages_load_the_next_doc_early() {
+		$rules = static function () {
+			ob_start();
+			wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Prerender::class )->print_rules();
+			return ob_get_clean();
+		};
+
+		$this->assertSame( '', $rules() );
+
+		wp_enqueue_style( 'wedocs-single-doc', 'x.css', [], '1' );
+		preg_match( '#<script type="speculationrules">\s*(.+?)\s*</script>#s', $rules(), $found );
+		$this->assertSame( 'moderate', json_decode( $found[1], true )['prerender'][0]['eagerness'] );
+
+		add_filter( 'wedocs_prerender_docs', '__return_false' );
+		$this->assertSame( '', $rules() );
+		wp_dequeue_style( 'wedocs-single-doc' );
+	}
+
+	/**
 	 * A site with an object cache reads the new number at once.
 	 */
 	public function test_the_service_shows_a_new_view_at_once() {

@@ -58,6 +58,7 @@ These answer without a login. They only give what the caller can read, and each 
 |-------|--------------|-------|
 | `GET /search` | Docs with `query` in them. `in` keeps to one doc. | 300 a minute |
 | `GET /search/quick` | Titles for the search dialog. | 300 a minute |
+| `POST /analytics/view` | Count the view of a doc that the browser had loaded before its link was clicked. `doc`. | 600 an hour, and one visitor once in six hours |
 | `POST /search/count` | Count a search for the dashboard. `query`, `results`. | 120 an hour |
 | `POST /feedback/{id}/vote` | Vote `yes` or `no`, once for each doc. | 60 an hour |
 | `POST /feedback/{id}/mail` | Send a message about a doc. | 5 an hour |

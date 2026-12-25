@@ -101,6 +101,13 @@ class Analytics implements Hookable {
     private $limiter;
 
     /**
+     * Post ID of the doc on this page, when its view is still to be counted.
+     *
+     * @var int
+     */
+    private $uncounted = 0;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -172,6 +179,40 @@ class Analytics implements Hookable {
 
         $doc_id = get_queried_object_id();
 
+        // A browser can load a page before its link is clicked, and never show it.
+        if ( $doc_id && $this->is_early() ) {
+            $this->uncounted = current_user_can( 'edit_post', $doc_id ) ? 0 : $doc_id;
+            return;
+        }
+
+        $this->count_view( $doc_id );
+    }
+
+    /**
+     * Get the doc of this page when it was loaded early, so that its view is
+     * still to be counted.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int Post ID, 0 for none.
+     */
+    public function uncounted(): int {
+        return $this->uncounted;
+    }
+
+    /**
+     * Count the view of a doc. Not one by a crawler, or by somebody who can
+     * edit the doc, and one visitor once.
+     *
+     * Never tells the caller whether it was counted.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $doc_id Post ID of a doc the reader may read.
+     *
+     * @return void
+     */
+    public function count_view( int $doc_id ): void {
         if ( ! $doc_id || current_user_can( 'edit_post', $doc_id ) || $this->is_crawler() ) {
             return;
         }
@@ -521,6 +562,17 @@ class Analytics implements Hookable {
      */
     private function is_crawler(): bool {
         return (bool) preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|mediapartners/i', $this->user_agent() );
+    }
+
+    /**
+     * Whether the browser loads the page before the reader has asked for it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    private function is_early(): bool {
+        return isset( $_SERVER['HTTP_SEC_PURPOSE'] ) && str_contains( sanitize_text_field( wp_unslash( $_SERVER['HTTP_SEC_PURPOSE'] ) ), 'prefetch' );
     }
 
     /**

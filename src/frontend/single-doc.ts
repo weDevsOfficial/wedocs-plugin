@@ -87,8 +87,9 @@ drawer
     tell();
   } );
 
+const list = drawer?.querySelector( 'ul.doc-nav-list' );
+
 const showCurrent = () => {
-  const list = drawer?.querySelector( 'ul.doc-nav-list' );
   const current = list?.querySelector( '.current_page_item > a' );
 
   if ( list && current ) {
@@ -104,6 +105,63 @@ const showCurrent = () => {
 
 // In a long list the open article can be out of sight. jQuery opens its section, in a timeout of its own.
 window.addEventListener( 'load', () => setTimeout( showCurrent ) );
+
+// The list of docs goes along to the next doc as it is: how far it is scrolled, and what is open.
+const LIST = 'wedocs-doc-list';
+const idOf = ( item?: Element | null ) =>
+  /page-item-\d+/.exec( item?.className ?? '' )?.[ 0 ];
+
+window.addEventListener( 'pageswap', () => {
+  if ( ! list ) {
+    return;
+  }
+
+  try {
+    window.sessionStorage.setItem(
+      LIST,
+      JSON.stringify( {
+        first: idOf( list.firstElementChild ),
+        top: list.scrollTop,
+        open: [ ...list.querySelectorAll( '.wd-state-open' ) ].map( idOf ),
+      } )
+    );
+  } catch {
+    // Storage is full or switched off: the list starts from the top.
+  }
+} );
+
+const restoreList = () => {
+  try {
+    const last = JSON.parse( window.sessionStorage.getItem( LIST ) ?? '{}' );
+
+    // Another doc has another list.
+    if (
+      ! list ||
+      ! last.first ||
+      last.first !== idOf( list.firstElementChild )
+    ) {
+      return;
+    }
+
+    last.open.forEach(
+      ( id: string ) =>
+        list
+          .querySelector( `.${ id }.wd-state-closed` )
+          ?.classList.replace( 'wd-state-closed', 'wd-state-open' )
+    );
+    list.scrollTop = last.top;
+    showCurrent();
+  } catch {
+    // The same.
+  }
+};
+
+// A page that was drawn before the click gets the list as it is at the click.
+window.addEventListener( 'pagereveal', restoreList );
+
+if ( ! ( 'prerendering' in document && document.prerendering ) ) {
+  restoreList();
+}
 
 const helpLink = document.getElementById( 'wedocs-stuck-modal' );
 const helpForm = document.getElementById( 'wedocs-contact-modal' );

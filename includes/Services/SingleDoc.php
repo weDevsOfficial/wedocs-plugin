@@ -33,14 +33,66 @@ class SingleDoc {
     private $store;
 
     /**
+     * Docs home, which knows the icon and the short text of a doc.
+     *
+     * @var DocsHome
+     */
+    private $home;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
      *
      * @param DocListStore $store Doc list store.
+     * @param DocsHome     $home  Docs home.
      */
-    public function __construct( DocListStore $store ) {
+    public function __construct( DocListStore $store, DocsHome $home ) {
         $this->store = $store;
+        $this->home  = $home;
+    }
+
+    /**
+     * Get what is directly below a doc, each with everything below that.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID of a doc the reader may read.
+     *
+     * @return array[] Each `[ 'doc' => WP_Post, 'icon' => array[], 'text' => string, 'below' => WP_Post[] ]`.
+     */
+    public function rows( int $id ): array {
+        $children = $this->store->below( $id );
+
+        return array_map(
+            fn( $doc ) => [
+                'doc'   => $doc,
+                'icon'  => $this->home->icon( $doc ),
+                'text'  => $this->home->summary( $doc ),
+                'below' => self::flat( $doc->ID, $children ),
+            ],
+            $children[ $id ] ?? []
+        );
+    }
+
+    /**
+     * Put everything below a doc into one list, each before what is below it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int                    $id       Post ID.
+     * @param array<int, \WP_Post[]> $children Docs by the ID of the one above them.
+     *
+     * @return \WP_Post[]
+     */
+    private static function flat( int $id, array $children ): array {
+        $docs = [];
+
+        foreach ( $children[ $id ] ?? [] as $doc ) {
+            array_push( $docs, $doc, ...self::flat( $doc->ID, $children ) );
+        }
+
+        return $docs;
     }
 
     /**

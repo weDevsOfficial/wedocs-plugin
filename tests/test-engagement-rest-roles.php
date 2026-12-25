@@ -372,6 +372,7 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 				'GET search/quick get_items_permissions_check',
 				'POST search/count get_items_permissions_check',
 				'GET analytics get_items_permissions_check',
+				'POST analytics/view count_view_permissions_check',
 			],
 			$found
 		);

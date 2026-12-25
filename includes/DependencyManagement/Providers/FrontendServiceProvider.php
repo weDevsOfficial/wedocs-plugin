@@ -3,7 +3,9 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Frontend\Prerender;
 use WeDevs\WeDocs\Frontend\Renderer;
+use WeDevs\WeDocs\Services\Analytics;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocsHome;
 use WeDevs\WeDocs\Services\DocTemplates;
@@ -30,6 +32,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
         DocTemplates::class,
         SingleDoc::class,
         Renderer::class,
+        Prerender::class,
     ];
 
     /**
@@ -43,7 +46,8 @@ class FrontendServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( DocListStore::class );
         $this->share_with_implements_tags( DocsHome::class )->addArguments( [ DocListStore::class, DocAccess::class ] );
         $this->share_with_implements_tags( DocTemplates::class )->addArgument( Settings::class );
-        $this->share_with_implements_tags( SingleDoc::class )->addArgument( DocListStore::class );
+        $this->share_with_implements_tags( SingleDoc::class )->addArguments( [ DocListStore::class, DocsHome::class ] );
         $this->share_with_implements_tags( Renderer::class )->addArguments( [ DocsHome::class, Voting::class, DocTemplates::class ] );
+        $this->share_with_implements_tags( Prerender::class )->addArgument( Analytics::class );
     }
 }
