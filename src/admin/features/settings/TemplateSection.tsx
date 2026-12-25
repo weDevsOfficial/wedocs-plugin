@@ -58,8 +58,12 @@ function Preview( { url }: { readonly url: string } ): JSX.Element {
     return { settings: store.getSettings(), draft: store.getDraft() };
   }, [] );
   const address = useMemo( () => {
+    // Everything the panel offers: some of it is stored in another group.
+    const keys = settings?.groups
+      .find( ( { id } ) => id === 'templates' )
+      ?.fields.map( ( { key } ) => key );
     const values = Object.entries( { ...settings?.values, ...draft } ).filter(
-      ( [ key ] ) => key.startsWith( 'templates.' )
+      ( [ key ] ) => keys?.includes( key )
     );
     const page = new URL( url );
     page.searchParams.set(

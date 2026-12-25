@@ -51,10 +51,16 @@ class Cards extends HomeTemplate {
     }
 
     /**
-     * {@inheritDoc}
+     * Two columns fit beside each other in the column of a post, as they always did. More do not.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $data See data().
+     *
+     * @return string
      */
-    public function css_class(): string {
-        return '';
+    public function css_class( array $data ): string {
+        return $data['columns'] > 2 ? parent::css_class( $data ) : '';
     }
 
     /**

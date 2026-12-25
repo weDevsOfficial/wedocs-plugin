@@ -123,12 +123,30 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * weDocs Pro has these two in the panel. A theme's text column has no room for three cards beside each other.
+	 */
+	public function test_cards_get_a_wide_page_for_more_than_two_columns() {
+		$this->tree();
+		$this->tree();
+
+		$this->assertStringNotContainsString( 'alignwide', do_shortcode( '[wedocs col="2"]' ) );
+
+		foreach ( [ 3, 4 ] as $columns ) {
+			$page = do_shortcode( "[wedocs col=\"$columns\"]" );
+
+			$this->assertStringContainsString( 'alignwide', $page );
+			$this->assertStringContainsString( "wedocs-fe-grid--$columns ", $page );
+		}
+	}
+
+	/**
 	 * @dataProvider not_allowed
 	 */
 	public function test_nobody_else_gets_a_preview( $role, $nonce ) {
 		$this->try_out( [ 'templates.home' => 'help-desk' ], $role ? self::factory()->user->create( [ 'role' => $role ] ) : 0, $nonce );
 
 		$this->assertSame( [], $this->templates()->preview() );
+		$this->assertSame( [], $this->templates()->tried() );
 		$this->assertSame( 'cards', $this->templates()->home()->id() );
 		$this->assertTrue( $this->templates()->hide_admin_bar( true ) );
 	}

@@ -117,15 +117,24 @@ class Renderer {
 
         $template = $this->templates->home( (string) ( $args['template'] ?? '' ) );
         $options  = $this->templates->options();
+        // The options of Cards are older than the group of the templates.
+        $tried = $this->templates->tried();
+
+        $args['col'] = $tried['layout.column'] ?? $args['col'];
 
         if ( '' !== ( $args['heading'] ?? '' ) ) {
             $options['heading'] = $args['heading'];
         }
 
         $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );
+
+        if ( isset( $tried['general.collapse_articles'] ) ) {
+            $data['open'] = 'on' !== $tried['general.collapse_articles'];
+        }
+
         $data = $template->data( $data, $args['docs'], $options, $this->docs_home );
 
-        return $this->part( $template->part(), $data, $template->html( $data ), 'wedocs-shortcode-wrap ' . $template->css_class(), $template->style() );
+        return $this->part( $template->part(), $data, $template->html( $data ), 'wedocs-shortcode-wrap ' . $template->css_class( $data ), $template->style() );
     }
 
     /**

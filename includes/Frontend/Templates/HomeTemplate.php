@@ -84,9 +84,11 @@ abstract class HomeTemplate {
      *
      * @since WEDOCS_SINCE
      *
+     * @param array $data See data().
+     *
      * @return string The theme's own class for wide content: the column of a post is narrow for a list of docs.
      */
-    public function css_class(): string {
+    public function css_class( array $data ): string {
         return 'alignwide';
     }
 

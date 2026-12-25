@@ -60,11 +60,11 @@ class DocTemplates implements Hookable {
     private $settings;
 
     /**
-     * Values of a preview, once they are read.
+     * Values of a preview by path, once they are read.
      *
      * @var array<string, mixed>|null
      */
-    private $preview = null;
+    private $tried = null;
 
     /**
      * Constructor.
@@ -213,6 +213,25 @@ class DocTemplates implements Hookable {
     }
 
     /**
+     * Get the templates and options a preview tries out.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, mixed> Values by name in the group. None on every other page.
+     */
+    public function preview(): array {
+        $preview = [];
+
+        foreach ( $this->tried() as $path => $value ) {
+            if ( 0 === strpos( $path, self::GROUP . '.' ) ) {
+                $preview[ substr( $path, strlen( self::GROUP ) + 1 ) ] = $value;
+            }
+        }
+
+        return $preview;
+    }
+
+    /**
      * Read what a preview tries out, for the picture beside the settings.
      *
      * Only for who may change these settings, and only from the settings
@@ -220,33 +239,29 @@ class DocTemplates implements Hookable {
      *
      * @since WEDOCS_SINCE
      *
-     * @return array<string, mixed> Values by name in the group. None on every other page.
+     * @return array<string, mixed> Values by the path of their setting, as `layout.column`. None on every other page.
      */
-    public function preview(): array {
-        if ( null !== $this->preview ) {
-            return $this->preview;
+    public function tried(): array {
+        if ( null !== $this->tried ) {
+            return $this->tried;
         }
 
-        $this->preview = [];
+        $this->tried = [];
 
         if ( ! isset( $_GET[ self::PREVIEW ], $_GET['_wpnonce'] )
             || ! is_string( $_GET[ self::PREVIEW ] )
             || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), self::PREVIEW )
             || ! $this->settings->current_user_can_manage()
         ) {
-            return $this->preview;
+            return $this->tried;
         }
 
         // Each value is held against the schema of its field in clean().
         $sent = json_decode( wp_unslash( $_GET[ self::PREVIEW ] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
-        foreach ( $this->settings->clean( is_array( $sent ) ? $sent : [] ) as $path => $value ) {
-            if ( 0 === strpos( $path, self::GROUP . '.' ) ) {
-                $this->preview[ substr( $path, strlen( self::GROUP ) + 1 ) ] = $value;
-            }
-        }
+        $this->tried = $this->settings->clean( is_array( $sent ) ? $sent : [] );
 
-        return $this->preview;
+        return $this->tried;
     }
 
     /**
