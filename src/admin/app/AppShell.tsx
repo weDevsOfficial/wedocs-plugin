@@ -3,6 +3,9 @@
  * under the WordPress admin bar, with the navigation on its start side and the
  * open screen in a rounded panel inset in it.
  *
+ * With the WordPress menu shown (`MenuSwitch`) the frame starts beside it and
+ * the navigation is a strip of icons.
+ *
  * Under 768px the navigation is a sheet that a button in the top bar opens,
  * and the panel fills the width.
  */
@@ -28,10 +31,12 @@ import { useNav } from '@/shared/nav';
 import { NavMenu } from '@/shared/nav/NavMenu';
 
 import { ErrorBoundary } from './ErrorBoundary';
+import { MenuSwitch } from './MenuSwitch';
+import type { MenuSwitchProps } from './MenuSwitch';
 import { SiteSwitcher } from './SiteSwitcher';
-import { useFullScreen } from './useFullScreen';
+import { useMenuMode } from './useMenuMode';
 
-function Logo(): JSX.Element {
+function Logo( { slim = false }: { readonly slim?: boolean } ): JSX.Element {
   const { urls } = useBoot();
 
   return (
@@ -41,19 +46,43 @@ function Logo(): JSX.Element {
         alt=""
         className="size-7.5 rounded-sm"
       />
-      { __( 'weDocs', 'wedocs' ) }
+      <span className={ slim ? 'sr-only' : undefined }>
+        { __( 'weDocs', 'wedocs' ) }
+      </span>
     </span>
   );
 }
 
-function Navigation(): JSX.Element {
+// The navigation as a strip of icons, for beside the WordPress menu.
+function SlimNavigation( props: MenuSwitchProps ): JSX.Element {
+  const groups = useNav();
+
+  return (
+    <SidebarContent className="items-center gap-6 px-2 pt-8 pb-5">
+      <Logo slim />
+      <MenuSwitch { ...props } />
+      { groups.length ? (
+        <NavMenu slim label={ __( 'weDocs', 'wedocs' ) } groups={ groups } />
+      ) : null }
+    </SidebarContent>
+  );
+}
+
+function Navigation( {
+  menuSwitch,
+}: {
+  readonly menuSwitch?: JSX.Element;
+} ): JSX.Element {
   const { urls, version } = useBoot();
   const groups = useNav();
   const { setOpenMobile } = useSidebar();
 
   return (
     <SidebarContent className="gap-0 px-5 pt-8 pb-5">
-      <Logo />
+      <div className="flex items-center justify-between gap-2">
+        <Logo />
+        { menuSwitch }
+      </div>
       <div className="mt-7.5 mb-12 flex">
         <SiteSwitcher />
       </div>
@@ -86,16 +115,22 @@ function Navigation(): JSX.Element {
   );
 }
 
-function Sidebar(): JSX.Element {
+function Sidebar( props: MenuSwitchProps ): JSX.Element {
   const { isMobile, openMobile, setOpenMobile } = useSidebar();
 
   if ( ! isMobile ) {
+    const slim = props.mode === 'wordpress';
+
     return (
       <LayoutSidebar
         collapsible="none"
-        className="w-66 shrink-0 bg-transparent"
+        className={ `${ slim ? 'w-17' : 'w-66' } shrink-0 bg-transparent` }
       >
-        <Navigation />
+        { slim ? (
+          <SlimNavigation { ...props } />
+        ) : (
+          <Navigation menuSwitch={ <MenuSwitch { ...props } /> } />
+        ) }
       </LayoutSidebar>
     );
   }
@@ -131,15 +166,15 @@ export function AppShell(): JSX.Element {
   const { pathname } = useLocation();
   // A new screen replays the entrance; a panel inside Settings does not.
   const screen = pathname.split( '/' )[ 1 ];
-
-  useFullScreen();
+  const { offset, ...menu } = useMenuMode();
 
   return (
     <Layout
       namespace="wedocs"
-      className="fixed inset-x-0 top-(--wp-admin--admin-bar--height,0px) bottom-0 min-h-0 bg-sidebar text-sm text-foreground md:flex-row"
+      style={ { insetInlineStart: offset } }
+      className="fixed end-0 w-auto top-(--wp-admin--admin-bar--height,0px) bottom-0 min-h-0 bg-sidebar text-sm text-foreground md:flex-row"
     >
-      <Sidebar />
+      <Sidebar { ...menu } />
       <LayoutMain className="min-h-0 overflow-hidden md:my-3.5 md:me-3.5 md:rounded-3xl">
         <ErrorBoundary>
           <div

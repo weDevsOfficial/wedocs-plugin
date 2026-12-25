@@ -6,7 +6,7 @@ const os = require( 'os' );
 const path = require( 'path' );
 
 const FULL_SCREEN = `
-body.wedocs-fullscreen #adminmenumain, body.wedocs-fullscreen #wpfooter { display: none }
+body.wedocs-fullscreen #adminmenumain, body:has(#wedocs-app) #wpfooter { display: none }
 body.wedocs-fullscreen #wpcontent { margin-inline-start: 0 }`;
 
 function check( css ) {

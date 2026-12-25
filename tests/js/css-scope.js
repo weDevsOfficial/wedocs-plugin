@@ -68,7 +68,7 @@ function isScoped( selector ) {
 // src/admin/styles/fullscreen.css, on <body> while the app is mounted.
 const FULL_SCREEN = [
   'body.wedocs-fullscreen #adminmenumain',
-  'body.wedocs-fullscreen #wpfooter',
+  'body:has(#wedocs-app) #wpfooter',
   'body.wedocs-fullscreen #wpcontent',
 ];
 

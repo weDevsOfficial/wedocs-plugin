@@ -42,6 +42,8 @@ interface NavMenuProps {
   /** The entry that is lit when no entry matches the route. */
   readonly fallbackId?: string;
   readonly onNavigate?: () => void;
+  /** Icons only, their names as tooltips; the groups do not fold. */
+  readonly slim?: boolean;
 }
 
 export function NavMenu( {
@@ -49,6 +51,7 @@ export function NavMenu( {
   groups,
   fallbackId,
   onNavigate,
+  slim = false,
 }: NavMenuProps ): JSX.Element {
   const { pathname } = useLocation();
   const { isPro } = useBoot();
@@ -65,7 +68,9 @@ export function NavMenu( {
             <SidebarMenuItem key={ id }>
               <SidebarMenuButton
                 isActive={ id === activeId }
-                className="min-h-9.5 gap-2.5 rounded-sm px-3.5 text-[15px] data-active:bg-sidebar-accent data-active:font-normal data-active:text-sidebar-accent-foreground"
+                className={ `min-h-9.5 gap-2.5 rounded-sm text-[15px] data-active:bg-sidebar-accent data-active:font-normal data-active:text-sidebar-accent-foreground ${
+                  slim ? 'w-10 justify-center px-0' : 'px-3.5'
+                }` }
                 render={
                   <Link
                     to={ path }
@@ -85,8 +90,12 @@ export function NavMenu( {
                     <Icon />
                   </span>
                 ) : null }
-                <span className="min-w-0 flex-1 truncate">{ text }</span>
-                { pro && ! isPro ? <ProBadge /> : null }
+                <span
+                  className={ slim ? 'sr-only' : 'min-w-0 flex-1 truncate' }
+                >
+                  { text }
+                </span>
+                { pro && ! isPro && ! slim ? <ProBadge /> : null }
               </SidebarMenuButton>
             </SidebarMenuItem>
           )
@@ -101,10 +110,14 @@ export function NavMenu( {
         <SidebarGroup
           key={ group.id }
           className={ `p-0 ${
-            index ? 'mt-7 border-t border-sidebar-border pt-6' : ''
+            index
+              ? `border-t border-sidebar-border ${
+                  slim ? 'mt-3 pt-3' : 'mt-7 pt-6'
+                }`
+              : ''
           }` }
         >
-          { group.label ? (
+          { group.label && ! slim ? (
             <details open className="group/fold">
               <SidebarGroupLabel
                 className="mb-1.5 h-9 cursor-pointer gap-2.5 px-3.5 text-[15px] font-normal tracking-wide text-sidebar-foreground uppercase"
