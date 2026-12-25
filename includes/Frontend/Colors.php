@@ -93,7 +93,7 @@ final class Colors {
     /**
      * Get the colour the theme gives its buttons, else the main one of its palette.
      *
-     * shortcut: reads only what WordPress knows about the theme, as hex. For a
+     * Shortcut: reads only what WordPress knows about the theme, as hex. For a
      * theme that keeps its colours elsewhere there is the filter.
      *
      * @since WEDOCS_SINCE
