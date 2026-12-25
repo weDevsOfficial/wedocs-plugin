@@ -1,0 +1,30 @@
+DELETE /wp/v2/docs/(?P<id>[\d]+)
+DELETE /wp/v2/docs/(?P<id>[\d]+)/ai-summary
+GET /wp/v2/docs/(?P<id>[\d]+)/ai-summary
+GET /wp/v2/docs/(?P<id>[\d]+)/parents
+GET /wp/v2/docs/ai/models/(?P<provider>[a-z0-9_-]+)
+GET /wp/v2/docs/children
+GET /wp/v2/docs/contributors open
+GET /wp/v2/docs/dashboard-stats
+GET /wp/v2/docs/helpfulness open
+GET /wp/v2/docs/listing
+GET /wp/v2/docs/need_sorting_status
+GET /wp/v2/docs/promotion-notice
+GET /wp/v2/docs/search open
+GET /wp/v2/docs/settings
+GET /wp/v2/docs/settings/turnstile-site-key open
+GET /wp/v2/docs/sorting_status
+GET /wp/v2/docs/upgrade
+POST /wp/v2/docs/(?P<id>[\d]+)/ai-summary
+POST /wp/v2/docs/(?P<id>[\d]+)/ai-summary/generate
+POST /wp/v2/docs/(?P<id>[\d]+)/feedback
+POST /wp/v2/docs/ai/generate
+POST /wp/v2/docs/ai/upload-image
+POST /wp/v2/docs/hide-promotion-notice
+POST /wp/v2/docs/need_sorting_status
+POST /wp/v2/docs/settings
+POST /wp/v2/docs/sorting_status
+POST /wp/v2/docs/update_docs_status
+POST /wp/v2/docs/upgrade
+POST /wp/v2/docs/upgrade/done
+POST,PUT,PATCH /wp/v2/docs/(?P<id>[\d]+)/helpfullness
