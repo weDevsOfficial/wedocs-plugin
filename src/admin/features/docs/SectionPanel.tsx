@@ -87,7 +87,8 @@ export function SectionPanel( {
                   { section.articles.map( ( article ) => (
                     <li key={ article.id }>
                       <a
-                        href={ article.editUrl }
+                        // Null: text without a link.
+                        href={ article.editUrl ?? undefined }
                         className="flex items-start gap-3 rounded-sm px-3 py-2.5 outline-none hover:bg-card hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <FileText
@@ -112,9 +113,11 @@ export function SectionPanel( {
                     <LastEditor editor={ section.editor } />
                   </Fact>
                 ) : null }
-                <Fact name={ __( 'Last change', 'wedocs' ) }>
-                  { dateTime( section.modified ) }
-                </Fact>
+                { section.modified ? (
+                  <Fact name={ __( 'Last change', 'wedocs' ) }>
+                    { dateTime( section.modified ) }
+                  </Fact>
+                ) : null }
                 <Fact name={ __( 'Status', 'wedocs' ) }>
                   <span className="flex items-center gap-2">
                     { /* The word beside it says what the dot means. */ }
@@ -126,15 +129,17 @@ export function SectionPanel( {
                 </Fact>
                 <Fact name={ __( 'Doc', 'wedocs' ) }>{ doc.title }</Fact>
               </dl>
-              <LinkButton
-                variant="outline"
-                size="lg"
-                href={ section.editUrl }
-                className="mt-8 h-12 px-5 text-[15px] font-semibold"
-              >
-                <Pencil aria-hidden="true" />
-                { __( 'Edit section', 'wedocs' ) }
-              </LinkButton>
+              { section.editUrl ? (
+                <LinkButton
+                  variant="outline"
+                  size="lg"
+                  href={ section.editUrl }
+                  className="mt-8 h-12 px-5 text-[15px] font-semibold"
+                >
+                  <Pencil aria-hidden="true" />
+                  { __( 'Edit section', 'wedocs' ) }
+                </LinkButton>
+              ) : null }
             </div>
           </>
         ) : null }

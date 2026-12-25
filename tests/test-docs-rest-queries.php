@@ -190,6 +190,7 @@ class WeDocs_Docs_Rest_Queries_Test extends WeDocs_Docs_Api_TestCase {
 			'list'         => [ 'GET', '/wedocs/v1/docs', [ 'per_page' => 100 ] ],
 			'list, search' => [ 'GET', '/wedocs/v1/docs', [ 'per_page' => 100, 'search' => 'title' ] ],
 			'tree'         => [ 'GET', '/wedocs/v1/docs/' . $this->roots[0] . '/tree' ],
+			'board'        => [ 'GET', '/wedocs/v1/docs/board', [ 'per_page' => 100 ] ],
 			'one doc'      => [ 'GET', '/wedocs/v1/docs/' . $this->roots[0] ],
 		];
 		$before   = [];

@@ -3,24 +3,26 @@
  * share one. The data layer fills these from `wedocs/v1`.
  */
 
-export type DocStatus = 'publish' | 'draft' | 'private' | 'pending';
+export type DocStatus = 'publish' | 'draft' | 'private' | 'pending' | 'future';
 
 export interface Article {
   readonly id: number;
   readonly title: string;
-  readonly editUrl: string;
+  /** Null when the user may not edit it. */
+  readonly editUrl: string | null;
 }
 
 export interface Section {
   readonly id: number;
   readonly title: string;
   readonly status: DocStatus;
-  readonly editUrl: string;
+  /** Null when the user may not edit it. */
+  readonly editUrl: string | null;
   /** Every article of the section, in reading order. */
   readonly articles: readonly Article[];
   /** Who changed it last. Left out when that user is gone. */
   readonly editor?: { readonly name: string; readonly avatarUrl?: string };
-  /** The last change, ISO 8601 with a time zone. */
+  /** The last change, ISO 8601 with a time zone. Empty when the site has no date for it. */
   readonly modified: string;
 }
 

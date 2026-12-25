@@ -57,6 +57,8 @@ class DocStore implements DataStoreInterface {
             return null;
         }
 
+        $editor_id = (int) get_post_meta( $post->ID, '_edit_last', true );
+
         return new Doc(
             $post->ID,
             [
@@ -66,6 +68,8 @@ class DocStore implements DataStoreInterface {
                 'parent'        => $post->post_parent,
                 'menu_order'    => $post->menu_order,
                 'modified'      => $post->post_modified,
+                'modified_gmt'  => $post->post_modified_gmt,
+                'editor_id'     => $editor_id ? $editor_id : (int) $post->post_author,
                 'comment_count' => $post->comment_count,
                 'vendor_flag'   => get_post_meta( $post->ID, self::VENDOR_META, true ),
             ]
@@ -413,6 +417,33 @@ class DocStore implements DataStoreInterface {
         } else {
             delete_post_meta( $id, self::TRASHED_WITH_META );
         }
+    }
+
+    /**
+     * The names and pictures of the people who changed some docs last.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param Doc[] $docs Docs.
+     *
+     * @return array[] User ID => name and avatar_url, the second empty when the
+     *                 site shows no avatars. A deleted user is left out.
+     */
+    public function editors( array $docs ): array {
+        $ids     = array_unique( array_map( static fn( Doc $doc ) => $doc->get_editor_id(), $docs ) );
+        $avatars = (bool) get_option( 'show_avatars' );
+        $editors = [];
+
+        cache_users( $ids );
+
+        foreach ( array_filter( array_map( 'get_userdata', $ids ) ) as $user ) {
+            $editors[ $user->ID ] = [
+                'name'       => $user->display_name,
+                'avatar_url' => $avatars ? (string) get_avatar_url( $user, [ 'size' => 44 ] ) : '',
+            ];
+        }
+
+        return $editors;
     }
 
     /**

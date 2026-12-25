@@ -61,8 +61,13 @@ export function SectionMenu( {
         <EllipsisVertical aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
-        { /* eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link. */ }
-        <DropdownMenuItem render={ <a href={ section.editUrl } /> }>
+        <DropdownMenuItem
+          disabled={ ! section.editUrl }
+          render={
+            // eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link.
+            section.editUrl ? <a href={ section.editUrl } /> : undefined
+          }
+        >
           <Pencil aria-hidden="true" />
           { __( 'Edit', 'wedocs' ) }
         </DropdownMenuItem>

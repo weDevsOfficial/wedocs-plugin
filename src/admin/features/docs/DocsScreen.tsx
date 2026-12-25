@@ -3,9 +3,9 @@
  * reports what the user wants; it does not load or save anything.
  */
 
-import { Card, ToggleGroup, ToggleGroupItem } from '@wedevs/plugin-ui';
+import { Button, Card, ToggleGroup, ToggleGroupItem } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
-import { BookOpen, Funnel, Plus, SearchX } from 'lucide-react';
+import { BookOpen, CircleAlert, Funnel, Plus, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import type { JSX } from 'react';
 
@@ -28,6 +28,9 @@ import type { Doc, DocStatus, MoveSection, Section } from './types';
 interface DocsScreenProps {
   /** Every doc in the order of the site. Left out while they load. */
   readonly docs?: readonly Doc[];
+  /** Why they could not be loaded. Shown while there are no docs to show. */
+  readonly error?: string;
+  readonly onRetry?: () => void;
   /** Left out, sections cannot be moved. */
   readonly onMoveSection?: MoveSection;
 }
@@ -48,6 +51,8 @@ const VIEW_ITEM =
 
 export function DocsScreen( {
   docs,
+  error,
+  onRetry,
   onMoveSection,
 }: DocsScreenProps ): JSX.Element {
   const newDocUrl = `${ useBoot().urls.admin }post-new.php?post_type=docs`;
@@ -57,6 +62,29 @@ export function DocsScreen( {
   const [ view, setView ] = useState< 'board' | 'list' >( 'board' );
   const [ panel, setPanel ] = useState( { id: 0, open: false } );
   const [ message, setMessage ] = useState( '' );
+
+  if ( ! docs && error ) {
+    return (
+      <>
+        <PageHeader title={ __( 'Docs', 'wedocs' ) } />
+        <PageBody>
+          <Card className="shadow-card ring-0">
+            <EmptyState
+              role="alert"
+              icon={ CircleAlert }
+              title={ __( 'The docs could not be loaded', 'wedocs' ) }
+              description={ error }
+              action={
+                <Button onClick={ onRetry }>
+                  { __( 'Try again', 'wedocs' ) }
+                </Button>
+              }
+            />
+          </Card>
+        </PageBody>
+      </>
+    );
+  }
 
   if ( ! docs?.length ) {
     return (

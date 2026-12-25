@@ -17,6 +17,13 @@ import { meStore } from '@/stores/me';
 
 import { render, unmountAll, waitForText } from './render';
 
+// The Docs screen loads its docs; this site has none.
+beforeEach( () => {
+  global.fetch = jest
+    .fn()
+    .mockResolvedValue( { status: 200, ok: true, json: async () => [] } );
+} );
+
 const NO_ACCESS = 'You do not have access to this page';
 
 async function open( path: string ): Promise< HTMLElement > {

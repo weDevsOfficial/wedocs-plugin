@@ -16,6 +16,7 @@ const DOT: Readonly< Record< DocStatus, string > > = {
   draft: 'bg-status-draft',
   private: 'bg-status-private',
   pending: 'bg-status-pending',
+  future: 'bg-status-pending',
 };
 
 /**
@@ -121,7 +122,16 @@ export function LastEditor( {
   );
 }
 
-export function LastChange( { date }: { readonly date: string } ): JSX.Element {
+export function LastChange( {
+  date,
+}: {
+  readonly date: string;
+} ): JSX.Element | null {
+  // A doc that was imported without a date.
+  if ( ! date ) {
+    return null;
+  }
+
   return (
     <span className="flex items-center gap-1.5 whitespace-nowrap">
       <Clock aria-hidden="true" className="size-4" />

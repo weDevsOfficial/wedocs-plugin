@@ -12,6 +12,7 @@ export const STATUS_LABELS: Readonly< Record< DocStatus, string > > = {
   draft: __( 'Draft', 'wedocs' ),
   private: __( 'Private', 'wedocs' ),
   pending: __( 'Pending review', 'wedocs' ),
+  future: __( 'Scheduled', 'wedocs' ),
 };
 
 export function articleCount( doc: Doc ): number {
@@ -75,7 +76,8 @@ const COMPARE: Readonly<
   Record< Exclude< DocSort, 'site' >, ( a: Doc, b: Doc ) => number >
 > = {
   title: ( a, b ) => a.title.localeCompare( b.title ),
-  modified: ( a, b ) => Date.parse( b.modified ) - Date.parse( a.modified ),
+  // ISO dates in one time zone sort as text, and a missing one goes last.
+  modified: ( a, b ) => b.modified.localeCompare( a.modified ),
 };
 
 /**
