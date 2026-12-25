@@ -156,7 +156,7 @@ test( 'an icon is found by its name, with a space or a hyphen, and by its words'
     icon( 'rocket', 'start guide begin' ),
   ];
   const found = ( search: string ) =>
-    findIcons( icons, search ).map( ( { name } ) => name );
+    findIcons( icons, 'lucide', search ).map( ( { name } ) => name );
 
   expect( found( ' ' ) ).toHaveLength( 3 );
   expect( found( 'Credit card' ) ).toEqual( [ 'credit-card' ] );

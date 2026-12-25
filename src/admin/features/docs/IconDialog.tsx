@@ -26,9 +26,28 @@ import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
 import type { ApiError } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
 
-import { findIcons } from './model';
+import { findIcons, setOf } from './model';
+import type { IconSet } from './model';
 import { Drawing, EntryIcon } from './parts';
 import type { Entry, EntryActions } from './types';
+
+const SETS: readonly ( readonly [ IconSet, string ] )[] = [
+  [ 'lucide', 'Lucide' ],
+  [ 'hugeicons', 'Hugeicons' ],
+];
+
+// The next doc most likely gets an icon of the same set.
+const LAST_SET = 'wedocs-icon-set';
+
+function lastSet(): IconSet {
+  try {
+    return window.localStorage.getItem( LAST_SET ) === 'hugeicons'
+      ? 'hugeicons'
+      : 'lucide';
+  } catch {
+    return 'lucide';
+  }
+}
 
 interface IconDialogProps {
   readonly open: boolean;
@@ -71,6 +90,9 @@ export function IconDialog( {
 }: IconDialogProps ): JSX.Element {
   const current = entry.icon ?? '';
   const [ picked, setPicked ] = useState( current );
+  const [ set, setSet ] = useState( () =>
+    current ? setOf( current ) : lastSet()
+  );
   const [ search, setSearch ] = useState( '' );
   // The icon that is being saved, empty while it is removed.
   const [ saving, setSaving ] = useState< string >();
@@ -88,7 +110,7 @@ export function IconDialog( {
   const isBusy = saving !== undefined;
   const isDirty = picked !== current;
   const [ question, leave ] = useLeaveGuard( open && isDirty, onClose );
-  const found = icons && findIcons( icons, search );
+  const found = icons && findIcons( icons, set, search );
 
   const save = ( icon: string ) => {
     setSaving( icon );
@@ -98,6 +120,14 @@ export function IconDialog( {
         toast.success(
           icon ? __( 'Icon saved.', 'wedocs' ) : __( 'Icon removed.', 'wedocs' )
         );
+        if ( icon ) {
+          try {
+            window.localStorage.setItem( LAST_SET, setOf( icon ) );
+          } catch {
+            // Storage is switched off.
+          }
+        }
+
         onClose();
       } )
       .catch( ( { message }: ApiError ) => setError( message ) )
@@ -129,6 +159,25 @@ export function IconDialog( {
             </span>
           </DialogTitle>
         </DialogHeader>
+        <ToggleGroup
+          aria-label={ __( 'Icon set', 'wedocs' ) }
+          value={ [ set ] }
+          // Pressing the open one again would leave none.
+          onValueChange={ ( [ next ] ) => next && setSet( next as IconSet ) }
+          spacing={ 1 }
+          className="w-full rounded-xl bg-muted p-1"
+        >
+          { SETS.map( ( [ name, label ] ) => (
+            <ToggleGroupItem
+              data-testid={ `wedocs-form-set-${ name }` }
+              key={ name }
+              value={ name }
+              className="h-9 flex-1 rounded-lg text-sm text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
+            >
+              { label }
+            </ToggleGroupItem>
+          ) ) }
+        </ToggleGroup>
         <InputGroup className="h-11 rounded-xl">
           <InputGroupAddon className="ps-3.5 pe-1">
             <Search aria-hidden="true" className="size-4.5" />
@@ -167,7 +216,7 @@ export function IconDialog( {
             <div ref={ showChosen }>
               <ToggleGroup
                 // Other icons: the Tab key starts at the chosen or the first one again.
-                key={ search }
+                key={ `${ set } ${ search }` }
                 aria-label={ __( 'Icons', 'wedocs' ) }
                 value={ [ picked ] }
                 // Pressing the chosen one again would leave none.
@@ -181,8 +230,8 @@ export function IconDialog( {
                     data-testid={ `wedocs-icon-${ name }` }
                     key={ name }
                     value={ name }
-                    aria-label={ name }
-                    title={ name }
+                    aria-label={ name.replace( `${ set }:`, '' ) }
+                    title={ name.replace( `${ set }:`, '' ) }
                     className="aspect-square h-auto scroll-m-1 rounded-lg text-muted-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:ring-1 aria-pressed:ring-primary"
                   >
                     <Drawing shapes={ shapes } className="size-5.5" />

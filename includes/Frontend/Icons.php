@@ -3,11 +3,19 @@
 namespace WeDevs\WeDocs\Frontend;
 
 /**
- * The icons a doc or a section can have. A doc stores the name only.
+ * The icons a doc or a section can have, from two sets. A doc stores the name
+ * only: `rocket` is the one of Lucide, `hugeicons:rocket` that of Hugeicons.
  *
  * @since WEDOCS_SINCE
  */
 final class Icons {
+
+    /**
+     * What stands before the name of an icon of Hugeicons.
+     *
+     * @var string
+     */
+    const HUGEICONS = 'hugeicons:';
 
     /**
      * Icons by name: the words that find one, and its shapes.
@@ -17,7 +25,7 @@ final class Icons {
     private static $list = null;
 
     /**
-     * Get every icon.
+     * Get every icon, those of Lucide first.
      *
      * @since WEDOCS_SINCE
      *
@@ -26,6 +34,10 @@ final class Icons {
     public static function all(): array {
         if ( null === self::$list ) {
             self::$list = require __DIR__ . '/icon-list.php';
+
+            foreach ( require __DIR__ . '/icon-list-hugeicons.php' as $name => $shapes ) {
+                self::$list[ self::HUGEICONS . $name ] = [ self::$list[ $name ][0], $shapes ];
+            }
         }
 
         return self::$list;

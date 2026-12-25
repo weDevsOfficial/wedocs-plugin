@@ -30,6 +30,11 @@ const ICONS = [
     words: 'money payment',
     shapes: [ [ 'circle', { r: '3' } ] ],
   },
+  {
+    name: 'hugeicons:rocket',
+    words: 'start guide',
+    shapes: [ [ 'path', { d: 'M9 9' } ] ],
+  },
 ];
 
 const billing = { ...DOCS[ 1 ]!, editUrl: 'https://example.test/' };
@@ -132,6 +137,40 @@ test( 'an icon is found and saved; a refusal keeps the dialog with what was chos
     [ billing.id, { icon: 'credit-card' } ],
   ] );
   expect( find( 'wedocs-form' ) ).toBeNull();
+} );
+
+test( 'an icon can come from the other set, which is open again for the next doc', async () => {
+  await show( { ...billing, sections: [ { ...plans!, icon: 'rocket' } ] } );
+  await click( `wedocs-doc-menu-${ billing.id }` );
+  await click( 'wedocs-action-icon' );
+  expect( iconsShown() ).toEqual( [ 'rocket', 'credit-card' ] );
+
+  await click( 'wedocs-form-set-hugeicons' );
+  expect( iconsShown() ).toEqual( [ 'rocket' ] );
+  expect( find( 'wedocs-icon-rocket' ) ).toBeNull();
+  // The name of the set finds nothing: every icon here would match.
+  await type( 'hugeicons' );
+  expect( iconsShown() ).toEqual( [] );
+  await type( 'start' );
+  await click( 'wedocs-icon-hugeicons:rocket' );
+  await click( 'wedocs-form-save' );
+  expect( save.mock.calls ).toEqual( [
+    [ billing.id, { icon: 'hugeicons:rocket' } ],
+  ] );
+
+  const pressed = ( set: string ) =>
+    find( `wedocs-form-set-${ set }` )!.getAttribute( 'aria-pressed' );
+
+  await click( `wedocs-doc-menu-${ billing.id }` );
+  await click( 'wedocs-action-icon' );
+  expect( pressed( 'hugeicons' ) ).toBe( 'true' );
+  await click( 'wedocs-form-cancel' );
+
+  // One that has an icon opens with the set of that one.
+  await click( `wedocs-card-menu-${ plans!.id }` );
+  await click( 'wedocs-action-icon' );
+  expect( pressed( 'lucide' ) ).toBe( 'true' );
+  window.localStorage.removeItem( 'wedocs-icon-set' );
 } );
 
 test( 'a chosen icon is drawn from known tags only, and is marked and removed in the dialog', async () => {

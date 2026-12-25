@@ -73,19 +73,37 @@ export function visibleDocs(
   return sort === 'site' ? shown : shown.sort( COMPARE[ sort ] );
 }
 
+export type IconSet = 'lucide' | 'hugeicons';
+
+// What stands before the name of an icon of Hugeicons, as in Frontend\Icons.
+const HUGEICONS = 'hugeicons:';
+
 /**
- * The icons that have every word of a search in their name or their words.
+ * Who draws an icon.
+ * @param name
+ */
+export const setOf = ( name: string ): IconSet =>
+  name.startsWith( HUGEICONS ) ? 'hugeicons' : 'lucide';
+
+/**
+ * The icons of a set that have every word of a search in their name or their words.
  * @param icons
+ * @param set
  * @param search
  */
 export function findIcons(
   icons: readonly EntryIconData[],
+  set: IconSet,
   search: string
 ): readonly EntryIconData[] {
   // A name is written with hyphens, and people type a space.
   const wanted = search.toLowerCase().split( /[\s-]+/ );
 
-  return icons.filter( ( { name, words } ) =>
-    wanted.every( ( word ) => `${ name } ${ words }`.includes( word ) )
+  return icons.filter(
+    ( { name, words } ) =>
+      setOf( name ) === set &&
+      wanted.every( ( word ) =>
+        `${ name.replace( HUGEICONS, '' ) } ${ words }`.includes( word )
+      )
   );
 }

@@ -252,7 +252,7 @@ Yes. weDocs Pro can connect with AI assistants like Claude and ChatGPT via MCP t
 The files in `assets/dist` are built from the `src` folder of the public repository at [github.com/weDevsOfficial/wedocs-plugin](https://github.com/weDevsOfficial/wedocs-plugin). To build them yourself, run `pnpm install` and `pnpm run build` there.
 
 = Which icons does weDocs use? =
-The icons of docs and sections are from [Lucide](https://lucide.dev), ISC License, Copyright (c) Lucide Contributors. Some of them come from Feather, MIT License, Copyright (c) 2013-present Cole Bemis.
+The icons of docs and sections come from two sets. [Lucide](https://lucide.dev): ISC License, Copyright (c) Lucide Contributors; some of its icons come from Feather, MIT License, Copyright (c) 2013-present Cole Bemis. The free set of [Hugeicons](https://hugeicons.com): MIT License, Copyright (c) 2025 Hugeicons.
 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the weDocs plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fb989-3152-4a11-af81-183404529e50). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
