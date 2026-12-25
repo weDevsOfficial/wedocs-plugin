@@ -1,0 +1,130 @@
+/**
+ * The options weDocs Pro adds to the panels of weDocs, where they stand with
+ * it. Each is a name, a help text and a picture of its control.
+ */
+
+import { __ } from '@wordpress/i18n';
+import type { JSX } from 'react';
+
+import { ProBadge } from '@/shared/components/ProBadge';
+import type { Value as Stored } from '@/stores/settings';
+
+import { Value } from './settings-samples';
+import type { Option } from './settings-samples';
+
+interface LockedOption {
+  readonly key: string;
+  readonly label: string;
+  readonly help: string;
+  readonly value: Option[ 1 ];
+  /** The value of the option before it that brings this one. */
+  readonly when?: string;
+}
+
+const MODEL = /^ai\.providers\..+\.selected_model$/;
+
+/** By the key of the option before them. */
+const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
+  'general.docs_home': [
+    {
+      key: 'general.docs_url_structure',
+      label: __( 'Docs URL Structure', 'wedocs' ),
+      help: __(
+        'Control how documentation URLs and breadcrumbs will be structured',
+        'wedocs'
+      ),
+      value: __( 'Before Doc', 'wedocs' ),
+    },
+  ],
+  'ai.model': [
+    {
+      key: 'ai.image_analysis.enabled',
+      label: __( 'Image Analysis', 'wedocs' ),
+      help: __(
+        'Let the AI read images you add to a prompt. It needs a model that can read images, and each image uses many more tokens.',
+        'wedocs'
+      ),
+      value: false,
+    },
+  ],
+  'templates.home': [
+    {
+      key: 'layout.column',
+      label: __( 'Documentation homepage showcasing style', 'wedocs' ),
+      help: __( 'One to four docs side by side.', 'wedocs' ),
+      value: __( 'Two columns', 'wedocs' ),
+      when: 'cards',
+    },
+    {
+      key: 'general.collapse_articles',
+      label: __( 'Collapse Documentation Page Articles', 'wedocs' ),
+      help: __( 'Show the sections of the docs home page closed.', 'wedocs' ),
+      value: false,
+      when: 'cards',
+    },
+  ],
+  'templates.article': [
+    {
+      key: 'templates.copy_page',
+      label: __( 'Copy page', 'wedocs' ),
+      help: __(
+        'A button that copies the title and the text of a doc, for a note or an AI assistant.',
+        'wedocs'
+      ),
+      value: false,
+    },
+    {
+      key: 'templates.scheme',
+      label: __( 'Light or dark', 'wedocs' ),
+      help: __( 'For the docs home and the single doc page.', 'wedocs' ),
+      value: __( 'Light', 'wedocs' ),
+    },
+  ],
+};
+
+/**
+ * What stands locked after an option.
+ *
+ * @param after   Key of the option.
+ * @param value   Its value on the screen.
+ * @param stacked Whether the control goes under its name.
+ */
+export function lockedFields(
+  after: string,
+  value: Stored | undefined,
+  stacked = false
+): JSX.Element[] {
+  const options = LOCKED[ MODEL.test( after ) ? 'ai.model' : after ] ?? [];
+
+  return options
+    .filter( ( { when } ) => ! when || when === value )
+    .map( ( { key, label, help, value: shown } ) => (
+      <div
+        key={ key }
+        data-testid={ `wedocs-setting-${ key }-locked` }
+        className={ `grid items-start gap-x-8 gap-y-3 ${
+          stacked ? 'py-4' : 'py-5 md:grid-cols-[minmax(0,1fr)_20rem]'
+        } ${
+          stacked && typeof shown === 'boolean'
+            ? 'grid-cols-[minmax(0,1fr)_auto]'
+            : ''
+        }` }
+      >
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-medium leading-6 text-foreground">
+            { label }
+            <ProBadge />
+          </p>
+          <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
+            { help }
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          className="flex select-none opacity-60 md:justify-end"
+        >
+          <Value value={ shown } wide />
+        </div>
+      </div>
+    ) );
+}

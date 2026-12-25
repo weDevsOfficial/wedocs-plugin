@@ -627,6 +627,18 @@ test.each( [
   }
 );
 
+test( 'the options of Pro are locked in a panel of weDocs only while Pro is not there', async () => {
+  const locked =
+    '[data-testid="wedocs-setting-general.docs_url_structure-locked"]';
+
+  expect( ( await open( 'general' ) ).querySelector( locked ) ).not.toBeNull();
+
+  const boot = window.wedocsBoot!;
+  window.wedocsBoot = { ...boot, isPro: true };
+  expect( ( await open( 'general' ) ).querySelector( locked ) ).toBeNull();
+  window.wedocsBoot = boot;
+} );
+
 test( 'a panel the user may not see says so and has no form', async () => {
   const app = await render(
     <Providers>

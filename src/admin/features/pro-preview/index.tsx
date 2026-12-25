@@ -24,12 +24,11 @@ export default function ProPreviewPage( {
         badge={ <ProBadge /> }
       />
       <PageBody>
-        <div className="flex flex-col gap-6">
-          <Card className="gap-0 py-0 shadow-card ring-0">
-            <ProLocked label={ item.label } />
-          </Card>
-          <Sample id={ item.id } />
-        </div>
+        <Card className="gap-0 py-0 shadow-card ring-0">
+          <ProLocked label={ item.label }>
+            <Sample id={ item.id } />
+          </ProLocked>
+        </Card>
       </PageBody>
     </>
   );

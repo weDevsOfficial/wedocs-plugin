@@ -181,7 +181,7 @@ export function Sample( {
   return Picture ? (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none opacity-70"
+      className="pointer-events-none select-none px-6 pb-8 opacity-70"
     >
       <Picture />
     </div>

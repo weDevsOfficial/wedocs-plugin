@@ -17,7 +17,7 @@ import type { ComponentType, JSX } from 'react';
 import { SwitchPicture } from './samples';
 
 /** Name and value: on or off, a colour, the lines of a list, or what a field holds. */
-type Option = readonly [ string, boolean | string | readonly string[] ];
+export type Option = readonly [ string, boolean | string | readonly string[] ];
 
 interface Panel {
   readonly options: readonly Option[];
@@ -25,7 +25,14 @@ interface Panel {
   readonly Picture?: ComponentType;
 }
 
-function Value( { value }: { readonly value: Option[ 1 ] } ): JSX.Element {
+export function Value( {
+  value,
+  wide = false,
+}: {
+  readonly value: Option[ 1 ];
+  /** As wide as a field of the settings. */
+  readonly wide?: boolean;
+} ): JSX.Element {
   if ( typeof value === 'boolean' ) {
     return <SwitchPicture on={ value } />;
   }
@@ -47,7 +54,11 @@ function Value( { value }: { readonly value: Option[ 1 ] } ): JSX.Element {
   }
 
   return (
-    <span className="flex h-10 w-56 max-w-full items-center justify-between gap-2 rounded-xl border border-border px-3.5 text-sm">
+    <span
+      className={ `flex items-center justify-between gap-2 rounded-xl border border-border px-3.5 text-sm ${
+        wide ? 'h-11 w-full' : 'h-10 w-56 max-w-full'
+      }` }
+    >
       { value.startsWith( '#' ) ? (
         <>
           { value }
@@ -110,6 +121,45 @@ function Widget(): JSX.Element {
             { article }
           </p>
         ) ) }
+      </div>
+    </div>
+  );
+}
+
+// The article that is open, in the navigation and among the headings.
+function Article(): JSX.Element {
+  const line = (
+    <span className="mb-2 block h-1.5 rounded-full bg-muted-foreground/20" />
+  );
+
+  return (
+    <div className="grid grid-cols-[4.5rem_1fr_3.5rem] gap-3 rounded-2xl bg-card p-4 text-[11px] leading-5 shadow-lg ring-1 ring-border">
+      <div>
+        { line }
+        <p className="mb-2 truncate rounded bg-blue-500 px-1.5 text-white">
+          { __( 'Install', 'wedocs' ) }
+        </p>
+        { line }
+        { line }
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-semibold">
+          { __( 'Install', 'wedocs' ) }
+        </p>
+        { line }
+        { line }
+        <p className="mb-2 text-blue-500">
+          { __( 'Getting started', 'wedocs' ) }
+        </p>
+        { line }
+        { line }
+      </div>
+      <div className="border-s border-border ps-2">
+        <p className="mb-2 truncate text-blue-500">
+          { __( 'Steps', 'wedocs' ) }
+        </p>
+        { line }
+        { line }
       </div>
     </div>
   );
@@ -226,6 +276,7 @@ const PANELS: Readonly< Record< string, Panel > > = {
       [ __( 'Enable Docs Sidebar Toggle for Mobile', 'wedocs' ), true ],
       [ __( 'Enable Navigation Icon', 'wedocs' ), false ],
     ],
+    Picture: Article,
   },
   'styles-glossary': {
     options: [

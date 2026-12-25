@@ -12,6 +12,7 @@ import { ChartNoAxesColumn } from 'lucide-react';
 import { Suspense, lazy } from 'react';
 import type { ComponentType, JSX } from 'react';
 
+import { DashboardSample } from '@/features/pro-preview/DashboardSample';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { HEADER_PILL } from '@/shared/components/HeaderMenu';
 import { LinkButton } from '@/shared/components/LinkButton';
@@ -19,6 +20,7 @@ import { LoadError } from '@/shared/components/LoadError';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { FILTERS } from '@/shared/filters';
+import { useBoot } from '@/shared/hooks/useBoot';
 import { day } from '@/shared/utils/dates';
 import { count } from '@/shared/utils/numbers';
 import { RANGES } from '@/stores/analytics';
@@ -122,6 +124,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
     FILTERS.DASHBOARD_SECTIONS,
     []
   ) as DashboardSection[];
+  const { isPro } = useBoot();
   const { since } = stats.period;
 
   return (
@@ -147,6 +150,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
       { added.map( ( { id, element: Section } ) => (
         <Section key={ id } stats={ stats } />
       ) ) }
+      { isPro ? null : <DashboardSample /> }
       { since ? (
         <p
           data-testid="wedocs-dashboard-since"

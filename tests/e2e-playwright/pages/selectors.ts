@@ -74,6 +74,7 @@ export const Selectors = {
     copy: (tag: string) => `wedocs-shortcode-copy-${tag}`,
     field: (key: string) => `wedocs-setting-${key}`,
     choice: (key: string, value: string) => `wedocs-setting-${key}-${value}`,
+    locked: (key: string) => `wedocs-setting-${key}-locked`,
     lockedChoice: (key: string, value: string) => `wedocs-setting-${key}-${value}-locked`,
     preview: 'wedocs-template-preview',
     // What a locked panel of Pro shows of itself.

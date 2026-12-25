@@ -1,5 +1,6 @@
 /** Without weDocs Pro each of its settings panels shows what it looks like. */
 
+import { lockedFields } from '@/features/pro-preview/locked-fields';
 import { SettingsSample } from '@/features/pro-preview/settings-samples';
 import { SETTINGS_PANELS } from '@/features/settings/panels';
 
@@ -14,6 +15,41 @@ test.each( panels.filter( ( { pro } ) => pro ).map( ( { id } ) => id ) )(
 
     expect( app.textContent ).not.toBe( '' );
     expect( app.querySelector( '[aria-hidden="true"]' ) ).not.toBeNull();
+    expect(
+      app.querySelector( 'a, button, input, select, textarea, [tabindex]' )
+    ).toBeNull();
+  }
+);
+
+test.each( [
+  [ 'general.docs_home', 7, [ 'general.docs_url_structure' ] ],
+  [
+    'ai.providers.google.selected_model',
+    'gemini-2.5-flash',
+    [ 'ai.image_analysis.enabled' ],
+  ],
+  [
+    'templates.home',
+    'cards',
+    [ 'layout.column', 'general.collapse_articles' ],
+  ],
+  [ 'templates.home', 'directory', [] ],
+  [
+    'templates.article',
+    'classic',
+    [ 'templates.copy_page', 'templates.scheme' ],
+  ],
+  [ 'general.print', 'on', [] ],
+] )(
+  'after %s with %s stand the options of Pro, and none can be used',
+  async ( after, value, keys ) => {
+    const app = await render( <>{ lockedFields( after, value ) }</> );
+
+    expect(
+      [ ...app.querySelectorAll( '[data-testid]' ) ].map( ( row ) =>
+        row.getAttribute( 'data-testid' )
+      )
+    ).toEqual( keys.map( ( key ) => `wedocs-setting-${ key }-locked` ) );
     expect(
       app.querySelector( 'a, button, input, select, textarea, [tabindex]' )
     ).toBeNull();

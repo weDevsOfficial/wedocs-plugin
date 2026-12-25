@@ -67,6 +67,19 @@ test.describe('AI Control and the panels of Pro', () => {
     expect((await stored()).secrets[KEY]).toBe(false);
   });
 
+  test('AC0004 : An option of Pro stands locked where Pro has it', async () => {
+    for (const [panel, key] of [
+      ['ai', 'ai.image_analysis.enabled'],
+      ['general', 'general.docs_url_structure'],
+      ['templates', 'layout.column'],
+      ['templates', 'templates.copy_page'],
+    ]) {
+      await page.getByTestId(S.panel(panel)).click();
+      await expect(page.getByTestId(S.locked(key))).toBeVisible();
+      await expect(field(key)).toHaveCount(0);
+    }
+  });
+
   test('AC0003 : A panel of Pro shows what is in it', async () => {
     for (const panel of ['changelog', 'mcp', 'assistant-placement']) {
       await page.getByTestId(S.panel(panel)).click();

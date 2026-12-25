@@ -8,9 +8,11 @@ import { CircleAlert, Lock } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
 
+import { lockedFields } from '@/features/pro-preview/locked-fields';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { FILTERS } from '@/shared/filters';
+import { useBoot } from '@/shared/hooks/useBoot';
 import type { ApiError } from '@/shared/utils/request';
 import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
@@ -31,6 +33,7 @@ export function SettingsForm( {
     const store = select( settingsStore );
     return { settings: store.getSettings(), draft: store.getDraft() };
   }, [] );
+  const { isPro } = useBoot();
   const { load, save, change } = useDispatch( settingsStore );
   const [ loadError, setLoadError ] = useState< string >();
   const [ errors, setErrors ] = useState< Record< string, string > >( {} );
@@ -160,6 +163,10 @@ export function SettingsForm( {
     />
   );
 
+  // What Pro adds after it, while Pro is not there.
+  const locked = ( { key }: Field, stacked = false ) =>
+    isPro ? [] : lockedFields( key, valueOf( key ), stacked );
+
   // Whether it has another value than on a new site.
   const isChanged = ( field: Field ) =>
     ! field.readonly &&
@@ -202,11 +209,17 @@ export function SettingsForm( {
       { section[ 0 ]!.preview ? (
         <TemplateSection
           choice={ draw( section[ 0 ]!, true ) }
-          options={ section.slice( 1 ).map( ( field ) => draw( field, true ) ) }
+          options={ [
+            ...locked( section[ 0 ]!, true ),
+            ...section.slice( 1 ).map( ( field ) => draw( field, true ) ),
+          ] }
           { ...section[ 0 ]!.preview }
         />
       ) : (
-        section.map( ( field ) => draw( field, Boolean( preview ) ) )
+        section.flatMap( ( field ) => [
+          draw( field, Boolean( preview ) ),
+          ...locked( field, Boolean( preview ) ),
+        ] )
       ) }
     </Fragment>
   ) );
