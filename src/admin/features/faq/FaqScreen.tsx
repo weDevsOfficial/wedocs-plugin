@@ -192,6 +192,11 @@ export function FaqScreen( {
         icon={ SearchX }
         title={ __( 'No questions match', 'wedocs' ) }
         description={ __( 'Try another word.', 'wedocs' ) }
+        action={
+          <Button variant="outline" onClick={ () => setSearch( '' ) }>
+            { __( 'Show all questions', 'wedocs' ) }
+          </Button>
+        }
       />
     );
   }

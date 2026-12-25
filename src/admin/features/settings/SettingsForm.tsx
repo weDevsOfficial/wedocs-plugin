@@ -176,7 +176,8 @@ export function SettingsForm( {
           </Fragment>
         ) ) }
       </div>
-      <div className="sticky bottom-0 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
+      { /* Down to the edge, over the padding of PageBody. */ }
+      <div className="sticky -bottom-6 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
         { dirty ? (
           <Button
             type="button"

@@ -106,6 +106,8 @@ export function GroupDialog( {
   return (
     <Dialog
       open={ open && ! choosing }
+      // A click beside a form must not throw away what was typed.
+      disablePointerDismissal
       onOpenChange={ ( next ) => next || saving || onClose() }
     >
       <DialogContent

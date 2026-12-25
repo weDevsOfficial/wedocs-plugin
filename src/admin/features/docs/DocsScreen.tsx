@@ -286,6 +286,17 @@ function Screen( {
                 'Try another word or another status.',
                 'wedocs'
               ) }
+              action={
+                <Button
+                  variant="outline"
+                  onClick={ () => {
+                    setSearch( '' );
+                    setStatus( 'any' );
+                  } }
+                >
+                  { __( 'Show all docs', 'wedocs' ) }
+                </Button>
+              }
             />
           </Card>
         </PageBody>

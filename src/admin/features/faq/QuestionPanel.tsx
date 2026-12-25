@@ -229,7 +229,11 @@ export function QuestionPanel( {
               >
                 { __( 'Cancel', 'wedocs' ) }
               </Button>
-              <Button type="submit" disabled={ saving || ! dirty }>
+              { /* A new one may be sent empty: the answer says what is missing. */ }
+              <Button
+                type="submit"
+                disabled={ saving || ( Boolean( id ) && ! dirty ) }
+              >
                 { saving
                   ? __( 'Saving…', 'wedocs' )
                   : __( 'Save question', 'wedocs' ) }

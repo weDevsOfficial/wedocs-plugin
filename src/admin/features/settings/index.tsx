@@ -96,7 +96,8 @@ export function SettingsPanelPage( {
     );
 
   return (
-    <Card className="gap-0 py-0 shadow-card ring-0">
+    // plugin-ui's card cuts off what is outside it, and Save could not stay in view.
+    <Card className="gap-0 overflow-visible py-0 shadow-card ring-0">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
