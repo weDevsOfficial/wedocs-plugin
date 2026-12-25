@@ -204,7 +204,7 @@ export function QuestionPanel( {
             <Button
               data-testid="wedocs-form-cancel"
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={ saving }
               onClick={ close }
             >

@@ -189,7 +189,7 @@ export function SettingsForm( {
           <Button
             data-testid="wedocs-settings-discard"
             type="button"
-            variant="ghost"
+            variant="outline"
             disabled={ saving }
             onClick={ () => {
               setErrors( {} );

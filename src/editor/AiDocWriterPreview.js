@@ -37,7 +37,7 @@ const AiDocWriterPreview = ({ content, truncated = false, onAccept, onReject, on
 
             <HStack justify="flex-end" spacing={2}>
                 <Button
-                    variant="tertiary"
+                    variant="secondary"
                     onClick={onClose}
                 >
                     {__('Cancel', 'wedocs')}
