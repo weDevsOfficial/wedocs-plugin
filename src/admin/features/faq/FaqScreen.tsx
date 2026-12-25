@@ -238,7 +238,8 @@ export function FaqScreen( {
       ) : (
         <FaqBoard
           // Another page starts at its first group, not where the last one was scrolled to.
-          key={ pages.page }
+          // The word tells its key from the numbers of the dialogs beside it.
+          key={ `page-${ pages.page }` }
           view={ view }
           columns={ pages.rows }
           allColumns={ columns }

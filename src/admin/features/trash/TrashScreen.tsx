@@ -328,7 +328,7 @@ export function TrashScreen( {
         </LinkButton>
       </PageHeader>
       { /* Another page starts at its first row, not where the last one was scrolled to. */ }
-      <PageBody key={ pages.page }>
+      <PageBody key={ `page-${ pages.page }` }>
         <div ref={ list } tabIndex={ -1 } className="outline-none">
           <Card className="gap-0 py-0 shadow-card ring-0">
             { instead ?? (

@@ -322,7 +322,7 @@ function Screen( {
       ) : null }
       <MovesProvider columns={ shown } onMove={ onMove }>
         { /* Another page starts at its first doc, not where the last one was scrolled to. */ }
-        <Fragment key={ pages.page }>
+        <Fragment key={ `page-${ pages.page }` }>
           { shown.length && view !== 'list' ? (
             <DocsBoard
               view={ view }

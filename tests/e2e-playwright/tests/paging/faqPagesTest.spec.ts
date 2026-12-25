@@ -72,6 +72,8 @@ test.describe('Pages of the FAQ screen', () => {
     await pager.assertOn(1);
     await faq.createGroup(late);
     await pager.assertOnLast();
+    // The page it was on is gone, and not left above the new one.
+    await expect(page.getByTestId(Selectors.admin.column)).toHaveCount(countGroups() % 20 || 20);
 
     // It is stored there, and not just drawn.
     await faq.reloadAndWait();
