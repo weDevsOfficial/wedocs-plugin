@@ -164,7 +164,16 @@ class Voting {
 
         $counts = $this->feedback->counts( $doc_id );
 
-        // Documented in includes/Ajax.php.
+        /**
+         * Fires when the vote of a reader was counted.
+         *
+         * @since 2.1.0
+         *
+         * @param int    $doc_id  Post ID.
+         * @param string $vote    `yes` or `no`.
+         * @param int    $user_id User ID, 0 for a visitor.
+         * @param string $ip      Address of the reader, '' when it is unknown.
+         */
         do_action( 'wedocs_helpful_feedback_voted', $doc_id, $vote, $user_id, $ip );
 
         return [

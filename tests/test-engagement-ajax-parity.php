@@ -8,8 +8,8 @@
 use WeDevs\WeDocs\REST\Manager;
 
 /**
- * Both run inside an admin-ajax request here, so the comparison is between the
- * two codes and also shows what an action gives once it calls the services.
+ * Both run inside an admin-ajax request here, so the comparison shows that an
+ * action and its route give the same.
  *
  * The actions answer a refusal with 200 and `success: false`; the routes with
  * the status that fits.
@@ -73,38 +73,6 @@ class WeDocs_Engagement_Ajax_Parity_Test extends WeDocs_Ajax_TestCase {
 		$this->assertSame( 200, $response->get_status(), $path );
 
 		return json_decode( wp_json_encode( $response->get_data() ), true );
-	}
-
-	/**
-	 * The action wedocs_get_docs and GET search/modal.
-	 *
-	 * @dataProvider data_roles
-	 *
-	 * @param string $role Role.
-	 */
-	public function test_search_modal( $role ) {
-		$this->act_as( $role );
-
-		$old = $this->ajax( 'wedocs_get_docs', [ '_ajax_nonce' => $this->nonce() ] )['json']['data'];
-
-		$this->assertSame( $old, $this->route( 'GET', 'search/modal' ) );
-	}
-
-	/**
-	 * The action wedocs_get_vendor_docs and GET search/vendor-modal.
-	 */
-	public function test_vendor_search_modal() {
-		$user = self::factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
-		$user->add_cap( 'dokandar' );
-
-		foreach ( [ $user->ID, $this->user_id( 'administrator' ) ] as $user_id ) {
-			wp_set_current_user( $user_id );
-
-			$old = $this->ajax( 'wedocs_get_vendor_docs', [ '_ajax_nonce' => $this->nonce() ] )['json']['data'];
-
-			$this->assertSame( [ $this->docs['V'] ], array_column( $old['all_docs'], 'ID' ) );
-			$this->assertSame( $old, $this->route( 'GET', 'search/vendor-modal' ) );
-		}
 	}
 
 	/**
@@ -191,27 +159,6 @@ class WeDocs_Engagement_Ajax_Parity_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * The action wedocs_helpful_feedback and POST feedback/{id}/comment write
-	 * the same row, into the same list, and share one allowance.
-	 */
-	public function test_comment() {
-		$id = $this->docs['PUB'];
-
-		for ( $i = 0; $i < 3; $i++ ) {
-			$this->ajax( 'wedocs_helpful_feedback', [ 'nonce' => $this->nonce( 'wedocs_helpful_vote' ), 'post_id' => $id, 'feedback' => "Some <b>text</b>\nhere" ] );
-			$status = $this->rest( 'POST', "/wedocs/v1/feedback/$id/comment", [ 'feedback' => "Some <b>text</b>\nhere" ] )->get_status();
-		}
-
-		$rows = get_post_meta( $id, '_wedocs_helpful_feedback', true );
-
-		$this->assertSame( 429, $status );
-		$this->assertCount( 5, $rows );
-		$this->assertSame( [ "Some text\nhere" ], array_values( array_unique( array_column( $rows, 'feedback' ) ) ) );
-		$this->assertSame( [ '203.0.113.7' ], array_values( array_unique( array_column( $rows, 'ip' ) ) ) );
-		$this->assertSame( array_keys( $rows[0] ), array_keys( $rows[1] ) );
-	}
-
-	/**
 	 * The action wedocs_contact_feedback and POST feedback/{id}/mail send the
 	 * same mail.
 	 */
@@ -247,12 +194,12 @@ class WeDocs_Engagement_Ajax_Parity_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * The action wedocs_need_help_submit and POST feedback/help send the same mail.
+	 * WordPress adds slashes to a form. The action takes them off again, from the
+	 * help mail and from a comment.
 	 */
-	public function test_help() {
+	public function test_the_actions_take_a_form_as_it_was_typed() {
 		$form = [
 			'widget_id'  => 'abc123',
-			'nonce'      => $this->nonce( 'wedocs_need_help_abc123' ),
 			'post_id'    => $this->docs['PUB'],
 			'name'       => 'Reader',
 			'email'      => 'reader@example.org',
@@ -262,10 +209,14 @@ class WeDocs_Engagement_Ajax_Parity_Test extends WeDocs_Ajax_TestCase {
 			'page_title' => 'A page',
 		];
 
-		$this->assertTrue( $this->ajax( 'wedocs_need_help_submit', wp_slash( $form ) )['json']['success'] );
-		$this->route( 'POST', 'feedback/help', $form );
+		$this->assertTrue( $this->ajax( 'wedocs_need_help_submit', wp_slash( $form ) + [ 'nonce' => $this->nonce( 'wedocs_need_help_abc123' ) ] )['json']['success'] );
+		$this->assertTrue( wedocs_get_container()->get( \WeDevs\WeDocs\Services\FeedbackMail::class )->send_help( $form + [ 'save_to_elementor' => false ] ) );
 
 		$this->assertSameMails();
+
+		$typed = "C:\\temp isn't \"there\"";
+		$this->ajax( 'wedocs_helpful_feedback', wp_slash( [ 'post_id' => $this->docs['PUB'], 'feedback' => $typed ] ) + [ 'nonce' => $this->nonce( 'wedocs_helpful_vote' ) ] );
+		$this->assertSame( [ $typed ], array_column( get_post_meta( $this->docs['PUB'], '_wedocs_helpful_feedback', true ), 'feedback' ) );
 	}
 
 	/**

@@ -3,6 +3,7 @@
 import { Card } from '@wedevs/plugin-ui';
 import type { JSX, ReactNode } from 'react';
 
+import { EmptyState } from '@/shared/components/EmptyState';
 import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
@@ -61,8 +62,8 @@ export function FaqList( {
                   </li>
                 ) ) }
                 { column.cards.length ? null : (
-                  <li className="px-4 py-4 text-muted-foreground md:px-5">
-                    { emptyLabel }
+                  <li>
+                    <EmptyState size="compact" title={ emptyLabel } />
                   </li>
                 ) }
               </ul>

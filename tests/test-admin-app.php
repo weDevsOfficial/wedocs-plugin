@@ -55,8 +55,8 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 
 	public function roles() {
 		return [
-			[ 'administrator', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_view_dashboard', 'wedocs_manage_settings', 'wedocs_manage_migration' ] ],
-			[ 'editor', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_view_dashboard' ] ],
+			[ 'administrator', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_publish_docs', 'wedocs_view_dashboard', 'wedocs_manage_settings', 'wedocs_manage_migration' ] ],
+			[ 'editor', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_publish_docs', 'wedocs_view_dashboard' ] ],
 			[ 'author', [] ],
 			[ 'subscriber', [] ],
 		];
@@ -84,5 +84,65 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 		$this->open_as( 'administrator' );
 
 		$this->assertStringNotContainsString( '</script', implode( '', wp_scripts()->get_data( App::HANDLE, 'before' ) ) );
+	}
+
+	/**
+	 * weDocs > Settings is there for who can open it, whatever the menu capability lets in.
+	 */
+	public function test_the_settings_entry_is_for_who_may_manage_them() {
+		global $submenu;
+
+		$entry = function ( $role ) use ( &$submenu ) {
+			$this->act_as( $role );
+			$submenu = [];
+			( new \WeDevs\WeDocs\Admin\Menu() )->add_admin_submenu();
+			$rows = wp_list_pluck( $submenu['wedocs'], 1, 2 );
+
+			return [ current_user_can( $rows[ App::url( '/settings' ) ] ), current_user_can( $rows[ App::url() ] ) ];
+		};
+
+		$this->assertSame( [ false, true ], $entry( 'editor' ) );
+		$this->assertSame( [ true, true ], $entry( 'administrator' ) );
+
+		add_filter( 'wedocs_current_user_can_manage_settings', '__return_true' );
+		$this->assertSame( [ true, true ], $entry( 'editor' ) );
+	}
+
+	/**
+	 * Who edits docs without the right to publish them is not offered to.
+	 */
+	public function test_boot_data_tells_who_may_publish() {
+		$user = self::factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+		$user->add_cap( 'edit_docs' );
+		$user->add_cap( wedocs_get_publish_cap() );
+		$this->users['writer'] = $user->ID;
+
+		$this->assertContains( 'wedocs_edit_docs', $this->open_as( 'writer' )['user']['caps'] );
+		$this->assertNotContains( 'wedocs_publish_docs', $this->open_as( 'writer' )['user']['caps'] );
+		$this->assertContains( 'wedocs_publish_docs', $this->open_as( 'editor' )['user']['caps'] );
+	}
+
+	/**
+	 * The script of the blocks is for the editors of blocks, after the variables it reads.
+	 */
+	public function test_the_blocks_load_in_a_block_editor_only() {
+		$this->act_as( 'administrator' );
+		$assets = new \WeDevs\WeDocs\Assets();
+
+		set_current_screen( 'dashboard' );
+		$GLOBALS['wp_scripts'] = null;
+		$assets->register();
+		$assets->admin_enqueue();
+
+		$this->assertFalse( wp_script_is( 'wedocs-block-script' ) );
+		$this->assertTrue( wp_script_is( 'wedocs-admin-script' ) );
+
+		$GLOBALS['wp_scripts'] = null;
+		$assets->register();
+		$assets->enqueue_blocks();
+
+		$this->assertSame( [ 'wedocs-admin-script', 'wedocs-block-script' ], wp_scripts()->queue );
+		$this->assertSame( 10, has_action( 'enqueue_block_editor_assets', [ $assets, 'enqueue_blocks' ] ) );
+		set_current_screen( 'front' );
 	}
 }

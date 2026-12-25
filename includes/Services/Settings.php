@@ -2,7 +2,6 @@
 
 namespace WeDevs\WeDocs\Services;
 
-use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Settings\SettingsFields;
 use WeDevs\WeDocs\Stores\SettingsStore;
 
@@ -66,21 +65,13 @@ class Settings {
     /**
      * Whether the current user may read and save the settings.
      *
-     * Administrators can, and so can the roles picked in weDocs Pro, for as
-     * long as Pro runs. Its functions stay loaded when it is stopped for being
-     * out of date, so their presence is no answer.
+     * Administrators can. weDocs Pro lets the roles picked there in with the filter.
      *
      * @since WEDOCS_SINCE
      *
      * @return bool
      */
     public function current_user_can_manage(): bool {
-        $can_manage = current_user_can( 'manage_options' );
-
-        if ( ! $can_manage && Plugin::instance()->is_pro_exists() && function_exists( 'wedocs_current_user_can_access_settings' ) ) {
-            $can_manage = is_user_logged_in() && wedocs_current_user_can_access_settings();
-        }
-
         /**
          * Filters who may read and save the weDocs settings.
          *
@@ -88,7 +79,7 @@ class Settings {
          *
          * @param bool $can_manage Whether the current user may.
          */
-        return (bool) apply_filters( 'wedocs_current_user_can_manage_settings', $can_manage );
+        return (bool) apply_filters( 'wedocs_current_user_can_manage_settings', current_user_can( 'manage_options' ) );
     }
 
     /**

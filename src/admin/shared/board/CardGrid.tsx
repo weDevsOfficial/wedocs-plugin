@@ -2,6 +2,7 @@
 
 import type { JSX } from 'react';
 
+import { EmptyState } from '@/shared/components/EmptyState';
 import { PageBody } from '@/shared/components/PageBody';
 
 import type { BoardProps } from './Board';
@@ -49,7 +50,7 @@ export function CardGrid<
                 ) ) }
               </ul>
             ) : (
-              <p className="text-muted-foreground">{ emptyLabel }</p>
+              <EmptyState size="compact" title={ emptyLabel } />
             ) }
             { foot?.( column ) }
           </section>

@@ -121,4 +121,23 @@ class WeDocs_Service_Doc_Trash_Test extends WeDocs_Docs_Api_TestCase {
 		wp_untrash_post( $page );
 		$this->assertSame( 'draft', get_post_status( $page ) );
 	}
+
+	/**
+	 * Administrators and editors delete docs. An add-on names other roles with the filter.
+	 */
+	public function test_an_add_on_says_which_roles_delete_docs() {
+		$editor = $this->user_id( 'editor' );
+		$author = $this->user_id( 'author' );
+
+		$this->assertSame( [ true, false ], [ user_can( $editor, 'delete_others_docs' ), user_can( $author, 'delete_others_docs' ) ] );
+
+		add_filter(
+			'wedocs_doc_delete_roles',
+			static function ( $roles ) {
+				return 'administrator,editor' === implode( ',', $roles ) ? [ 'author' ] : [];
+			}
+		);
+
+		$this->assertSame( [ false, true ], [ user_can( $editor, 'delete_others_docs' ), user_can( $author, 'delete_others_docs' ) ] );
+	}
 }

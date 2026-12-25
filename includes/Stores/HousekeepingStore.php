@@ -18,6 +18,13 @@ class HousekeepingStore {
     const UPGRADE_OPTION = 'wedocs_upgrader_runner';
 
     /**
+     * Option that is there once a user has followed the link to rate weDocs.
+     *
+     * @var string
+     */
+    const RATED_OPTION = 'wedocs_admin_footer_text_rated';
+
+    /**
      * Get how far the database update is.
      *
      * @since WEDOCS_SINCE
@@ -68,5 +75,16 @@ class HousekeepingStore {
      */
     public function hide_promotion( string $key ): void {
         add_option( $key, 'hide' );
+    }
+
+    /**
+     * Remember that weDocs was rated.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function set_rated(): void {
+        update_option( self::RATED_OPTION, 'yes' );
     }
 }

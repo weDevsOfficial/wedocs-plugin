@@ -13,6 +13,7 @@ class Assets {
     public function __construct() {
         add_action( 'init', array( $this, 'register' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue' ) );
+        add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_blocks' ) );
 
         // Runs right after core's global block-style enqueue (priority 10) on classic themes.
         add_action( 'enqueue_block_assets', array( $this, 'dequeue_block_styles_when_unused' ), 20 );
@@ -180,6 +181,19 @@ class Assets {
     }
 
     /**
+     * Enqueue the blocks where there is a block editor.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function enqueue_blocks() {
+        // First: the blocks read its variables as soon as they load.
+        wp_enqueue_script( 'wedocs-admin-script' );
+        wp_enqueue_script( 'wedocs-block-script' );
+    }
+
+    /**
      * Enqueue admin scripts.
      *
      * @since 2.0.2
@@ -191,7 +205,6 @@ class Assets {
 
         // Enqueue admin script.
         wp_enqueue_script( 'wedocs-admin-script' );
-        wp_enqueue_script( 'wedocs-block-script' );
 
         // Enqueue editor scripts for docs post type
         $screen = get_current_screen();

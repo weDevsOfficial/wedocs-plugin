@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 
+import { EmptyState } from '@/shared/components/EmptyState';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { SidePanel } from '@/shared/components/SidePanel';
 import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
@@ -185,9 +186,10 @@ export function SectionPanel( {
             } ) }
           </ul>
         ) : (
-          <p className="mt-6 text-muted-foreground">
-            { __( 'No articles yet', 'wedocs' ) }
-          </p>
+          <EmptyState
+            size="compact"
+            title={ __( 'No articles yet', 'wedocs' ) }
+          />
         ) }
         <AddButton type="section" entry={ section } />
         <dl className="mt-8 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-6 gap-y-5">

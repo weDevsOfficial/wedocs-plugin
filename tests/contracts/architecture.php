@@ -12,8 +12,9 @@
  * plugin on the site may load a different version of those libraries under their
  * real names, and whichever loads first would win.
  *
- * In includes/Models, Stores, Services and REST, the folders of the rewrite; the
- * files written before it are not judged:
+ * In includes/Models, Stores, Services and REST, the folders of the rewrite, and
+ * includes/Ajax.php, which is held to the rules of a controller; the files
+ * written before the rewrite are not judged:
  *
  * DATA: only Stores/ touches WP_Query, get_posts(), meta, options and $wpdb.
  * NEW: no class of Stores/, Services/ or REST/ is built with `new`; the service
@@ -119,8 +120,8 @@ foreach ( $iterator as $file ) {
     $tokens = token_get_all( file_get_contents( $path ) );
     $name   = substr( $path, strlen( $root ) + 1 );
 
-    if ( preg_match( '#^includes/(Models|Stores|Services|REST)/#', $name, $layer ) ) {
-        foreach ( architecture_layers( $layer[1], $tokens, $layers, $data_access, $services ) as $broken ) {
+    if ( preg_match( '#^includes/(Models|Stores|Services|REST)/|^includes/Ajax\.php$#', $name, $layer ) ) {
+        foreach ( architecture_layers( $layer[1] ?? 'REST', $tokens, $layers, $data_access, $services ) as $broken ) {
             echo $broken[0] . " $name:" . $broken[1] . ' ' . $broken[2] . "\n";
             $failed = true;
         }

@@ -2,6 +2,8 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Services\Settings;
+
 /**
  * WeDocs Admin Menu class.
  *
@@ -135,6 +137,13 @@ class Menu {
             return;
         }
 
+        $settings_cap = apply_filters( 'wedocs_settings_management_capabilities', $this->capability );
+
+        // The routes of the settings decide who gets in; the capability can only keep more users out.
+        if ( ! wedocs_get_container()->get( Settings::class )->current_user_can_manage() ) {
+            $settings_cap = 'do_not_allow';
+        }
+
         // The capability of the menu can let in more users than these screens do.
         $all_submenus = array(
             array(
@@ -159,7 +168,7 @@ class Menu {
             ),
             array(
                 __( 'Settings', 'wedocs' ),
-                apply_filters( 'wedocs_settings_management_capabilities', $this->capability ),
+                $settings_cap,
                 App::url( '/settings' ),
             ),
             array(

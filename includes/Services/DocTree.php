@@ -21,14 +21,23 @@ class DocTree {
     private $store;
 
     /**
+     * Doc access.
+     *
+     * @var DocAccess
+     */
+    private $access;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
      *
-     * @param DocStore $store Doc store.
+     * @param DocStore  $store  Doc store.
+     * @param DocAccess $access Doc access.
      */
-    public function __construct( DocStore $store ) {
-        $this->store = $store;
+    public function __construct( DocStore $store, DocAccess $access ) {
+        $this->store  = $store;
+        $this->access = $access;
     }
 
     /**
@@ -68,7 +77,7 @@ class DocTree {
     }
 
     /**
-     * Get everything below a doc or section.
+     * Get everything below a doc or section that the current user may read.
      *
      * @since WEDOCS_SINCE
      *
@@ -77,11 +86,11 @@ class DocTree {
      * @return Doc[] Level by level, siblings in their order.
      */
     public function below( int $id ): array {
-        return $this->store->find_many( $this->store->descendant_ids( [ $id ], Doc::LISTED_STATUSES ) );
+        return $this->readable_below( [ $id ] );
     }
 
     /**
-     * One page of the docs with everything in them, for the board.
+     * One page of the docs with everything in them that the current user may read, for the board.
      *
      * A doc the current user may not edit comes without its sections: its tree
      * is closed to them too.
@@ -108,7 +117,7 @@ class DocTree {
             }
         }
 
-        $below = $this->store->find_many( $this->store->descendant_ids( $open, Doc::LISTED_STATUSES ) );
+        $below = $this->readable_below( $open );
 
         foreach ( $below as $doc ) {
             $children[ $doc->get_parent() ][] = $doc;
@@ -360,6 +369,26 @@ class DocTree {
          * @param string[] $statuses Statuses the list is made of.
          */
         return $args + [ 'exclude' => array_map( 'absint', (array) apply_filters( 'wedocs_unlisted_doc_ids', [], $args['statuses'] ) ) ];
+    }
+
+    /**
+     * Everything below some docs that the current user may read.
+     *
+     * One section can be closed to who may edit the doc it is in.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int[] $ids Post IDs.
+     *
+     * @return Doc[] Level by level, siblings in their order.
+     */
+    private function readable_below( array $ids ): array {
+        return array_values(
+            array_filter(
+                $this->store->find_many( $this->store->descendant_ids( $ids, Doc::LISTED_STATUSES ) ),
+                fn( Doc $doc ) => $this->access->can_read( $doc->get_id() )
+            )
+        );
     }
 
     /**

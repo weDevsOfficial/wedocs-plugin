@@ -6,7 +6,7 @@ use WeDevs\WeDocs\Services\FeedbackMail;
 use WeDevs\WeDocs\Services\Voting;
 
 /**
- * Votes, comments and mails from readers: `wedocs/v1/feedback`.
+ * Votes and mails from readers: `wedocs/v1/feedback`.
  *
  * Open to visitors, because readers need no account. Each route checks its
  * input and is limited per address.
@@ -67,14 +67,6 @@ class FeedbackController extends RestController {
         $base = '/' . $this->rest_base;
         $item = $base . '/(?P<id>-?\d+)';
 
-        register_rest_route( $this->namespace, $base . '/most-helpful', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [ $this, 'get_most_helpful' ],
-                'permission_callback' => [ $this, 'get_most_helpful_permissions_check' ],
-            ],
-        ] );
-
         register_rest_route( $this->namespace, $item . '/vote', [
             'args' => [ 'id' => $this->id_arg() ],
             [
@@ -87,18 +79,6 @@ class FeedbackController extends RestController {
                         'type'     => 'string',
                         'enum'     => [ 'yes', 'no' ],
                     ],
-                ],
-            ],
-        ] );
-
-        register_rest_route( $this->namespace, $item . '/comment', [
-            'args' => [ 'id' => $this->id_arg() ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [ $this, 'comment' ],
-                'permission_callback' => [ $this, 'doc_permissions_check' ],
-                'args'                => [
-                    'feedback' => $this->text_arg( self::TEXT_BYTES, true ),
                 ],
             ],
         ] );
@@ -118,33 +98,6 @@ class FeedbackController extends RestController {
                     ],
                     'subject' => $this->text_arg( 200, true ),
                     'message' => $this->text_arg( self::TEXT_BYTES, true ),
-                ],
-            ],
-        ] );
-
-        register_rest_route( $this->namespace, $base . '/help', [
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [ $this, 'send_help' ],
-                'permission_callback' => [ $this, 'send_help_permissions_check' ],
-                'args'                => [
-                    'widget_id'         => $this->text_arg( 100, true ),
-                    'nonce'             => $this->text_arg( 100, true ),
-                    'post_id'           => [
-                        'type'    => 'integer',
-                        'default' => 0,
-                        'minimum' => 0,
-                    ],
-                    'name'              => $this->text_arg( 200 ),
-                    'email'             => $this->text_arg( 200 ),
-                    'subject'           => $this->text_arg( 200 ),
-                    'message'           => $this->text_arg( self::TEXT_BYTES, true ),
-                    'page_url'          => $this->text_arg( self::TEXT_BYTES ),
-                    'page_title'        => $this->text_arg( self::TEXT_BYTES ),
-                    'save_to_elementor' => [
-                        'type'    => 'boolean',
-                        'default' => false,
-                    ],
                 ],
             ],
         ] );
@@ -170,20 +123,6 @@ class FeedbackController extends RestController {
     }
 
     /**
-     * Who may read which docs are the most helpful: everybody. The answer
-     * holds the IDs of docs the caller may read, and nothing else.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return bool
-     */
-    public function get_most_helpful_permissions_check( $request ) {
-        return true;
-    }
-
-    /**
      * Who may give feedback on a doc: whoever can read it.
      *
      * @since WEDOCS_SINCE
@@ -197,39 +136,6 @@ class FeedbackController extends RestController {
     }
 
     /**
-     * Who may send the "Need More Help" form: whoever has seen the widget.
-     *
-     * Its nonce is no secret, but only a site that uses the widget prints one,
-     * so on every other site this route mails nobody.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return bool|\WP_Error
-     */
-    public function send_help_permissions_check( $request ) {
-        if ( wp_verify_nonce( $request['nonce'], 'wedocs_need_help_' . $request['widget_id'] ) ) {
-            return true;
-        }
-
-        return new \WP_Error( 'wedocs_invalid_nonce', __( 'Security check failed.', 'wedocs' ), [ 'status' => 403 ] );
-    }
-
-    /**
-     * Get the IDs of the ten most helpful docs.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response|\WP_Error
-     */
-    public function get_most_helpful( $request ) {
-        return rest_ensure_response( $this->voting->most_helpful() );
-    }
-
-    /**
      * Vote on a doc.
      *
      * @since WEDOCS_SINCE
@@ -240,19 +146,6 @@ class FeedbackController extends RestController {
      */
     public function vote( $request ) {
         return rest_ensure_response( $this->voting->vote( $request['id'], $request['vote'] ) );
-    }
-
-    /**
-     * Say what is missing in a doc.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response|\WP_Error `{ success }`
-     */
-    public function comment( $request ) {
-        return $this->answer( $this->voting->comment( $request['id'], $request['feedback'] ) );
     }
 
     /**
@@ -270,19 +163,6 @@ class FeedbackController extends RestController {
         }
 
         return $this->answer( $this->mail->send( $request['id'], $request['name'], (string) $request['email'], $request['subject'], $request['message'] ) );
-    }
-
-    /**
-     * Mail the "Need More Help" form of an Elementor widget.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response|\WP_Error `{ success }`
-     */
-    public function send_help( $request ) {
-        return $this->answer( $this->mail->send_help( $request->get_params() ) );
     }
 
     /**

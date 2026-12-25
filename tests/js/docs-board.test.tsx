@@ -3,15 +3,18 @@
  * tells the caller and a screen reader; empty, long and missing content.
  */
 
+import { dispatch, select } from '@wordpress/data';
 import { act } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { Providers } from '@/app/Providers';
 import { DocsScreen } from '@/features/docs/DocsScreen';
-import type { Doc } from '@/features/docs/types';
+import type { Doc, DocStatus } from '@/features/docs/types';
+import { CAPS } from '@/shared/hooks/useCan';
+import { meStore } from '@/stores/me';
 
 import { DOCS, EXTREME_DOCS } from './fixtures/docs';
-import { render } from './render';
+import { render, unmountAll } from './render';
 
 const [ started, billing, developer ] = DOCS as [ Doc, Doc, Doc ];
 const [ plans, invoices, refunds, payment ] = billing.sections.map(
@@ -304,4 +307,44 @@ test( 'while they load there is a skeleton, and with no docs no control that has
   const empty = await show( [] );
   expect( empty.textContent ).toContain( 'No docs yet' );
   expect( empty.querySelector( 'input, button' ) ).toBeNull();
+} );
+
+test( 'Publish is offered only to who may publish; who edits can still switch to a draft', async () => {
+  const me = select( meStore ).getMe();
+  const actions = {
+    save: jest.fn(),
+    trash: jest.fn(),
+    setPrivate: jest.fn(),
+    order: jest.fn(),
+  };
+  const offered = async ( status: DocStatus ) => {
+    const doc = { ...billing, status, editUrl: 'https://example.test/' };
+
+    unmountAll();
+    await render(
+      <Providers>
+        <MemoryRouter>
+          <DocsScreen docs={ [ doc ] } actions={ actions } />
+        </MemoryRouter>
+      </Providers>
+    );
+    await click( button( 'Actions for Billing' ) );
+
+    return document.querySelector( '[data-testid="wedocs-action-publish"]' )
+      ?.textContent;
+  };
+
+  expect( await offered( 'draft' ) ).toBe( 'Publish' );
+
+  await act( async () => {
+    void dispatch( meStore ).setMe( {
+      ...me,
+      caps: me.caps.filter( ( cap ) => cap !== CAPS.PUBLISH_DOCS ),
+    } );
+  } );
+
+  expect( await offered( 'draft' ) ).toBeUndefined();
+  expect( await offered( 'publish' ) ).toBe( 'Switch to draft' );
+
+  await act( async () => void dispatch( meStore ).setMe( me ) );
 } );

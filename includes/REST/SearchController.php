@@ -8,10 +8,9 @@ use WeDevs\WeDocs\Services\Search;
 /**
  * Search for readers: `wedocs/v1/search`.
  *
- * Open to visitors, apart from the docs of Dokan vendors. Every answer holds
- * only docs the caller may read, and no content of a doc. They only read, so
- * they ask for no nonce; the ajax actions they replace did, for no gain. The one
- * that writes adds to a count, within the limits of Analytics.
+ * Open to visitors. Every answer holds only docs the caller may read, and no
+ * content of a doc. They only read, so they ask for no nonce. The one that
+ * writes adds to a count, within the limits of Analytics.
  *
  * @since WEDOCS_SINCE
  */
@@ -105,43 +104,6 @@ class SearchController extends RestController {
                 ],
             ],
         ] );
-
-        register_rest_route( $this->namespace, $base . '/modal', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [ $this, 'get_modal_docs' ],
-                'permission_callback' => [ $this, 'get_items_permissions_check' ],
-            ],
-        ] );
-
-        register_rest_route( $this->namespace, $base . '/vendor-modal', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [ $this, 'get_vendor_modal_docs' ],
-                'permission_callback' => [ $this, 'get_vendor_modal_docs_permissions_check' ],
-            ],
-        ] );
-
-        register_rest_route( $this->namespace, $base . '/grid', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [ $this, 'get_grid_cards' ],
-                'permission_callback' => [ $this, 'get_items_permissions_check' ],
-                'args'                => [
-                    'page'      => $args['page'],
-                    'widget_id' => [
-                        'type'      => 'string',
-                        'default'   => '',
-                        'maxLength' => 100,
-                    ],
-                    'post_id'   => [
-                        'type'    => 'integer',
-                        'default' => 0,
-                        'minimum' => 0,
-                    ],
-                ],
-            ],
-        ] );
     }
 
     /**
@@ -181,19 +143,6 @@ class SearchController extends RestController {
      */
     public function get_items_permissions_check( $request ) {
         return true;
-    }
-
-    /**
-     * Who may list the docs of Dokan vendors: vendors and administrators.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return bool|\WP_Error
-     */
-    public function get_vendor_modal_docs_permissions_check( $request ) {
-        return current_user_can( 'dokandar' ) ? true : $this->permission_cap( 'manage_options' );
     }
 
     /**
@@ -238,44 +187,5 @@ class SearchController extends RestController {
         $this->analytics->count_search( $request['query'], $request['results'] );
 
         return new \WP_REST_Response( null, 204 );
-    }
-
-    /**
-     * Get every doc for the search modal.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response|\WP_Error
-     */
-    public function get_modal_docs( $request ) {
-        return rest_ensure_response( $this->search->modal_docs() );
-    }
-
-    /**
-     * Get every doc for the search modal of the Dokan vendor dashboard.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response
-     */
-    public function get_vendor_modal_docs( $request ) {
-        return rest_ensure_response( $this->search->vendor_modal_docs() );
-    }
-
-    /**
-     * Get the next cards of a Docs Grid widget of Elementor.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response|\WP_Error `{ html, page, max_pages }`
-     */
-    public function get_grid_cards( $request ) {
-        return rest_ensure_response( $this->search->grid_cards( $request['widget_id'], $request['post_id'], $request['page'] ) );
     }
 }

@@ -109,7 +109,6 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 			$cases[ "edit: id $id" ]         = [ 'POST', "/$id", [ 'title' => 'x' ] ];
 			$cases[ "delete: id $id" ]       = [ 'DELETE', "/$id", [] ];
 			$cases[ "delete all: id $id" ]   = [ 'DELETE', "/$id", [ 'force' => true ] ];
-			$cases[ "restore: id $id" ]      = [ 'POST', "/$id/restore", [] ];
 		}
 
 		return $cases;
@@ -138,7 +137,7 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	 */
 	public function test_an_id_that_does_not_exist_answers_404() {
 		foreach ( [ '99999999', '99999999999999999999' ] as $id ) {
-			foreach ( [ [ 'GET', "/$id" ], [ 'GET', "/$id/tree" ], [ 'POST', "/$id" ], [ 'DELETE', "/$id" ], [ 'POST', "/$id/restore" ] ] as $request ) {
+			foreach ( [ [ 'GET', "/$id" ], [ 'GET', "/$id/tree" ], [ 'POST', "/$id" ], [ 'DELETE', "/$id" ] ] as $request ) {
 				$result = $this->docs( $request[0], $request[1] );
 
 				$this->assertSame( [ 404, 'rest_doc_invalid_id' ], [ $result['status'], $result['code'] ], implode( ' ', $request ) );
@@ -564,7 +563,8 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 		$this->assertSame( [ $this->docs['DOC'] ], wp_list_pluck( $list, 'id' ) );
 		$this->assertSame( [ 2, 2 ], [ $list[0]['sections_count'], $list[0]['articles_count'] ] );
 
-		$restored = $this->docs( 'POST', '/%d/restore' );
+		wp_untrash_post( $this->docs['DOC'] );
+		$restored = $this->docs( 'GET', '/%d' );
 		$this->assertSame( [ 200, 'publish', 'doc-title' ], [ $restored['status'], $restored['data']['status'], $restored['data']['slug'] ] );
 		$this->assertSame( $was, $this->statuses( $ids ) );
 		$this->assertSame( [], $this->docs( 'GET', '', [ 'status' => 'trash' ] )['data'] );
@@ -586,10 +586,9 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
-	 * A section trashed by itself is in the Trash list, and comes back only
-	 * when the doc above it is there.
+	 * A section trashed by itself is in the Trash list, and does not come back with its doc.
 	 */
-	public function test_a_section_trashed_by_itself_is_restored_after_its_doc() {
+	public function test_a_section_trashed_by_itself_is_restored_by_itself() {
 		$section = $this->docs['DOC_S1'];
 
 		$this->docs( 'DELETE', "/$section" );
@@ -597,25 +596,21 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 
 		$this->assertSame( $this->ids_of( 'DOC', 'DOC_S1' ), $this->rest_ids( $this->rest( 'GET', '/wedocs/v1/docs', [ 'status' => 'trash' ] ) ) );
 
-		$result = $this->docs( 'POST', "/$section/restore" );
-		$this->assertSame( [ 409, 'wedocs_parent_in_trash' ], [ $result['status'], $result['code'] ] );
-
-		$this->assertSame( 200, $this->docs( 'POST', '/%d/restore' )['status'] );
+		wp_untrash_post( $this->docs['DOC'] );
 		$this->assertSame( 'trash', get_post_status( $section ) );
-		$this->assertSame( 200, $this->docs( 'POST', "/$section/restore" )['status'] );
+		wp_untrash_post( $section );
 		$this->assertSame( [ 'publish', 'publish' ], $this->statuses( [ $section, $this->docs['DOC_A'] ] ) );
 	}
 
 	/**
 	 * Invariant 24: one locked article below keeps the whole branch where it is, in Trash too.
 	 */
-	public function test_a_doc_with_an_article_the_caller_cannot_edit_is_not_trashed_restored_or_deleted() {
+	public function test_a_doc_with_an_article_the_caller_cannot_edit_is_not_trashed_or_deleted() {
 		$this->forbid_editing( 'DOC_N' );
 
 		$requests = [
 			[ 'DELETE', '/%d', [] ],
 			[ 'DELETE', '/%d', [ 'force' => true ] ],
-			[ 'POST', '/%d/restore', [] ],
 		];
 
 		foreach ( [ 'live', 'in Trash' ] as $place ) {
@@ -648,19 +643,13 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
-	 * Something else on the site refuses to trash, restore or delete.
+	 * Something else on the site refuses to trash or delete.
 	 */
-	public function test_a_refused_trash_restore_or_delete_is_an_error() {
+	public function test_a_refused_trash_or_delete_is_an_error() {
 		add_filter( 'pre_trash_post', '__return_false' );
 		add_filter( 'pre_delete_post', '__return_false' );
 
 		$this->assertSame( [ 500, 'wedocs_doc_not_trashed' ], array_slice( array_values( $this->docs( 'DELETE', '/%d' ) ), 0, 2 ) );
 		$this->assertSame( [ 500, 'wedocs_doc_not_deleted' ], array_slice( array_values( $this->docs( 'DELETE', '/%d', [ 'force' => true ] ) ), 0, 2 ) );
-
-		remove_filter( 'pre_trash_post', '__return_false' );
-		$this->docs( 'DELETE', '/%d' );
-		add_filter( 'pre_untrash_post', '__return_false' );
-
-		$this->assertSame( [ 500, 'wedocs_doc_not_restored' ], array_slice( array_values( $this->docs( 'POST', '/%d/restore' ) ), 0, 2 ) );
 	}
 }

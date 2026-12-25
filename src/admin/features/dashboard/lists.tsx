@@ -5,6 +5,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { ExternalLink } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 
+import { EmptyState } from '@/shared/components/EmptyState';
 import { LastChange } from '@/shared/components/LastChange';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
@@ -20,6 +21,7 @@ import type { DocLink, Stats } from '@/stores/analytics';
  * @param root0.title
  * @param root0.note
  * @param root0.empty
+ * @param root0.hint
  * @param root0.children
  */
 export function Panel( {
@@ -27,13 +29,17 @@ export function Panel( {
   title,
   note,
   empty,
+  hint,
   children,
 }: {
   /** The end of its test id. */
   readonly id: string;
   readonly title: string;
   readonly note?: string;
+  /** What to say while there is nothing. */
   readonly empty: string;
+  /** What will be there. */
+  readonly hint?: string;
   /** Null when there is nothing. */
   readonly children: ReactNode;
 } ): JSX.Element {
@@ -52,12 +58,12 @@ export function Panel( {
         <p className="mt-0.5 text-[13px] text-muted-foreground">{ note }</p>
       ) : null }
       { children ?? (
-        <p
+        <div
           data-testid={ `wedocs-dashboard-${ id }-empty` }
-          className="mx-auto flex max-w-sm flex-1 items-center py-8 text-center text-muted-foreground"
+          className="mx-auto flex max-w-sm flex-1 flex-col justify-center"
         >
-          { empty }
-        </p>
+          <EmptyState size="compact" title={ empty } description={ hint } />
+        </div>
       ) }
     </Card>
   );
@@ -163,10 +169,8 @@ export function PeriodLists( {
         id="viewed"
         title={ __( 'Most viewed', 'wedocs' ) }
         note={ inDays }
-        empty={ __(
-          'No views in these days. The docs visitors read the most show here.',
-          'wedocs'
-        ) }
+        empty={ __( 'No views in these days', 'wedocs' ) }
+        hint={ __( 'The docs visitors read the most show here.', 'wedocs' ) }
       >
         { stats.popular.map( ( doc ) => (
           <Ranked
@@ -182,10 +186,8 @@ export function PeriodLists( {
         id="helpful"
         title={ __( 'Most helpful', 'wedocs' ) }
         note={ inDays }
-        empty={ __(
-          'No good votes in these days. The docs with the most “yes” votes show here.',
-          'wedocs'
-        ) }
+        empty={ __( 'No good votes in these days', 'wedocs' ) }
+        hint={ __( 'The docs with the most “yes” votes show here.', 'wedocs' ) }
       >
         { stats.most_helpful.map( ( doc ) => (
           <Ranked
@@ -220,8 +222,9 @@ export function PeriodLists( {
           ),
           count( days )
         ) }
-        empty={ __(
-          'Nothing to do. Docs with “no” votes, or without a change for 6 months, show here.',
+        empty={ __( 'Nothing to do', 'wedocs' ) }
+        hint={ __(
+          'Docs with “no” votes, or without a change for 6 months, show here.',
           'wedocs'
         ) }
       >
@@ -273,10 +276,8 @@ export function PeriodLists( {
           ),
           count( days )
         ) }
-        empty={ __(
-          'No search without a result in these days. The words readers look for in vain show here.',
-          'wedocs'
-        ) }
+        empty={ __( 'No search without a result in these days', 'wedocs' ) }
+        hint={ __( 'The words readers look for in vain show here.', 'wedocs' ) }
       >
         { stats.not_found.map( ( { term, searches, last }, index ) => (
           <li

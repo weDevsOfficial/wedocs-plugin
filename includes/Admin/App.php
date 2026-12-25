@@ -4,6 +4,7 @@ namespace WeDevs\WeDocs\Admin;
 
 use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\Upgrader;
@@ -202,6 +203,7 @@ class App implements Hookable {
             'wedocs_manage_docs'      => $access->can_list(),
             'wedocs_create_docs'      => $access->can_create(),
             'wedocs_edit_docs'        => $edit_docs,
+            'wedocs_publish_docs'     => current_user_can( get_post_type_object( Doc::POST_TYPE )->cap->publish_posts ),
             // wedocs_get_publish_cap() lets more users into the page than into the numbers.
             'wedocs_view_dashboard'   => $edit_docs || current_user_can( 'manage_categories' ),
             'wedocs_manage_settings'  => wedocs_get_container()->get( Settings::class )->current_user_can_manage(),

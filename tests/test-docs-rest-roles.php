@@ -36,7 +36,6 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 			'quick edit'         => [ 'POST', '/%d', [ 'title' => 'Changed' ] ],
 			'trash'              => [ 'DELETE', '/%d', [] ],
 			'delete permanently' => [ 'DELETE', '/%d', [ 'force' => true ] ],
-			'restore'            => [ 'POST', '/%d/restore', [] ],
 			'reorder'            => [ 'POST', '/order', [ 'ids' => [ '%d' ], 'offset' => 5 ] ],
 			'change status'      => [ 'POST', '/status', [ 'ids' => [ '%d' ], 'status' => 'private' ] ],
 			'create under it'    => [ 'POST', '', [ 'title' => 'New one', 'parent' => '%d' ] ],
@@ -82,13 +81,6 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 				'administrator' => '200 200 200 200 200 200 200 200 404',
 			],
 			// 409: it is not in Trash.
-			'restore' => [
-				'guest'         => '401 401 401 401 401 401 401 401 404',
-				'subscriber'    => '403 403 403 403 403 403 403 403 404',
-				'author'        => '403 403 403 403 403 403 403 403 404',
-				'editor'        => '409 409 409 409 409 200 409 409 404',
-				'administrator' => '409 409 409 409 409 200 409 409 404',
-			],
 			// 403 on another post type: the request names no doc the caller may edit.
 			'reorder' => [
 				'guest'         => '401 401 401 401 401 401 401 401 401',
@@ -264,9 +256,91 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 				"POST|PUT|PATCH $item update_item_permissions_check",
 				"DELETE $item delete_item_permissions_check",
 				"GET $item/tree get_item_permissions_check",
-				"POST $item/restore delete_item_permissions_check",
 			],
 			$found
 		);
+	}
+
+	/**
+	 * Send a request to a route of docs.
+	 *
+	 * @return int Status.
+	 */
+	private function status_of( $route, $params ) {
+		return $this->rest( 'POST', $route, $params )->get_status();
+	}
+
+	/**
+	 * An add-on can keep somebody who edits docs from starting a new one. None
+	 * of the ways to a doc at the top is open to them then; a place below a doc
+	 * they may edit is.
+	 *
+	 * @testWith ["/wp/v2/docs"]
+	 *           ["/wedocs/v1/docs"]
+	 */
+	public function test_who_may_not_start_a_doc_gets_none_at_the_top( $route ) {
+		$this->act_as( 'editor' );
+
+		$root    = $this->make_doc( 'ROOT' );
+		$section = $this->make_doc( 'SECTION', 'publish', $root );
+		$closed  = $this->make_doc( 'CLOSED' );
+		$auto    = $this->make_doc( 'AUTO', 'auto-draft' );
+		$this->forbid_editing( 'CLOSED' );
+
+		$refused = [
+			'create'         => [ $route, [ 'title' => 'New one', 'status' => 'publish' ] ],
+			'in a closed'    => [ $route, [ 'title' => 'New one', 'parent' => $closed ] ],
+			'move to top'    => [ "$route/$section", [ 'parent' => 0 ] ],
+			'move to closed' => [ "$route/$section", [ 'parent' => $closed ] ],
+		];
+
+		if ( '/wp/v2/docs' === $route ) {
+			$refused['save the auto-draft of the editor'] = [ "$route/$auto", [ 'title' => 'New one', 'status' => 'publish' ] ];
+		}
+
+		add_filter( 'wedocs_user_can_create_docs', '__return_false' );
+		$before = $this->stored();
+
+		foreach ( $refused as $name => $request ) {
+			$this->assertSame( 403, $this->status_of( ...$request ), $name );
+		}
+
+		$this->assertSame( $before, $this->stored() );
+
+		// What they may do.
+		$this->assertSame( 201, $this->status_of( $route, [ 'title' => 'New section', 'parent' => $root ] ) );
+		$this->assertSame( 200, $this->status_of( "$route/$root", [ 'title' => 'Changed', 'parent' => 0 ] ) );
+		$this->assertSame( 200, $this->status_of( "$route/$section", [ 'title' => 'Changed' ] ) );
+
+		// And who may start a doc.
+		remove_filter( 'wedocs_user_can_create_docs', '__return_false' );
+
+		foreach ( array_diff_key( $refused, [ 'in a closed' => 1, 'move to closed' => 1 ] ) as $name => $request ) {
+			$this->assertContains( $this->status_of( ...$request ), [ 200, 201 ], $name );
+		}
+	}
+
+	/**
+	 * The editor does not open for a doc that could not be saved.
+	 */
+	public function test_the_editor_for_a_new_doc_is_closed_to_who_may_not_start_one() {
+		$this->act_as( 'editor' );
+		$GLOBALS['typenow'] = 'docs';
+
+		do_action( 'load-post-new.php' );
+
+		add_filter( 'wedocs_user_can_create_docs', '__return_false' );
+		$GLOBALS['typenow'] = 'page';
+		do_action( 'load-post-new.php' );
+
+		$GLOBALS['typenow'] = 'docs';
+		$this->expectException( WPDieException::class );
+		$this->expectExceptionMessage( 'You may work on the docs that are there' );
+
+		try {
+			do_action( 'load-post-new.php' );
+		} finally {
+			unset( $GLOBALS['typenow'] );
+		}
 	}
 }

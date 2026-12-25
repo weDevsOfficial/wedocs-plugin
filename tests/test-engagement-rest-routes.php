@@ -85,11 +85,10 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 	private function help( $params = [] ) {
 		return $this->call(
 			'POST',
-			'feedback/help',
+			'service:help',
 			array_merge(
 				[
 					'widget_id' => 'abc123',
-					'nonce'     => wp_create_nonce( 'wedocs_need_help_abc123' ),
 					'message'   => 'Hello',
 				],
 				$params
@@ -110,11 +109,7 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 			'subject' => 'A question',
 			'message' => 'Hello',
 		];
-		$help  = [
-			'widget_id' => 'abc123',
-			'nonce'     => 'x',
-			'message'   => 'Hello',
-		];
+		$help  = [ 'widget_id' => 'abc123' ];
 		$cases = [
 			'vote: none'                      => [ 'POST', 'feedback/%d/vote', [] ],
 			'vote: null'                      => [ 'POST', 'feedback/%d/vote', [ 'vote' => null ] ],
@@ -122,12 +117,9 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 			'vote: a meta key'                => [ 'POST', 'feedback/%d/vote', [ 'vote' => '_edit_lock' ] ],
 			'vote: true'                      => [ 'POST', 'feedback/%d/vote', [ 'vote' => true ] ],
 			'vote: a list'                    => [ 'POST', 'feedback/%d/vote', [ 'vote' => [ 'yes' ] ] ],
-			'comment: none'                   => [ 'POST', 'feedback/%d/comment', [] ],
-			'comment: empty'                  => [ 'POST', 'feedback/%d/comment', [ 'feedback' => '' ] ],
-			'comment: blank'                  => [ 'POST', 'feedback/%d/comment', [ 'feedback' => " \n\t" ] ],
-			'comment: only tags'              => [ 'POST', 'feedback/%d/comment', [ 'feedback' => '<b></b><script>x</script>' ] ],
-			'comment: a list'                 => [ 'POST', 'feedback/%d/comment', [ 'feedback' => [ 'x' ] ] ],
-			'comment: too long'               => [ 'POST', 'feedback/%d/comment', [ 'feedback' => $long ] ],
+			'comment: empty'                  => [ 'POST', 'service:comment/%d', [ 'feedback' => '' ] ],
+			'comment: blank'                  => [ 'POST', 'service:comment/%d', [ 'feedback' => " \n\t" ] ],
+			'comment: only tags'              => [ 'POST', 'service:comment/%d', [ 'feedback' => '<b></b><script>x</script>' ] ],
 			'mail: nothing'                   => [ 'POST', 'feedback/%d/mail', [] ],
 			'mail: no name'                   => [ 'POST', 'feedback/%d/mail', array_diff_key( $mail, [ 'name' => 1 ] ) ],
 			'mail: blank name'                => [ 'POST', 'feedback/%d/mail', [ 'name' => ' ' ] + $mail ],
@@ -147,23 +139,7 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 			'mail: message of tags only'      => [ 'POST', 'feedback/%d/mail', [ 'message' => '<br>' ] + $mail ],
 			'mail: message a list'            => [ 'POST', 'feedback/%d/mail', [ 'message' => [ 'x' ] ] + $mail ],
 			'mail: message too long'          => [ 'POST', 'feedback/%d/mail', [ 'message' => $long ] + $mail ],
-			'help: nothing'                   => [ 'POST', 'feedback/help', [] ],
-			'help: no nonce'                  => [ 'POST', 'feedback/help', array_diff_key( $help, [ 'nonce' => 1 ] ) ],
-			'help: nonce a list'              => [ 'POST', 'feedback/help', [ 'nonce' => [ 'x' ] ] + $help ],
-			'help: no widget'                 => [ 'POST', 'feedback/help', array_diff_key( $help, [ 'widget_id' => 1 ] ) ],
-			'help: widget a list'             => [ 'POST', 'feedback/help', [ 'widget_id' => [ 'x' ] ] + $help ],
-			'help: widget too long'           => [ 'POST', 'feedback/help', [ 'widget_id' => str_repeat( 'x', 101 ) ] + $help ],
-			'help: no message'                => [ 'POST', 'feedback/help', array_diff_key( $help, [ 'message' => 1 ] ) ],
-			'help: message too long'          => [ 'POST', 'feedback/help', [ 'message' => $long ] + $help ],
-			'help: post -1'                   => [ 'POST', 'feedback/help', [ 'post_id' => -1 ] + $help ],
-			'help: post no number'            => [ 'POST', 'feedback/help', [ 'post_id' => 'x' ] + $help ],
-			'help: post a list'               => [ 'POST', 'feedback/help', [ 'post_id' => [ 1 ] ] + $help ],
-			'help: page title a list'         => [ 'POST', 'feedback/help', [ 'page_title' => [ 'x' ] ] + $help ],
-			'help: page address a list'       => [ 'POST', 'feedback/help', [ 'page_url' => [ 'x' ] ] + $help ],
-			'help: name a list'               => [ 'POST', 'feedback/help', [ 'name' => [ 'x' ] ] + $help ],
-			'help: email a list'              => [ 'POST', 'feedback/help', [ 'email' => [ 'x' ] ] + $help ],
-			'help: subject a list'            => [ 'POST', 'feedback/help', [ 'subject' => [ 'x' ] ] + $help ],
-			'help: save, no boolean'          => [ 'POST', 'feedback/help', [ 'save_to_elementor' => 'maybe' ] + $help ],
+			'help: no message'                => [ 'POST', 'service:help', $help ],
 			'search: no query'                => [ 'GET', 'search', [] ],
 			'search: query a list'            => [ 'GET', 'search', [ 'query' => [ 'x' ] ] ],
 			'search: query too long'          => [ 'GET', 'search', [ 'query' => str_repeat( 'x', 201 ) ] ],
@@ -186,16 +162,11 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 			'quick: query too long'           => [ 'GET', 'search/quick', [ 'query' => str_repeat( 'x', 201 ) ] ],
 			'quick: per_page -1'              => [ 'GET', 'search/quick', [ 'query' => 'xx', 'per_page' => -1 ] ],
 			'quick: per_page 101'             => [ 'GET', 'search/quick', [ 'query' => 'xx', 'per_page' => 101 ] ],
-			'grid: page 0'                    => [ 'GET', 'search/grid', [ 'page' => 0 ] ],
-			'grid: page a list'               => [ 'GET', 'search/grid', [ 'page' => [ 1 ] ] ],
-			'grid: widget a list'             => [ 'GET', 'search/grid', [ 'widget_id' => [ 'x' ] ] ],
-			'grid: post -1'                   => [ 'GET', 'search/grid', [ 'post_id' => -1 ] ],
 		];
 
 		foreach ( [ 0, -1 ] as $id ) {
-			$cases[ "vote: id $id" ]    = [ 'POST', "feedback/$id/vote", [ 'vote' => 'yes' ] ];
-			$cases[ "comment: id $id" ] = [ 'POST', "feedback/$id/comment", [ 'feedback' => 'x' ] ];
-			$cases[ "mail: id $id" ]    = [ 'POST', "feedback/$id/mail", $mail ];
+			$cases[ "vote: id $id" ] = [ 'POST', "feedback/$id/vote", [ 'vote' => 'yes' ] ];
+			$cases[ "mail: id $id" ] = [ 'POST', "feedback/$id/mail", $mail ];
 		}
 
 		return $cases;
@@ -239,13 +210,13 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 	public function data_limits() {
 		return [
 			'vote'         => [ 'POST', 'feedback/%d/vote', [ 'vote' => 'yes' ], 'doc_vote', 60 ],
-			'comment'      => [ 'POST', 'feedback/%d/comment', [ 'feedback' => 'x' ], 'helpful_feedback', 5 ],
+			'comment'      => [ 'POST', 'service:comment/%d', [ 'feedback' => 'x' ], 'helpful_feedback', 5 ],
 			'mail'         => [ 'POST', 'feedback/%d/mail', [ 'name' => 'R', 'email' => 'r@example.org', 'subject' => 'S', 'message' => 'M' ], 'doc_feedback', 5 ],
-			'help'         => [ 'POST', 'feedback/help', [ 'widget_id' => 'abc123', 'message' => 'M' ], 'need_help', 5 ],
-			'most helpful' => [ 'GET', 'feedback/most-helpful', [], 'most_helpful', 300 ],
+			'help'         => [ 'POST', 'service:help', [ 'widget_id' => 'abc123', 'message' => 'M' ], 'need_help', 5 ],
+			'most helpful' => [ 'GET', 'service:most-helpful', [], 'most_helpful', 300 ],
 			'search'       => [ 'GET', 'search', [ 'query' => 'title' ], 'docs_search', 300 ],
 			'quick'        => [ 'GET', 'search/quick', [ 'query' => 'title' ], 'docs_search', 300 ],
-			'modal'        => [ 'GET', 'search/modal', [], 'docs_search', 300 ],
+			'modal'        => [ 'GET', 'service:modal', [], 'docs_search', 300 ],
 		];
 	}
 
@@ -261,10 +232,6 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 	 * @param int    $max    Calls its window allows.
 	 */
 	public function test_an_open_route_is_limited_per_address( $method, $path, $params, $bucket, $max ) {
-		if ( 'feedback/help' === $path ) {
-			$params['nonce'] = wp_create_nonce( 'wedocs_need_help_abc123' );
-		}
-
 		$this->use_up( $bucket, $max, 1 );
 		$this->assertSame( 200, $this->call( $method, $path, $params )['status'] );
 
@@ -306,12 +273,12 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 		for ( $i = 1; $i <= 6; $i++ ) {
 			$this->assertSame( 400, $this->mail( [ 'message' => '<br>' ] )['status'] );
 			$this->assertSame( 400, $this->help( [ 'message' => '<br>' ] )['status'] );
-			$this->assertSame( 400, $this->call( 'POST', 'feedback/%d/comment', [ 'feedback' => '<br>' ] )['status'] );
+			$this->assertSame( 400, $this->call( 'POST', 'service:comment/%d', [ 'feedback' => '<br>' ] )['status'] );
 		}
 
 		$this->assertSame( 200, $this->mail()['status'] );
 		$this->assertSame( 200, $this->help()['status'] );
-		$this->assertSame( 200, $this->call( 'POST', 'feedback/%d/comment', [ 'feedback' => 'x' ] )['status'] );
+		$this->assertSame( 200, $this->call( 'POST', 'service:comment/%d', [ 'feedback' => 'x' ] )['status'] );
 	}
 
 	/**
@@ -513,7 +480,7 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 		];
 		update_post_meta( $id, '_wedocs_helpful_feedback', wp_slash( $old ) );
 
-		$result = $this->call( 'POST', 'feedback/%d/comment', [ 'feedback' => "<b>D:\\docs</b>\n\"new\"<script>x</script>" ] );
+		$result = $this->call( 'POST', 'service:comment/%d', [ 'feedback' => "<b>D:\\docs</b>\n\"new\"<script>x</script>" ] );
 		$stored = get_post_meta( $id, '_wedocs_helpful_feedback', true );
 
 		$this->assertSame( [ 'success' => true ], $result['data'] );
@@ -765,23 +732,10 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 	}
 
 	/**
-	 * Without the nonce of the widget nothing is sent.
-	 */
-	public function test_the_help_form_needs_the_nonce_of_its_widget() {
-		foreach ( [ 'wrong', '', wp_create_nonce( 'wedocs_need_help_other' ), wp_create_nonce( 'wp_rest' ) ] as $nonce ) {
-			$result = $this->help( [ 'nonce' => $nonce ] );
-
-			$this->assertSame( [ 403, 'wedocs_invalid_nonce' ], [ $result['status'], $result['code'] ] );
-		}
-
-		$this->assertSame( [], $this->mails() );
-	}
-
-	/**
 	 * The ten docs with the best balance, best first, without vendor docs.
 	 */
 	public function test_the_most_helpful_docs_come_first() {
-		$this->assertSame( [], $this->call( 'GET', 'feedback/most-helpful' )['data'] );
+		$this->assertSame( [], $this->call( 'GET', 'service:most-helpful' )['data'] );
 
 		$expected = [];
 
@@ -795,7 +749,7 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 		update_post_meta( $this->make_vendor_doc(), 'positive', 100 );
 		update_post_meta( $this->make_doc( 'DRAFT', 'draft' ), 'positive', 100 );
 
-		$this->assertSame( array_slice( $expected, 0, 10 ), $this->call( 'GET', 'feedback/most-helpful' )['data'] );
+		$this->assertSame( array_slice( $expected, 0, 10 ), $this->call( 'GET', 'service:most-helpful' )['data'] );
 	}
 
 	/**
@@ -895,6 +849,6 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 		clean_post_cache( $this->docs['DOC'] );
 
 		$this->assertSame( $this->ids_of( 'DOC', 'LOOP' ), $this->rest_ids( $this->rest( 'GET', '/wedocs/v1/search', [ 'query' => 'title', 'in' => $child ] ) ) );
-		$this->assertCount( 2, $this->call( 'GET', 'search/modal' )['data']['all_docs'] );
+		$this->assertCount( 2, $this->call( 'GET', 'service:modal' )['data']['all_docs'] );
 	}
 }

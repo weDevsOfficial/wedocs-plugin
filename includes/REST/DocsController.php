@@ -173,15 +173,6 @@ class DocsController extends RestController {
                 'permission_callback' => [ $this, 'get_item_permissions_check' ],
             ],
         ] );
-
-        register_rest_route( $this->namespace, $item . '/restore', [
-            'args' => [ 'id' => $this->id_arg() ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [ $this, 'restore_item' ],
-                'permission_callback' => [ $this, 'delete_item_permissions_check' ],
-            ],
-        ] );
     }
 
     /**
@@ -280,7 +271,7 @@ class DocsController extends RestController {
         $allowed = $this->permission_cap( 'edit_docs' );
 
         if ( true === $allowed && ! $request['parent'] && ! $this->access->can_create() ) {
-            $allowed = new \WP_Error( 'wedocs_permission_failure', __( 'You may work on the docs that are there, not start a new one.', 'wedocs' ), [ 'status' => rest_authorization_required_code() ] );
+            $allowed = $this->place_refused( 0 );
         }
 
         return true === $allowed ? $this->fields_permission( $request, new Doc() ) : $allowed;
@@ -321,7 +312,7 @@ class DocsController extends RestController {
     }
 
     /**
-     * Who may trash, restore or delete a doc: whoever may edit it and
+     * Who may trash or delete a doc: whoever may edit it and
      * everything that goes with it (weDocs grants no role the delete
      * capabilities of docs).
      *
@@ -525,19 +516,6 @@ class DocsController extends RestController {
     }
 
     /**
-     * Take a doc out of Trash, with everything that went there with it.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param \WP_REST_Request $request Request.
-     *
-     * @return \WP_REST_Response|\WP_Error
-     */
-    public function restore_item( $request ) {
-        return $this->answer( $this->trash->restore( $request['id'] ) );
-    }
-
-    /**
      * Put docs in the order of their IDs in the request.
      *
      * @since WEDOCS_SINCE
@@ -609,10 +587,10 @@ class DocsController extends RestController {
             $allowed = $this->publish_permission();
         }
 
-        // Another place in the tree needs a say over that place too. One that
-        // does not exist is for the service to refuse.
-        if ( true === $allowed && $parent && $parent !== $doc->get_parent() && $this->tree->get( $parent ) ) {
-            $allowed = $this->permission_cap( 'edit_post', $parent );
+        // Another place in the tree needs a say over that place too, and at the
+        // top it is a new doc. A place that does not exist is for the service to refuse.
+        if ( true === $allowed && isset( $request['parent'] ) && $parent !== $doc->get_parent() && ( ! $parent || $this->tree->get( $parent ) ) ) {
+            $allowed = $this->access->can_place( $parent ) ? true : $this->place_refused( $parent );
         }
 
         if ( true === $allowed && isset( $request['meta'] ) ) {
@@ -620,6 +598,19 @@ class DocsController extends RestController {
         }
 
         return $allowed;
+    }
+
+    /**
+     * The error for a place in the tree the current user may not put a doc in.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $parent_id Post ID of the one above, 0 for the top.
+     *
+     * @return \WP_Error
+     */
+    private function place_refused( int $parent_id ): \WP_Error {
+        return new \WP_Error( 'wedocs_permission_failure', $this->access->refusal( $parent_id ), [ 'status' => rest_authorization_required_code() ] );
     }
 
     /**

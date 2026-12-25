@@ -42,6 +42,9 @@ abstract class WeDocs_Engagement_TestCase extends WeDocs_Docs_Api_TestCase {
 	/**
 	 * Send a request and return the answer as the client gets it.
 	 *
+	 * A path such as `service:modal` asks the service instead, for what has no
+	 * route: only the ajax actions offer it. See test-security-ajax.php for those.
+	 *
 	 * @param string $method Method.
 	 * @param string $path   Path below /wedocs/v1/.
 	 * @param array  $params Parameters.
@@ -49,13 +52,58 @@ abstract class WeDocs_Engagement_TestCase extends WeDocs_Docs_Api_TestCase {
 	 * @return array{status:int, code:string, data:mixed, text:string}
 	 */
 	protected function v1( $method, $path, $params = [] ) {
-		$result = $this->rest_result( $this->rest( $method, '/wedocs/v1/' . $path, $params ) );
+		$result = 0 === strpos( $path, 'service:' )
+			? $this->ask_service( substr( $path, 8 ), $params )
+			: $this->rest_result( $this->rest( $method, '/wedocs/v1/' . $path, $params ) );
 
 		foreach ( $this->secrets as $secret ) {
 			$this->assertStringNotContainsString( $secret, $result['text'], "$method $path" );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Ask a service, and give its answer the shape rest_result() gives one.
+	 *
+	 * @param string $name   What to ask for. The ID of a doc can follow, after a slash.
+	 * @param array  $params Values of the form.
+	 *
+	 * @return array{status:int, code:string, data:mixed, text:string}
+	 */
+	private function ask_service( $name, $params ) {
+		$this->start_new_request();
+
+		list( $name, $id ) = explode( '/', $name ) + [ 1 => 0 ];
+
+		$search = wedocs_get_container()->get( \WeDevs\WeDocs\Services\Search::class );
+		$voting = wedocs_get_container()->get( \WeDevs\WeDocs\Services\Voting::class );
+		$mail   = wedocs_get_container()->get( \WeDevs\WeDocs\Services\FeedbackMail::class );
+
+		switch ( $name ) {
+			case 'modal':
+				$answer = $search->modal_docs();
+				break;
+			case 'vendor-modal':
+				$answer = $search->vendor_modal_docs();
+				break;
+			case 'most-helpful':
+				$answer = $voting->most_helpful();
+				break;
+			case 'comment':
+				$answer = $voting->comment( (int) $id, $params['feedback'] );
+				break;
+			case 'help':
+				$form   = array_fill_keys( [ 'widget_id', 'name', 'email', 'subject', 'message', 'page_url', 'page_title' ], '' );
+				$answer = $mail->send_help( $params + $form + [ 'post_id' => 0, 'save_to_elementor' => false ] );
+				break;
+		}
+
+		if ( is_wp_error( $answer ) ) {
+			$answer = rest_convert_error_to_response( $answer );
+		}
+
+		return $this->rest_result( rest_ensure_response( true === $answer ? [ 'success' => true ] : $answer ) );
 	}
 
 	/**

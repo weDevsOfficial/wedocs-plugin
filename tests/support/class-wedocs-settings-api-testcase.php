@@ -160,20 +160,4 @@ abstract class WeDocs_Settings_Api_TestCase extends WeDocs_Security_TestCase {
 			}
 		);
 	}
-
-	/**
-	 * Load the function weDocs Pro checks its settings roles with.
-	 *
-	 * A function cannot be taken out of a PHP process again, so every test that
-	 * calls this runs in a process of its own.
-	 *
-	 * @param bool $running Whether Pro has booted too.
-	 */
-	protected function load_pro( $running ) {
-		require_once __DIR__ . '/fake-pro-settings-access.php';
-
-		if ( $running ) {
-			add_filter( 'wedocs_is_pro_exists', '__return_true' );
-		}
-	}
 }

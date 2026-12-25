@@ -145,6 +145,8 @@ class WeDocs_Rest_Base_Test extends WeDocs_Security_TestCase {
 			'store used by a controller'  => [ 'REST/A.php', 'use WeDevs\WeDocs\Stores\DocStore;', 'LAYER' ],
 			'controller used by a store'  => [ 'Stores/A.php', 'use WeDevs\WeDocs\REST\Manager;', 'LAYER' ],
 			'service used by a store'     => [ 'Stores/A.php', 'use WeDevs\WeDocs\Services\DocTree;', 'LAYER' ],
+			'the ajax actions, a query'   => [ 'Ajax.php', 'new \WP_Query( [] );', 'DATA' ],
+			'the ajax actions, a store'   => [ 'Ajax.php', 'use WeDevs\WeDocs\Stores\DocStore;', 'LAYER' ],
 			'controller in a service'     => [ 'Services/A.php', 'use WeDevs\WeDocs\REST\Manager;', 'LAYER' ],
 			// These are fine.
 			'query in a store'            => [ 'Stores/A.php', 'new \WP_Query( [] );', '' ],

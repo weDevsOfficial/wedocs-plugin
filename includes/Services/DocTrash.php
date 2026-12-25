@@ -101,32 +101,6 @@ class DocTrash implements Hookable {
     }
 
     /**
-     * Take a doc out of Trash, with everything that went there with it.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param int $id Post ID.
-     *
-     * @return Doc|\WP_Error
-     */
-    public function restore( int $id ) {
-        if ( ! $this->is_trashed( $id ) ) {
-            return new \WP_Error( 'wedocs_doc_not_in_trash', __( 'This doc is not in Trash.', 'wedocs' ), [ 'status' => 409 ] );
-        }
-
-        // No list shows a doc whose parent is in Trash, so it would be lost from sight.
-        if ( $this->is_trashed( $this->store->find( $id )->get_parent() ) ) {
-            return new \WP_Error( 'wedocs_parent_in_trash', __( 'The doc above this one is in Trash. Restore that one first.', 'wedocs' ), [ 'status' => 409 ] );
-        }
-
-        if ( ! $this->store->untrash( $id ) ) {
-            return new \WP_Error( 'wedocs_doc_not_restored', __( 'The doc could not be restored.', 'wedocs' ), [ 'status' => 500 ] );
-        }
-
-        return $this->store->find( $id );
-    }
-
-    /**
      * Delete a doc for good, with everything below it.
      *
      * @since WEDOCS_SINCE

@@ -99,6 +99,17 @@ class Promotion {
     }
 
     /**
+     * Do not ask for a rating in the footer again.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function hide_rating(): void {
+        $this->store->set_rated();
+    }
+
+    /**
      * Get the latest promotion, whether or not it is shown now.
      *
      * @since WEDOCS_SINCE

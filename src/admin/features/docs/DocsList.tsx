@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react';
 import type { JSX } from 'react';
 
 import type { Move } from '@/shared/board/layout';
+import { EmptyState } from '@/shared/components/EmptyState';
 import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
@@ -101,8 +102,11 @@ export function DocsList( {
                     </li>
                   ) ) }
                   { doc.sections.length || editing ? null : (
-                    <li className="px-4 py-4 text-muted-foreground md:ps-11">
-                      { __( 'No sections yet', 'wedocs' ) }
+                    <li>
+                      <EmptyState
+                        size="compact"
+                        title={ __( 'No sections yet', 'wedocs' ) }
+                      />
                     </li>
                   ) }
                 </ul>

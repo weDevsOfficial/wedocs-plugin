@@ -224,7 +224,13 @@ class FeedbackMail {
     private function help_recipient( string $widget_id, int $post_id ): string {
         $saved = $this->widgets->settings( $widget_id, $post_id )['recipient_email'] ?? '';
 
-        // Documented in includes/Ajax.php.
+        /**
+         * Filters the address a "Need More Help" widget mails to.
+         *
+         * @param string $recipient Address saved in the widget.
+         * @param string $widget_id Elementor element ID.
+         * @param int    $post_id   Post the widget is on.
+         */
         $recipient = apply_filters( 'wedocs_need_help_recipient', sanitize_email( (string) $saved ), $widget_id, $post_id );
 
         return is_email( $recipient ) ? $recipient : get_bloginfo( 'admin_email' );

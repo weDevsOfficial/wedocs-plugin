@@ -21,6 +21,7 @@ import { useId, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
 
 import { useBoot } from '@/shared/hooks/useBoot';
+import { CAPS, useCan } from '@/shared/hooks/useCan';
 import type { ApiError } from '@/shared/utils/request';
 
 import type {
@@ -102,6 +103,7 @@ export function EntryDialog( {
   onClose,
 }: EntryDialogProps ): JSX.Element {
   const { isDokan, isPro, urls } = useBoot();
+  const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const [ title, setTitle ] = useState( entry?.title ?? '' );
   const [ slug, setSlug ] = useState( entry?.slug ?? '' );
   const [ place, setPlace ] = useState( entry?.parent ?? parent );
@@ -122,9 +124,10 @@ export function EntryDialog( {
   const inSection = sections.some( ( { id } ) => id === place );
   const vendorDocs = docs.filter( ( doc ) => doc.isVendor ).length;
 
-  const submitLabel = entry
-    ? __( 'Save changes', 'wedocs' )
-    : __( 'Publish', 'wedocs' );
+  const newLabel = canPublish
+    ? __( 'Publish', 'wedocs' )
+    : __( 'Save as draft', 'wedocs' );
+  const submitLabel = entry ? __( 'Save changes', 'wedocs' ) : newLabel;
 
   const save = ( status?: DocStatus ) => {
     if ( saving ) {
@@ -201,7 +204,8 @@ export function EntryDialog( {
           onSubmit={ ( event: FormEvent ) => {
             event.preventDefault();
             // Enter: the button that is marked as the main one.
-            save( entry ? undefined : 'publish' );
+            const status = canPublish ? 'publish' : 'draft';
+            save( entry ? undefined : status );
           } }
           className="flex flex-col gap-5"
         >
@@ -325,7 +329,7 @@ export function EntryDialog( {
             >
               { __( 'Cancel', 'wedocs' ) }
             </Button>
-            { entry ? null : (
+            { entry || ! canPublish ? null : (
               <Button
                 data-testid="wedocs-form-draft"
                 type="button"
@@ -343,7 +347,7 @@ export function EntryDialog( {
               type="submit"
               disabled={ Boolean( saving ) }
             >
-              { saving && saving !== 'draft'
+              { saving && ( saving !== 'draft' || ! canPublish )
                 ? __( 'Saving…', 'wedocs' )
                 : submitLabel }
             </Button>

@@ -1,7 +1,7 @@
 <?php
 /**
- * The parts of wedocs/v1 that read an Elementor widget: the cards of a Docs
- * Grid and the "Need More Help" form.
+ * The ajax actions that read an Elementor widget: the cards of a Docs Grid and
+ * the "Need More Help" form.
  *
  * @package WeDocs
  */
@@ -21,9 +21,6 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 	 */
 	private function page_with_widgets( $settings = [] ) {
 		require_once __DIR__ . '/support/fake-elementor.php';
-
-		wedocs_get_container()->get( \WeDevs\WeDocs\REST\Manager::class )->register_hooks();
-		$GLOBALS['wp_rest_server'] = null;
 
 		$page = self::factory()->post->create( [ 'post_type' => 'page' ] );
 
@@ -46,19 +43,19 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 	 *
 	 * @param array $params Parameters.
 	 *
-	 * @return array{status:int, code:string, data:mixed, text:string}
+	 * @return array JSON of the answer.
 	 */
 	private function grid( $params ) {
-		return $this->rest_result( $this->rest( 'GET', '/wedocs/v1/search/grid', $params ) );
+		return $this->ajax( 'wedocs_load_more_docs', $params + [ 'nonce' => $this->nonce( 'wedocs_load_more' ) ] )['json'];
 	}
 
 	/**
-	 * The action and the route give the same cards, by the saved settings.
+	 * The cards follow the saved settings of the widget.
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */
-	public function test_the_grid_route_gives_the_cards_of_the_action() {
+	public function test_the_grid_gives_its_cards_by_the_saved_settings() {
 		for ( $i = 1; $i <= 12; $i++ ) {
 			$this->make_doc( "ROOT_$i", 'publish', 0, [ 'menu_order' => $i ] );
 		}
@@ -85,20 +82,20 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 			foreach ( [ [ 'grid', $page, 3 ], [ 'missing', $page, 2 ], [ 'grid', 0, 2 ] ] as list( $widget, $post_id, $pages ) ) {
 				for ( $number = 1; $number <= $pages; $number++ ) {
 					$params = [ 'widget_id' => $widget, 'post_id' => $post_id, 'page' => $number ];
-					$old    = $this->ajax( 'wedocs_load_more_docs', $params + [ 'nonce' => $this->nonce( 'wedocs_load_more' ) ] )['json'];
-					$new    = $this->grid( $params );
+					$answer = $this->grid( $params );
 
-					$this->assertSame( 200, $new['status'] );
-					$this->assertSame( $old['data'], $new['data'], "$role $widget $number" );
-					$this->assertSame( $pages, $new['data']['max_pages'] );
+					$this->assertTrue( $answer['success'], "$role $widget $number" );
+					$this->assertSame( [ 'html', 'page', 'max_pages' ], array_keys( $answer['data'] ) );
+					$this->assertSame( [ $number, $pages ], [ $answer['data']['page'], $answer['data']['max_pages'] ] );
 
 					foreach ( [ 'DRAFT', 'PRIVATE', '_BODY', 'pw123' ] as $secret ) {
-						$this->assertStringNotContainsString( $secret, $new['text'] );
+						$this->assertStringNotContainsString( $secret, $answer['data']['html'] );
 					}
 				}
 
 				$after = $this->grid( [ 'page' => $pages + 1 ] + $params );
-				$this->assertSame( [ 400, 'rest_docs_invalid_page_number' ], [ $after['status'], $after['code'] ] );
+				$this->assertFalse( $after['success'] );
+				$this->assertSame( [ 'message' ], array_keys( $after['data'] ) );
 			}
 		}
 
@@ -114,7 +111,7 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */
-	public function test_the_grid_route_takes_no_settings_from_the_request() {
+	public function test_the_grid_takes_no_settings_from_the_request() {
 		for ( $i = 1; $i <= 12; $i++ ) {
 			$this->make_doc( "ROOT_$i" );
 		}
@@ -128,7 +125,7 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 		$this->assertSame( $plain['data'], $shaped['data'] );
 
 		set_transient( 'wedocs_rl_docs_search_' . md5( '203.0.113.7' ), [ 'count' => 300, 'start' => time() ], 60 );
-		$this->assertSame( 429, $this->grid( [] )['status'] );
+		$this->assertStringContainsString( 'Too many requests', $this->grid( [] )['data']['message'] );
 	}
 
 	/**
@@ -142,17 +139,16 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 
 		$this->assertSame(
 			[
-				'html'      => '',
-				'page'      => 1,
-				'max_pages' => 0,
+				'success' => false,
+				'data'    => [ 'message' => 'No more docs found.' ],
 			],
-			$this->grid( [] )['data']
+			$this->grid( [] )
 		);
 	}
 
 	/**
 	 * The help form mails the address saved in the widget, never one of the
-	 * request, and files the same row as the action.
+	 * request, and files what was sent when the widget asks for it.
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
@@ -172,21 +168,17 @@ class WeDocs_Engagement_Elementor_Test extends WeDocs_Ajax_TestCase {
 			'save_to_elementor' => 'yes',
 		];
 
-		$this->ajax( 'wedocs_need_help_submit', $form );
-		$sent = $this->rest_result( $this->rest( 'POST', '/wedocs/v1/feedback/help', [ 'save_to_elementor' => true ] + $form ) );
-
-		$this->assertSame( [ 'success' => true ], $sent['data'] );
-		$this->assertSame( [ [ [ 'team@example.org', '' ] ], [ [ 'team@example.org', '' ] ] ], array_column( $this->sent_mails(), 'to' ) );
+		$this->assertSame( [ 'success' => true ], $this->ajax( 'wedocs_need_help_submit', $form )['json'] );
+		$this->assertSame( [ [ [ 'team@example.org', '' ] ] ], array_column( $this->sent_mails(), 'to' ) );
 
 		$added = \ElementorPro\Modules\Forms\Submissions\Database\Query::$added;
 
-		$this->assertCount( 2, $added );
-		$this->assertSame( $added[0], $added[1] );
-		$this->assertSame( [ 'name', 'email', 'message' ], array_column( $added[1][1], 'id' ) );
+		$this->assertCount( 1, $added );
+		$this->assertSame( [ 'name', 'email', 'message' ], array_column( $added[0][1], 'id' ) );
 
 		// Not asked for, not filed.
-		$this->rest( 'POST', '/wedocs/v1/feedback/help', [ 'save_to_elementor' => false ] + $form );
-		$this->assertCount( 3, $this->sent_mails() );
-		$this->assertCount( 2, \ElementorPro\Modules\Forms\Submissions\Database\Query::$added );
+		$this->ajax( 'wedocs_need_help_submit', [ 'save_to_elementor' => '' ] + $form );
+		$this->assertCount( 2, $this->sent_mails() );
+		$this->assertCount( 1, \ElementorPro\Modules\Forms\Submissions\Database\Query::$added );
 	}
 }

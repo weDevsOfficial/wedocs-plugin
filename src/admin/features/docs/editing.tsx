@@ -300,6 +300,8 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
   const editing = useEditing();
   const { isDokan, isPro } = useBoot();
   const canAdd = useCanAdd( type, entry );
+  const canEditDocs = useCan( CAPS.EDIT_DOCS );
+  const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const { editUrl, isVendor, link, status } = entry;
   const isPublic = status === 'publish';
 
@@ -351,32 +353,37 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
       ) : null }
       { editing && editUrl ? (
         <>
-          <DropdownMenuItem
-            data-testid="wedocs-action-publish"
-            onClick={ () =>
-              isPublic
-                ? editing.set(
-                    entry,
-                    { status: 'draft' },
-                    __( 'It is a draft now.', 'wedocs' )
-                  )
-                : editing.set(
-                    entry,
-                    { status: 'publish' },
-                    __( 'Published.', 'wedocs' )
-                  )
-            }
-          >
-            { isPublic ? (
-              <EyeOff aria-hidden="true" />
-            ) : (
-              <Eye aria-hidden="true" />
-            ) }
-            { isPublic
-              ? __( 'Switch to draft', 'wedocs' )
-              : __( 'Publish', 'wedocs' ) }
-          </DropdownMenuItem>
-          { type === 'doc' && isPro && ( isPublic || status === 'private' ) ? (
+          { isPublic || canPublish ? (
+            <DropdownMenuItem
+              data-testid="wedocs-action-publish"
+              onClick={ () =>
+                isPublic
+                  ? editing.set(
+                      entry,
+                      { status: 'draft' },
+                      __( 'It is a draft now.', 'wedocs' )
+                    )
+                  : editing.set(
+                      entry,
+                      { status: 'publish' },
+                      __( 'Published.', 'wedocs' )
+                    )
+              }
+            >
+              { isPublic ? (
+                <EyeOff aria-hidden="true" />
+              ) : (
+                <Eye aria-hidden="true" />
+              ) }
+              { isPublic
+                ? __( 'Switch to draft', 'wedocs' )
+                : __( 'Publish', 'wedocs' ) }
+            </DropdownMenuItem>
+          ) : null }
+          { type === 'doc' &&
+          isPro &&
+          canPublish &&
+          ( isPublic || status === 'private' ) ? (
             <DropdownMenuItem
               data-testid="wedocs-action-private"
               onClick={ () => editing.setPrivate( entry, isPublic ) }
@@ -391,7 +398,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
                 : __( 'Make public', 'wedocs' ) }
             </DropdownMenuItem>
           ) : null }
-          { type === 'doc' && ( isDokan || isVendor ) ? (
+          { type === 'doc' && canEditDocs && ( isDokan || isVendor ) ? (
             <DropdownMenuItem
               data-testid="wedocs-action-vendor"
               disabled={ ! isVendor && ! isPro && editing.vendorDocs > 0 }

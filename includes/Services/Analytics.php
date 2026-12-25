@@ -32,7 +32,7 @@ class Analytics implements Hookable {
     const KEPT_DAYS = 400;
 
     /**
-     * Votes and searches of one address that are counted in an hour.
+     * Views and searches of one address that are counted in an hour.
      *
      * More are left out of the numbers of the dashboard, and nothing else
      * happens to them. Behind a proxy all readers have its address, unless the
@@ -40,7 +40,7 @@ class Analytics implements Hookable {
      *
      * @var int
      */
-    const VOTES_PER_HOUR    = 60;
+    const VIEWS_PER_HOUR    = 600;
     const SEARCHES_PER_HOUR = 120;
 
     /**
@@ -175,9 +175,16 @@ class Analytics implements Hookable {
             return;
         }
 
-        if ( $this->store->add_view( $doc_id, md5( wedocs_get_client_ip() . $this->user_agent() ) ) ) {
-            $this->stats->add( 'view', $doc_id );
+        // With the browser: readers can share an address. A caller can name any
+        // browser, so an address also has a limit.
+        $visitor = md5( wedocs_get_client_ip() . $this->user_agent() );
+
+        if ( $this->store->has_viewed( $doc_id, $visitor ) || $this->limiter->hit( 'count_view', self::VIEWS_PER_HOUR, HOUR_IN_SECONDS ) ) {
+            return;
         }
+
+        $this->store->add_view( $doc_id, $visitor );
+        $this->stats->add( 'view', $doc_id );
     }
 
     /**
@@ -241,7 +248,7 @@ class Analytics implements Hookable {
     /**
      * Count a vote on a doc that was just stored.
      *
-     * For `wedocs_helpful_feedback_voted`, and called by the ajax votes that do not fire it.
+     * For `wedocs_helpful_feedback_voted`. Voting has limited them by then.
      *
      * @since WEDOCS_SINCE
      *
@@ -251,9 +258,7 @@ class Analytics implements Hookable {
      * @return void
      */
     public function count_vote( $doc_id, $vote ) {
-        if ( ! $this->limiter->hit( 'count_vote', self::VOTES_PER_HOUR, HOUR_IN_SECONDS ) ) {
-            $this->stats->add( 'yes' === $vote ? 'vote_yes' : 'vote_no', (int) $doc_id );
-        }
+        $this->stats->add( 'yes' === $vote ? 'vote_yes' : 'vote_no', (int) $doc_id );
     }
 
     /**

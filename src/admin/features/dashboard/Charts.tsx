@@ -311,10 +311,8 @@ export default function Charts( {
         id="views-chart"
         title={ __( 'Views', 'wedocs' ) }
         note={ __( 'Views per day', 'wedocs' ) }
-        empty={ __(
-          'No views in these days. A line with the views of each day shows here.',
-          'wedocs'
-        ) }
+        empty={ __( 'No views in these days', 'wedocs' ) }
+        hint={ __( 'A line with the views of each day shows here.', 'wedocs' ) }
       >
         { counts.view.now ? <Views points={ days } /> : null }
       </Panel>
@@ -322,8 +320,9 @@ export default function Charts( {
         id="votes-chart"
         title={ __( 'Was it helpful?', 'wedocs' ) }
         note={ perVote }
-        empty={ __(
-          'No votes in these days. What readers answer at the end of an article shows here.',
+        empty={ __( 'No votes in these days', 'wedocs' ) }
+        hint={ __(
+          'What readers answer at the end of an article shows here.',
           'wedocs'
         ) }
       >

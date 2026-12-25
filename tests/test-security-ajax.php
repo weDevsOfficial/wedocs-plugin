@@ -1091,13 +1091,15 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	 * Run the DocsGrid load-more action as a visitor who tries to shape the
 	 * query, and return the docs the action selected.
 	 *
-	 * The cards are drawn by the Elementor widget class, which cannot load
-	 * without Elementor, so the action is followed up to the docs it selects
-	 * (WordPress hands every query result to the "the_posts" filter).
+	 * The action is followed up to the docs it selects (WordPress hands every
+	 * query result to the "the_posts" filter). It needs Elementor, whose stand-in
+	 * cannot be unloaded: each test runs in a process of its own.
 	 *
 	 * @return WP_Query|null The query the action ran.
 	 */
 	private function load_more_as_a_visitor_shaping_the_query() {
+		require_once __DIR__ . '/support/fake-elementor.php';
+
 		$selected = null;
 
 		add_filter(
@@ -1113,32 +1115,31 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 			2
 		);
 
-		try {
-			$this->ajax(
-				'wedocs_load_more_docs',
-				[
-					'nonce'          => $this->nonce( 'wedocs_load_more' ),
-					'page'           => 1,
-					'posts_per_page' => -1,
-					'post_status'    => 'draft',
-					'docsPerPage'    => 999,
-					'excludeDocs'    => [ $this->docs['PUB'] ],
-					'orderBy'        => 'rand',
-					'settings'       => [
-						'docsPerPage' => 999,
-						'excludeDocs' => [ $this->docs['PUB'] ],
-					],
-				]
-			);
-		} catch ( Error $e ) {
-			$this->assertStringContainsString( 'Elementor', $e->getMessage() );
-		}
+		$this->ajax(
+			'wedocs_load_more_docs',
+			[
+				'nonce'          => $this->nonce( 'wedocs_load_more' ),
+				'page'           => 1,
+				'posts_per_page' => -1,
+				'post_status'    => 'draft',
+				'docsPerPage'    => 999,
+				'excludeDocs'    => [ $this->docs['PUB'] ],
+				'orderBy'        => 'rand',
+				'settings'       => [
+					'docsPerPage' => 999,
+					'excludeDocs' => [ $this->docs['PUB'] ],
+				],
+			]
+		);
 
 		return $selected;
 	}
 
 	/**
 	 * Invariant 52.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
 	 */
 	public function test_docs_grid_load_more_ignores_query_settings_from_the_request() {
 		$this->make_doc( 'PUB' );
@@ -1167,6 +1168,9 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 
 	/**
 	 * Invariant 52 and 22.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
 	 */
 	public function test_docs_grid_load_more_leaves_vendor_docs_out() {
 		$this->make_doc( 'PUB' );
@@ -1219,5 +1223,183 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 		$this->ajax( $action, [ '_wpnonce' => $this->nonce( 'wedocs-ajax' ), 'dismissed' => 1, 'option_name' => 'no_such_offer' ] );
 
 		$this->assertFalse( get_option( 'no_such_offer' ) );
+	}
+
+	/**
+	 * Every action that takes feedback on a doc, with the fields it needs next to the ID.
+	 *
+	 * @return array[] Action, name of the ID field, nonce field, nonce action, other fields.
+	 */
+	public function data_feedback_actions() {
+		return [
+			'classic vote'    => [ 'wedocs_ajax_feedback', 'post_id', '_ajax_nonce', 'wedocs-ajax', [ 'type' => 'positive' ] ],
+			'block vote'      => [ 'wedocs_helpful_feedback_vote', 'post_id', 'nonce', 'wedocs_helpful_feedback_nonce', [ 'vote' => 'yes' ] ],
+			'Elementor vote'  => [ 'wedocs_helpful_vote', 'post_id', 'nonce', 'wedocs_helpful_vote', [ 'vote' => 'yes' ] ],
+			'Elementor text'  => [ 'wedocs_helpful_feedback', 'post_id', 'nonce', 'wedocs_helpful_vote', [ 'feedback' => 'More pictures' ] ],
+			'contact form'    => [ 'wedocs_contact_feedback', 'doc_id', '_ajax_nonce', 'wedocs-ajax', [ 'name' => 'R', 'email' => 'r@example.org', 'subject' => 'S', 'message' => 'M' ] ],
+		];
+	}
+
+	/**
+	 * The actions follow the rule of wedocs/v1/feedback: a published or private
+	 * doc that the reader can read. Votes take no other post, the form a page too.
+	 *
+	 * @dataProvider data_feedback_actions
+	 */
+	public function test_feedback_is_taken_on_a_doc_the_reader_may_read_only( $action, $id_field, $nonce_field, $nonce, $fields ) {
+		$this->make_docs_in_every_state();
+		// The contact form can stand on a page, once visitors can open that page.
+		$this->docs['PAGE'] = self::factory()->post->create(
+			[
+				'post_type'   => 'page',
+				'post_status' => 'wedocs_contact_feedback' === $action ? 'draft' : 'publish',
+			]
+		);
+
+		$readable = [
+			'guest'      => [ 'PUB', 'PUB_S', 'PW' ],
+			'subscriber' => [ 'PUB', 'PUB_S', 'PW' ],
+			'editor'     => [ 'PUB', 'P_priv', 'S_hidden' ],
+		];
+		$closed   = [
+			'guest'      => [ 'DRAFT', 'PENDING', 'TRASHED', 'P_priv', 'S_hidden', 'A_hidden', 'S_hidden_draft', 'PAGE' ],
+			'subscriber' => [ 'DRAFT', 'PENDING', 'TRASHED', 'P_priv', 'S_hidden', 'A_hidden', 'S_hidden_draft', 'PAGE' ],
+			'editor'     => [ 'DRAFT', 'PENDING', 'TRASHED', 'PAGE' ],
+		];
+		$ask      = function ( $name ) use ( $action, $id_field, $nonce_field, $nonce, $fields ) {
+			return $this->ajax( $action, [ $id_field => $this->docs[ $name ], $nonce_field => $this->nonce( $nonce ) ] + $fields )['json']['success'];
+		};
+
+		foreach ( $readable as $role => $names ) {
+			// Its own address: each role has the whole allowance.
+			$_SERVER['REMOTE_ADDR'] = '203.0.113.' . ( 20 + strlen( $role ) );
+			$this->act_as( $role );
+
+			foreach ( $closed[ $role ] as $name ) {
+				$before = [ get_post_meta( $this->docs[ $name ] ), count( $this->sent_mails() ) ];
+
+				$this->assertFalse( $ask( $name ), "$role $name" );
+				$this->assertSame( $before, [ get_post_meta( $this->docs[ $name ] ), count( $this->sent_mails() ) ], "$role $name" );
+			}
+
+			foreach ( $names as $name ) {
+				$before = [ get_post_meta( $this->docs[ $name ] ), count( $this->sent_mails() ) ];
+
+				$this->assertTrue( $ask( $name ), "$role $name" );
+				$this->assertNotSame( $before, [ get_post_meta( $this->docs[ $name ] ), count( $this->sent_mails() ) ], "$role $name" );
+			}
+		}
+	}
+
+	/**
+	 * Votes of all three actions share one allowance per address.
+	 */
+	public function test_votes_are_limited_per_address() {
+		$this->make_doc( 'PUB' );
+		$this->make_doc( 'OTHER' );
+		$allowance = [ 'count' => 59, 'start' => time() ];
+		set_transient( 'wedocs_rl_doc_vote_' . md5( '203.0.113.7' ), $allowance, HOUR_IN_SECONDS );
+
+		$this->assertTrue( $this->classic_vote( $this->docs['PUB'] )['json']['success'] );
+		$this->assertStringContainsString( 'Too many requests', $this->classic_vote( $this->docs['OTHER'] )['json']['data'] );
+
+		foreach ( $this->data_helpful_vote_actions() as list( $action, $nonce ) ) {
+			$this->assertStringContainsString( 'Too many requests', $this->helpful_vote( $action, $nonce, $this->docs['OTHER'] )['json']['data']['message'] );
+		}
+
+		$this->assertSame( [], get_post_meta( $this->docs['OTHER'], 'positive' ) );
+	}
+
+	/**
+	 * A form that is on no doc is mailed too, without a doc to name.
+	 */
+	public function test_the_contact_form_works_where_there_is_no_doc() {
+		$this->assertTrue( $this->contact_feedback( 0 )['json']['success'] );
+
+		// The "Need More Help" block on a page of the site.
+		$this->assertTrue( $this->contact_feedback( self::factory()->post->create( [ 'post_type' => 'page' ] ) )['json']['success'] );
+		$this->assertFalse(
+			$this->contact_feedback(
+				self::factory()->post->create(
+					[
+						'post_type'   => 'page',
+						'post_status' => 'draft',
+					]
+				)
+			)['json']['success']
+		);
+		$this->assertCount( 2, $this->sent_mails() );
+	}
+
+	/**
+	 * Whoever edits docs finds unpublished ones, but not a draft they may not open.
+	 */
+	public function test_the_search_modal_list_leaves_out_a_draft_the_user_may_not_open() {
+		$this->make_docs_in_every_state();
+		$user = self::factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+		$user->add_cap( 'edit_docs' );
+		wp_set_current_user( $user->ID );
+		$own = $this->make_doc( 'OWN', 'draft', 0, [ 'post_author' => $user->ID ] );
+
+		$result = $this->ajax( 'wedocs_get_docs', [ '_ajax_nonce' => $this->nonce() ] );
+
+		$this->assertContains( $own, $this->listed_ids( $result ) );
+		$this->assertContains( $this->docs['PUB'], $this->listed_ids( $result ) );
+		$this->assertStringNotContainsString( 'Secret draft', $result['body'] );
+		$this->assertStringNotContainsString( 'Secret pending', $result['body'] );
+	}
+
+	/**
+	 * A caller cannot ask for all docs at once, and is limited like in every search.
+	 */
+	public function test_searches_are_limited() {
+		$this->make_doc( 'PUB' );
+		$asked = [];
+
+		add_action(
+			'pre_get_posts',
+			static function ( $query ) use ( &$asked ) {
+				if ( $query->get( 's' ) ) {
+					$asked[] = $query->get( 'posts_per_page' );
+				}
+			}
+		);
+
+		foreach ( [ -1, 0, 5, 9999 ] as $per_page ) {
+			$this->assertTrue( $this->quick_search( 'PUB', 'json', [ 'per_page' => $per_page ] )['json']['success'] );
+		}
+
+		$this->assertSame( [ 1, 1, 5, 100 ], $asked );
+
+		set_transient( 'wedocs_rl_docs_search_' . md5( '203.0.113.7' ), [ 'count' => 300, 'start' => time() ], MINUTE_IN_SECONDS );
+
+		$this->assertStringContainsString( 'Too many requests', $this->quick_search( 'PUB' )['json']['data'] );
+		$this->assertSame( 429, $this->ajax( 'wedocs_get_docs', [ '_ajax_nonce' => $this->nonce() ] )['status'] );
+	}
+
+	/**
+	 * Without Elementor there are no cards, and no fatal error.
+	 */
+	public function test_docs_grid_load_more_without_elementor_is_an_error() {
+		$this->make_doc( 'PUB' );
+
+		$answer = $this->ajax( 'wedocs_load_more_docs', [ 'nonce' => $this->nonce( 'wedocs_load_more' ), 'page' => 1 ] )['json'];
+
+		$this->assertFalse( $answer['success'] );
+		$this->assertStringContainsString( 'Elementor', $answer['data']['message'] );
+	}
+
+	/**
+	 * The link in the footer goes away for good, for who edits docs.
+	 */
+	public function test_who_edits_docs_closes_the_request_for_a_rating() {
+		foreach ( [ 'author' => false, 'editor' => 'yes' ] as $role => $stored ) {
+			$this->act_as( $role );
+
+			$answer = $this->ajax( 'wedocs_rated', [ '_ajax_nonce' => $this->nonce( 'wedocs-admin-nonce' ) ] );
+
+			$this->assertSame( (bool) $stored, $answer['json']['success'], $role );
+			$this->assertSame( $stored, get_option( 'wedocs_admin_footer_text_rated' ), $role );
+		}
 	}
 }

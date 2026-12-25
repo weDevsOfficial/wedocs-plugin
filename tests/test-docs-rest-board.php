@@ -159,4 +159,29 @@ class WeDocs_Docs_Rest_Board_Test extends WeDocs_Docs_Api_TestCase {
 			$this->assertSame( 400, $this->board( $params )['status'], wp_json_encode( $params ) );
 		}
 	}
+
+	/**
+	 * A draft section can be closed to who may edit the doc it is in, as weDocs
+	 * Pro does for one that is kept for administrators.
+	 */
+	public function test_a_section_the_user_may_not_read_is_left_out_with_what_is_in_it() {
+		$this->act_as( 'editor' );
+		$root   = $this->make_doc( 'ROOT' );
+		$open   = $this->make_doc( 'OPEN', 'draft', $root );
+		$closed = $this->make_doc( 'CLOSED', 'draft', $root, [ 'post_author' => $this->user_id( 'administrator' ) ] );
+		$this->make_doc( 'BELOW', 'publish', $closed );
+		// Everybody reads a published one on the site.
+		$public = $this->make_doc( 'PUBLIC', 'publish', $root );
+		$this->forbid_editing( 'CLOSED', 'PUBLIC' );
+
+		$board = $this->board();
+		$tree  = $this->rest_result( $this->rest( 'GET', "/wedocs/v1/docs/$root/tree" ) );
+
+		$this->assertSame( [ $open, $public ], array_column( $board['data'][0]['sections'], 'id' ) );
+		$this->assertSame( [ $open, $public ], array_column( $tree['data'], 'id' ) );
+
+		foreach ( [ 'CLOSED', 'BELOW' ] as $name ) {
+			$this->assertStringNotContainsString( "$name title", $board['text'] . $tree['text'] );
+		}
+	}
 }

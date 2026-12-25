@@ -21,7 +21,21 @@ class AnalyticsStore {
     const VIEWS_META = 'wedocs_views';
 
     /**
-     * Count a view, once in 6 hours for the same visitor.
+     * Whether a visitor has had a view of a doc counted in the last 6 hours.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int    $doc_id  Post ID.
+     * @param string $visitor What tells this visitor from others, as a hash.
+     *
+     * @return bool
+     */
+    public function has_viewed( int $doc_id, string $visitor ): bool {
+        return (bool) get_transient( 'wedocs_view_' . $doc_id . '_' . $visitor );
+    }
+
+    /**
+     * Count a view.
      *
      * Added up by the database, so that no view is lost when many readers come
      * at the same moment, and without the meta hooks: they would empty the
@@ -32,18 +46,12 @@ class AnalyticsStore {
      * @param int    $doc_id  Post ID.
      * @param string $visitor What tells this visitor from others, as a hash.
      *
-     * @return bool Whether it was counted.
+     * @return void
      */
-    public function add_view( int $doc_id, string $visitor ): bool {
+    public function add_view( int $doc_id, string $visitor ): void {
         global $wpdb;
 
-        $key = 'wedocs_view_' . $doc_id . '_' . $visitor;
-
-        if ( get_transient( $key ) ) {
-            return false;
-        }
-
-        set_transient( $key, 1, 6 * HOUR_IN_SECONDS );
+        set_transient( 'wedocs_view_' . $doc_id . '_' . $visitor, 1, 6 * HOUR_IN_SECONDS );
 
         $updated = $wpdb->query(
             $wpdb->prepare(
@@ -61,8 +69,6 @@ class AnalyticsStore {
         } else {
             add_post_meta( $doc_id, self::VIEWS_META, 1, true );
         }
-
-        return true;
     }
 
     /**

@@ -44,7 +44,6 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 	public function data_matrix() {
 		$routes = [
 			'vote'    => [ 'feedback/%d/vote', [ 'vote' => 'yes' ] ],
-			'comment' => [ 'feedback/%d/comment', [ 'feedback' => 'More pictures' ] ],
 			'mail'    => [
 				'feedback/%d/mail',
 				[
@@ -125,11 +124,10 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 			'search'       => [ 'search', [ 'query' => 'title' ] ],
 			'search, all'  => [ 'search', [ 'query' => '' ] ],
 			'quick'        => [ 'search/quick', [ 'query' => 'title' ] ],
-			'modal'        => [ 'search/modal', [] ],
-			'vendor modal' => [ 'search/vendor-modal', [] ],
-			'most helpful' => [ 'feedback/most-helpful', [] ],
+			'modal'        => [ 'service:modal', [] ],
+			'vendor modal' => [ 'service:vendor-modal', [] ],
+			'most helpful' => [ 'service:most-helpful', [] ],
 			'analytics'    => [ 'analytics', [] ],
-			'grid'         => [ 'search/grid', [] ],
 		];
 		$matrix = [
 			// phpcs:disable WordPress.Arrays.MultipleStatementAlignment
@@ -162,11 +160,8 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 				'editor'        => '+ + + - + - + - -',
 				'administrator' => '+ + + - + - + - -',
 			],
+			// Who may ask for it: test-security-ajax.php.
 			'vendor modal' => [
-				'guest'         => '401',
-				'subscriber'    => '403',
-				'author'        => '403',
-				'editor'        => '403',
 				'administrator' => '- - - - - - - + -',
 			],
 			'most helpful' => [
@@ -183,14 +178,6 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 				'author'        => '403',
 				'editor'        => '+ - - - + - + + -',
 				'administrator' => '+ - - - + - + + -',
-			],
-			// No Elementor in this process. With it: test-engagement-elementor.php.
-			'grid' => [
-				'guest'         => '501',
-				'subscriber'    => '501',
-				'author'        => '501',
-				'editor'        => '501',
-				'administrator' => '501',
 			],
 			// phpcs:enable
 		];
@@ -301,7 +288,7 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 		$this->act_with_caps( [ 'edit_docs' ] );
 
 		$own = $this->make_doc( 'OWN', 'draft', 0, [ 'post_author' => get_current_user_id() ] );
-		$ids = array_column( $this->v1( 'GET', 'search/modal' )['data']['all_docs'], 'ID' );
+		$ids = array_column( $this->v1( 'GET', 'service:modal' )['data']['all_docs'], 'ID' );
 
 		$this->assertContains( $own, $ids );
 		$this->assertContains( $this->docs['PUBLISHED'], $ids );
@@ -325,7 +312,7 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 		$this->act_as( 'subscriber' );
 
 		$this->assertTrue( current_user_can( 'read_post', $this->docs['DRAFT'] ) );
-		$this->assertNotContains( $this->docs['DRAFT'], array_column( $this->v1( 'GET', 'search/modal' )['data']['all_docs'], 'ID' ) );
+		$this->assertNotContains( $this->docs['DRAFT'], array_column( $this->v1( 'GET', 'service:modal' )['data']['all_docs'], 'ID' ) );
 	}
 
 	/**
@@ -339,7 +326,7 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 
 		$this->act_with_caps( [ 'dokandar' ] );
 
-		$this->assertSame( [ $this->docs['VENDOR'] ], array_column( $this->v1( 'GET', 'search/vendor-modal' )['data']['all_docs'], 'ID' ) );
+		$this->assertSame( [ $this->docs['VENDOR'] ], array_column( $this->v1( 'GET', 'service:vendor-modal' )['data']['all_docs'], 'ID' ) );
 	}
 
 	/**
@@ -379,17 +366,11 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 
 		$this->assertSame(
 			[
-				'GET feedback/most-helpful get_most_helpful_permissions_check',
 				'POST feedback/(?P<id>-?\d+)/vote doc_permissions_check',
-				'POST feedback/(?P<id>-?\d+)/comment doc_permissions_check',
 				'POST feedback/(?P<id>-?\d+)/mail doc_permissions_check',
-				'POST feedback/help send_help_permissions_check',
 				'GET search get_items_permissions_check',
 				'GET search/quick get_items_permissions_check',
 				'POST search/count get_items_permissions_check',
-				'GET search/modal get_items_permissions_check',
-				'GET search/vendor-modal get_vendor_modal_docs_permissions_check',
-				'GET search/grid get_items_permissions_check',
 				'GET analytics get_items_permissions_check',
 			],
 			$found
@@ -429,8 +410,8 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 			[ 'search', [ 'query' => 'Zebrafish' ] ],
 			[ 'search', [ 'query' => 'Zebrafish', 'in' => $root ] ],
 			[ 'search/quick', [ 'query' => 'Zebrafish' ] ],
-			[ 'search/modal', [] ],
-			[ 'feedback/most-helpful', [] ],
+			[ 'service:modal', [] ],
+			[ 'service:most-helpful', [] ],
 		];
 
 		foreach ( [ 'guest' => false, 'editor' => true ] as $role => $seen ) {

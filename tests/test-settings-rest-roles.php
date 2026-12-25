@@ -75,15 +75,16 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 	}
 
 	/**
-	 * A role picked in Pro (author here) saves settings while Pro runs, and no
-	 * other role does.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * weDocs Pro lets the roles picked there in with the filter (author here).
 	 */
-	public function test_a_role_picked_in_pro_has_access_while_pro_runs() {
-		$this->load_pro( true );
+	public function test_a_role_the_filter_lets_in_saves_settings_and_no_other_role_does() {
 		update_option( 'wedocs_settings', $this->stored_by_pro_site() );
+		add_filter(
+			'wedocs_current_user_can_manage_settings',
+			static function ( $can_manage ) {
+				return $can_manage || in_array( 'author', wp_get_current_user()->roles, true );
+			}
+		);
 
 		foreach ( [ 'guest' => 401, 'subscriber' => 403, 'author' => 200, 'editor' => 403, 'administrator' => 200 ] as $role => $status ) {
 			$this->act_as( $role );
@@ -94,28 +95,6 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 			$this->assertSame( [ $status, $status ], [ $read['status'], $save['status'] ], $role );
 			$this->assertNoSecret( $read['text'] . $save['text'] );
 		}
-	}
-
-	/**
-	 * Pro's function is there too when weDocs has stopped an outdated Pro, so
-	 * its presence alone must not open the settings.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
-	public function test_a_role_picked_in_pro_has_no_access_while_pro_is_stopped() {
-		$this->load_pro( false );
-
-		$stored = $this->stored_by_pro_site();
-		update_option( 'wedocs_settings', $stored );
-		$this->act_as( 'author' );
-
-		$this->assertRestRefused( $this->rest( 'GET', '/wedocs/v1/settings' ), 'rest_forbidden' );
-		$this->assertRestRefused( $this->rest( 'POST', '/wedocs/v1/settings', [ 'values' => [ 'general.print' => 'off' ] ] ), 'rest_forbidden' );
-		$this->assertSame( $stored, get_option( 'wedocs_settings' ) );
-
-		$this->act_as( 'administrator' );
-		$this->assertSame( 200, $this->save( [ 'general.print' => 'off' ] )['status'] );
 	}
 
 	/**

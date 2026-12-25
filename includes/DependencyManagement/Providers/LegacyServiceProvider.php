@@ -2,7 +2,13 @@
 
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
+use WeDevs\WeDocs\Ajax;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\FeedbackMail;
+use WeDevs\WeDocs\Services\Promotion;
+use WeDevs\WeDocs\Services\Search;
+use WeDevs\WeDocs\Services\Voting;
 
 /**
  * The classes written before the container, bound as they are.
@@ -23,7 +29,7 @@ class LegacyServiceProvider extends BaseServiceProvider {
         \WeDevs\WeDocs\Post_Types::class,
         \WeDevs\WeDocs\Admin::class,
         \WeDevs\WeDocs\Frontend::class,
-        \WeDevs\WeDocs\Ajax::class,
+        Ajax::class,
         \WeDevs\WeDocs\API::class,
         \WeDevs\WeDocs\Assets::class,
         \WeDevs\WeDocs\Admin\Migrate::class,
@@ -62,7 +68,11 @@ class LegacyServiceProvider extends BaseServiceProvider {
      */
     public function register(): void {
         foreach ( $this->services as $service ) {
-            $this->getContainer()->add( $service );
+            $definition = $this->getContainer()->add( $service );
+
+            if ( Ajax::class === $service ) {
+                $definition->addArguments( [ Voting::class, FeedbackMail::class, Search::class, DocAccess::class, Promotion::class ] );
+            }
         }
     }
 }

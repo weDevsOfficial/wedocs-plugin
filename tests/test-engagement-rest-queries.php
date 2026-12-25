@@ -120,8 +120,7 @@ class WeDocs_Engagement_Rest_Queries_Test extends WeDocs_Ajax_TestCase {
 		$requests = [
 			'search'       => [ 'GET', '/wedocs/v1/search', [ 'query' => 'title', 'per_page' => 100 ] ],
 			'quick'        => [ 'GET', '/wedocs/v1/search/quick', [ 'query' => 'title', 'per_page' => 100 ] ],
-			'modal'        => [ 'GET', '/wedocs/v1/search/modal' ],
-			'most helpful' => [ 'GET', '/wedocs/v1/feedback/most-helpful' ],
+			'modal'        => [ 'ajax', 'wedocs_get_docs', [], 'wedocs-ajax' ],
 			'analytics'    => [ 'GET', '/wedocs/v1/analytics' ],
 		];
 		$before   = [];

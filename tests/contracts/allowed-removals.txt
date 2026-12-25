@@ -45,6 +45,7 @@ js-hooks: doAction wedocs_after_create_new_doc  # only the old admin app had it;
 js-hooks: doAction wedocs_after_filter_documentations  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
 js-hooks: doAction wedocs_settings_saved  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
 meta-keys: post _wedocs_ai_summary  # still used, named by a constant of AiSummaryStore
+meta-keys: post _wedocs_helpful_feedback  # still used, by its constant FeedbackStore::COMMENTS_META
 meta-keys: post wedocs_contributors  # belongs to weDocs Pro, was read by the old contributors route
 meta-keys: user wedocs_hide_pro_notice  # goes with its ajax action
 meta-keys: user wedocs_response  # still used, by its constant FeedbackStore::VOTED_DOCS
@@ -58,7 +59,7 @@ rest-routes: GET /wp/v2/docs/ai/models/(?P<provider>[a-z0-9_-]+)  # now wedocs/v
 rest-routes: GET /wp/v2/docs/children  # only the old admin app called it, the new one has wedocs/v1/docs
 rest-routes: GET /wp/v2/docs/contributors open  # only the old admin app called it, the new one has wedocs/v1/docs
 rest-routes: GET /wp/v2/docs/dashboard-stats  # now wedocs/v1/analytics
-rest-routes: GET /wp/v2/docs/helpfulness open  # now wedocs/v1/feedback/most-helpful
+rest-routes: GET /wp/v2/docs/helpfulness open  # nothing in weDocs calls it; the assistant widget of weDocs Pro asks Voting::most_helpful()
 rest-routes: GET /wp/v2/docs/listing  # only the old admin app called it, the new one has wedocs/v1/docs
 rest-routes: GET /wp/v2/docs/need_sorting_status  # only the old admin app called it, the new one has wedocs/v1/docs
 rest-routes: GET /wp/v2/docs/promotion-notice  # now wedocs/v1/promotion

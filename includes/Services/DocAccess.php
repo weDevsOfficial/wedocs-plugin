@@ -2,6 +2,8 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Stores\DocStore;
 
 /**
@@ -14,7 +16,7 @@ use WeDevs\WeDocs\Stores\DocStore;
  *
  * @since WEDOCS_SINCE
  */
-class DocAccess {
+class DocAccess implements Hookable {
 
     /**
      * Doc store.
@@ -35,17 +37,34 @@ class DocAccess {
     }
 
     /**
-     * Whether a doc and every doc above it is published, or readable by the current user.
+     * Hold the ways of WordPress to a new doc to the same rule as the admin app.
      *
      * @since WEDOCS_SINCE
      *
-     * @param int $doc_id Post ID.
+     * @return void
+     */
+    public function register_hooks(): void {
+        add_filter( 'rest_pre_insert_docs', [ $this, 'check_place' ] );
+        add_action( 'load-post-new.php', [ $this, 'refuse_new_doc' ] );
+    }
+
+    /**
+     * Whether a doc and every doc above it is published, or readable by a user.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int      $doc_id  Post ID.
+     * @param int|null $user_id User, 0 for a visitor. Defaults to the current user.
      *
      * @return bool
      */
-    public function can_read( int $doc_id ): bool {
+    public function can_read( int $doc_id, ?int $user_id = null ): bool {
         foreach ( array_merge( [ $doc_id ], $this->store->ancestor_ids( $doc_id ) ) as $id ) {
-            if ( 'publish' !== get_post_status( $id ) && ! current_user_can( 'read_post', $id ) ) {
+            if ( 'publish' === get_post_status( $id ) ) {
+                continue;
+            }
+
+            if ( ! ( null === $user_id ? current_user_can( 'read_post', $id ) : user_can( $user_id, 'read_post', $id ) ) ) {
                 return false;
             }
         }
@@ -89,5 +108,95 @@ class DocAccess {
          * @param bool $can_create Whether the current user may.
          */
         return current_user_can( 'edit_docs' ) && apply_filters( 'wedocs_user_can_create_docs', true );
+    }
+
+    /**
+     * Whether the current user may put a doc in a place: below one they may
+     * edit, or at the top, which makes it a new doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $parent_id Post ID of the one above, 0 for the top.
+     *
+     * @return bool
+     */
+    public function can_place( int $parent_id ): bool {
+        return $parent_id ? current_user_can( 'edit_post', $parent_id ) : $this->can_create();
+    }
+
+    /**
+     * Whether the current user may list the docs of Dokan vendors: vendors and administrators.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function can_list_vendor_docs(): bool {
+        return current_user_can( 'dokandar' ) || current_user_can( 'manage_options' );
+    }
+
+    /**
+     * Refuse a doc that `wp/v2/docs` would create, or move, where the current user may not put one.
+     *
+     * For `rest_pre_insert_docs`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \stdClass|\WP_Error $post Post fields that are about to be saved.
+     *
+     * @return \stdClass|\WP_Error
+     */
+    public function check_place( $post ) {
+        if ( is_wp_error( $post ) ) {
+            return $post;
+        }
+
+        $stored = $this->store->find( (int) ( $post->ID ?? 0 ) );
+        $parent = (int) ( $post->post_parent ?? ( $stored ? $stored->get_parent() : 0 ) );
+
+        // The editor saves a new doc over the auto-draft WordPress has made for it.
+        if ( $stored && 'auto-draft' !== $stored->get_status() && $parent === $stored->get_parent() ) {
+            return $post;
+        }
+
+        return $this->can_place( $parent ) ? $post : new \WP_Error( 'rest_cannot_create', $this->refusal( $parent ), [ 'status' => rest_authorization_required_code() ] );
+    }
+
+    /**
+     * Do not open the editor for a new doc to who may not start one: what they
+     * write could not be saved.
+     *
+     * For `load-post-new.php`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function refuse_new_doc() {
+        if ( Doc::POST_TYPE === $GLOBALS['typenow'] && ! $this->can_create() ) {
+            wp_die(
+                esc_html( $this->refusal( 0 ) ),
+                '',
+                [
+                    'response'  => 403,
+                    'back_link' => true,
+                ]
+            );
+        }
+    }
+
+    /**
+     * Why the current user may not put a doc in a place.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $parent_id Post ID of the one above, 0 for the top.
+     *
+     * @return string
+     */
+    public function refusal( int $parent_id ): string {
+        return $parent_id
+            ? __( 'Sorry, you are not allowed to do that.', 'wedocs' )
+            : __( 'You may work on the docs that are there, not start a new one.', 'wedocs' );
     }
 }
