@@ -6,6 +6,7 @@
  * scope and the weight of every rule come from postcss.config.js.
  */
 @import './tokens.css';
+@import './colors.css';
 
 /*
  * The theme's rules for `button`, `a`, `h2`, `ul` or `input` end at the

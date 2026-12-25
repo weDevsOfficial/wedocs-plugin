@@ -7,6 +7,7 @@
  * is the theme's.
  */
 @import './tokens.css';
+@import './colors.css';
 
 /* From one doc to the next the page fades: what is the same on both seems to stay. */
 @media (prefers-reduced-motion: no-preference) {

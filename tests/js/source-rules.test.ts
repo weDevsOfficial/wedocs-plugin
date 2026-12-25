@@ -1,10 +1,11 @@
 /**
- * Two rules of the admin app's source, checked by reading it:
+ * Rules of the source, checked by reading it:
  *
  *  1. Every filter and action name lives in `shared/filters/index.ts`. A
  *     string literal passed to a hooks function anywhere else fails.
  *  2. No component calls REST. Only `shared/utils/request.ts` may touch
  *     `apiFetch` or `fetch`.
+ *  3. The default colours of the site are in two stylesheets only.
  */
 
 import fs from 'fs';
@@ -66,4 +67,21 @@ test( 'only the request layer imports @wordpress/api-fetch', () => {
   );
 
   expect( matches( others, /@wordpress\/api-fetch/g ) ).toEqual( [] );
+} );
+
+test( 'only the two stylesheets with the picked colours after them have the default ones', () => {
+  const styles = path.resolve( root, '../frontend/styles' );
+  const withColors = fs
+    .readdirSync( styles )
+    .filter( ( name ) =>
+      fs
+        .readFileSync( path.join( styles, name ), 'utf8' )
+        .includes( "@import './colors.css'" )
+    );
+
+  // Any other one loads later and would undo the pick.
+  expect( withColors.sort() ).toEqual( [ 'single-doc.css', 'site.css' ] );
+  expect(
+    fs.readFileSync( path.join( styles, 'tokens.css' ), 'utf8' )
+  ).not.toMatch( /--wedocs-fe-primary:/ );
 } );
