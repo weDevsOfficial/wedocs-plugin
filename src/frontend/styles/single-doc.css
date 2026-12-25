@@ -445,6 +445,8 @@
   /* The last two places and the arrow between them; the picker has the doc. */
   ol.wedocs-breadcrumb {
     display: flex;
+    /* All the room there is: the limit of the section below is a share of it. */
+    flex: 1;
     flex-wrap: nowrap;
     align-items: center;
     gap: 0 8px;
