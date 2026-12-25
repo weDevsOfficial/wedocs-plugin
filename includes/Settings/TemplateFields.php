@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\Settings;
 
 use WeDevs\WeDocs\Services\DocTemplates;
+use WeDevs\WeDocs\Stores\DocListStore;
 
 /**
  * Fields of the Templates panel: a template for the docs home with its
@@ -33,7 +34,8 @@ class TemplateFields {
                     'blueprint' => __( 'Blueprint', 'wedocs' ),
                     'panel'     => __( 'Panel', 'wedocs' ),
                     'library'   => __( 'Library', 'wedocs' ),
-                ]
+                ],
+                [ self::class, 'home_preview' ]
             ) + $home,
         ];
 
@@ -55,7 +57,8 @@ class TemplateFields {
             [
                 'blueprint' => __( 'Blueprint', 'wedocs' ),
                 'panel'     => __( 'Panel', 'wedocs' ),
-            ]
+            ],
+            [ self::class, 'article_preview' ]
         ) + [ 'section' => __( 'Single doc page', 'wedocs' ) ];
 
         return $fields;
@@ -70,10 +73,11 @@ class TemplateFields {
      * @param string                $description Description.
      * @param array                 $templates   Templates by ID, the default first.
      * @param array<string, string> $pro         Labels by ID of those weDocs Pro brings.
+     * @param callable              $preview     See SettingsFields.
      *
      * @return array
      */
-    private static function template( string $label, string $description, array $templates, array $pro ): array {
+    private static function template( string $label, string $description, array $templates, array $pro, callable $preview ): array {
         return [
             'type'        => 'template',
             'label'       => $label,
@@ -86,6 +90,57 @@ class TemplateFields {
             'choices'     => array_map( static fn( $template ) => $template->label(), $templates ),
             // The app shows them with a badge, and nobody can choose one.
             'locked'      => (object) array_diff_key( $pro, $templates ),
+            'preview'     => $preview,
+        ];
+    }
+
+    /**
+     * Get the page that shows the docs home.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array{url: string, note: string}
+     */
+    public static function home_preview(): array {
+        $page = (int) wedocs_get_general_settings( 'docs_home', 0 );
+
+        return self::preview(
+            $page && 'publish' === get_post_status( $page ) ? (string) get_permalink( $page ) : '',
+            __( 'Choose your docs home page under General to see the template here.', 'wedocs' )
+        );
+    }
+
+    /**
+     * Get an article to show the single doc page with.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array{url: string, note: string}
+     */
+    public static function article_preview(): array {
+        if ( ! use_wedocs_legacy_template() ) {
+            return self::preview( '', __( 'Your docs are drawn by the block template or by Elementor now, so this choice does not show. You can change that under General, Single Doc Template.', 'wedocs' ) );
+        }
+
+        $article = wedocs_get_container()->get( DocListStore::class )->first_article();
+
+        return self::preview( $article ? (string) get_permalink( $article ) : '', __( 'Publish an article to see the template here.', 'wedocs' ) );
+    }
+
+    /**
+     * A page for a preview, with what DocTemplates::preview() asks for.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $url  Address, '' for none.
+     * @param string $note What to say without one.
+     *
+     * @return array{url: string, note: string}
+     */
+    private static function preview( string $url, string $note ): array {
+        return [
+            'url'  => $url ? add_query_arg( '_wpnonce', wp_create_nonce( DocTemplates::PREVIEW ), $url ) : '',
+            'note' => $url ? '' : $note,
         ];
     }
 

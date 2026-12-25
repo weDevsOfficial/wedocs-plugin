@@ -27,6 +27,15 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		'general.print'                         => 'on',
 		'general.show_faq'                      => 'off',
 		'general.single_doc_template'           => '',
+		'templates.home'                        => 'cards',
+		'templates.heading'                     => '',
+		'templates.popular'                     => 'on',
+		'templates.pattern'                     => 'on',
+		'templates.columns'                     => 3,
+		'templates.icons'                       => 'on',
+		'templates.text'                        => 'on',
+		'templates.count'                       => 'on',
+		'templates.article'                     => 'classic',
 		'ai.default_provider'                   => 'openai',
 		'ai.providers.openai.selected_model'    => 'gpt-4o',
 		'ai.providers.anthropic.selected_model' => 'claude-opus-4-5-20251101',
@@ -472,7 +481,7 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 
 		$read = $this->read();
 
-		$this->assertSame( [ 'general', 'ai', 'widget' ], array_column( $read['groups'], 'id' ) );
+		$this->assertSame( [ 'general', 'templates', 'ai', 'widget' ], array_column( $read['groups'], 'id' ) );
 		$this->assertSame( 'after_doc', $read['values']['general.docs_url_structure'] );
 		$this->assertSame( [ 'bg' => '#fff' ], $read['values']['assistant.preference.colors'] );
 		$this->assertTrue( $read['secrets']['assistant.message.turnstile_site_key'] );
@@ -554,17 +563,17 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 			$this->assertSame( [ 'id', 'label', 'description', 'fields' ], array_keys( $group ) );
 
 			foreach ( $group['fields'] as $field ) {
-				$this->assertSame( [ 'key', 'type', 'label', 'description', 'schema', 'default', 'choices', 'readonly' ], array_keys( $field ) );
-				$this->assertContains( $field['type'], [ 'switch', 'select', 'text', 'page', 'secret' ], $field['key'] );
+				$this->assertSame( [ 'key', 'type', 'label', 'description', 'schema', 'default', 'choices', 'readonly' ], array_slice( array_keys( $field ), 0, 8 ) );
+				$this->assertContains( $field['type'], [ 'switch', 'select', 'text', 'number', 'page', 'secret', 'template' ], $field['key'] );
 				$this->assertNotSame( $field['key'], $field['label'] );
-				$this->assertSame( 'select' === $field['type'], [] !== $field['choices'], $field['key'] );
+				$this->assertSame( in_array( $field['type'], [ 'select', 'template' ], true ), [] !== $field['choices'], $field['key'] );
 				$this->assertFalse( $field['readonly'] );
 
 				if ( 'secret' !== $field['type'] ) {
 					$this->assertTrue( rest_validate_value_from_schema( $field['default'], $field['schema'] ), $field['key'] );
 				}
 
-				if ( 'select' === $field['type'] && isset( $field['schema']['enum'] ) ) {
+				if ( [] !== $field['choices'] && isset( $field['schema']['enum'] ) ) {
 					$this->assertSame( $field['schema']['enum'], array_column( $field['choices'], 'value' ), $field['key'] );
 				}
 			}

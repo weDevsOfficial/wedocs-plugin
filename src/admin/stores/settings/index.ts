@@ -41,7 +41,8 @@ export interface Field {
     | 'image'
     | 'choices'
     | 'order'
-    | 'posts';
+    | 'posts'
+    | 'template';
   readonly label: string;
   readonly description: string;
   readonly schema: {
@@ -70,6 +71,10 @@ export interface Field {
   readonly show_if?: Readonly< Record< string, readonly string[] > >;
   /** By choice, the values other fields get when it is made. */
   readonly sets?: Readonly< Record< string, Values > >;
+  /** For `template`: labels by value of those only weDocs Pro has. */
+  readonly locked?: Readonly< Record< string, string > >;
+  /** For `template`: the page a preview shows, or why there is none. */
+  readonly preview?: { readonly url: string; readonly note: string };
 }
 
 /** What `GET /settings` and a save answer. */

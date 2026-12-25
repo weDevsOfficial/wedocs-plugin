@@ -14,6 +14,7 @@ import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
 
 import { SettingsField } from './SettingsField';
+import { TemplateSection } from './TemplateSection';
 
 /**
  * @param root0
@@ -115,12 +116,36 @@ export function SettingsForm( {
       values.includes( String( valueOf( key ) ) )
     )
   );
+  // Fields that follow each other under one title.
+  const sections = visible.reduce< Field[][] >( ( list, field ) => {
+    const last = list.at( -1 );
+
+    if ( last && last[ 0 ]!.section === field.section ) {
+      last.push( field );
+    } else {
+      list.push( [ field ] );
+    }
+
+    return list;
+  }, [] );
   // A choice can bring values for other fields, such as the colours of a palette.
   const choose = ( { key, sets }: Field, value: Value | undefined ) =>
     Object.entries( { [ key ]: value, ...sets?.[ String( value ) ] } ).forEach(
       ( [ changedKey, changedValue ] ) =>
         void change( changedKey, changedValue )
     );
+
+  const draw = ( field: Field, stacked = false ) => (
+    <SettingsField
+      key={ field.key }
+      field={ field }
+      value={ valueOf( field.key ) }
+      isSet={ settings.secrets[ field.key ] ?? false }
+      error={ errors[ field.key ] }
+      stacked={ stacked }
+      onChange={ ( value ) => choose( field, value ) }
+    />
+  );
 
   const changed = Object.fromEntries(
     fields.flatMap( ( { key } ) =>
@@ -165,21 +190,24 @@ export function SettingsForm( {
       noValidate
     >
       <div className="divide-y divide-border px-6">
-        { visible.map( ( field, index ) => (
-          <Fragment key={ field.key }>
-            { field.section &&
-            field.section !== visible[ index - 1 ]?.section ? (
+        { sections.map( ( section ) => (
+          <Fragment key={ section[ 0 ]!.key }>
+            { section[ 0 ]!.section ? (
               <h3 className="pb-3 pt-8 text-base font-semibold leading-6 text-foreground">
-                { field.section }
+                { section[ 0 ]!.section }
               </h3>
             ) : null }
-            <SettingsField
-              field={ field }
-              value={ valueOf( field.key ) }
-              isSet={ settings.secrets[ field.key ] ?? false }
-              error={ errors[ field.key ] }
-              onChange={ ( value ) => choose( field, value ) }
-            />
+            { section[ 0 ]!.preview ? (
+              <TemplateSection
+                choice={ draw( section[ 0 ]!, true ) }
+                options={ section
+                  .slice( 1 )
+                  .map( ( field ) => draw( field, true ) ) }
+                { ...section[ 0 ]!.preview }
+              />
+            ) : (
+              section.map( ( field ) => draw( field ) )
+            ) }
           </Fragment>
         ) ) }
       </div>

@@ -26,6 +26,7 @@ import {
   OrderControl,
   PostsControl,
 } from './RichControls';
+import { TemplateControl } from './TemplateControl';
 
 interface SettingsFieldProps {
   readonly field: Field;
@@ -35,9 +36,12 @@ interface SettingsFieldProps {
   readonly isSet: boolean;
   readonly error?: string;
   readonly onChange: ( value: Value | undefined ) => void;
+  /** The control under its name, where there is no room beside it. */
+  readonly stacked?: boolean;
 }
 
-export interface ControlProps extends Omit< SettingsFieldProps, 'error' > {
+export interface ControlProps
+  extends Omit< SettingsFieldProps, 'error' | 'stacked' > {
   /** What ties the control to its label, help and error. */
   readonly aria: {
     readonly id: string;
@@ -50,6 +54,7 @@ export interface ControlProps extends Omit< SettingsFieldProps, 'error' > {
 
 export function SettingsField( {
   error,
+  stacked = false,
   ...props
 }: SettingsFieldProps ): JSX.Element {
   const { field } = props;
@@ -59,7 +64,15 @@ export function SettingsField( {
   const isGroup = GROUPS.includes( field.type );
 
   return (
-    <div className="grid items-start gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_20rem]">
+    <div
+      className={
+        stacked
+          ? `grid items-start gap-x-4 gap-y-3 py-4 ${
+              field.type === 'switch' ? 'grid-cols-[minmax(0,1fr)_auto]' : ''
+            }`
+          : 'grid items-start gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_20rem]'
+      }
+    >
       <div className="min-w-0">
         { isGroup ? (
           <span id={ `${ id }-label` } className={ LABEL }>
@@ -339,6 +352,7 @@ const CONTROLS: Readonly<
   choices: ChoicesControl,
   order: OrderControl,
   posts: PostsControl,
+  template: TemplateControl,
 };
 
 const GROUPS: readonly Field[ 'type' ][] = [
@@ -346,4 +360,5 @@ const GROUPS: readonly Field[ 'type' ][] = [
   'choices',
   'order',
   'posts',
+  'template',
 ];

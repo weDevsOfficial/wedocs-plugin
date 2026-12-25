@@ -2,11 +2,13 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Frontend\Templates\ArticleTemplate;
 use WeDevs\WeDocs\Frontend\Templates\Cards;
 use WeDevs\WeDocs\Frontend\Templates\Classic;
 use WeDevs\WeDocs\Frontend\Templates\HelpDesk;
 use WeDevs\WeDocs\Frontend\Templates\HomeTemplate;
+use WeDevs\WeDocs\Frontend\Templates\Reader;
 
 /**
  * Which templates there are for the docs home and the single doc page, and
@@ -17,7 +19,7 @@ use WeDevs\WeDocs\Frontend\Templates\HomeTemplate;
  *
  * @since WEDOCS_SINCE
  */
-class DocTemplates {
+class DocTemplates implements Hookable {
 
     /**
      * Group in the option `wedocs_settings`.
@@ -76,6 +78,30 @@ class DocTemplates {
     }
 
     /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
+        add_filter( 'show_admin_bar', [ $this, 'hide_admin_bar' ] );
+    }
+
+    /**
+     * Show a preview without the admin bar.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param bool $show Whether the bar shows.
+     *
+     * @return bool
+     */
+    public function hide_admin_bar( $show ) {
+        return $show && ! $this->preview();
+    }
+
+    /**
      * Get the templates of the docs home.
      *
      * @since WEDOCS_SINCE
@@ -110,7 +136,7 @@ class DocTemplates {
          *
          * @param ArticleTemplate[] $templates Templates. Classic stays, whatever is returned.
          */
-        $templates = (array) apply_filters( 'wedocs_single_doc_templates', [] );
+        $templates = (array) apply_filters( 'wedocs_single_doc_templates', [ new Reader() ] );
 
         return self::by_id( new Classic(), $templates, ArticleTemplate::class );
     }

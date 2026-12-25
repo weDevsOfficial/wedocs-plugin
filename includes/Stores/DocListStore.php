@@ -76,6 +76,35 @@ class DocListStore {
     }
 
     /**
+     * Get the ID of the first published article that has no password.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int 0 for none.
+     */
+    public function first_article(): int {
+        $sections = new \WP_Query();
+        $args     = [
+            'post_type'           => 'docs',
+            'post_status'         => 'publish',
+            'posts_per_page'      => 20,
+            'post_parent__not_in' => [ 0 ],
+            'has_password'        => false,
+            'orderby'             => 'ID',
+            'order'               => 'ASC',
+        ] + self::TITLES_ONLY;
+
+        foreach ( $sections->query( $args ) as $doc ) {
+            // One with two docs above it is an article, not a section.
+            if ( get_post_field( 'post_parent', $doc->post_parent ) ) {
+                return $doc->ID;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
      * Get the name of the icon of a doc.
      *
      * @since WEDOCS_SINCE

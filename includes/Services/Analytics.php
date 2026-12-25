@@ -165,7 +165,8 @@ class Analytics implements Hookable {
      * @return void
      */
     public function maybe_count_view() {
-        if ( ! is_singular( Doc::POST_TYPE ) || is_preview() || is_feed() ) {
+        // Nor the picture of a template in the settings.
+        if ( ! is_singular( Doc::POST_TYPE ) || is_preview() || is_feed() || isset( $_GET[ DocTemplates::PREVIEW ] ) ) {
             return;
         }
 

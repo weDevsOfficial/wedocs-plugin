@@ -5,6 +5,7 @@
  * the arrows of the sections and the help form.
  */
 import './styles/single-doc.css';
+import './styles/doc-drawer-phone.css';
 
 const drawer = document.querySelector< HTMLElement >(
   '.wedocs-docpage > .wedocs-sidebar'

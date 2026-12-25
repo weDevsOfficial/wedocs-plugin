@@ -306,7 +306,8 @@ class Settings {
                     'default'     => $field['default'],
                     'choices'     => $this->choices( $field['choices'] ?? [] ),
                     'readonly'    => $readonly,
-                ] + array_intersect_key( $field, array_flip( self::OPTIONAL_KEYS ) );
+                ] + array_intersect_key( $field, array_flip( self::OPTIONAL_KEYS ) )
+                    + ( isset( $field['preview'] ) ? [ 'preview' => call_user_func( $field['preview'] ) ] : [] );
             }
 
             $groups[] = [

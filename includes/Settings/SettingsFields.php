@@ -46,6 +46,8 @@ use WeDevs\WeDocs\Core\Plugin;
  * - `show_if`: optional, lists of values by key: the app shows the field only
  *   while each of those fields has one of its values.
  * - `locked`: for a `template`: labels by value of those only weDocs Pro has.
+ * - `preview`: for a `template`: callback that gives the `url` of a page to show it
+ *   on, or '' and a `note` that says why there is none.
  * - `sets`: optional, for a `select`: by choice, the values of other fields that
  *   the app fills in when the choice is made.
  *

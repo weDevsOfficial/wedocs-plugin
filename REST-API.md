@@ -11,13 +11,14 @@ A doc, a section and an article are the same kind of post at different depths.
 | Route | What it does | Who |
 |-------|--------------|-----|
 | `GET /docs` | List. `status`, `search`. | Who can open the list of docs. `status=trash` needs `edit_docs`. |
-| `POST /docs` | Create. `title`, `status`, `slug`, `parent`, `menu_order`, `meta`. | `edit_docs`, and the capability to publish for `publish` and `private` |
+| `POST /docs` | Create. `title`, `status`, `slug`, `parent`, `menu_order`, `icon`, `meta`. | `edit_docs`, and the capability to publish for `publish` and `private` |
 | `GET /docs/board` | The docs with their sections and articles, as the admin shows them. | As the list |
 | `GET /docs/{id}` | One doc. | Who may edit it |
 | `GET /docs/{id}/tree` | A doc with everything below it. | Who may edit it |
 | `POST /docs/{id}` | Change some values. The others stay. | Who may edit it, and the place it goes to |
 | `DELETE /docs/{id}` | Move it and what is below it to Trash. `force` deletes for good. | Who may edit it and everything below it |
 | `POST /docs/order` | Store an order. `ids`, first to last, and `offset`. | `edit_docs`. A doc the user may not edit is left out. |
+| `GET /icons` | The icons a doc can have: name, words that find it, shapes. | `edit_docs`, or the capability to publish |
 | `POST /docs/status` | Publish docs or make them private. `ids`, `status`. | The capability to publish. A doc the user may not edit is left out. |
 
 `POST /docs/{id}` and `POST /docs/order` take `seen`: what the client shows below a doc now, as `[ { "parent": 12, "ids": [ 3, 4 ] } ]`. When the order or the place of one of them was changed meanwhile, the answer is 409 `wedocs_docs_changed` and nothing is written. Without `seen` there is no such check.

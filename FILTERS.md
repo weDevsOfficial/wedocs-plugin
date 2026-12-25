@@ -28,6 +28,8 @@ The REST routes are in [REST-API.md](REST-API.md).
 | `wedocs_unlisted_doc_ids` | `int[] $ids`, `string[] $statuses` | Docs that are left out of the list for the current user. |
 | `wedocs_rest_controllers` | `RestRoute[] $controllers` | The REST controllers of `wedocs/v1`. |
 | `wedocs_settings_groups` | `array[] $groups` | The groups and fields of the settings. Only a field that is described here can be read or saved through `wedocs/v1/settings`. |
+| `wedocs_docs_home_templates` | `HomeTemplate[] $templates` | More templates for the docs home. Each extends `WeDevs\WeDocs\Frontend\Templates\HomeTemplate`. |
+| `wedocs_single_doc_templates` | `ArticleTemplate[] $templates` | More templates for the single doc page. Each extends `WeDevs\WeDocs\Frontend\Templates\ArticleTemplate`. |
 | `wedocs_replaced_admin_pages` | `array $pages` | The screen of the app by the slug of the admin page it replaced. |
 | `wedocs_is_pro_exists` | `bool $exists` | Whether weDocs Pro has booted. |
 

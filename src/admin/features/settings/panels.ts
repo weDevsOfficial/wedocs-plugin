@@ -15,6 +15,7 @@ import {
   Compass,
   History,
   House,
+  LayoutTemplate,
   Mail,
   PanelBottomOpen,
   Plug,
@@ -187,13 +188,23 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
     label: __( 'Layout & Styles', 'wedocs' ),
     items: [
       {
+        id: 'templates',
+        label: __( 'Templates', 'wedocs' ),
+        path: '/settings/styles/templates',
+        icon: LayoutTemplate,
+        description: __(
+          'How the docs home and the single doc page look. Pages built with blocks or Elementor keep their own look.',
+          'wedocs'
+        ),
+      },
+      {
         id: 'styles-doc-home',
-        label: __( 'Doc Home', 'wedocs' ),
+        label: __( 'Colours and parts', 'wedocs' ),
         path: '/settings/styles/doc-home',
         icon: House,
         pro: true,
         description: __(
-          'The layout and the colours of the docs home page.',
+          'The colours and the parts of the single doc page.',
           'wedocs'
         ),
       },
