@@ -145,6 +145,8 @@ test( 'a refused value stays on screen with its reason', async () => {
   const input = control( app, 'general.email_to' );
   expect( input.value ).toBe( 'nobody' );
   expect( input.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+  // eslint-disable-next-line @wordpress/no-global-active-element -- the focus is what is checked.
+  expect( document.activeElement ).toBe( input );
   expect( app.textContent ).toContain( 'Enter a valid email address.' );
   await click( app, 'Discard' );
 } );

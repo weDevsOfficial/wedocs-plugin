@@ -163,7 +163,20 @@ class DocTree {
             return $this->invalid_parent();
         }
 
-        return $this->saved( $this->store->update( new Doc( $id, $this->with_vendor_flag( $fields, $parent ) ) ) );
+        $moved  = $parent !== $doc->get_parent() || isset( $fields['vendor_flag'] );
+        $fields = $this->with_vendor_flag( $fields, $parent );
+        $saved  = $this->store->update( new Doc( $id, $fields ) );
+
+        if ( $moved && isset( $fields['vendor_flag'] ) && ! is_wp_error( $saved ) ) {
+            // Those in Trash too: they come back below this doc.
+            foreach ( $this->store->find_many( $this->store->descendant_ids( [ $id ], array_merge( Doc::LISTED_STATUSES, [ 'trash' ] ) ) ) as $below ) {
+                if ( $below->get_vendor_flag() !== $fields['vendor_flag'] ) {
+                    $this->store->set_vendor_flag( $below->get_id(), $fields['vendor_flag'] );
+                }
+            }
+        }
+
+        return $this->saved( $saved );
     }
 
     /**

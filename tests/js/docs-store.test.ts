@@ -157,3 +157,44 @@ test.each( [
     ] );
   }
 );
+
+test( 'a move made while the docs load again is not undone by the older answer', async () => {
+  let answer: ( value: object ) => void = () => undefined;
+  const moved = [ doc( 1, section( 12 ), section( 11 ) ), board[ 1 ] ];
+  send.mockImplementationOnce(
+    () => new Promise( ( resolve ) => ( answer = resolve ) )
+  );
+  const loading = load();
+  await new Promise( ( resolve ) => setTimeout( resolve ) );
+
+  send.mockResolvedValueOnce( { updated: [ 12, 11 ] } );
+  await moveSection( 12, 1, [ 12, 11 ] );
+  send.mockResolvedValue( moved );
+  answer( board );
+  await loading;
+
+  expect( layout() ).toEqual( [
+    [ 1, 12, 11 ],
+    [ 2, 21 ],
+  ] );
+} );
+
+test( 'a refused move is taken off the board when the one after it succeeds', async () => {
+  send
+    .mockRejectedValueOnce( { message: 'No' } )
+    .mockResolvedValueOnce( { updated: [ 12, 11 ] } );
+  const refused = moveSection( 21, 1, [ 21, 11, 12 ] );
+  const after = moveSection( 12, 1, [ 21, 12, 11 ] );
+  send.mockResolvedValue( [
+    doc( 1, section( 12 ), section( 11 ) ),
+    board[ 1 ],
+  ] );
+
+  await expect( refused ).rejects.toEqual( { message: 'No' } );
+  await after.catch( () => undefined );
+
+  expect( layout() ).toEqual( [
+    [ 1, 12, 11 ],
+    [ 2, 21 ],
+  ] );
+} );

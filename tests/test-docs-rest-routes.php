@@ -397,11 +397,33 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * Content from before the vendor flag has none stored. On the board it is
+	 * one drag away from a vendor doc, and must not stay public there.
+	 */
+	public function test_a_section_moved_into_a_vendor_doc_takes_all_its_content_along() {
+		$vendor = $this->docs( 'POST', '', [ 'title' => 'Vendor', 'meta' => [ '_is_vendor_doc' => '1' ] ] )['data']['id'];
+		$below  = [
+			$this->docs['DOC_A'],
+			$this->make_doc( 'V_DRAFT', 'draft', $this->docs['DOC_S1'] ),
+			$this->make_doc( 'V_TRASH', 'trash', $this->docs['DOC_S1'] ),
+			$this->make_doc( 'V_DEEP', 'publish', $this->docs['DOC_A'] ),
+		];
+
+		foreach ( [ $this->docs['DOC_S1'], ...$below ] as $id ) {
+			delete_post_meta( $id, '_is_vendor_doc' );
+		}
+
+		foreach ( [ [ $vendor, '1' ], [ $this->docs['DOC'], '0' ] ] as list( $parent, $flag ) ) {
+			$this->assertSame( 200, $this->docs( 'POST', '/' . $this->docs['DOC_S1'], [ 'parent' => $parent ] )['status'] );
+
+			foreach ( $below as $id ) {
+				$this->assertSame( $flag, get_post_meta( $id, '_is_vendor_doc', true ), get_the_title( $id ) );
+			}
+		}
+	}
+
+	/**
 	 * Invariant 23: the vendor flag needs edit_docs and follows the root doc.
-	 *
-	 * The flag was stored on DOC and its section before: the first time it is
-	 * written it does not reach the content below, gap 3 of
-	 * docs/audit/2026-12-25-gaps-found-by-regression-tests.md, kept as it is.
 	 */
 	public function test_the_vendor_flag_follows_the_root_doc() {
 		update_post_meta( $this->docs['DOC'], '_is_vendor_doc', '0' );

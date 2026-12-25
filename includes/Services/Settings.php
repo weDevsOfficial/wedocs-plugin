@@ -143,17 +143,23 @@ class Settings {
             return $changes ? $changes : $this->get();
         }
 
-        $sent = $this->store->changed_groups( $this->with_model_of_new_key( $changes ) );
+        // The option is one value, so two saves at once must not both start from the same one.
+        $sent  = [];
+        $saved = $this->store->one_at_a_time(
+            function () use ( $changes, &$sent ) {
+                $sent = $this->store->changed_groups( $this->with_model_of_new_key( $changes ) );
 
-        // The three hooks of this method are the ones of the wp/v2/docs/settings route.
-        $groups = apply_filters( 'wedocs_settings_data', $sent );
-        $groups = is_array( $groups ) ? $groups : $sent;
+                // The three hooks of this method are the ones of the wp/v2/docs/settings route.
+                $groups = apply_filters( 'wedocs_settings_data', $sent );
+                $groups = is_array( $groups ) ? $groups : $sent;
 
-        if ( ! current_user_can( 'manage_options' ) ) {
-            $groups = array_diff_key( $groups, array_flip( self::ADMIN_GROUPS ) );
-        }
+                if ( ! current_user_can( 'manage_options' ) ) {
+                    $groups = array_diff_key( $groups, array_flip( self::ADMIN_GROUPS ) );
+                }
 
-        $saved = $this->store->save( $groups );
+                return $this->store->save( $groups );
+            }
+        );
 
         if ( is_wp_error( $saved ) ) {
             return $saved;

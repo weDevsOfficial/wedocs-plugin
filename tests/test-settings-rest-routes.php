@@ -391,6 +391,46 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		$this->assertSame( 0, did_action( 'wedocs_settings_data_updated' ) );
 	}
 
+	/**
+	 * This request has read the settings, then another one saves, then this one does.
+	 */
+	public function test_a_save_keeps_what_another_request_saved_meanwhile() {
+		global $wpdb;
+
+		update_option( 'wedocs_settings', [ 'general' => [ 'print' => 'on', 'helpful' => 'on' ] ] );
+		$this->read();
+
+		// Past the cache of this request, as the other one is.
+		$wpdb->update( $wpdb->options, [ 'option_value' => serialize( [ 'general' => [ 'print' => 'off', 'helpful' => 'on' ] ] ) ], [ 'option_name' => 'wedocs_settings' ] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+
+		$this->assertSame( 200, $this->save( [ 'general.helpful' => 'off' ] )['status'] );
+
+		$general = get_option( 'wedocs_settings' )['general'];
+		$this->assertSame( [ 'off', 'off' ], [ $general['print'], $general['helpful'] ] );
+	}
+
+	/**
+	 * While somebody else saves, a save waits, and says so when that takes too long.
+	 */
+	public function test_a_save_waits_for_another_one() {
+		global $wpdb;
+
+		$other = new mysqli();
+		list( $host, $port, $socket ) = $wpdb->parse_db_host( DB_HOST );
+		$other->real_connect( $host, DB_USER, DB_PASSWORD, null, (int) $port, $socket );
+
+		$lock = 'wedocs_' . md5( DB_NAME . $wpdb->prefix );
+		$other->query( "SELECT GET_LOCK( '$lock', 0 )" );
+
+		$busy = $this->save( [ 'general.print' => 'off' ] );
+		$this->assertSame( [ 503, 'wedocs_settings_busy' ], [ $busy['status'], $busy['code'] ] );
+		$this->assertFalse( get_option( 'wedocs_settings' ) );
+
+		$other->close();
+		$this->assertSame( 200, $this->save( [ 'general.print' => 'off' ] )['status'] );
+		$this->assertSame( '1', $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK( %s )', $lock ) ), 'The lock is given back.' );
+	}
+
 	public function test_saving_what_is_stored_already_is_no_error() {
 		$this->assertSame( 200, $this->save( [ 'general.print' => 'off' ] )['status'] );
 		$this->assertSame( 200, $this->save( [ 'general.print' => 'off' ] )['status'] );

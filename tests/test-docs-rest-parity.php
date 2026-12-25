@@ -282,6 +282,15 @@ class WeDocs_Docs_Rest_Parity_Test extends WeDocs_Docs_Api_TestCase {
 			$new = $this->rest( 'POST', '/wedocs/v1/docs/' . $this->docs['NEW_A'], $sent['NEW'] );
 
 			$this->assertSame( $old->get_status(), $new->get_status(), wp_json_encode( $params ) );
+
+			// On purpose: the old route leaves what is below the moved doc public in the vendor doc.
+			if ( $this->docs['V'] === $place && 200 === $new->get_status() ) {
+				foreach ( get_posts( [ 'post_type' => 'docs', 'post_status' => 'any', 'post_parent' => $this->docs['OLD_A'], 'fields' => 'ids' ] ) as $below ) {
+					$this->assertNotSame( '1', get_post_meta( $below, '_is_vendor_doc', true ) );
+					update_post_meta( $below, '_is_vendor_doc', '1' );
+				}
+			}
+
 			$this->assertSame( $this->stored_docs( $old_ids ), $this->stored_docs( $new_ids ), wp_json_encode( $params ) );
 		}
 	}

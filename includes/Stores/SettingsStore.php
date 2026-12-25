@@ -27,6 +27,13 @@ class SettingsStore {
     const FLAT_KEYS = [ 'print', 'email', 'helpful', 'comments', 'email_to', 'docs_home' ];
 
     /**
+     * How long a save waits for another one.
+     *
+     * @var int
+     */
+    const LOCK_SECONDS = 5;
+
+    /**
      * Get the settings as they are stored.
      *
      * @since WEDOCS_SINCE
@@ -96,6 +103,47 @@ class SettingsStore {
         }
 
         return array_intersect_key( $settings, $groups );
+    }
+
+    /**
+     * Run a change of the settings while no other request changes them.
+     *
+     * The change starts from what the database holds: this request may have
+     * read the option before another one saved it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param callable $change Reads and saves the settings.
+     *
+     * @return mixed|\WP_Error What the change returned.
+     */
+    public function one_at_a_time( callable $change ) {
+        global $wpdb;
+
+        // The lock belongs to the whole database server, not to this site.
+        $lock   = 'wedocs_' . md5( DB_NAME . $wpdb->prefix );
+        $locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, %d )', $lock, self::LOCK_SECONDS ) );
+
+        // Null: a database without such locks. There the last save wins.
+        if ( '0' === $locked ) {
+            return new \WP_Error( 'wedocs_settings_busy', __( 'Somebody else is saving the settings. Please try again.', 'wedocs' ), [ 'status' => 503 ] );
+        }
+
+        try {
+            $stored = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPTION ) );
+
+            if ( maybe_unserialize( $stored ) !== get_option( self::OPTION, null ) ) {
+                wp_cache_delete( self::OPTION, 'options' );
+                wp_cache_delete( 'alloptions', 'options' );
+                wp_cache_delete( 'notoptions', 'options' );
+            }
+
+            return $change();
+        } finally {
+            if ( $locked ) {
+                $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) );
+            }
+        }
     }
 
     /**

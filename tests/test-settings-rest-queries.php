@@ -85,6 +85,10 @@ class WeDocs_Settings_Rest_Queries_Test extends WeDocs_Settings_Api_TestCase {
 			}
 		}
 
+		// Take the lock, read the option past the cache, give the lock back: the
+		// old route loses one of two saves made at the same moment.
+		$table['save a setting'][0] += 3;
+
 		foreach ( $table as $name => $counts ) {
 			$this->assertLessThanOrEqual( $counts[0], $counts[1], $name );
 		}

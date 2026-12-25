@@ -94,6 +94,22 @@ async function fetchDocs(): Promise< Doc[] > {
 // Moves are saved one after another: two at once could store the older order last.
 let queue: Promise< unknown > = Promise.resolve();
 let waiting = 0;
+let moves = 0;
+// Whether a move was refused since the docs were last loaded.
+let refused = false;
+
+/** The docs as the server has them, never from before a move that was made meanwhile. */
+async function fetchAfterMoves(): Promise< Doc[] > {
+  for (;;) {
+    await queue;
+    const before = moves;
+    const docs = await fetchDocs();
+
+    if ( before === moves ) {
+      return docs;
+    }
+  }
+}
 
 async function saveMove(
   sectionId: number,
@@ -172,7 +188,7 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
     /** Loads every doc. Rejects with an `ApiError`; the docs on screen stay. */
     load() {
       return async ( { dispatch }: Thunk ): Promise< void > => {
-        dispatch( { type: 'SET_DOCS', docs: await fetchDocs() } );
+        dispatch( { type: 'SET_DOCS', docs: await fetchAfterMoves() } );
       };
     },
     /**
@@ -190,27 +206,31 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
           ?.sections.some( ( { id } ) => id === sectionId );
 
         dispatch( { type: 'MOVE_SECTION', sectionId, docId, order } );
+        moves++;
         waiting++;
 
         const saved = queue.then( () =>
           saveMove( sectionId, docId, order, changesDoc )
         );
-        queue = saved.catch( () => undefined );
+        queue = saved.catch( () => {
+          refused = true;
+        } );
 
         try {
           await saved;
+        } finally {
           waiting--;
-        } catch ( error ) {
-          waiting--;
-          // Moves still waiting change the docs again: then the last one that
-          // fails loads them, or the next visit does.
-          if ( ! waiting ) {
-            await fetchDocs().then(
+
+          // The last one waiting, refused or not, clears up after all of them.
+          if ( refused && ! waiting ) {
+            refused = false;
+            await fetchAfterMoves().then(
               ( docs ) => dispatch( { type: 'SET_DOCS', docs } ),
-              () => undefined
+              () => {
+                refused = true;
+              }
             );
           }
-          throw error;
         }
       };
     },

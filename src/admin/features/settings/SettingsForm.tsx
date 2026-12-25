@@ -4,7 +4,7 @@ import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { CircleAlert, ExternalLink } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -34,6 +34,14 @@ export function SettingsForm( {
   const [ loadError, setLoadError ] = useState< string >();
   const [ errors, setErrors ] = useState< Record< string, string > >( {} );
   const [ saving, setSaving ] = useState( false );
+  const form = useRef< HTMLFormElement >( null );
+
+  // The refused option may be scrolled out of sight.
+  useEffect( () => {
+    form.current
+      ?.querySelector< HTMLElement >( '[aria-invalid="true"]' )
+      ?.focus();
+  }, [ errors ] );
 
   const reload = useCallback( () => {
     setLoadError( undefined );
@@ -121,7 +129,7 @@ export function SettingsForm( {
   };
 
   return (
-    <form onSubmit={ submit } noValidate>
+    <form ref={ form } onSubmit={ submit } noValidate>
       <div className="divide-y divide-border px-6">
         { fields.map( ( field ) => (
           <SettingsField

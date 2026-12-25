@@ -495,6 +495,20 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
+     * Say whether only Dokan vendors see a doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int    $id   Post ID.
+     * @param string $flag '1' or '0'.
+     *
+     * @return void
+     */
+    public function set_vendor_flag( int $id, string $flag ): void {
+        update_post_meta( $id, self::VENDOR_META, $flag );
+    }
+
+    /**
      * Write the vendor flag of a saved doc, when the model carries one.
      *
      * Post_Types::propagate_vendor_doc_meta() takes a changed flag to the
@@ -512,7 +526,7 @@ class DocStore implements DataStoreInterface {
         $flag = $model->get_prop( 'vendor_flag' );
 
         if ( null !== $flag && ! is_wp_error( $id ) ) {
-            update_post_meta( $id, self::VENDOR_META, $flag );
+            $this->set_vendor_flag( $id, $flag );
         }
 
         return $id;
