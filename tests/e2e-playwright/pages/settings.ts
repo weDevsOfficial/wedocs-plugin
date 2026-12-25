@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { Base } from './base';
 import { Selectors } from './selectors';
 
@@ -14,7 +14,14 @@ export class SettingsPage extends Base {
 
   async openPanel(id: string) {
     await this.page.getByTestId(Selectors.settings.panel(id)).click();
-    await this.page.waitForURL(new RegExp(`#/settings/${id}`));
+    await this.page.waitForURL(new RegExp(`#/settings/(styles/)?${id}`));
+  }
+
+  /** Choose a template by its picture. The button of it is hidden under that. */
+  async choose(key: string, value: string) {
+    const choice = this.page.getByTestId(Selectors.settings.choice(key, value));
+    await this.page.locator('label').filter({ has: choice }).click();
+    await expect(choice).toBeChecked();
   }
 
   /** Every shortcode on the Shortcodes panel, in the order it is shown. */

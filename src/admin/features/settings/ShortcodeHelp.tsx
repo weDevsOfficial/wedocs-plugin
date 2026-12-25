@@ -42,7 +42,7 @@ const FREE: readonly Shortcode[] = [
         name: 'col',
         default: '2',
         description: __(
-          'Number of columns to lay the docs out in. The Pro layout setting takes over when it is set.',
+          'Number of columns to lay the docs out in, for the template Cards. The Pro layout setting takes over when it is set.',
           'wedocs'
         ),
       },
@@ -50,7 +50,7 @@ const FREE: readonly Shortcode[] = [
         name: 'items',
         default: '10',
         description: __(
-          'How many sections to show under each doc.',
+          'How many sections to show under each doc. The other templates than Cards show all of them unless you say how many.',
           'wedocs'
         ),
       },
@@ -91,6 +91,22 @@ const FREE: readonly Shortcode[] = [
         default: 'yes',
         description: __(
           'Open doc, section and article links in a new tab. Set to no to keep readers in the same tab.',
+          'wedocs'
+        ),
+      },
+      {
+        name: 'template',
+        default: '',
+        description: __(
+          'Template for this page only: cards or help-desk, and with weDocs Pro also blueprint, panel or library. Leave empty for the one under Templates.',
+          'wedocs'
+        ),
+      },
+      {
+        name: 'heading',
+        default: '',
+        description: __(
+          'Heading of the page, for the templates that have one. Leave empty for the one under Templates.',
           'wedocs'
         ),
       },

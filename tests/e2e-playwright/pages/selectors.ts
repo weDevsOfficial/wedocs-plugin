@@ -51,6 +51,11 @@ export const Selectors = {
 
   docs: {
     newDoc: 'wedocs-docs-new',
+    docMenu: (id: number) => `wedocs-doc-menu-${id}`,
+    changeIcon: 'wedocs-action-icon',
+    iconSearch: 'wedocs-form-search',
+    icon: (name: string) => `wedocs-icon-${name}`,
+    removeIcon: 'wedocs-form-remove',
   },
 
   settings: {
@@ -58,6 +63,11 @@ export const Selectors = {
     shortcode: /^wedocs-shortcode-wedocs(_[a-z]+)?$/,
     attribute: (tag: string) => new RegExp(`^wedocs-shortcode-${tag}-`),
     copy: (tag: string) => `wedocs-shortcode-copy-${tag}`,
+    field: (key: string) => `wedocs-setting-${key}`,
+    choice: (key: string, value: string) => `wedocs-setting-${key}-${value}`,
+    lockedChoice: (key: string, value: string) => `wedocs-setting-${key}-${value}-locked`,
+    preview: 'wedocs-template-preview',
+    discard: 'wedocs-settings-discard',
   },
 
   faq: {
@@ -88,6 +98,10 @@ export const Selectors = {
     faqItem: /^wedocs-faq-item-\d+-\d+$/,
     faqQuestion: /^wedocs-faq-question-\d+-\d+$/,
     faqAnswer: /^wedocs-faq-answer-\d+-\d+$/,
+
+    helpDeskPart: '[data-wedocs-part="docs-home-help-desk"]',
+    band: 'wedocs-home-band',
+    docOf: (id: number) => `wedocs-home-doc-${id}`,
 
     // The search dialog of the docs home.
     homeSearchField: 'wedocs-home-search-field',

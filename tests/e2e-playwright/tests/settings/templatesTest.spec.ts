@@ -1,0 +1,126 @@
+import { type BrowserContext, type Page, test, expect } from '@playwright/test';
+import { BasicLoginPage } from '../../pages/basicLogin';
+import { DocsPage } from '../../pages/docs';
+import { FrontendPage } from '../../pages/frontend';
+import { SettingsPage } from '../../pages/settings';
+import { Selectors } from '../../pages/selectors';
+import { DocData, Users } from '../../utils/testData';
+import { readBaseline } from '../../utils/baseline';
+import { createShortcodePage } from '../../utils/apiHelper';
+import { wedocsContextOptions } from '../../utils/auth';
+import { configureSpecFailFast } from '../../utils/specFailFast';
+
+// Nothing here saves a template for the whole site: other specs look at the
+// docs home and at doc pages at the same moment.
+
+const S = Selectors.settings;
+const F = Selectors.frontend;
+const PATH = '/e2e-help-desk/';
+const heading = `E2E Heading ${DocData.randomWord()}`;
+
+let context: BrowserContext;
+let page: Page;
+let settings: SettingsPage;
+let front: FrontendPage;
+let visitor: Page;
+let docId: number;
+
+test.beforeAll(async ({ browser }) => {
+  docId = readBaseline().docId;
+  context = await browser.newContext(wedocsContextOptions());
+  page = await context.newPage();
+  await new BasicLoginPage(page).basicLogin(Users.adminUsername, Users.adminPassword);
+  settings = new SettingsPage(page);
+  await settings.open();
+  await createShortcodePage(page, 'e2e-help-desk', 'E2E Help Desk', `[wedocs template="help-desk" heading="${heading}"]`);
+
+  visitor = await (await browser.newContext()).newPage();
+  front = new FrontendPage(visitor);
+});
+
+test.afterAll(async () => {
+  await visitor.context().close();
+  await context.close();
+});
+
+test.describe('Templates', () => {
+  configureSpecFailFast();
+
+  test('TM0001 : A shortcode names its own template and heading', async () => {
+    await front.openPath(PATH);
+
+    const part = visitor.locator(F.helpDeskPart);
+    await expect(part.getByTestId(F.band).getByRole('heading', { name: heading })).toBeVisible();
+    await expect(part.getByTestId(F.docOf(docId))).toContainText(DocData.baseline.title);
+
+    // The search of the template opens the dialog and finds the doc.
+    await part.getByTestId(F.homeSearchField).fill(DocData.baseline.article);
+    await part.getByTestId(F.homeSearchSubmit).click();
+    await expect(visitor.getByTestId(F.searchResult).filter({ hasText: DocData.baseline.article }).first()).toBeVisible();
+
+    // The other pages keep the template of the site.
+    await front.openPath(readBaseline().pages.D01);
+    await expect(visitor.locator(F.docsPart)).toBeVisible();
+    await expect(visitor.locator(F.helpDeskPart)).toHaveCount(0);
+  });
+
+  test('TM0002 : A template is tried out in the preview, and Pro ones cannot be chosen', async () => {
+    await settings.open();
+    await settings.openPanel('templates');
+
+    await expect(page.getByTestId(S.lockedChoice('templates.home', 'blueprint'))).toBeVisible();
+    await expect(page.getByTestId(S.choice('templates.home', 'blueprint'))).toHaveCount(0);
+
+    // Only the options of the chosen template show.
+    await expect(page.getByTestId(S.field('templates.heading'))).toHaveCount(0);
+    await settings.choose('templates.home', 'help-desk');
+    await page.getByTestId(S.field('templates.heading')).fill(heading);
+
+    const preview = page.getByTestId(S.preview).first().contentFrame();
+    await expect(preview.getByTestId(F.band).getByRole('heading', { name: heading })).toBeAttached();
+  });
+
+  test('TM0003 : Only who may change the settings sees a preview', async () => {
+    await settings.choose('templates.article', 'reader');
+
+    const frame = page.getByTestId(S.preview).nth(1);
+    await expect(frame.contentFrame().locator('body.wedocs-article--reader')).toBeAttached();
+    const address = (await frame.getAttribute('src'))!;
+
+    await visitor.goto(address);
+    await expect(visitor.locator('body.wedocs-article--classic')).toBeAttached();
+
+    await page.getByTestId(S.discard).click();
+    await expect(page.getByTestId(S.choice('templates.article', 'classic'))).toBeChecked();
+  });
+
+  test('TM0004 : An icon chosen in the Docs screen shows on the docs home, until it is removed', async () => {
+    const D = Selectors.docs;
+    const docs = new DocsPage(page);
+    // On this template every doc has an icon: a page while none is chosen.
+    const drawing = async () => {
+      await front.openPath(PATH);
+      return visitor.getByTestId(F.docOf(docId)).locator('svg').first().innerHTML();
+    };
+    const openDialog = async () => {
+      await docs.open();
+      await page.getByTestId(D.docMenu(docId)).click();
+      await page.getByTestId(D.changeIcon).click();
+    };
+    const before = await drawing();
+
+    await openDialog();
+    // By a word that is not in its name.
+    await page.getByTestId(D.iconSearch).fill('begin');
+    await page.getByTestId(D.icon('rocket')).click();
+    await page.getByTestId(Selectors.admin.save).click();
+    await expect(page.getByTestId(Selectors.admin.form)).toHaveCount(0);
+    expect(await drawing()).not.toBe(before);
+
+    await openDialog();
+    await expect(page.getByTestId(D.icon('rocket'))).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId(D.removeIcon).click();
+    await expect(page.getByTestId(Selectors.admin.form)).toHaveCount(0);
+    expect(await drawing()).toBe(before);
+  });
+});
