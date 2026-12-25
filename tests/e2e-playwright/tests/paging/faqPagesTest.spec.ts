@@ -77,7 +77,8 @@ test.describe('Pages of the FAQ screen', () => {
     await faq.reloadAndWait();
     await pager.assertOn(1);
     await faq.assertGroupAbsent(late);
-    await pager.next();
+    // Other groups of the site can make it more than two pages.
+    await pager.open(Math.ceil(countGroups() / 20));
     await pager.assertOnLast();
     await faq.assertGroupVisible(late);
   });
