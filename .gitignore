@@ -34,3 +34,6 @@ assets/build/
 
 # Playwright MCP scratch output (screenshots, console logs)
 .playwright-mcp/
+
+# PHPUnit
+.phpunit.result.cache
