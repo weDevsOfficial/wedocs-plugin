@@ -218,7 +218,7 @@ function ShortcodeCard( {
   attributes = [],
 }: Shortcode ): JSX.Element {
   return (
-    <section className="py-6">
+    <section data-testid={ `wedocs-shortcode-${ tag }` } className="py-6">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-base font-semibold leading-6 text-foreground">
           { title }
@@ -240,6 +240,7 @@ function ShortcodeCard( {
           { example }
         </code>
         <Button
+          data-testid={ `wedocs-shortcode-copy-${ tag }` }
           type="button"
           variant="outline"
           className="h-11"
@@ -269,6 +270,7 @@ function ShortcodeCard( {
           { attributes.map( ( attribute ) => (
             <div
               key={ attribute.name }
+              data-testid={ `wedocs-shortcode-${ tag }-${ attribute.name }` }
               className="grid gap-x-6 gap-y-1 py-2.5 text-sm leading-6 sm:grid-cols-[12rem_minmax(0,1fr)]"
             >
               <dt className="text-foreground">

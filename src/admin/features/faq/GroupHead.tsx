@@ -39,7 +39,7 @@ interface GroupHeadProps {
 }
 
 export function GroupHead( {
-  group: { active, icon_url: icon, name, questions },
+  group: { id, active, icon_url: icon, name, questions },
   isFirst,
   isLast,
   onShift,
@@ -81,6 +81,7 @@ export function GroupHead( {
       </Badge>
       <DropdownMenu>
         <DropdownMenuTrigger
+          data-testid={ `wedocs-faq-group-menu-${ id }` }
           render={ <Button variant="ghost" size="icon-sm" /> }
           aria-label={ sprintf(
             /* translators: %s: name of a FAQ group. */
@@ -91,11 +92,14 @@ export function GroupHead( {
           <EllipsisVertical aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-48">
-          <DropdownMenuItem onClick={ onEdit }>
+          <DropdownMenuItem data-testid="wedocs-action-edit" onClick={ onEdit }>
             <Pencil aria-hidden="true" />
             { __( 'Edit group', 'wedocs' ) }
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={ () => onSetActive( ! active ) }>
+          <DropdownMenuItem
+            data-testid="wedocs-action-toggle"
+            onClick={ () => onSetActive( ! active ) }
+          >
             { active ? (
               <EyeOff aria-hidden="true" />
             ) : (
@@ -109,6 +113,7 @@ export function GroupHead( {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
+                data-testid="wedocs-action-move-back"
                 disabled={ isFirst }
                 onClick={ () => onShift( -1 ) }
               >
@@ -116,6 +121,7 @@ export function GroupHead( {
                 { __( 'Move earlier', 'wedocs' ) }
               </DropdownMenuItem>
               <DropdownMenuItem
+                data-testid="wedocs-action-move-on"
                 disabled={ isLast }
                 onClick={ () => onShift( 1 ) }
               >
@@ -125,11 +131,18 @@ export function GroupHead( {
             </>
           ) : null }
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={ onDuplicate }>
+          <DropdownMenuItem
+            data-testid="wedocs-action-duplicate"
+            onClick={ onDuplicate }
+          >
             <Copy aria-hidden="true" />
             { __( 'Duplicate', 'wedocs' ) }
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onClick={ onDelete }>
+          <DropdownMenuItem
+            data-testid="wedocs-action-delete"
+            variant="destructive"
+            onClick={ onDelete }
+          >
             <Trash2 aria-hidden="true" />
             { __( 'Delete', 'wedocs' ) }
           </DropdownMenuItem>

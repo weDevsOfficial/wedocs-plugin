@@ -35,7 +35,7 @@ export function DocsList( {
     <PageBody>
       <ul className="flex flex-col gap-3">
         { docs.map( ( doc ) => (
-          <li key={ doc.id }>
+          <li data-testid={ `wedocs-column-${ doc.id }` } key={ doc.id }>
             <Card className="relative gap-0 py-0 shadow-card ring-0">
               <details open className="group/doc">
                 <summary className="flex min-h-15 cursor-pointer list-none items-center gap-2.5 rounded-xl px-4 outline-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring md:px-5 [&::-webkit-details-marker]:hidden">
@@ -62,6 +62,7 @@ export function DocsList( {
                 <ul className="border-t">
                   { doc.sections.map( ( section ) => (
                     <li
+                      data-testid={ `wedocs-card-${ section.id }` }
                       key={ section.id }
                       className="flex min-h-13 items-center gap-3 border-b px-4 last:border-b-0 md:ps-11 md:pe-5"
                     >

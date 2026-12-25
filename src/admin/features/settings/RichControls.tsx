@@ -53,11 +53,13 @@ const ROW =
 
 // plugin-ui does not export its colour picker, so this is the browser's own.
 function Swatch( {
+  testId,
   color,
   name,
   disabled,
   onChange,
 }: {
+  readonly testId: string;
   readonly color: string;
   readonly name: string;
   readonly disabled: boolean;
@@ -67,6 +69,7 @@ function Swatch( {
 
   return (
     <input
+      data-testid={ testId }
       type="color"
       className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-50"
       disabled={ disabled }
@@ -107,6 +110,7 @@ export function ColorControl( {
         onChange={ ( event ) => onChange( event.target.value.trim() ) }
       />
       <Swatch
+        testId={ `${ aria[ 'data-testid' ] }-pick` }
         color={ color }
         name={ field.label }
         disabled={ aria.disabled }
@@ -126,12 +130,13 @@ export function ColorsControl( {
 
   return (
     <Group aria={ aria }>
-      { colors.map( ( [ name, color ] ) => (
+      { colors.map( ( [ name, color ], index ) => (
         <div key={ name } className={ ROW }>
           <span className="min-w-0 flex-1 break-words">
             { decodeEntities( name ) }
           </span>
           <Swatch
+            testId={ `${ aria[ 'data-testid' ] }-${ index }-pick` }
             color={ color }
             name={ decodeEntities( name ) }
             disabled={ aria.disabled }
@@ -187,6 +192,7 @@ export function ImageControl( {
         { url ? <Thumbnail src={ url } size="lg" key={ url } /> : null }
         { media ? (
           <Button
+            data-testid={ `${ aria[ 'data-testid' ] }-choose` }
             type="button"
             variant="outline"
             disabled={ aria.disabled }
@@ -197,6 +203,7 @@ export function ImageControl( {
         ) : null }
         { url ? (
           <Button
+            data-testid={ `${ aria[ 'data-testid' ] }-remove` }
             type="button"
             variant="ghost"
             disabled={ aria.disabled }
@@ -226,6 +233,7 @@ export function ChoicesControl( {
         return (
           <div key={ choice.value } className="flex items-center gap-2.5">
             <Checkbox
+              data-testid={ `${ aria[ 'data-testid' ] }-${ choice.value }` }
               id={ id }
               checked={ picked.includes( choice.value ) }
               disabled={
@@ -275,6 +283,7 @@ export function OrderControl( {
             <li key={ key } className={ ROW }>
               <span className="min-w-0 flex-1">{ label }</span>
               <Button
+                data-testid={ `${ aria[ 'data-testid' ] }-${ key }-up` }
                 type="button"
                 variant="ghost"
                 size="icon"
@@ -289,6 +298,7 @@ export function OrderControl( {
                 <ArrowUp aria-hidden="true" />
               </Button>
               <Button
+                data-testid={ `${ aria[ 'data-testid' ] }-${ key }-down` }
                 type="button"
                 variant="ghost"
                 size="icon"
@@ -361,6 +371,7 @@ export function PostsControl( {
             { titleOf( post ) }
           </span>
           <Button
+            data-testid={ `${ aria[ 'data-testid' ] }-${ post.id }-remove` }
             type="button"
             variant="ghost"
             size="icon"
@@ -394,6 +405,7 @@ export function PostsControl( {
         disabled={ aria.disabled }
       >
         <ComboboxInput
+          data-testid={ `${ aria[ 'data-testid' ] }-search` }
           className="h-11 rounded-xl px-3"
           // Its arrow has no name, and a search field needs none.
           showTrigger={ false }

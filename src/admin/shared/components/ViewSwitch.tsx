@@ -59,6 +59,7 @@ export function ViewSwitch( { view, onChange }: ViewSwitchProps ): JSX.Element {
     >
       { VIEWS.map( ( [ value, name ] ) => (
         <ToggleGroupItem
+          data-testid={ `wedocs-view-${ value }` }
           key={ value }
           value={ value }
           className="h-9 rounded-sm px-3.5 text-[15px] text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"

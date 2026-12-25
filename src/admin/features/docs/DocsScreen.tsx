@@ -99,11 +99,15 @@ function NewDocButton( {
   }
 
   return editing ? (
-    <Button { ...looks } onClick={ () => editing.create( 'doc', 0 ) }>
+    <Button
+      data-testid="wedocs-docs-new"
+      { ...looks }
+      onClick={ () => editing.create( 'doc', 0 ) }
+    >
       { label }
     </Button>
   ) : (
-    <LinkButton { ...looks } href={ newDocUrl }>
+    <LinkButton data-testid="wedocs-docs-new" { ...looks } href={ newDocUrl }>
       { label }
     </LinkButton>
   );
@@ -148,7 +152,7 @@ function Screen( {
               title={ __( 'The docs could not be loaded', 'wedocs' ) }
               description={ error }
               action={
-                <Button onClick={ onRetry }>
+                <Button data-testid="wedocs-retry" onClick={ onRetry }>
                   { __( 'Try again', 'wedocs' ) }
                 </Button>
               }
@@ -251,6 +255,7 @@ function Screen( {
         actions={ <NewDocButton inHeader /> }
       >
         <HeaderMenu
+          testId="wedocs-docs-filter"
           icon={ Funnel }
           label={ __( 'Filter', 'wedocs' ) }
           options={ STATUS_OPTIONS }
@@ -260,6 +265,7 @@ function Screen( {
         <span className="ms-auto" />
         { canEdit ? (
           <LinkButton
+            data-testid="wedocs-docs-trash"
             variant="ghost"
             className={ HEADER_PILL }
             href={ `${ admin }edit.php?post_status=trash&post_type=docs` }
@@ -269,6 +275,7 @@ function Screen( {
           </LinkButton>
         ) : null }
         <HeaderMenu
+          testId="wedocs-docs-sort"
           label={ __( 'Sort', 'wedocs' ) }
           options={ SORT_OPTIONS }
           value={ sort }
@@ -288,6 +295,7 @@ function Screen( {
               ) }
               action={
                 <Button
+                  data-testid="wedocs-show-all"
                   variant="outline"
                   onClick={ () => {
                     setSearch( '' );

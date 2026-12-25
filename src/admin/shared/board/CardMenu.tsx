@@ -52,6 +52,7 @@ export function CardMenu< Card extends BoardCard >( {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-testid={ `wedocs-card-menu-${ card.id }` }
         id={ menuButtonId( card.id ) }
         render={ <Button variant="ghost" size="icon-sm" /> }
         aria-label={ sprintf(
@@ -68,6 +69,7 @@ export function CardMenu< Card extends BoardCard >( {
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              data-testid="wedocs-action-move-up"
               disabled={ index === 0 }
               onClick={ () => onMove( card, column.id, index - 1 ) }
             >
@@ -75,6 +77,7 @@ export function CardMenu< Card extends BoardCard >( {
               { __( 'Move up', 'wedocs' ) }
             </DropdownMenuItem>
             <DropdownMenuItem
+              data-testid="wedocs-action-move-down"
               disabled={ index === column.cards.length - 1 }
               onClick={ () => onMove( card, column.id, index + 1 ) }
             >
@@ -83,13 +86,14 @@ export function CardMenu< Card extends BoardCard >( {
             </DropdownMenuItem>
             { others.length ? (
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger data-testid="wedocs-action-move-to">
                   <FolderInput aria-hidden="true" />
                   { __( 'Move to', 'wedocs' ) }
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="max-w-64">
                   { others.map( ( other ) => (
                     <DropdownMenuItem
+                      data-testid={ `wedocs-action-move-to-${ other.id }` }
                       key={ other.id }
                       onClick={ () => {
                         onMove( card, other.id, other.cards.length );

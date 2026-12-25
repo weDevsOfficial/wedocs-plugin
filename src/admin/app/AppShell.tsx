@@ -99,6 +99,7 @@ function Navigation( {
       ) : null }
       <div className="mt-auto pt-8 text-[13px]">
         <a
+          data-testid="wedocs-admin-exit"
           href={ urls.admin }
           className="flex min-h-9.5 items-center gap-2.5 rounded-sm px-3.5 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
@@ -106,6 +107,7 @@ function Navigation( {
           { __( 'Back to WordPress', 'wedocs' ) }
         </a>
         <a
+          data-testid="wedocs-admin-help"
           href={ HELP.docs }
           target="_blank"
           rel="noreferrer"
@@ -150,6 +152,7 @@ function Sidebar( props: MenuSwitchProps ): JSX.Element {
     <>
       <div className="flex h-14 shrink-0 items-center gap-2 px-3">
         <SidebarTrigger
+          data-testid="wedocs-admin-nav-open"
           aria-label={ __( 'Open navigation', 'wedocs' ) }
           aria-expanded={ openMobile }
           className="size-10 text-white hover:bg-sidebar-accent hover:text-white focus-visible:border-sidebar-ring focus-visible:ring-sidebar-ring"
@@ -158,6 +161,7 @@ function Sidebar( props: MenuSwitchProps ): JSX.Element {
       </div>
       <Sheet open={ openMobile } onOpenChange={ setOpenMobile }>
         <SheetContent
+          data-testid="wedocs-admin-nav-sheet"
           side="left"
           showCloseButton={ false }
           // The WordPress admin bar covers the top of the window.

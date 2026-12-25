@@ -101,6 +101,7 @@ export function SectionPanel( {
 
               return (
                 <li
+                  data-testid={ `wedocs-docs-article-${ article.id }` }
                   key={ article.id }
                   className="flex items-start rounded-sm pe-1 hover:bg-card"
                   style={ {
@@ -160,6 +161,7 @@ export function SectionPanel( {
                       { editing && article.editUrl ? (
                         <>
                           <DropdownMenuItem
+                            data-testid="wedocs-action-move-up"
                             disabled={ place === 0 }
                             onClick={ () => swap( -1 ) }
                           >
@@ -167,6 +169,7 @@ export function SectionPanel( {
                             { __( 'Move up', 'wedocs' ) }
                           </DropdownMenuItem>
                           <DropdownMenuItem
+                            data-testid="wedocs-action-move-down"
                             disabled={ place === siblings.length - 1 }
                             onClick={ () => swap( 1 ) }
                           >
@@ -211,6 +214,7 @@ export function SectionPanel( {
         </dl>
         { section.editUrl ? (
           <LinkButton
+            data-testid="wedocs-panel-edit"
             variant="outline"
             size="lg"
             href={ section.editUrl }

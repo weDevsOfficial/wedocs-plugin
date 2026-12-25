@@ -63,6 +63,7 @@ export default function SettingsPage( {
           </Card>
           <div className={ `min-w-0 ${ onList ? 'hidden lg:block' : '' }` }>
             <LinkButton
+              data-testid="wedocs-settings-back"
               variant="ghost"
               className={ `mb-4 lg:hidden ${ HEADER_PILL }` }
               to="/settings"

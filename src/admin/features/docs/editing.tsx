@@ -266,6 +266,7 @@ export function AddButton( {
 
   return (
     <Button
+      data-testid={ `wedocs-docs-add-${ entry.id }` }
       variant="ghost"
       onClick={ () =>
         editing?.create( type === 'doc' ? 'section' : 'article', entry.id )
@@ -306,6 +307,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
     <>
       { canAdd ? (
         <DropdownMenuItem
+          data-testid="wedocs-action-add"
           onClick={ () =>
             editing?.create( type === 'doc' ? 'section' : 'article', entry.id )
           }
@@ -315,6 +317,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
         </DropdownMenuItem>
       ) : null }
       <DropdownMenuItem
+        data-testid="wedocs-action-edit"
         disabled={ ! editUrl }
         render={
           // eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link.
@@ -326,6 +329,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
       </DropdownMenuItem>
       { editing ? (
         <DropdownMenuItem
+          data-testid="wedocs-action-quick-edit"
           disabled={ ! editUrl }
           onClick={ () => editing.quickEdit( type, entry ) }
         >
@@ -335,6 +339,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
       ) : null }
       { link ? (
         <DropdownMenuItem
+          data-testid="wedocs-action-view"
           render={
             // eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link.
             <a href={ link } target="_blank" rel="noreferrer" />
@@ -347,6 +352,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
       { editing && editUrl ? (
         <>
           <DropdownMenuItem
+            data-testid="wedocs-action-publish"
             onClick={ () =>
               isPublic
                 ? editing.set(
@@ -372,6 +378,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
           </DropdownMenuItem>
           { type === 'doc' && isPro && ( isPublic || status === 'private' ) ? (
             <DropdownMenuItem
+              data-testid="wedocs-action-private"
               onClick={ () => editing.setPrivate( entry, isPublic ) }
             >
               { isPublic ? (
@@ -386,6 +393,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
           ) : null }
           { type === 'doc' && ( isDokan || isVendor ) ? (
             <DropdownMenuItem
+              data-testid="wedocs-action-vendor"
               disabled={ ! isVendor && ! isPro && editing.vendorDocs > 0 }
               onClick={ () =>
                 editing.set(
@@ -423,6 +431,7 @@ export function TrashItem( {
 
   return editing ? (
     <DropdownMenuItem
+      data-testid="wedocs-action-trash"
       variant="destructive"
       disabled={ ! entry.editUrl }
       onClick={ () => editing.trash( type, entry ) }

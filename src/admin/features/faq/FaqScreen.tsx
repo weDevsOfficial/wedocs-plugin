@@ -108,6 +108,7 @@ export function FaqScreen( {
 
   const newGroup = ( variant?: 'outline' ) => (
     <Button
+      data-testid="wedocs-faq-new"
       variant={ variant }
       onClick={ () => show( { kind: 'group' } ) }
       className={ variant && 'h-12 px-5 text-[15px] font-semibold' }
@@ -193,7 +194,11 @@ export function FaqScreen( {
         title={ __( 'No questions match', 'wedocs' ) }
         description={ __( 'Try another word.', 'wedocs' ) }
         action={
-          <Button variant="outline" onClick={ () => setSearch( '' ) }>
+          <Button
+            data-testid="wedocs-show-all"
+            variant="outline"
+            onClick={ () => setSearch( '' ) }
+          >
             { __( 'Show all questions', 'wedocs' ) }
           </Button>
         }

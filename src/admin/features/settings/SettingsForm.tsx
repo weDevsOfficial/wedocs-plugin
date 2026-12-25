@@ -69,7 +69,9 @@ export function SettingsForm( {
         title={ __( 'The settings could not be loaded', 'wedocs' ) }
         description={ loadError }
         action={
-          <Button onClick={ reload }>{ __( 'Try again', 'wedocs' ) }</Button>
+          <Button data-testid="wedocs-retry" onClick={ reload }>
+            { __( 'Try again', 'wedocs' ) }
+          </Button>
         }
       />
     ) : (
@@ -156,7 +158,12 @@ export function SettingsForm( {
   };
 
   return (
-    <form ref={ form } onSubmit={ submit } noValidate>
+    <form
+      data-testid="wedocs-settings-form"
+      ref={ form }
+      onSubmit={ submit }
+      noValidate
+    >
       <div className="divide-y divide-border px-6">
         { visible.map( ( field, index ) => (
           <Fragment key={ field.key }>
@@ -180,6 +187,7 @@ export function SettingsForm( {
       <div className="sticky -bottom-6 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
         { dirty ? (
           <Button
+            data-testid="wedocs-settings-discard"
             type="button"
             variant="ghost"
             disabled={ saving }
@@ -193,7 +201,11 @@ export function SettingsForm( {
             { __( 'Discard', 'wedocs' ) }
           </Button>
         ) : null }
-        <Button type="submit" disabled={ ! dirty || saving }>
+        <Button
+          data-testid="wedocs-settings-save"
+          type="submit"
+          disabled={ ! dirty || saving }
+        >
           { saving
             ? __( 'Saving…', 'wedocs' )
             : __( 'Save changes', 'wedocs' ) }

@@ -43,6 +43,7 @@ export interface ControlProps extends Omit< SettingsFieldProps, 'error' > {
     readonly id: string;
     readonly 'aria-describedby': string;
     readonly 'aria-invalid'?: true;
+    readonly 'data-testid': string;
     readonly disabled: boolean;
   };
 }
@@ -83,6 +84,7 @@ export function SettingsField( {
             id,
             'aria-describedby': `${ id }-help ${ id }-error`,
             'aria-invalid': error ? true : undefined,
+            'data-testid': `wedocs-setting-${ field.key }`,
             disabled: field.readonly,
           } }
         />
@@ -301,6 +303,7 @@ function SecretControl( {
       />
       { isSet && ! field.readonly ? (
         <Button
+          data-testid={ `${ aria[ 'data-testid' ] }-remove` }
           type="button"
           variant="link"
           size="sm"

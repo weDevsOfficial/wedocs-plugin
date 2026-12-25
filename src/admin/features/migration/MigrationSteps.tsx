@@ -59,7 +59,12 @@ function Problem( {
       <CircleAlert aria-hidden="true" className="text-destructive" />
       <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-foreground">{ error }</span>
-        <Button variant="outline" size="sm" onClick={ onRetry }>
+        <Button
+          data-testid="wedocs-retry"
+          variant="outline"
+          size="sm"
+          onClick={ onRetry }
+        >
           { action }
         </Button>
       </AlertDescription>
@@ -151,6 +156,7 @@ function Ready( {
             ) }
           </p>
           <Input
+            data-testid="wedocs-migration-doc"
             id={ field }
             type="text"
             aria-describedby={ `${ field }-help` }
@@ -160,7 +166,12 @@ function Ready( {
           />
         </div>
       ) }
-      <Button size="lg" className="mt-6" onClick={ () => setAsking( true ) }>
+      <Button
+        data-testid="wedocs-migration-start"
+        size="lg"
+        className="mt-6"
+        onClick={ () => setAsking( true ) }
+      >
         <ArrowRightLeft aria-hidden="true" />
         { __( 'Start migration', 'wedocs' ) }
       </Button>

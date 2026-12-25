@@ -67,6 +67,7 @@ export function NavMenu( {
           ( { id, label: text, path, icon: Icon, pro }, index ) => (
             <SidebarMenuItem key={ id }>
               <SidebarMenuButton
+                data-testid={ `wedocs-nav-${ id }` }
                 isActive={ id === activeId }
                 className={ `min-h-9.5 gap-2.5 rounded-sm text-[15px] data-active:bg-sidebar-accent data-active:font-normal data-active:text-sidebar-accent-foreground ${
                   slim ? 'w-10 justify-center px-0' : 'px-3.5'

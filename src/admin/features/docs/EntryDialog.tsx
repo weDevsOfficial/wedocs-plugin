@@ -196,6 +196,7 @@ export function EntryDialog( {
           </DialogTitle>
         </DialogHeader>
         <form
+          data-testid="wedocs-form"
           noValidate
           onSubmit={ ( event: FormEvent ) => {
             event.preventDefault();
@@ -206,6 +207,7 @@ export function EntryDialog( {
         >
           <Field id={ `${ field }-title` } label={ __( 'Title', 'wedocs' ) }>
             <Input
+              data-testid="wedocs-form-title"
               id={ `${ field }-title` }
               type="text"
               required
@@ -229,6 +231,7 @@ export function EntryDialog( {
               ) }
             >
               <Input
+                data-testid="wedocs-form-slug"
                 id={ `${ field }-slug` }
                 type="text"
                 maxLength={ 200 }
@@ -254,6 +257,7 @@ export function EntryDialog( {
                 } ) ) }
               >
                 <SelectTrigger
+                  data-testid="wedocs-form-section"
                   id={ `${ field }-place` }
                   className="h-11! w-full rounded-xl px-3.5 text-sm"
                 >
@@ -295,6 +299,7 @@ export function EntryDialog( {
                 </p>
               </div>
               <Switch
+                data-testid="wedocs-form-vendor"
                 id={ `${ field }-vendor` }
                 aria-describedby={ `${ field }-vendor-help` }
                 disabled={ ! isPro && vendorDocs > 0 }
@@ -312,6 +317,7 @@ export function EntryDialog( {
           </p>
           <DialogFooter>
             <Button
+              data-testid="wedocs-form-cancel"
               type="button"
               variant="ghost"
               disabled={ Boolean( saving ) }
@@ -321,6 +327,7 @@ export function EntryDialog( {
             </Button>
             { entry ? null : (
               <Button
+                data-testid="wedocs-form-draft"
                 type="button"
                 variant="outline"
                 disabled={ Boolean( saving ) }
@@ -331,7 +338,11 @@ export function EntryDialog( {
                   : __( 'Save as draft', 'wedocs' ) }
               </Button>
             ) }
-            <Button type="submit" disabled={ Boolean( saving ) }>
+            <Button
+              data-testid="wedocs-form-save"
+              type="submit"
+              disabled={ Boolean( saving ) }
+            >
               { saving && saving !== 'draft'
                 ? __( 'Saving…', 'wedocs' )
                 : submitLabel }

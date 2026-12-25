@@ -39,7 +39,7 @@ export function ConfirmDialog( {
       open={ open }
       onOpenChange={ ( next ) => next || busy || onClose() }
     >
-      <AlertDialogContent>
+      <AlertDialogContent data-testid="wedocs-confirm">
         <AlertDialogHeader>
           <AlertDialogTitle className="[overflow-wrap:anywhere]">
             { title }
@@ -47,10 +47,16 @@ export function ConfirmDialog( {
           <AlertDialogDescription>{ description }</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button variant="outline" disabled={ busy } onClick={ onClose }>
+          <Button
+            data-testid="wedocs-confirm-no"
+            variant="outline"
+            disabled={ busy }
+            onClick={ onClose }
+          >
             { __( 'Cancel', 'wedocs' ) }
           </Button>
           <Button
+            data-testid="wedocs-confirm-yes"
             variant={ destructive ? 'destructive' : 'default' }
             disabled={ busy }
             onClick={ onConfirm }

@@ -41,7 +41,10 @@ export function PageHeader( {
     <header className="shrink-0 border-b border-border bg-card px-5 py-5 md:px-7.5">
       <div className="flex min-h-12 flex-wrap items-center gap-x-4.5 gap-y-4">
         <div className="flex min-w-0 basis-full flex-wrap items-center gap-2.5 sm:flex-1 sm:basis-0">
-          <h1 className="min-w-0 text-2xl font-semibold leading-8 text-foreground [overflow-wrap:anywhere]">
+          <h1
+            data-testid="wedocs-admin-title"
+            className="min-w-0 text-2xl font-semibold leading-8 text-foreground [overflow-wrap:anywhere]"
+          >
             { title }
           </h1>
           { badge }
@@ -52,6 +55,7 @@ export function PageHeader( {
               <Search aria-hidden="true" className="size-5" />
             </InputGroupAddon>
             <InputGroupInput
+              data-testid="wedocs-admin-search"
               type="search"
               aria-label={ search.label }
               placeholder={ search.label }

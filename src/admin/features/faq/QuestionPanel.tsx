@@ -140,6 +140,7 @@ export function QuestionPanel( {
       >
         { stored ? (
           <form
+            data-testid="wedocs-form"
             ref={ form }
             onSubmit={ submit }
             noValidate
@@ -161,6 +162,7 @@ export function QuestionPanel( {
                   { __( 'Question', 'wedocs' ) }
                 </label>
                 <Input
+                  data-testid="wedocs-form-question"
                   id={ `${ field }-question` }
                   type="text"
                   required
@@ -213,6 +215,7 @@ export function QuestionPanel( {
                   </p>
                 </div>
                 <Switch
+                  data-testid="wedocs-form-open"
                   id={ `${ field }-open` }
                   aria-describedby={ `${ field }-open-help` }
                   checked={ values.open }
@@ -222,6 +225,7 @@ export function QuestionPanel( {
             </div>
             <div className="flex shrink-0 justify-end gap-3 border-t px-6 py-4">
               <Button
+                data-testid="wedocs-form-cancel"
                 type="button"
                 variant="ghost"
                 disabled={ saving }
@@ -231,6 +235,7 @@ export function QuestionPanel( {
               </Button>
               { /* A new one may be sent empty: the answer says what is missing. */ }
               <Button
+                data-testid="wedocs-form-save"
                 type="submit"
                 disabled={ saving || ( Boolean( id ) && ! dirty ) }
               >

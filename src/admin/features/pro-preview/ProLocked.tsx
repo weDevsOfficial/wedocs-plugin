@@ -31,10 +31,18 @@ export function ProLocked( {
         ) }
         action={
           <div className="flex flex-wrap justify-center gap-3">
-            <LinkButton href={ offer?.button_url || UPGRADE_URL } external>
+            <LinkButton
+              data-testid="wedocs-pro-upgrade"
+              href={ offer?.button_url || UPGRADE_URL }
+              external
+            >
               { offer?.button_text || __( 'Upgrade to Pro', 'wedocs' ) }
             </LinkButton>
-            <LinkButton to="/premium" variant="outline">
+            <LinkButton
+              data-testid="wedocs-pro-premium"
+              to="/premium"
+              variant="outline"
+            >
               { __( 'See what is in it', 'wedocs' ) }
             </LinkButton>
           </div>

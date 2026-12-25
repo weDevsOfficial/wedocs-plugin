@@ -137,6 +137,7 @@ export function SortableCard( {
 
   return (
     <li
+      data-testid={ `wedocs-card-${ card.id }` }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
       className="group/card relative"
@@ -157,6 +158,7 @@ export function SortableCard( {
           <div className="absolute end-2 top-2.5 flex text-muted-foreground">
             { movable ? (
               <Button
+                data-testid={ `wedocs-card-drag-${ card.id }` }
                 ref={ setActivatorNodeRef }
                 { ...attributes }
                 { ...listeners }

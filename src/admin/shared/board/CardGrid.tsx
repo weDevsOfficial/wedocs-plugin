@@ -25,14 +25,22 @@ export function CardGrid<
     <PageBody>
       <div className="flex flex-col gap-10">
         { columns.map( ( column ) => (
-          <section key={ column.id } aria-label={ column.title }>
+          <section
+            data-testid={ `wedocs-column-${ column.id }` }
+            key={ column.id }
+            aria-label={ column.title }
+          >
             <div className="flex flex-wrap items-center gap-2 pb-4">
               { head( column ) }
             </div>
             { column.cards.length ? (
               <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 { column.cards.map( ( card ) => (
-                  <li key={ card.id } className="relative min-w-0">
+                  <li
+                    data-testid={ `wedocs-card-${ card.id }` }
+                    key={ card.id }
+                    className="relative min-w-0"
+                  >
                     { face( card, { live: true } ) }
                     <div className="absolute end-2 top-2.5 text-muted-foreground">
                       { menu( card, column ) }

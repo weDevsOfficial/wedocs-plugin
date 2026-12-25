@@ -17,6 +17,8 @@ export const HEADER_PILL =
   'h-12 border-0 bg-muted px-5 text-[15px] font-medium text-foreground hover:bg-border focus-visible:ring-ring';
 
 interface HeaderMenuProps< Value extends string > {
+  /** Name for tests; the options add their value to it. */
+  readonly testId: string;
   readonly icon?: LucideIcon;
   readonly label: string;
   /** Value and name of each choice. The first is the default. */
@@ -26,6 +28,7 @@ interface HeaderMenuProps< Value extends string > {
 }
 
 export function HeaderMenu< Value extends string >( {
+  testId,
   icon: Icon,
   label,
   options,
@@ -37,6 +40,7 @@ export function HeaderMenu< Value extends string >( {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-testid={ testId }
         render={ <Button variant="ghost" className={ HEADER_PILL } /> }
       >
         { Icon ? <Icon aria-hidden="true" /> : null }
@@ -54,7 +58,12 @@ export function HeaderMenu< Value extends string >( {
       <DropdownMenuContent className="w-auto min-w-48">
         <DropdownMenuRadioGroup value={ value } onValueChange={ onChange }>
           { options.map( ( [ option, name ] ) => (
-            <DropdownMenuRadioItem key={ option } value={ option } closeOnClick>
+            <DropdownMenuRadioItem
+              key={ option }
+              data-testid={ `${ testId }-${ option }` }
+              value={ option }
+              closeOnClick
+            >
               { name }
             </DropdownMenuRadioItem>
           ) ) }

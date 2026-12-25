@@ -26,7 +26,9 @@ export function LoadError( {
       title={ title }
       description={ message }
       action={
-        <Button onClick={ onRetry }>{ __( 'Try again', 'wedocs' ) }</Button>
+        <Button data-testid="wedocs-retry" onClick={ onRetry }>
+          { __( 'Try again', 'wedocs' ) }
+        </Button>
       }
     />
   );

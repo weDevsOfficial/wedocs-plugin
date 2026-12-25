@@ -17,7 +17,10 @@ export function SiteSwitcher(): JSX.Element {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-14.5 w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg bg-sidebar-accent px-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+      <DropdownMenuTrigger
+        data-testid="wedocs-admin-site"
+        className="flex h-14.5 w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg bg-sidebar-accent px-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      >
         <span
           aria-hidden="true"
           className="flex size-9.5 shrink-0 items-center justify-center rounded-sm bg-[#384566] text-white"
@@ -37,6 +40,7 @@ export function SiteSwitcher(): JSX.Element {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem
+          data-testid="wedocs-admin-site-view"
           render={
             // eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link.
             <a
@@ -50,6 +54,7 @@ export function SiteSwitcher(): JSX.Element {
           { __( 'View docs', 'wedocs' ) }
         </DropdownMenuItem>
         <DropdownMenuItem
+          data-testid="wedocs-admin-site-exit"
           // eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link.
           render={ <a href={ urls.admin } /> }
         >

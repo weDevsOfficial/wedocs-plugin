@@ -28,6 +28,7 @@ export function EmptyState( {
 }: EmptyStateProps ): JSX.Element {
   return (
     <div
+      data-testid={ role ? 'wedocs-problem' : 'wedocs-empty' }
       role={ role }
       className="flex flex-col items-center px-6 py-16 text-center"
     >

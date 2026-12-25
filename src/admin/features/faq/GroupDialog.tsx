@@ -122,6 +122,7 @@ export function GroupDialog( {
           </DialogTitle>
         </DialogHeader>
         <form
+          data-testid="wedocs-form"
           ref={ form }
           onSubmit={ submit }
           noValidate
@@ -132,6 +133,7 @@ export function GroupDialog( {
               { __( 'Name', 'wedocs' ) }
             </label>
             <Input
+              data-testid="wedocs-form-name"
               id={ `${ field }-name` }
               type="text"
               required
@@ -163,6 +165,7 @@ export function GroupDialog( {
                 />
               ) : null }
               <Button
+                data-testid="wedocs-form-picture"
                 type="button"
                 variant="outline"
                 aria-invalid={ errors.icon ? true : undefined }
@@ -176,6 +179,7 @@ export function GroupDialog( {
               </Button>
               { icon.id ? (
                 <Button
+                  data-testid="wedocs-form-picture-remove"
                   type="button"
                   variant="ghost"
                   onClick={ () => setIcon( { id: 0, url: '' } ) }
@@ -193,6 +197,7 @@ export function GroupDialog( {
           </div>
           <DialogFooter>
             <Button
+              data-testid="wedocs-form-cancel"
               type="button"
               variant="ghost"
               disabled={ saving }
@@ -200,7 +205,11 @@ export function GroupDialog( {
             >
               { __( 'Cancel', 'wedocs' ) }
             </Button>
-            <Button type="submit" disabled={ saving }>
+            <Button
+              data-testid="wedocs-form-save"
+              type="submit"
+              disabled={ saving }
+            >
               { saving
                 ? __( 'Saving…', 'wedocs' )
                 : __( 'Save group', 'wedocs' ) }

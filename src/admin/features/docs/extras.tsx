@@ -77,6 +77,7 @@ function Entries( {
     <>
       { actionsOf( item ).map( ( action ) => (
         <DropdownMenuItem
+          data-testid={ `wedocs-action-${ action.id }` }
           key={ action.id }
           onClick={ () => onChoose( action ) }
         >
@@ -116,6 +117,7 @@ export function DocMenu( {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
+          data-testid={ `wedocs-doc-menu-${ item.id }` }
           render={ <Button variant="ghost" size="icon-sm" /> }
           aria-label={ sprintf(
             /* translators: %s: title of a doc or an article. */

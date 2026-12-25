@@ -32,6 +32,7 @@ export function SidePanel( {
   return (
     <Sheet open={ open } onOpenChange={ ( next ) => next || onClose() }>
       <SheetContent
+        data-testid="wedocs-panel"
         showCloseButton={ false }
         // Inset like the content panel, under the WordPress admin bar.
         // plugin-ui places a sheet with physical sides; the RTL sheet mirrors them.
@@ -47,6 +48,7 @@ export function SidePanel( {
             { title }
           </SheetTitle>
           <SheetClose
+            data-testid="wedocs-panel-close"
             aria-label={ __( 'Close', 'wedocs' ) }
             render={
               <Button

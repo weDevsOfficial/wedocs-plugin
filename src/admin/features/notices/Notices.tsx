@@ -31,6 +31,7 @@ function Bar( {
 } ): JSX.Element {
   return (
     <section
+      data-testid="wedocs-notice"
       aria-label={ title }
       className="flex shrink-0 items-start gap-3 border-b border-border bg-accent px-5 py-3 md:px-7.5"
     >
@@ -42,6 +43,7 @@ function Bar( {
         { action }
       </div>
       <Button
+        data-testid="wedocs-notice-close"
         variant="ghost"
         size="icon-sm"
         aria-label={ __( 'Dismiss', 'wedocs' ) }
@@ -115,6 +117,7 @@ function UpgradeNotice(): JSX.Element | null {
         }
         action={
           <Button
+            data-testid="wedocs-notice-upgrade"
             size="sm"
             disabled={ status === 'running' }
             onClick={ () => setAsking( true ) }

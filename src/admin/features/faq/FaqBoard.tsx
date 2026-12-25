@@ -73,6 +73,7 @@ export function FaqBoard( {
         onMove={ card.question.editable ? onMove : undefined }
         after={
           <DropdownMenuItem
+            data-testid="wedocs-action-delete"
             variant="destructive"
             disabled={ ! card.question.editable }
             onClick={ () => onDeleteQuestion( card.question, column.group ) }
@@ -83,6 +84,7 @@ export function FaqBoard( {
         }
       >
         <DropdownMenuItem
+          data-testid="wedocs-action-edit"
           disabled={ ! card.question.editable }
           onClick={ () => onEditQuestion( card.question, column.group ) }
         >
@@ -93,6 +95,7 @@ export function FaqBoard( {
     ),
     foot: ( { group }: GroupColumn ) => (
       <Button
+        data-testid={ `wedocs-faq-add-${ group.id }` }
         variant="ghost"
         onClick={ () => onAddQuestion( group ) }
         aria-label={ sprintf(
