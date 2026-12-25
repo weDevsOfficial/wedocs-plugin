@@ -5,6 +5,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@wedevs/plugin-ui';
 import { applyFilters } from '@wordpress/hooks';
@@ -88,20 +89,26 @@ function Entries( {
 }
 
 /**
- * The menu. Not there when no add-on has an action for the item.
+ * The menu of a doc or an article, with what add-ons put into it. Not there when it would be empty.
  * @param root0
  * @param root0.item
+ * @param root0.children The entries above those of the add-ons.
+ * @param root0.after    The entries below them.
  */
 export function DocMenu( {
   item,
+  children,
+  after,
 }: {
   readonly item: DocItem;
+  readonly children?: ReactNode;
+  readonly after?: ReactNode;
 } ): JSX.Element | null {
   const [ chosen, setChosen ] = useState< DocAction >();
   const [ open, setOpen ] = useState( false );
   const Dialog = chosen?.dialog;
 
-  if ( ! hasActions( item ) ) {
+  if ( ! children && ! hasActions( item ) ) {
     return null;
   }
 
@@ -119,6 +126,8 @@ export function DocMenu( {
           <EllipsisVertical aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-44">
+          { children }
+          { children && hasActions( item ) ? <DropdownMenuSeparator /> : null }
           <Entries
             item={ item }
             onChoose={ ( action ) => {
@@ -127,6 +136,12 @@ export function DocMenu( {
               setOpen( Boolean( action.dialog ) );
             } }
           />
+          { after ? (
+            <>
+              <DropdownMenuSeparator />
+              { after }
+            </>
+          ) : null }
         </DropdownMenuContent>
       </DropdownMenu>
       { Dialog ? (

@@ -6,7 +6,12 @@
 import { createReduxStore, register } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 
-import type { Doc, DocStatus, Section } from '@/features/docs/types';
+import type {
+  Doc,
+  DocStatus,
+  EntryValues,
+  Section,
+} from '@/features/docs/types';
 import { request, restPath } from '@/shared/utils/request';
 import { createWrites } from '@/shared/utils/writes';
 
@@ -31,6 +36,9 @@ interface Row {
   readonly status: DocStatus;
   readonly modified: string | null;
   readonly edit_url: string | null;
+  readonly parent: number;
+  readonly slug: string;
+  readonly link: string;
 }
 
 interface SectionRow extends Row {
@@ -38,39 +46,40 @@ interface SectionRow extends Row {
     readonly name: string;
     readonly avatar_url: string;
   } | null;
-  readonly articles: readonly Pick< Row, 'id' | 'title' | 'edit_url' >[];
+  readonly articles: readonly Row[];
 }
 
 interface DocRow extends Row {
+  readonly vendor: boolean;
   readonly sections: readonly SectionRow[];
 }
 
 const UNTITLED = __( '(no title)', 'wedocs' );
 
-const base = ( { id, title, status, modified }: Row ) => ( {
-  id,
-  title: title || UNTITLED,
-  status,
+const base = ( { modified, edit_url: editUrl, ...row }: Row ) => ( {
+  id: row.id,
+  title: row.title || UNTITLED,
+  status: row.status,
   modified: modified ?? '',
+  editUrl,
+  parent: row.parent,
+  slug: row.slug,
+  link: row.link,
 } );
 
 const toDoc = ( row: DocRow ): Doc => ( {
   ...base( row ),
+  isVendor: row.vendor,
   sections: row.sections.map(
     ( section ): Section => ( {
       ...base( section ),
-      editUrl: section.edit_url,
       editor: section.editor
         ? {
             name: section.editor.name,
             avatarUrl: section.editor.avatar_url || undefined,
           }
         : undefined,
-      articles: section.articles.map( ( article ) => ( {
-        id: article.id,
-        title: article.title || UNTITLED,
-        editUrl: article.edit_url,
-      } ) ),
+      articles: section.articles.map( base ),
     } )
   ),
 } );
@@ -165,6 +174,40 @@ interface Thunk {
   readonly dispatch: ( action: Action ) => void;
 }
 
+/**
+ * A change that shows once it is saved. Rejects when it could not be saved; when
+ * only the docs could not be loaded after it, the ones on screen stay.
+ * @param write
+ */
+const change =
+  < Answer >( write: ( docs?: readonly Doc[] ) => Promise< Answer > ) =>
+  async ( { select, dispatch }: Thunk ): Promise< Answer > => {
+    const show = ( docs: readonly Doc[] ) =>
+      dispatch( { type: 'SET_DOCS', docs } );
+    const answer = await writes.save( () => write( select.getDocs() ), show );
+
+    await writes.load().then( show, () => {} );
+
+    return answer;
+  };
+
+/**
+ * The ids right below a doc, a section or an article, in their order.
+ * @param docs
+ * @param parent
+ */
+const below = ( docs: readonly Doc[], parent: number ): number[] =>
+  docs
+    .flatMap( ( { sections } ) => [
+      ...sections,
+      ...sections.flatMap( ( { articles } ) => articles ),
+    ] )
+    .filter( ( entry ) => entry.parent === parent )
+    .map( ( { id } ) => id );
+
+const post = < Answer >( path: string, data: object ) =>
+  request< Answer >( restPath( path ), { method: 'POST', data } );
+
 export const docsStore = createReduxStore( 'wedocs/docs', {
   reducer,
   actions: {
@@ -195,6 +238,54 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
           ( docs ) => dispatch( { type: 'SET_DOCS', docs } )
         );
       };
+    },
+    /**
+     * Saves a new doc, section or article, or some values of one.
+     * @param id
+     * @param entry
+     */
+    saveEntry( id: number | undefined, entry: EntryValues ) {
+      const { isVendor, ...values } = entry;
+
+      return change( async ( docs ) => {
+        const saved = await post< { id: number } >(
+          id ? `/docs/${ id }` : '/docs',
+          {
+            ...values,
+            ...( isVendor === undefined
+              ? {}
+              : { meta: { _is_vendor_doc: isVendor ? '1' : '0' } } ),
+          }
+        );
+
+        if ( id && values.parent ) {
+          // Moved: to the end of its new place.
+          const others = below( docs ?? [], values.parent );
+          await post( '/docs/order', {
+            ids: [ ...others.filter( ( other ) => other !== id ), id ],
+          } );
+        }
+
+        return saved.id;
+      } );
+    },
+    trashEntry( id: number ) {
+      return change( async () => {
+        await request( restPath( `/docs/${ id }` ), { method: 'DELETE' } );
+      } );
+    },
+    setPrivate( id: number, isPrivate: boolean ) {
+      return change( async () => {
+        await post( '/docs/status', {
+          ids: [ id ],
+          status: isPrivate ? 'private' : 'publish',
+        } );
+      } );
+    },
+    orderEntries( ids: readonly number[] ) {
+      return change( async () => {
+        await post( '/docs/order', { ids } );
+      } );
     },
   },
   selectors: {

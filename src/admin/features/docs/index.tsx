@@ -2,20 +2,21 @@
 
 import { toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
 import type { ApiError } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
 
 import { DocsScreen } from './DocsScreen';
-import type { MoveSection } from './types';
+import type { EntryActions, MoveSection } from './types';
 
 const messageOf = ( error: unknown ) => ( error as ApiError ).message;
 
 export default function DocsPage(): JSX.Element {
   const docs = useSelect( ( select ) => select( docsStore ).getDocs(), [] );
-  const { load, moveSection } = useDispatch( docsStore );
+  const { load, moveSection, saveEntry, trashEntry, setPrivate, orderEntries } =
+    useDispatch( docsStore );
   const [ error, setError ] = useState< string >();
 
   // On every visit: the docs may have been edited since. The ones the store
@@ -33,12 +34,23 @@ export default function DocsPage(): JSX.Element {
     );
   };
 
+  const actions = useMemo< EntryActions >(
+    () => ( {
+      save: saveEntry,
+      trash: trashEntry,
+      setPrivate,
+      order: orderEntries,
+    } ),
+    [ saveEntry, trashEntry, setPrivate, orderEntries ]
+  );
+
   return (
     <DocsScreen
       docs={ docs }
       error={ error }
       onRetry={ reload }
       onMoveSection={ onMoveSection }
+      actions={ actions }
     />
   );
 }

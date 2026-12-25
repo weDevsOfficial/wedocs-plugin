@@ -136,6 +136,9 @@ class DocTree {
             return $this->invalid_parent();
         }
 
+        // At the end, unless the request names a place.
+        $fields += [ 'menu_order' => $this->store->next_position( $parent ) ];
+
         return $this->saved( $this->store->create( new Doc( 0, $this->with_vendor_flag( $fields, $parent ) ) ) );
     }
 

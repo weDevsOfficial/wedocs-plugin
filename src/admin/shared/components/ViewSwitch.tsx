@@ -2,6 +2,7 @@
 
 import { ToggleGroup, ToggleGroupItem } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
+import { useState } from 'react';
 import type { JSX } from 'react';
 
 import { HEADER_PILL } from './HeaderMenu';
@@ -13,6 +14,33 @@ const VIEWS: readonly ( readonly [ View, string ] )[] = [
   [ 'list', __( 'List', 'wedocs' ) ],
   [ 'cards', __( 'Cards', 'wedocs' ) ],
 ];
+
+/**
+ * The view of a screen. The browser remembers what was chosen last.
+ * @param screen
+ */
+export function useView( screen: string ): [ View, ( view: View ) => void ] {
+  const key = `wedocs-view-${ screen }`;
+  const [ view, setView ] = useState< View >( () => {
+    try {
+      const stored = window.localStorage.getItem( key );
+      return VIEWS.find( ( [ value ] ) => value === stored )?.[ 0 ] ?? 'board';
+    } catch {
+      // A browser that stores nothing.
+      return 'board';
+    }
+  } );
+
+  return [
+    view,
+    ( next ) => {
+      setView( next );
+      try {
+        window.localStorage.setItem( key, next );
+      } catch {}
+    },
+  ];
+}
 
 interface ViewSwitchProps {
   readonly view: View;

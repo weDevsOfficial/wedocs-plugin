@@ -58,7 +58,6 @@ const MAIN: NavGroup = {
       id: 'docs',
       label: __( 'Docs', 'wedocs' ),
       path: '/',
-      match: [ '/section' ],
       icon: BookOpen,
       caps: [ CAPS.MANAGE_DOCS ],
     },

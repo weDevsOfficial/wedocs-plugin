@@ -15,8 +15,7 @@ import { LoadError } from '@/shared/components/LoadError';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
-import { ViewSwitch } from '@/shared/components/ViewSwitch';
-import type { View } from '@/shared/components/ViewSwitch';
+import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
 
 import { DeleteDialog } from './DeleteDialog';
 import { FaqBoard } from './FaqBoard';
@@ -86,7 +85,7 @@ export function FaqScreen( {
   onLoadQuestion,
 }: FaqScreenProps ): JSX.Element {
   const [ search, setSearch ] = useState( '' );
-  const [ view, setView ] = useState< View >( 'board' );
+  const [ view, setView ] = useView( 'faq' );
   const [ message, setMessage ] = useState( '' );
   // The subject stays while its dialog closes; a new key starts a fresh form.
   const [ dialog, setDialog ] = useState< {

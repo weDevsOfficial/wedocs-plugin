@@ -281,9 +281,9 @@ class DocsController extends RestController {
      * @return bool|\WP_Error
      */
     public function get_item_permissions_check( $request ) {
-        $allowed = $this->doc_permission( $request['id'] );
+        $allowed = $this->doc_permission( (int) $request['id'] );
 
-        if ( true !== $allowed || $this->visibility->is_visible( $request['id'] ) ) {
+        if ( true !== $allowed || $this->visibility->is_visible( (int) $request['id'] ) ) {
             return $allowed;
         }
 
@@ -300,9 +300,9 @@ class DocsController extends RestController {
      * @return bool|\WP_Error
      */
     public function update_item_permissions_check( $request ) {
-        $allowed = $this->doc_permission( $request['id'] );
+        $allowed = $this->doc_permission( (int) $request['id'] );
 
-        return true === $allowed ? $this->fields_permission( $request, $this->tree->get( $request['id'] ) ) : $allowed;
+        return true === $allowed ? $this->fields_permission( $request, $this->tree->get( (int) $request['id'] ) ) : $allowed;
     }
 
     /**
@@ -317,13 +317,13 @@ class DocsController extends RestController {
      * @return bool|\WP_Error
      */
     public function delete_item_permissions_check( $request ) {
-        $allowed = $this->doc_permission( $request['id'] );
+        $allowed = $this->doc_permission( (int) $request['id'] );
 
         if ( true !== $allowed ) {
             return $allowed;
         }
 
-        foreach ( $this->trash->branch( $request['id'] ) as $doc ) {
+        foreach ( $this->trash->branch( (int) $request['id'] ) as $doc ) {
             if ( ! current_user_can( 'edit_post', $doc->get_id() ) ) {
                 return new \WP_Error( 'wedocs_permission_failure', __( 'This documentation contains articles you cannot delete.', 'wedocs' ), [ 'status' => rest_authorization_required_code() ] );
             }
@@ -420,7 +420,10 @@ class DocsController extends RestController {
                 ];
             }
 
-            $rows[] = $this->board_row( $doc ) + [ 'sections' => $sections ];
+            $rows[] = $this->board_row( $doc ) + [
+                'vendor'   => '1' === $doc->get_vendor_flag(),
+                'sections' => $sections,
+            ];
         }
 
         return $this->paginated( $rows, $board['total'], $request['per_page'] );
@@ -703,7 +706,7 @@ class DocsController extends RestController {
     }
 
     /**
-     * A doc or section on the board.
+     * A doc, section or article on the board.
      *
      * @since WEDOCS_SINCE
      *
@@ -721,6 +724,9 @@ class DocsController extends RestController {
             'status'   => $doc->get_status(),
             'modified' => $modified ? $modified . 'Z' : null,
             'edit_url' => get_edit_post_link( $doc->get_id(), 'raw' ),
+            'parent'   => $doc->get_parent(),
+            'slug'     => $doc->get_slug(),
+            'link'     => (string) get_permalink( $doc->get_id() ),
         ];
     }
 
@@ -738,11 +744,7 @@ class DocsController extends RestController {
         $articles = [];
 
         foreach ( $children[ $id ] ?? [] as $doc ) {
-            $articles[] = [
-                'id'       => $doc->get_id(),
-                'title'    => $this->plain_title( $doc ),
-                'edit_url' => get_edit_post_link( $doc->get_id(), 'raw' ),
-            ];
+            $articles[] = $this->board_row( $doc );
 
             array_push( $articles, ...$this->articles( $doc->get_id(), $children ) );
         }

@@ -11,6 +11,7 @@ import type { Move } from '@/shared/board/layout';
 import { StatusDot } from '@/shared/components/StatusDot';
 import type { View } from '@/shared/components/ViewSwitch';
 
+import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
@@ -48,7 +49,12 @@ function Head( { doc }: { readonly doc: DocColumn } ): JSX.Element {
           <ArticleCount count={ count } className="" />
         </span>
       </Badge>
-      <DocMenu item={ item } />
+      <DocMenu
+        item={ item }
+        after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
+      >
+        <EntryItems type="doc" entry={ doc } />
+      </DocMenu>
       <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
         <DocBadges item={ item } />
       </div>
@@ -65,7 +71,7 @@ export function DocsBoard( {
 }: DocsBoardProps ): JSX.Element {
   const shared: Pick<
     BoardProps< Section, DocColumn >,
-    'columns' | 'head' | 'face' | 'menu' | 'emptyLabel'
+    'columns' | 'head' | 'face' | 'menu' | 'foot' | 'emptyLabel'
   > = {
     columns: docs,
     head: ( doc ) => <Head doc={ doc } />,
@@ -84,6 +90,7 @@ export function DocsBoard( {
         onMove={ onMove }
       />
     ),
+    foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
     emptyLabel: __( 'No sections yet', 'wedocs' ),
   };
 

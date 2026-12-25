@@ -10,7 +10,8 @@ import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
 
-import { DocBadges, DocMenu, docItem, hasActions } from './extras';
+import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
+import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
 import { ArticleCount, LastEditor, SectionIcon } from './parts';
@@ -28,6 +29,8 @@ export function DocsList( {
   onOpen,
   onMove,
 }: DocsListProps ): JSX.Element {
+  const editing = useEditing();
+
   return (
     <PageBody>
       <ul className="flex flex-col gap-3">
@@ -51,9 +54,7 @@ export function DocsList( {
                   <Badge
                     variant="secondary"
                     // Room for the menu, which may not be inside the summary.
-                    className={ `h-7 px-3 text-[13px] ${
-                      hasActions( docItem( doc ) ) ? 'me-9' : ''
-                    }` }
+                    className="me-9 h-7 px-3 text-[13px]"
                   >
                     <ArticleCount count={ articleCount( doc ) } className="" />
                   </Badge>
@@ -98,15 +99,23 @@ export function DocsList( {
                       />
                     </li>
                   ) ) }
-                  { doc.sections.length ? null : (
+                  { doc.sections.length || editing ? null : (
                     <li className="px-4 py-4 text-muted-foreground md:ps-11">
                       { __( 'No sections yet', 'wedocs' ) }
                     </li>
                   ) }
                 </ul>
+                <div className="px-2 pb-2 empty:hidden md:px-7">
+                  <AddButton type="doc" entry={ doc } />
+                </div>
               </details>
               <div className="absolute end-4 top-4 flex md:end-5">
-                <DocMenu item={ docItem( doc ) } />
+                <DocMenu
+                  item={ docItem( doc ) }
+                  after={ editing && <TrashItem type="doc" entry={ doc } /> }
+                >
+                  <EntryItems type="doc" entry={ doc } />
+                </DocMenu>
               </div>
             </Card>
           </li>

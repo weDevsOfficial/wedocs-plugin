@@ -1,13 +1,11 @@
 /** The menu of a section, on its card and on its row. */
 
-import { DropdownMenuItem } from '@wedevs/plugin-ui';
-import { __ } from '@wordpress/i18n';
-import { Pencil } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { CardMenu } from '@/shared/board/CardMenu';
 import type { Move } from '@/shared/board/layout';
 
+import { EntryItems, TrashItem, useEditing } from './editing';
 import type { DocColumn } from './model';
 import type { Section } from './types';
 
@@ -32,17 +30,9 @@ export function SectionMenu( {
       column={ doc }
       columns={ docs }
       onMove={ onMove }
+      after={ useEditing() && <TrashItem type="section" entry={ section } /> }
     >
-      <DropdownMenuItem
-        disabled={ ! section.editUrl }
-        render={
-          // eslint-disable-next-line jsx-a11y/anchor-has-content -- the item renders its children inside this link.
-          section.editUrl ? <a href={ section.editUrl } /> : undefined
-        }
-      >
-        <Pencil aria-hidden="true" />
-        { __( 'Edit', 'wedocs' ) }
-      </DropdownMenuItem>
+      <EntryItems type="section" entry={ section } />
     </CardMenu>
   );
 }

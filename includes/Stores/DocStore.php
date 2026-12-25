@@ -304,6 +304,23 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
+     * Get the position after the last doc below another one.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $parent_id Post ID, 0 for the docs at the top.
+     *
+     * @return int
+     */
+    public function next_position( int $parent_id ): int {
+        global $wpdb;
+
+        $last = $wpdb->get_var( $wpdb->prepare( "SELECT MAX( menu_order ) FROM {$wpdb->posts} WHERE post_type = %s AND post_parent = %d AND post_status NOT IN ( 'trash', 'auto-draft' )", Doc::POST_TYPE, $parent_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the value of a moment.
+
+        return null === $last ? 0 : (int) $last + 1;
+    }
+
+    /**
      * Get the IDs of the docs above a doc, the nearest first.
      *
      * @since WEDOCS_SINCE

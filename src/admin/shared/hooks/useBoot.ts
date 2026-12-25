@@ -11,6 +11,8 @@ export interface Boot {
   readonly nonce: string;
   readonly version: string;
   readonly isPro: boolean;
+  /** Whether Dokan is active: its vendors have docs of their own. */
+  readonly isDokan?: boolean;
   /** The site's title, as plain text. */
   readonly siteName: string;
   readonly user: {

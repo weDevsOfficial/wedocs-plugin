@@ -7,19 +7,23 @@ import type { DocStatus } from '@/shared/components/StatusDot';
 
 export type { DocStatus };
 
-export interface Article {
-  readonly id: number;
-  readonly title: string;
-  /** Null when the user may not edit it. */
-  readonly editUrl: string | null;
-}
-
-export interface Section {
+/** What a doc, a section and an article have in common. */
+export interface Entry {
   readonly id: number;
   readonly title: string;
   readonly status: DocStatus;
   /** Null when the user may not edit it. */
   readonly editUrl: string | null;
+  /** The one above it, 0 for a doc. */
+  readonly parent?: number;
+  readonly slug?: string;
+  /** Its page on the site. */
+  readonly link?: string;
+}
+
+export type Article = Entry;
+
+export interface Section extends Entry {
   /** Every article of the section, in reading order. */
   readonly articles: readonly Article[];
   /** Who changed it last. Left out when that user is gone. */
@@ -28,11 +32,10 @@ export interface Section {
   readonly modified: string;
 }
 
-export interface Doc {
-  readonly id: number;
-  readonly title: string;
-  readonly status: DocStatus;
+export interface Doc extends Entry {
   readonly modified: string;
+  /** Only Dokan vendors see it. */
+  readonly isVendor?: boolean;
   /** In reading order. */
   readonly sections: readonly Section[];
 }
@@ -47,3 +50,30 @@ export type MoveSection = (
   docId: number,
   order: readonly number[]
 ) => void;
+
+export type EntryType = 'doc' | 'section' | 'article';
+
+/** What a form or a menu changes. The rest of the entry stays. */
+export interface EntryValues {
+  readonly title?: string;
+  readonly slug?: string;
+  readonly status?: DocStatus;
+  readonly parent?: number;
+  readonly isVendor?: boolean;
+}
+
+/** What the screen can do with a doc, a section or an article. All reject with an `ApiError`. */
+export interface EntryActions {
+  /**
+   * Without an ID it is a new one. Resolves with its ID.
+   */
+  readonly save: (
+    id: number | undefined,
+    values: EntryValues
+  ) => Promise< number >;
+  /** To Trash, with everything below it. */
+  readonly trash: ( id: number ) => Promise< void >;
+  /** Private or public, with everything below it. */
+  readonly setPrivate: ( id: number, isPrivate: boolean ) => Promise< void >;
+  readonly order: ( ids: readonly number[] ) => Promise< void >;
+}

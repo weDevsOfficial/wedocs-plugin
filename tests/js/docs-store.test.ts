@@ -64,7 +64,13 @@ test( 'a load turns rows into docs and gives an untitled article a name', () => 
     modified: '2026-12-01T10:00:00Z',
     editUrl: 'https://example.test/11',
     editor: { name: 'Mira', avatarUrl: undefined },
-    articles: [ { id: 110, title: '(no title)', editUrl: null } ],
+    articles: [
+      expect.objectContaining( {
+        id: 110,
+        title: '(no title)',
+        editUrl: null,
+      } ),
+    ],
   } );
 } );
 

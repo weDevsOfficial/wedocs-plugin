@@ -123,6 +123,7 @@ class App implements Hookable {
             'nonce'    => wp_create_nonce( 'wp_rest' ),
             'version'  => WEDOCS_VERSION,
             'isPro'    => Plugin::instance()->is_pro_exists(),
+            'isDokan'  => function_exists( 'dokan' ),
             'siteName' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
             'user'     => [
                 'id'   => $user->ID,

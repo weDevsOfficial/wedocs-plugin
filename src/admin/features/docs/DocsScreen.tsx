@@ -18,16 +18,22 @@ import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { STATUS_LABELS } from '@/shared/components/StatusDot';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
-import { ViewSwitch } from '@/shared/components/ViewSwitch';
-import type { View } from '@/shared/components/ViewSwitch';
+import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
 import { useBoot } from '@/shared/hooks/useBoot';
 
 import { DocsBoard } from './DocsBoard';
 import { DocsList } from './DocsList';
+import { EditingProvider, useEditing } from './editing';
 import { toColumns, visibleDocs } from './model';
 import type { DocSort, StatusFilter } from './model';
 import { SectionPanel } from './SectionPanel';
-import type { Doc, DocStatus, MoveSection, Section } from './types';
+import type {
+  Doc,
+  DocStatus,
+  EntryActions,
+  MoveSection,
+  Section,
+} from './types';
 
 interface DocsScreenProps {
   /** Every doc in the order of the site. Left out while they load. */
@@ -37,6 +43,8 @@ interface DocsScreenProps {
   readonly onRetry?: () => void;
   /** Left out, sections cannot be moved. */
   readonly onMoveSection?: MoveSection;
+  /** Left out, the docs can only be looked at. */
+  readonly actions?: EntryActions;
 }
 
 const STATUS_OPTIONS: readonly ( readonly [ StatusFilter, string ] )[] = [
@@ -50,17 +58,63 @@ const SORT_OPTIONS: readonly ( readonly [ DocSort, string ] )[] = [
   [ 'modified', __( 'Last change', 'wedocs' ) ],
 ];
 
+/**
+ * Asks for a title. Where nothing can be saved here, it opens the editor of WordPress.
+ * @param root0
+ * @param root0.inHeader
+ */
+function NewDocButton( {
+  inHeader = false,
+}: {
+  readonly inHeader?: boolean;
+} ): JSX.Element {
+  const editing = useEditing();
+  const newDocUrl = `${ useBoot().urls.admin }post-new.php?post_type=docs`;
+  const looks = inHeader
+    ? ( {
+        variant: 'outline',
+        className: 'h-12 px-5 text-[15px] font-semibold',
+      } as const )
+    : {};
+  const label = (
+    <>
+      <Plus aria-hidden="true" className={ inHeader ? 'size-5' : undefined } />
+      { __( 'New doc', 'wedocs' ) }
+    </>
+  );
+
+  return editing ? (
+    <Button { ...looks } onClick={ () => editing.create( 'doc', 0 ) }>
+      { label }
+    </Button>
+  ) : (
+    <LinkButton { ...looks } href={ newDocUrl }>
+      { label }
+    </LinkButton>
+  );
+}
+
 export function DocsScreen( {
+  actions,
+  ...props
+}: DocsScreenProps ): JSX.Element {
+  return (
+    <EditingProvider docs={ props.docs ?? [] } actions={ actions }>
+      <Screen { ...props } />
+    </EditingProvider>
+  );
+}
+
+function Screen( {
   docs,
   error,
   onRetry,
   onMoveSection,
-}: DocsScreenProps ): JSX.Element {
-  const newDocUrl = `${ useBoot().urls.admin }post-new.php?post_type=docs`;
+}: Omit< DocsScreenProps, 'actions' > ): JSX.Element {
   const [ search, setSearch ] = useState( '' );
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
-  const [ view, setView ] = useState< View >( 'board' );
+  const [ view, setView ] = useView( 'docs' );
   const [ panel, setPanel ] = useState( { id: 0, open: false } );
   const [ message, setMessage ] = useState( '' );
 
@@ -101,12 +155,7 @@ export function DocsScreen( {
                   'Start with your first doc. Its sections and articles go inside it.',
                   'wedocs'
                 ) }
-                action={
-                  <LinkButton href={ newDocUrl }>
-                    <Plus aria-hidden="true" />
-                    { __( 'New doc', 'wedocs' ) }
-                  </LinkButton>
-                }
+                action={ <NewDocButton /> }
               />
             ) : (
               <TableSkeleton />
@@ -161,16 +210,7 @@ export function DocsScreen( {
           value: search,
           onChange: setSearch,
         } }
-        actions={
-          <LinkButton
-            variant="outline"
-            href={ newDocUrl }
-            className="h-12 px-5 text-[15px] font-semibold"
-          >
-            <Plus aria-hidden="true" className="size-5" />
-            { __( 'New doc', 'wedocs' ) }
-          </LinkButton>
-        }
+        actions={ <NewDocButton inHeader /> }
       >
         <HeaderMenu
           icon={ Funnel }

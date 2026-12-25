@@ -1,0 +1,342 @@
+/** Title, address and place of a doc, a section or an article: a new one, or one that is there. */
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  toast,
+} from '@wedevs/plugin-ui';
+import { __ } from '@wordpress/i18n';
+import { useId, useState } from 'react';
+import type { FormEvent, JSX, ReactNode } from 'react';
+
+import { useBoot } from '@/shared/hooks/useBoot';
+import type { ApiError } from '@/shared/utils/request';
+
+import type {
+  Doc,
+  DocStatus,
+  Entry,
+  EntryActions,
+  EntryType,
+  EntryValues,
+} from './types';
+
+interface EntryDialogProps {
+  readonly open: boolean;
+  readonly type: EntryType;
+  /** Left out for a new one. */
+  readonly entry?: Entry;
+  /** Where a new one goes, 0 for a doc. */
+  readonly parent: number;
+  readonly docs: readonly Doc[];
+  readonly onSave: EntryActions[ 'save' ];
+  readonly onClose: () => void;
+}
+
+const HEADINGS: Readonly<
+  Record< EntryType, { readonly create: string; readonly edit: string } >
+> = {
+  doc: {
+    create: __( 'New doc', 'wedocs' ),
+    edit: __( 'Quick edit doc', 'wedocs' ),
+  },
+  section: {
+    create: __( 'New section', 'wedocs' ),
+    edit: __( 'Quick edit section', 'wedocs' ),
+  },
+  article: {
+    create: __( 'New article', 'wedocs' ),
+    edit: __( 'Quick edit article', 'wedocs' ),
+  },
+};
+
+function Field( {
+  id,
+  label,
+  help,
+  children,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly help?: string;
+  readonly children: ReactNode;
+} ): JSX.Element {
+  return (
+    <div>
+      <label htmlFor={ id } className="font-medium">
+        { label }
+      </label>
+      <div className="mt-2">{ children }</div>
+      { help ? (
+        <p
+          id={ `${ id }-help` }
+          className="mt-1.5 text-sm text-muted-foreground"
+        >
+          { help }
+        </p>
+      ) : null }
+    </div>
+  );
+}
+
+const FIELD = 'h-11 rounded-xl px-3.5 text-sm';
+
+export function EntryDialog( {
+  open,
+  type,
+  entry,
+  parent,
+  docs,
+  onSave,
+  onClose,
+}: EntryDialogProps ): JSX.Element {
+  const { isDokan, isPro, urls } = useBoot();
+  const [ title, setTitle ] = useState( entry?.title ?? '' );
+  const [ slug, setSlug ] = useState( entry?.slug ?? '' );
+  const [ place, setPlace ] = useState( entry?.parent ?? parent );
+  const [ isVendor, setIsVendor ] = useState( false );
+  // The button that was pressed, while its request runs.
+  const [ saving, setSaving ] = useState< DocStatus | 'same' >();
+  const [ error, setError ] = useState( '' );
+  const field = useId();
+
+  const sections = docs.flatMap( ( doc ) =>
+    doc.sections.map( ( section ) => ( {
+      id: section.id,
+      name: `${ doc.title } / ${ section.title }`,
+      usable: section.editUrl !== null,
+    } ) )
+  );
+  // An article below another article keeps its place; there is no section to choose for it.
+  const inSection = sections.some( ( { id } ) => id === place );
+  const vendorDocs = docs.filter( ( doc ) => doc.isVendor ).length;
+
+  const submitLabel = entry
+    ? __( 'Save changes', 'wedocs' )
+    : __( 'Publish', 'wedocs' );
+
+  const save = ( status?: DocStatus ) => {
+    if ( saving ) {
+      return;
+    }
+
+    if ( ! title.trim() ) {
+      setError( __( 'A title is required.', 'wedocs' ) );
+      document.getElementById( `${ field }-title` )?.focus();
+      return;
+    }
+
+    const values: EntryValues = entry
+      ? {
+          title,
+          ...( slug === entry.slug ? {} : { slug } ),
+          ...( place === entry.parent ? {} : { parent: place } ),
+        }
+      : {
+          title,
+          status,
+          parent: place,
+          ...( isVendor ? { isVendor } : {} ),
+        };
+
+    setSaving( status ?? 'same' );
+    setError( '' );
+    onSave( entry?.id, values )
+      .then( ( id ) => {
+        if ( entry ) {
+          toast.success( __( 'Changes saved.', 'wedocs' ) );
+        } else {
+          toast.success(
+            status === 'publish'
+              ? __( 'Created and published.', 'wedocs' )
+              : __( 'Created as a draft.', 'wedocs' ),
+            {
+              action: {
+                label: __( 'Write it', 'wedocs' ),
+                onClick: () =>
+                  window.location.assign(
+                    `${ urls.admin }post.php?post=${ id }&action=edit`
+                  ),
+              },
+            }
+          );
+        }
+
+        onClose();
+      } )
+      .catch( ( { message }: ApiError ) => setError( message ) )
+      .finally( () => setSaving( undefined ) );
+  };
+
+  return (
+    <Dialog
+      open={ open }
+      onOpenChange={ ( next ) => next || saving || onClose() }
+    >
+      <DialogContent
+        showCloseButton={ false }
+        className="max-w-[calc(100%-2rem)] bg-card text-[15px] sm:max-w-lg"
+      >
+        <DialogHeader>
+          <DialogTitle className="text-xl">
+            { HEADINGS[ type ][ entry ? 'edit' : 'create' ] }
+          </DialogTitle>
+        </DialogHeader>
+        <form
+          noValidate
+          onSubmit={ ( event: FormEvent ) => {
+            event.preventDefault();
+            // Enter: the button that is marked as the main one.
+            save( entry ? undefined : 'publish' );
+          } }
+          className="flex flex-col gap-5"
+        >
+          <Field id={ `${ field }-title` } label={ __( 'Title', 'wedocs' ) }>
+            <Input
+              id={ `${ field }-title` }
+              type="text"
+              required
+              aria-invalid={ error ? true : undefined }
+              aria-describedby={ `${ field }-error` }
+              value={ title }
+              onChange={ ( event ) => {
+                setError( '' );
+                setTitle( event.target.value );
+              } }
+              className={ FIELD }
+            />
+          </Field>
+          { entry ? (
+            <Field
+              id={ `${ field }-slug` }
+              label={ __( 'Address', 'wedocs' ) }
+              help={ __(
+                'The last part of its link. Links that readers saved before may stop working.',
+                'wedocs'
+              ) }
+            >
+              <Input
+                id={ `${ field }-slug` }
+                type="text"
+                maxLength={ 200 }
+                dir="ltr"
+                aria-describedby={ `${ field }-slug-help` }
+                value={ slug }
+                onChange={ ( event ) => setSlug( event.target.value ) }
+                className={ FIELD }
+              />
+            </Field>
+          ) : null }
+          { type === 'article' && inSection ? (
+            <Field
+              id={ `${ field }-place` }
+              label={ __( 'Section', 'wedocs' ) }
+            >
+              <Select
+                value={ String( place ) }
+                onValueChange={ ( value ) => setPlace( Number( value ) ) }
+                items={ sections.map( ( { id, name } ) => ( {
+                  value: String( id ),
+                  label: name,
+                } ) ) }
+              >
+                <SelectTrigger
+                  id={ `${ field }-place` }
+                  className="h-11! w-full rounded-xl px-3.5 text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  { sections.map( ( { id, name, usable } ) => (
+                    <SelectItem
+                      key={ id }
+                      value={ String( id ) }
+                      disabled={ ! usable }
+                    >
+                      { name }
+                    </SelectItem>
+                  ) ) }
+                </SelectContent>
+              </Select>
+            </Field>
+          ) : null }
+          { type === 'doc' && ! entry && isDokan ? (
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <label htmlFor={ `${ field }-vendor` } className="font-medium">
+                  { __( 'For Dokan vendors only', 'wedocs' ) }
+                </label>
+                <p
+                  id={ `${ field }-vendor-help` }
+                  className="mt-1 text-sm text-muted-foreground"
+                >
+                  { ! isPro && vendorDocs
+                    ? __(
+                        'More than one vendor doc needs weDocs Pro.',
+                        'wedocs'
+                      )
+                    : __(
+                        'It shows in the vendor dashboard and not on the site.',
+                        'wedocs'
+                      ) }
+                </p>
+              </div>
+              <Switch
+                id={ `${ field }-vendor` }
+                aria-describedby={ `${ field }-vendor-help` }
+                disabled={ ! isPro && vendorDocs > 0 }
+                checked={ isVendor }
+                onCheckedChange={ setIsVendor }
+              />
+            </div>
+          ) : null }
+          <p
+            id={ `${ field }-error` }
+            role="alert"
+            className="text-sm text-destructive empty:hidden"
+          >
+            { error }
+          </p>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={ Boolean( saving ) }
+              onClick={ onClose }
+            >
+              { __( 'Cancel', 'wedocs' ) }
+            </Button>
+            { entry ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={ Boolean( saving ) }
+                onClick={ () => save( 'draft' ) }
+              >
+                { saving === 'draft'
+                  ? __( 'Saving…', 'wedocs' )
+                  : __( 'Save as draft', 'wedocs' ) }
+              </Button>
+            ) }
+            <Button type="submit" disabled={ Boolean( saving ) }>
+              { saving && saving !== 'draft'
+                ? __( 'Saving…', 'wedocs' )
+                : submitLabel }
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

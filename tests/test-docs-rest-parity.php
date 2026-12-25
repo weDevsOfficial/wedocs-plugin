@@ -228,6 +228,8 @@ class WeDocs_Docs_Rest_Parity_Test extends WeDocs_Docs_Api_TestCase {
 				[],
 			] as $params
 		) {
+			// Left out, the new route puts a doc at the end and the old one at the start.
+			$params += [ 'menu_order' => 0 ];
 			$old = $this->rest( 'POST', '/wp/v2/docs', [ 'title' => 'OLD \\ "made"' ] + $params );
 			$new = $this->rest( 'POST', '/wedocs/v1/docs', [ 'title' => 'NEW \\ "made"' ] + $params );
 

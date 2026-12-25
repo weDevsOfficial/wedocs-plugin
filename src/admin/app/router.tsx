@@ -44,9 +44,6 @@ export interface AppRoute {
 const DocsPage = lazy(
   () => import( /* webpackChunkName: "docs" */ '@/features/docs' )
 );
-const SectionPage = lazy(
-  () => import( /* webpackChunkName: "section" */ '@/features/section' )
-);
 const DashboardPage = lazy(
   () => import( /* webpackChunkName: "dashboard" */ '@/features/dashboard' )
 );
@@ -143,7 +140,6 @@ function settingsRoute(): AppRoute {
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
     { path: '/', element: DocsPage, caps: [ CAPS.MANAGE_DOCS ] },
-    { path: '/section/:id', element: SectionPage, caps: [ CAPS.MANAGE_DOCS ] },
     { path: '/dashboard', element: DashboardPage, caps: [ CAPS.MANAGE_DOCS ] },
     settingsRoute(),
     { path: '/faq', element: FaqPage, caps: [ CAPS.MANAGE_DOCS ] },
