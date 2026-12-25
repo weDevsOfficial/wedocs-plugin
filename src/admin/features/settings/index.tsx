@@ -29,6 +29,12 @@ import { ShortcodeHelp } from './ShortcodeHelp';
 const ON_LIGHT =
   '[--sidebar-accent-foreground:var(--foreground)] [--sidebar-accent:var(--muted)] [--sidebar-border:var(--border)] [--sidebar-foreground:var(--foreground)] [--sidebar-ring:var(--ring)]';
 
+// The list scrolls by itself when it is higher than the screen, and an address can open a panel far down in it.
+const showCurrent = ( list: HTMLElement | null ): void =>
+  list
+    ?.querySelector( '[aria-current="page"]' )
+    ?.scrollIntoView( { block: 'nearest' } );
+
 export default function SettingsPage( {
   groups,
 }: {
@@ -51,15 +57,18 @@ export default function SettingsPage( {
       <PageBody>
         <div className="grid items-start gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
           <Card
-            className={ `gap-0 p-3 shadow-card ring-0 ${ ON_LIGHT } ${
+            // It stays beside a long panel. 14.25rem: the header, and the space above and below.
+            className={ `gap-0 p-3 shadow-card ring-0 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-14.25rem)] lg:overflow-y-auto ${ ON_LIGHT } ${
               onList ? '' : 'hidden lg:flex'
             }` }
           >
-            <NavMenu
-              label={ __( 'Settings', 'wedocs' ) }
-              groups={ groups }
-              fallbackId={ fallbackId }
-            />
+            <div ref={ showCurrent }>
+              <NavMenu
+                label={ __( 'Settings', 'wedocs' ) }
+                groups={ groups }
+                fallbackId={ fallbackId }
+              />
+            </div>
           </Card>
           <div className={ `min-w-0 ${ onList ? 'hidden lg:block' : '' }` }>
             <LinkButton
