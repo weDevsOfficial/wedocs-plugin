@@ -16,13 +16,13 @@ if ( is_user_logged_in() ) {
     </div>
 
     <div class="wedocs-modal-body">
-        <div id="wedocs-modal-errors" data-testid="wedocs-contact-errors"></div>
+        <div id="wedocs-modal-errors" role="alert" data-testid="wedocs-contact-errors"></div>
         <form id="wedocs-contact-modal-form" action="" method="post" data-testid="wedocs-contact-form">
             <div class="wedocs-form-row">
                 <label for="wedocs-contact-name"><?php _e( 'Name', 'wedocs' ); ?></label>
 
                 <div class="wedocs-form-field">
-                    <input type="text" name="name" id="wedocs-contact-name" placeholder="" value="<?php echo $name; ?>" required data-testid="wedocs-contact-name" />
+                    <input type="text" name="name" id="wedocs-contact-name" placeholder="" value="<?php echo esc_attr( $name ); ?>" autocomplete="name" required data-testid="wedocs-contact-name" />
                 </div>
             </div>
 
@@ -30,7 +30,7 @@ if ( is_user_logged_in() ) {
                 <label for="wedocs-contact-email"><?php _e( 'Email', 'wedocs' ); ?></label>
 
                 <div class="wedocs-form-field">
-                    <input type="email" name="email" id="wedocs-contact-email" placeholder="you@example.com" value="<?php echo $email; ?>" <?php disabled( is_user_logged_in() ); ?> required data-testid="wedocs-contact-email" />
+                    <input type="email" name="email" id="wedocs-contact-email" placeholder="you@example.com" value="<?php echo esc_attr( $email ); ?>" autocomplete="email" <?php disabled( is_user_logged_in() ); ?> required data-testid="wedocs-contact-email" />
                 </div>
             </div>
 

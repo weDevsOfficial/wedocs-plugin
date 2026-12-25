@@ -161,6 +161,7 @@ class Frontend {
             'searchBlankMsg'     => __( 'Search field cannot be blank', 'wedocs' ),
             'searchEmptyMsg'     => __( 'Your search didn\'t match any documents', 'wedocs' ),
             'sectionNavLabel'    => __( 'Section: ', 'wedocs' ),
+            'sendErrorMsg'       => __( 'Your message could not be sent. Please try again.', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
             'nonce'             => wp_create_nonce( 'wedocs-ajax' ),
             'style'             => WEDOCS_ASSETS . '/dist/print.css?v=10',

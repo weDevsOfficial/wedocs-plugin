@@ -31,6 +31,8 @@
                     <input
                         type='text'
                         id='doc-search-input'
+                        aria-label='<?php echo esc_attr_x( 'Search the documentation', 'aria-label', 'wedocs' ); ?>'
+                        autocomplete='off'
                         placeholder='<?php _e( 'Search documentation', 'wedocs' ); ?>'
                     />
                     <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="search-clean">

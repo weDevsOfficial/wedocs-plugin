@@ -18,13 +18,13 @@
             <?php if ( $negative ) { ?>
                 <span class="count"><?php echo number_format_i18n( $negative ); ?></span>
             <?php } ?>
-            <a href="#" class="wedocs-tip positive" data-id="<?php the_ID(); ?>" data-type="positive" data-testid="wedocs-vote-positive" title="<?php echo esc_attr( $positive_title ); ?>">
-                <?php esc_html_e( 'Yes', 'wedocs' ); ?>
+        </a>
+        <a href="#" class="wedocs-tip positive" data-id="<?php the_ID(); ?>" data-type="positive" data-testid="wedocs-vote-positive" title="<?php echo esc_attr( $positive_title ); ?>">
+            <?php esc_html_e( 'Yes', 'wedocs' ); ?>
 
-	              <?php if ( $positive ) { ?>
-                    <span class="count"><?php echo number_format_i18n( $positive ); ?></span>
-	              <?php } ?>
-            </a>
+            <?php if ( $positive ) { ?>
+                <span class="count"><?php echo number_format_i18n( $positive ); ?></span>
+            <?php } ?>
         </a>
     </span>
 </div>

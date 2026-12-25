@@ -26,7 +26,7 @@
 
       // Single documentation page search modal actions.
       $( '#wedocs-single-doc-search-modal' ).on( 'click', this.handleDocSearchModalBackDrop );
-      $( '.doc-search-container #doc-search-input' ).on( 'keyup', this.detectDocSearchInput.bind( this ) );
+      $( '.doc-search-container #doc-search-input' ).on( 'input', this.detectDocSearchInput.bind( this ) );
       $( '.doc-search-container .doc-search-field .search-clean' ).on( 'click', this.cleanDocSearchInput );
       $( '#wedocs-single-doc-search-modal .doc-search-cancel' ).on( 'click', this.closeSinglePageSearchModal );
       $( '.wedocs-single-search-input' ).on( 'click', '.search-field, .search-submit, .short-key', this.showSinglePageSearchModal );
@@ -53,7 +53,7 @@
 
       $.post( weDocs_Vars.ajaxurl, data, function ( resp ) {
         wrap.html( resp.data );
-
+      } ).always( () => {
         pending_ajax = false;
       } );
     },
@@ -207,20 +207,23 @@
       const self = $( this ),
         submit = self.find( 'input[type=submit]' ),
         body = self.closest( '.wedocs-modal-body' ),
-        data = self.serialize() + '&_wpnonce=' + weDocs_Vars.nonce;
-
-      submit.prop( 'disabled', true );
-
-      $.post( weDocs_Vars.ajaxurl, data, function ( resp ) {
-        if ( resp.success === false ) {
+        data = self.serialize() + '&_wpnonce=' + weDocs_Vars.nonce,
+        showError = ( message ) => {
           submit.prop( 'disabled', false );
           $( '#wedocs-modal-errors', body )
             .empty()
             .append(
               '<div class="wedocs-alert wedocs-alert-danger">' +
-                resp.data +
+                message +
                 '</div>'
             );
+        };
+
+      submit.prop( 'disabled', true );
+
+      $.post( weDocs_Vars.ajaxurl, data, function ( resp ) {
+        if ( resp.success === false ) {
+          showError( resp.data );
         } else {
           body
             .empty()
@@ -230,7 +233,7 @@
                 '</div>'
             );
         }
-      } );
+      } ).fail( () => showError( weDocs_Vars.sendErrorMsg ) );
     },
 
     toggleSidebar ( e ) {

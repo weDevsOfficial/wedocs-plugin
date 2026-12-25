@@ -53,11 +53,11 @@ if ( $wedocs_drawer ) {
             type='search'
             class='search-field'
             value='<?php get_search_query(); ?>'
-            title='<?php echo esc_attr_x( 'Search for:', 'label', 'wedocs' ); ?>'
+            aria-label='<?php echo esc_attr_x( 'Search the documentation', 'aria-label', 'wedocs' ); ?>'
             placeholder='<?php echo esc_attr_x( 'Quick search...', 'placeholder', 'wedocs' ); ?>'
             data-testid='wedocs-doc-search-field'
         />
-        <button type='button' class='search-submit' data-testid='wedocs-doc-search-submit'>
+        <button type='button' class='search-submit' aria-label='<?php esc_attr_e( 'Search', 'wedocs' ); ?>' data-testid='wedocs-doc-search-submit'>
             <svg width='15' height='16' fill='#95a4b9'>
                 <path
                     fill='#95a4b9'

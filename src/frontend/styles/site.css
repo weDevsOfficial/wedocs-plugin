@@ -681,6 +681,14 @@
   @apply block text-sm text-muted;
 }
 
+/* Below 16 pixels a phone zooms the page when a field gets the focus. */
+@media (max-width: 600px) {
+  .wedocs-fe-input,
+  .wedocs-fe-search__field {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*='wedocs-fe-'] {
     animation: none !important;
