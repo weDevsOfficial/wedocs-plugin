@@ -21,7 +21,7 @@ const updatedConfig = {
     frontend : './src/assets/less/frontend.less',
   },
   output: {
-    path: path.resolve( __dirname, 'assets/build' ),
+    path: path.resolve( __dirname, 'assets/dist' ),
     assetModuleFilename: 'images/[name][ext]',
   },
   module: {
@@ -102,9 +102,9 @@ if ( ! isProduction ) {
     host: 'wedocs.test',
     port: 8886,
     proxy: {
-      '/assets/build': {
+      '/assets/dist': {
         pathRewrite: {
-          '^/assets/build': '',
+          '^/assets/dist': '',
         },
       },
     },

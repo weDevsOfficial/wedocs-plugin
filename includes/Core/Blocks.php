@@ -33,26 +33,26 @@ class Blocks implements Hookable {
         // Modern WordPress block registration using block.json files
         $block_directories = [
             // Free blocks
-            'assets/build/blocks/DocsGrid',
-            'assets/build/blocks/Breadcrumb',
-            'assets/build/blocks/HelpfulFeedback',
-            'assets/build/blocks/QuickSearch',
-            'assets/build/blocks/PrintButton',
-            'assets/build/blocks/DocNavigation',
-            'assets/build/blocks/Sidebar',
-            'assets/build/blocks/Search',
-            'assets/build/blocks/HelpfulModal',
-            'assets/build/blocks/LastUpdated',
+            'assets/dist/blocks/DocsGrid',
+            'assets/dist/blocks/Breadcrumb',
+            'assets/dist/blocks/HelpfulFeedback',
+            'assets/dist/blocks/QuickSearch',
+            'assets/dist/blocks/PrintButton',
+            'assets/dist/blocks/DocNavigation',
+            'assets/dist/blocks/Sidebar',
+            'assets/dist/blocks/Search',
+            'assets/dist/blocks/HelpfulModal',
+            'assets/dist/blocks/LastUpdated',
             // Pro blocks: always registered so they appear in the inserter;
             // JS handles the pro gate and shows the PRO badge when pro is inactive.
-            'assets/build/blocks/TableOfContents',
-            // 'assets/build/blocks/AdvanceContributors',
-            'assets/build/blocks/Contributors',
-            'assets/build/blocks/SocialShare',
-            'assets/build/blocks/AISummary',
-            'assets/build/blocks/DocActions',
-            'assets/build/blocks/ReadingProgress',
-            'assets/build/blocks/FontSizeSwitcher',
+            'assets/dist/blocks/TableOfContents',
+            // 'assets/dist/blocks/AdvanceContributors',
+            'assets/dist/blocks/Contributors',
+            'assets/dist/blocks/SocialShare',
+            'assets/dist/blocks/AISummary',
+            'assets/dist/blocks/DocActions',
+            'assets/dist/blocks/ReadingProgress',
+            'assets/dist/blocks/FontSizeSwitcher',
         ];
 
 

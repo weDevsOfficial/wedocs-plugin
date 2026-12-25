@@ -11,11 +11,13 @@
     "npm": ">=10.0.0"
   },
   "scripts": {
-    "build": "wp-scripts build",
+    "build": "pnpm run clean && pnpm run build:classic && pnpm run build:admin && node bin/sanitize-dist.mjs",
+    "build:classic": "wp-scripts build",
     "build:admin": "wp-scripts build --config webpack.admin.config.js",
     "dev:admin": "wp-scripts start --config webpack.admin.config.js",
     "typecheck": "tsc --noEmit",
     "test:admin": "wp-scripts test-unit-js --config tests/js/jest.config.js",
+    "clean": "node -e \"fs.rmSync( 'assets/dist', { recursive: true, force: true } )\"",
     "check-engines": "wp-scripts check-engines",
     "check-licenses": "wp-scripts check-licenses",
     "format": "wp-scripts format",
@@ -30,9 +32,9 @@
     "test:e2e": "wp-scripts test-e2e",
     "test:unit": "wp-scripts test-unit-js",
     "make-pot:local": "wp i18n make-pot . languages/wedocs.pot",
-    "zip:create": "node bin/zip.mjs",
+    "zip:create": "bash bin/build.sh",
     "version:replace": "node bin/version-replace.mjs",
-    "release": "pnpm run version:replace && pnpm run build && pnpm run make-pot:local && pnpm run zip:create"
+    "release": "bash bin/build.sh --release"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
@@ -42,7 +44,6 @@
     "@wordpress/components": "^40.0.0",
     "@wordpress/icons": "^15.5.0",
     "@wordpress/scripts": "^34.2.0",
-    "archiver": "^8.0.0",
     "autoprefixer": "^10.4.13",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.4",

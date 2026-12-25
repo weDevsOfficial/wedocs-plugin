@@ -196,7 +196,7 @@ class ChangelogUpsell {
             return;
         }
 
-        $asset_file = WEDOCS_PATH . '/assets/build/upsell.asset.php';
+        $asset_file = WEDOCS_PATH . '/assets/dist/upsell.asset.php';
 
         if ( ! file_exists( $asset_file ) ) {
             return;
@@ -208,7 +208,7 @@ class ChangelogUpsell {
 
         wp_enqueue_script(
             'wedocs-upsell-script',
-            WEDOCS_ASSETS . '/build/upsell.js',
+            WEDOCS_ASSETS . '/dist/upsell.js',
             $asset['dependencies'],
             $asset['version'],
             true

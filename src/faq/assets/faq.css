@@ -1,4 +1,4 @@
-/* The shared admin stylesheet (assets/build/index.css) already carries the
+/* The shared admin stylesheet (assets/dist/index.css) already carries the
  * full Tailwind build for this same content set, so the FAQ page enqueues
  * that and keeps only its own rules here. */
 

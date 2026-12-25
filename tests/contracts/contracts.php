@@ -17,7 +17,7 @@ if ( 'cli' !== PHP_SAPI ) {
 
 $root     = dirname( __DIR__, 2 );
 $baseline = __DIR__ . '/baseline';
-$skip     = '#/(vendor|node_modules|dependencies|tests|lib|languages|assets/build|includes/Appsero|\.git)/#';
+$skip     = '#/(vendor|node_modules|dependencies|tests|lib|languages|assets/dist|includes/Appsero|\.git)/#';
 
 /**
  * Every file under the plugin with one of the given extensions.

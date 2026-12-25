@@ -248,6 +248,9 @@ Yes. weDocs Pro includes a Glossary feature that lets you define terms once and 
 = Can I connect weDocs with AI assistants? =
 Yes. weDocs Pro can connect with AI assistants like Claude and ChatGPT via MCP to create and update articles, tags, changelogs, glossary entries, and FAQs.
 
+= Where is the source code of the compiled JavaScript and CSS files? =
+The files in `assets/dist` are built from the `src` folder of the public repository at [github.com/weDevsOfficial/wedocs-plugin](https://github.com/weDevsOfficial/wedocs-plugin). To build them yourself, run `pnpm install` and `pnpm run build` there.
+
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the weDocs plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fb989-3152-4a11-af81-183404529e50). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 

@@ -36,34 +36,15 @@ jobs:
           sudo mv wp-cli.phar /usr/local/bin/wp
           wp --info
 
-      - name: Install and build
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run build
+      - name: Install node dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Generate POT
-        run: pnpm run make-pot:local
-
-      - name: Composer install (no dev)
-        run: composer install --no-dev --optimize-autoloader
-
-      # assets/build is gitignored (NOT committed) — built in CI above. Appsero's
-      # automatic wp.org release is OFF, so this 10up deploy is the sole publisher.
-      # The default 10up flow rsyncs the working tree (with the freshly built
-      # assets/build) to SVN, applying .distignore — exactly like
-      # wedevs-project-manager ships its gitignored /views/assets/dist. Hard gate:
-      # if the build didn't land on disk the package would ship with no blocks.
-      - name: Verify built assets exist on disk
-        run: |
-          test -f assets/build/index.js \
-            || { echo "::error::assets/build/index.js missing — build failed"; exit 1; }
-          test -f assets/build/blocks/DocsGrid/render.php \
-            || { echo "::error::assets/build/blocks/DocsGrid/render.php missing"; exit 1; }
-          echo "OK: built assets present on disk ($(find assets/build -type f | wc -l) files)"
-
-      # Distributable zip via weDocs' own flow (bin/zip.js -> wedocs.vX.Y.Z.zip)
-      - name: Generate weDocs zip
-        run: pnpm run zip:create
+      # bin/build.sh builds assets/dist, installs the production Composer packages
+      # and generates the POT, all in a temporary copy. It stops here when the
+      # versions differ, when a built file, a block or a package is missing, or
+      # when development files would ship.
+      - name: Build the zip (dist-zip/wedocs.vX.Y.Z.zip)
+        run: bash bin/build.sh --release
 
       # Pull this version's changelog block out of readme.txt for the release notes.
       - name: Extract changelog
@@ -76,12 +57,15 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           name: ${{ github.ref_name }}
-          files: wedocs.v*.zip
+          files: dist-zip/wedocs.v*.zip
           body_path: RELEASE_NOTES.md
 
       # wp.org SVN deploy last — the zip/Release above survive a deploy retry.
-      # NO BUILD_DIR: it makes 10up sync the git-tracked set instead of the working
-      # tree, which strips the gitignored assets/build. Do not reintroduce it.
+      # BUILD_DIR is the unpacked zip, so wp.org gets the very files checked above.
+      # The action copies that folder as it is and does not read .distignore.
+      - name: Unpack the zip for wp.org
+        run: unzip -q dist-zip/wedocs.v*.zip -d release
+
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
         with:
@@ -90,3 +74,4 @@ jobs:
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SLUG: wedocs
+          BUILD_DIR: release/wedocs

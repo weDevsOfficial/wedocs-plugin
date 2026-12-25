@@ -1,8 +1,9 @@
 /**
  * Build of the new admin app: src/admin to assets/dist.
  *
- * The old app keeps webpack.config.js and assets/build. The two builds share
- * nothing, so neither can clean or overwrite the other's output.
+ * The old app, the blocks and the front end keep webpack.config.js and build
+ * into the same folder, so neither config cleans it: `pnpm run build` empties
+ * it once, before both.
  */
 
 const path = require( 'path' );
@@ -22,6 +23,9 @@ module.exports = {
   output: {
     ...defaultConfig.output,
     path: path.resolve( __dirname, 'assets/dist' ),
+    clean: false,
+    // Prefixed: the old app has an entry named faq, and so has this app a screen.
+    chunkFilename: 'app-[name].js?ver=[chunkhash]',
     // Lazy screen chunks load from wherever app.js was served.
     publicPath: 'auto',
   },

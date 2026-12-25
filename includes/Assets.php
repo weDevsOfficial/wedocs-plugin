@@ -141,32 +141,32 @@ class Assets {
         // the `window.wedocs` namespace this bundle publishes, so it has to be
         // in the dependency list of every weDocs admin bundle - that guarantees
         // the registry exists before any weDocs React tree renders.
-        if ( file_exists( WEDOCS_PATH . '/assets/build/shared.asset.php' ) ) {
-            $shared_dependencies = require WEDOCS_PATH . '/assets/build/shared.asset.php';
+        if ( file_exists( WEDOCS_PATH . '/assets/dist/shared.asset.php' ) ) {
+            $shared_dependencies = require WEDOCS_PATH . '/assets/dist/shared.asset.php';
 
             wp_register_script(
                 'wedocs-shared-script',
-                $assets_url . '/build/shared.js',
+                $assets_url . '/dist/shared.js',
                 $shared_dependencies['dependencies'],
                 $shared_dependencies['version'],
                 true
             );
         }
 
-        if ( file_exists( WEDOCS_PATH . '/assets/build/index.asset.php' ) ) {
-            $react_dependencies = require WEDOCS_PATH . '/assets/build/index.asset.php';
+        if ( file_exists( WEDOCS_PATH . '/assets/dist/index.asset.php' ) ) {
+            $react_dependencies = require WEDOCS_PATH . '/assets/dist/index.asset.php';
 
             // Adding wedocs necessary assets.
             wp_register_style(
                 'wedocs-app-style',
-                $assets_url . '/build/index.css',
+                $assets_url . '/dist/index.css',
                 array(),
                 $react_dependencies['version'],
             );
 
             wp_register_script(
                 'wedocs-app-script',
-                $assets_url . '/build/index.js',
+                $assets_url . '/dist/index.js',
                 array_merge( $react_dependencies['dependencies'], array( 'wedocs-shared-script' ) ),
                 $react_dependencies['version'],
                 true
@@ -198,17 +198,17 @@ class Assets {
             );
         }
 
-        if ( file_exists( WEDOCS_PATH . '/assets/build/block.asset.php' ) ) {
-            $block_dependencies = require WEDOCS_PATH . '/assets/build/block.asset.php';
+        if ( file_exists( WEDOCS_PATH . '/assets/dist/block.asset.php' ) ) {
+            $block_dependencies = require WEDOCS_PATH . '/assets/dist/block.asset.php';
             // wp_register_style(
             //     'wedocs-block-style',
-            //     $assets_url . '/build/style-block.css',
+            //     $assets_url . '/dist/style-block.css',
             //     $block_dependencies['version']
             // );
 
             wp_register_script(
                 'wedocs-block-script',
-                $assets_url . '/build/block.js',
+                $assets_url . '/dist/block.js',
                 $block_dependencies['dependencies'],
                 $block_dependencies['version'],
                 true
@@ -222,12 +222,12 @@ class Assets {
         }
 
         // Register editor scripts for AI Doc Writer
-        if ( file_exists( WEDOCS_PATH . '/assets/build/editor.asset.php' ) ) {
-            $editor_dependencies = require WEDOCS_PATH . '/assets/build/editor.asset.php';
+        if ( file_exists( WEDOCS_PATH . '/assets/dist/editor.asset.php' ) ) {
+            $editor_dependencies = require WEDOCS_PATH . '/assets/dist/editor.asset.php';
 
             wp_register_script(
                 'wedocs-editor-script',
-                $assets_url . '/build/editor.js',
+                $assets_url . '/dist/editor.js',
                 $editor_dependencies['dependencies'],
                 $editor_dependencies['version'],
                 true
@@ -246,19 +246,19 @@ class Assets {
         }
 
         // Register FAQ assets.
-        if ( file_exists( WEDOCS_PATH . '/assets/build/faq.asset.php' ) ) {
-            $faq_dependencies = require WEDOCS_PATH . '/assets/build/faq.asset.php';
+        if ( file_exists( WEDOCS_PATH . '/assets/dist/faq.asset.php' ) ) {
+            $faq_dependencies = require WEDOCS_PATH . '/assets/dist/faq.asset.php';
 
             wp_register_style(
                 'wedocs-faq-style',
-                $assets_url . '/build/faq.css',
+                $assets_url . '/dist/faq.css',
                 array(),
                 $faq_dependencies['version'],
             );
 
             wp_register_script(
                 'wedocs-faq-script',
-                $assets_url . '/build/faq.js',
+                $assets_url . '/dist/faq.js',
                 array_merge( $faq_dependencies['dependencies'], array( 'wedocs-shared-script' ) ),
                 $faq_dependencies['version'],
                 true

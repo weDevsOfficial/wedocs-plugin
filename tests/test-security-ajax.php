@@ -388,10 +388,10 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	 */
 	private function require_quick_search_build() {
 		$source = dirname( __DIR__ ) . '/src/blocks/QuickSearch/templates/search-results.php';
-		$built  = dirname( __DIR__ ) . '/assets/build/blocks/QuickSearch/templates/search-results.php';
+		$built  = dirname( __DIR__ ) . '/assets/dist/blocks/QuickSearch/templates/search-results.php';
 
-		$this->assertFileExists( $built, 'The Quick Search answers with a template from assets/build, which is missing. Build the plugin first (pnpm install && pnpm run build), then run the tests again.' );
-		$this->assertFileEquals( $source, $built, 'assets/build holds another copy of the Quick Search template than src. Build the plugin again (pnpm run build), then run the tests again.' );
+		$this->assertFileExists( $built, 'The Quick Search answers with a template from assets/dist, which is missing. Build the plugin first (pnpm install && pnpm run build), then run the tests again.' );
+		$this->assertFileEquals( $source, $built, 'assets/dist holds another copy of the Quick Search template than src. Build the plugin again (pnpm run build), then run the tests again.' );
 	}
 
 	/**

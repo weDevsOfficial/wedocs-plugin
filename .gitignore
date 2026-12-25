@@ -24,16 +24,13 @@ wedocs*.zip
 /build/
 /dist/
 
-# Built assets — gitignored, NOT committed. Appsero's automatic wp.org release is
-# OFF, so the deploy-org.yml workflow is the sole publisher: it runs `npm run
-# build` in CI and the default 10up deploy ships the on-disk working tree (this
-# untracked assets/build) to SVN, applying .distignore — like wedevs-project-
-# manager ships its gitignored /views/assets/dist. NOTE: do NOT use 10up BUILD_DIR
-# (it syncs the git-tracked set and would strip this untracked build).
-assets/build/
-
-# Built new admin app (src/admin, `pnpm run build:admin`), not committed either
+# Built assets (`pnpm run build`), NOT committed. Appsero's automatic wp.org
+# release is OFF, so the deploy-org.yml workflow is the sole publisher: it builds
+# the zip with bin/build.sh and sends that zip's contents to SVN.
 /assets/dist/
+
+# Release zips (bin/build.sh)
+/dist-zip/
 
 # Playwright MCP scratch output (screenshots, console logs)
 .playwright-mcp/

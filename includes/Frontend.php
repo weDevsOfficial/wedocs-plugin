@@ -120,7 +120,7 @@ class Frontend {
      */
     public function register_scripts() {
         // All styles goes here
-        wp_register_style( 'wedocs-styles', WEDOCS_ASSETS . '/build/frontend.css', [], filemtime( WEDOCS_PATH . '/assets/build/frontend.css' ) );
+        wp_register_style( 'wedocs-styles', WEDOCS_ASSETS . '/dist/frontend.css', [], filemtime( WEDOCS_PATH . '/assets/dist/frontend.css' ) );
 
         // All scripts goes here
         wp_register_script( 'wedocs-anchorjs', WEDOCS_ASSETS . '/js/anchor.min.js', [ 'jquery' ], WEDOCS_VERSION, true );
@@ -132,8 +132,8 @@ class Frontend {
         wp_register_style( 'wedocs-faq', WEDOCS_ASSETS . '/css/faq.css', [], file_exists( $faq_css_path ) ? filemtime( $faq_css_path ) : WEDOCS_VERSION );
         wp_register_script( 'wedocs-faq', WEDOCS_ASSETS . '/js/faq.js', [], file_exists( $faq_js_path ) ? filemtime( $faq_js_path ) : WEDOCS_VERSION, true );
 
-        $store_dependencies = require WEDOCS_PATH . '/assets/build/store.asset.php';
-        wp_register_script( 'wedocs-store-js', WEDOCS_ASSETS . '/build/store.js', $store_dependencies['dependencies'], $store_dependencies['version'], true );
+        $store_dependencies = require WEDOCS_PATH . '/assets/dist/store.asset.php';
+        wp_register_script( 'wedocs-store-js', WEDOCS_ASSETS . '/dist/store.js', $store_dependencies['dependencies'], $store_dependencies['version'], true );
 
         ob_start();
         wedocs_get_template_part( 'modals/search', 'modal' );
@@ -149,7 +149,6 @@ class Frontend {
 
         wp_localize_script( 'wedocs-scripts', 'weDocs_Vars', [
             'nonce'              => wp_create_nonce( 'wedocs-ajax' ),
-            'style'              => WEDOCS_ASSETS . '/build/print.css?v=10',
             'ajaxurl'            => admin_url( 'admin-ajax.php' ),
             'powered'            => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),
             'isSingleDoc'        => is_singular( 'docs' ),
@@ -164,7 +163,7 @@ class Frontend {
             'sectionNavLabel'    => __( 'Section: ', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
             'nonce'             => wp_create_nonce( 'wedocs-ajax' ),
-            'style'             => WEDOCS_ASSETS . '/build/print.css?v=10',
+            'style'             => WEDOCS_ASSETS . '/dist/print.css?v=10',
             'assetsUrl'         => WEDOCS_ASSETS,
             'ajaxurl'           => admin_url( 'admin-ajax.php' ),
             'powered'           => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),

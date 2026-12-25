@@ -6,7 +6,7 @@
 // dependency of Pro, so Free publishes the components on `window.wedocs` and
 // Pro reads them from there.
 //
-// The registry ships as its own bundle (src/shared.js -> assets/build/shared.js)
+// The registry ships as its own bundle (src/shared.js -> assets/dist/shared.js)
 // registered as `wedocs-shared-script`, which every weDocs admin bundle depends
 // on. That is what guarantees the registry exists before any weDocs React tree
 // renders, whichever order the admin screens enqueue their apps in.

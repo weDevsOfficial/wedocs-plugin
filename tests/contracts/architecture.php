@@ -40,7 +40,7 @@ if ( ! $root ) {
 }
 
 // Bundled libraries and the tests (which hold a fake unprefixed class) are not checked.
-$skip     = '#/(vendor|node_modules|dependencies|tests|lib|languages|assets/build|includes/Appsero|\.git)/#';
+$skip     = '#/(vendor|node_modules|dependencies|tests|lib|languages|assets/dist|includes/Appsero|\.git)/#';
 $failed   = false;
 
 // What each layer may not name.

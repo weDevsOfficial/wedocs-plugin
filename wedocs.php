@@ -159,7 +159,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 // vendor/autoload.php before WordPress (vendor/bin/phpunit) would run the file
 // too early, and Composer never includes it a second time.
 require_once __DIR__ . '/includes/functions.php';
-require_once plugin_dir_path(__FILE__) . 'assets/build/blocks/helpers/block-styles.php';
+require_once plugin_dir_path(__FILE__) . 'assets/dist/blocks/helpers/block-styles.php';
 // require_once __DIR__ . '/includes/captcha-config.php'; // todo add later
 
 /*

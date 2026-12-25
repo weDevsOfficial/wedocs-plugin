@@ -49,7 +49,7 @@ if ( !file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 }
 
 // wedocs.php loads this file whatever the test, and would stop with a bare PHP error.
-if ( ! file_exists( dirname( __DIR__ ) . '/assets/build/blocks/helpers/block-styles.php' ) ) {
+if ( ! file_exists( dirname( __DIR__ ) . '/assets/dist/blocks/helpers/block-styles.php' ) ) {
     echo 'The built assets are missing. Build the plugin first: pnpm install && pnpm run build' . PHP_EOL;
     exit( 1 );
 }
