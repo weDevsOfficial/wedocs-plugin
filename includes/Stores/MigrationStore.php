@@ -148,8 +148,9 @@ class MigrationStore {
     /**
      * Get the categories in the order of BetterDocs, with their articles.
      *
-     * As before, that is every category BetterDocs has a position for, and the
-     * articles in its own list of each.
+     * It gives a category a position, and an article a place in the list of its
+     * category, only on some of its own screens. A category without one comes
+     * last, and an article without one first, as on the pages of BetterDocs.
      *
      * @since WEDOCS_SINCE
      *
@@ -166,9 +167,7 @@ class MigrationStore {
         $terms = get_terms(
             [
                 'taxonomy'   => self::TAXONOMY,
-                'meta_key'   => 'doc_category_order', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-                'orderby'    => 'meta_value_num',
-                'order'      => 'ASC',
+                'orderby'    => 'term_id',
                 'hide_empty' => false,
             ]
         );
@@ -177,12 +176,28 @@ class MigrationStore {
             return [];
         }
 
+        $position = static function ( $term ) {
+            $order = get_term_meta( $term->term_id, 'doc_category_order', true );
+
+            return is_numeric( $order ) ? (int) $order : PHP_INT_MAX;
+        };
+
+        usort(
+            $terms,
+            static function ( $a, $b ) use ( $position ) {
+                return $position( $a ) <=> $position( $b );
+            }
+        );
+
+        $assigned   = $this->assigned();
         $sections   = get_option( self::SECTIONS_OPTION, [] );
         $listed     = [];
         $categories = [];
 
         foreach ( $terms as $term ) {
-            $listed[ $term->term_id ] = wp_parse_id_list( get_term_meta( $term->term_id, '_docs_order', true ) );
+            $list = wp_parse_id_list( get_term_meta( $term->term_id, '_docs_order', true ) );
+
+            $listed[ $term->term_id ] = array_merge( array_diff( $assigned[ $term->term_id ] ?? [], $list ), $list );
         }
 
         $articles = $this->existing( array_merge( ...array_values( $listed ) ) );
@@ -328,6 +343,26 @@ class MigrationStore {
                 $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) );
             }
         }
+    }
+
+    /**
+     * Get what is in each category, whether BetterDocs lists it or not.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<int, int[]> Post IDs by category ID.
+     */
+    private function assigned(): array {
+        global $wpdb;
+
+        $rows     = $wpdb->get_results( $wpdb->prepare( "SELECT tt.term_id, tr.object_id FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tt.taxonomy = %s ORDER BY tr.object_id", self::TAXONOMY ) );
+        $assigned = [];
+
+        foreach ( $rows as $row ) {
+            $assigned[ (int) $row->term_id ][] = (int) $row->object_id;
+        }
+
+        return $assigned;
     }
 
     /**

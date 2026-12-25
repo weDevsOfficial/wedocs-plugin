@@ -375,7 +375,6 @@ class WeDocs_Migration_Rest_Test extends WeDocs_Security_TestCase {
 		$last  = $this->make_category( 'Last', 2, 1 );
 		$list  = "{$this->docs['First 0']},$page,999999,{$this->docs['Last 0']}";
 		update_term_meta( $last, '_docs_order', $list );
-		delete_term_meta( $this->make_category( 'Without a position', 3, 1 ), 'doc_category_order' );
 
 		$this->assertSame( 4, $this->rest( 'GET', self::ROUTE )->get_data()['total'] );
 		$this->rest( 'POST', self::ROUTE );
@@ -384,6 +383,31 @@ class WeDocs_Migration_Rest_Test extends WeDocs_Security_TestCase {
 		$this->assertSame( [ 'First' => [ 'First 0 title' ], 'Last' => [ 'Last 0 title' ] ], $this->tree() );
 		$this->assertSame( 'page', get_post_type( $page ) );
 		$this->assertGreaterThan( 0, $first );
+	}
+
+	/**
+	 * BetterDocs stores no position for a category made in the block editor or by
+	 * an import, and lists no article that was saved outside its screens.
+	 */
+	public function test_what_betterdocs_has_no_order_for_is_brought_over_too() {
+		$new = $this->make_category( 'New', 1, 2 );
+		delete_term_meta( $new, 'doc_category_order' );
+		delete_term_meta( $new, '_docs_order' );
+		$old = $this->make_category( 'Old', 9, 2 );
+		wp_set_object_terms( $this->make_doc( 'Not listed' ), $old, 'doc_category' );
+		wp_set_object_terms( self::factory()->post->create( [ 'post_type' => 'page' ] ), $old, 'doc_category' );
+
+		$this->assertSame( [ 'ready', 7 ], array_values( array_intersect_key( $this->rest( 'GET', self::ROUTE )->get_data(), [ 'status' => 1, 'total' => 1 ] ) ) );
+		$this->rest( 'POST', self::ROUTE );
+		$this->run_to_the_end();
+
+		$this->assertSame(
+			[
+				'Old' => [ 'Not listed title', 'Old 1 title', 'Old 0 title' ],
+				'New' => [ 'New 0 title', 'New 1 title' ],
+			],
+			$this->tree()
+		);
 	}
 
 	/**
