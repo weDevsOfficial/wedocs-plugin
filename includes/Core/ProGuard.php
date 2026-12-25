@@ -23,6 +23,11 @@ class ProGuard implements Hookable {
     const MIN_PRO_PLATFORM = '1.0';
 
     /**
+     * The Pro release that brings MIN_PRO_PLATFORM, for the notice. Raise both together.
+     */
+    const MIN_PRO_VERSION = '2.0.0';
+
+    /**
      * Add the service's actions and filters.
      *
      * @since WEDOCS_SINCE
@@ -134,7 +139,15 @@ class ProGuard implements Hookable {
         printf(
             '<div class="notice notice-warning"><p><strong>%1$s</strong></p><p>%2$s</p><p><a class="button button-primary" href="%3$s">%4$s</a></p>%5$s</div>',
             esc_html__( 'weDocs Pro needs an update', 'wedocs' ),
-            esc_html__( 'This version of weDocs works with a newer weDocs Pro. Pro features are paused until weDocs Pro is updated. Your docs and settings are safe.', 'wedocs' ),
+            esc_html(
+                sprintf(
+                    /* translators: 1: installed weDocs version, 2: required weDocs Pro version, 3: installed weDocs Pro version. */
+                    __( 'weDocs %1$s needs weDocs Pro %2$s or newer, and version %3$s is installed. Pro features are paused until weDocs Pro is updated. Your docs and settings are safe.', 'wedocs' ),
+                    WEDOCS_VERSION,
+                    self::MIN_PRO_VERSION,
+                    WEDOCS_PRO_VERSION
+                )
+            ),
             esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=wedocs_update_pro_now' ), 'wedocs_update_pro_now' ) ),
             esc_html__( 'Update now', 'wedocs' ),
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag set by update_pro_now(), it only picks a text.

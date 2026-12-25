@@ -249,6 +249,7 @@ class WeDocs_Pro_Guard_Test extends WeDocs_Security_TestCase {
 		$notice = $this->notice();
 
 		$this->assertStringContainsString( 'weDocs Pro needs an update', $notice );
+		$this->assertStringContainsString( 'weDocs ' . WEDOCS_VERSION . ' needs weDocs Pro ' . ProGuard::MIN_PRO_VERSION . ' or newer, and version 1.4.4 is installed.', $notice );
 		$this->assertStringContainsString( 'Pro features are paused until weDocs Pro is updated', $notice );
 		$this->assertStringContainsString( '>Update now</a>', $notice );
 		$this->assertStringContainsString( 'admin-post.php?action=wedocs_update_pro_now&#038;_wpnonce=' . wp_create_nonce( 'wedocs_update_pro_now' ), $notice );
