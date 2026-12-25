@@ -20,7 +20,7 @@ if ( ! $wedocs_rows ) {
         foreach ( $wedocs_rows as $wedocs_row ) {
             $wedocs_id = $wedocs_row['doc']->ID;
             /* translators: %d: ID of a doc without a title. */
-            $wedocs_title = '' === $wedocs_row['doc']->post_title ? sprintf( __( '#%d (no title)', 'wedocs' ), $wedocs_id ) : apply_filters( 'the_title', $wedocs_row['doc']->post_title, $wedocs_id );
+            $wedocs_title = '' === $wedocs_row['doc']->post_title ? sprintf( __( '#%d (no title)', 'wedocs' ), $wedocs_id ) : apply_filters( 'the_title', $wedocs_row['doc']->post_title, $wedocs_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a filter of WordPress.
             ?>
             <li class="wedocs-docpage__row page_item page-item-<?php echo esc_attr( $wedocs_id ); ?>" data-testid="wedocs-doc-child-<?php echo esc_attr( $wedocs_id ); ?>">
                 <?php if ( $wedocs_row['icon'] ) { ?>
