@@ -9,6 +9,8 @@ import { SidePanel } from '@/shared/components/SidePanel';
 import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 import { dateTime } from '@/shared/utils/dates';
 
+import { DocBadges, DocMenu } from './extras';
+import type { DocItem } from './extras';
 import { ArticleCount, LastEditor, SectionIcon } from './parts';
 import type { Doc, Section } from './types';
 
@@ -61,23 +63,39 @@ export function SectionPanel( {
         </p>
         { section.articles.length ? (
           <ul className="mt-6 rounded-xl bg-background p-2">
-            { section.articles.map( ( article ) => (
-              <li key={ article.id }>
-                <a
-                  // Null: text without a link.
-                  href={ article.editUrl ?? undefined }
-                  className="flex items-start gap-3 rounded-sm px-3 py-2.5 outline-none hover:bg-card hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+            { section.articles.map( ( article ) => {
+              const item: DocItem = {
+                id: article.id,
+                title: article.title,
+                type: 'article',
+                editable: article.editUrl !== null,
+              };
+
+              return (
+                <li
+                  key={ article.id }
+                  className="flex items-start rounded-sm pe-1 hover:bg-card"
                 >
-                  <FileText
-                    aria-hidden="true"
-                    className="mt-0.75 size-4 shrink-0 text-muted-foreground"
-                  />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">
-                    { article.title }
+                  <a
+                    // Null: text without a link.
+                    href={ article.editUrl ?? undefined }
+                    className="flex min-w-0 flex-1 items-start gap-3 rounded-sm px-3 py-2.5 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <FileText
+                      aria-hidden="true"
+                      className="mt-0.75 size-4 shrink-0 text-muted-foreground"
+                    />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      { article.title }
+                    </span>
+                  </a>
+                  <span className="flex min-h-10.5 shrink-0 items-center gap-1.5">
+                    <DocBadges item={ item } />
+                    <DocMenu item={ item } />
                   </span>
-                </a>
-              </li>
-            ) ) }
+                </li>
+              );
+            } ) }
           </ul>
         ) : (
           <p className="mt-6 text-muted-foreground">

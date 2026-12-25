@@ -26,7 +26,7 @@ export function CardGrid<
       <div className="flex flex-col gap-10">
         { columns.map( ( column ) => (
           <section key={ column.id } aria-label={ column.title }>
-            <div className="flex items-center gap-2 pb-4">
+            <div className="flex flex-wrap items-center gap-2 pb-4">
               { head( column ) }
             </div>
             { column.cards.length ? (

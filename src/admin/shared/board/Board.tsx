@@ -120,7 +120,7 @@ function ColumnFrame( {
       aria-label={ column.title }
       className="flex w-[calc(100vw-2.5rem)] shrink-0 snap-center flex-col md:w-74.5"
     >
-      <div className="sticky top-0 z-10 flex items-center gap-2 bg-background pt-5.5 pb-6">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background pt-5.5 pb-6">
         { head }
       </div>
       { children }

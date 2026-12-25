@@ -14,40 +14,24 @@
  */
 
 import * as ui from '@wedevs/plugin-ui';
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
 
-import { CapabilityGate } from '@/shared/components/CapabilityGate';
-import { EmptyState } from '@/shared/components/EmptyState';
-import { LinkButton } from '@/shared/components/LinkButton';
-import { PageBody } from '@/shared/components/PageBody';
-import { PageHeader } from '@/shared/components/PageHeader';
-import { ProBadge } from '@/shared/components/ProBadge';
-import { TableSkeleton } from '@/shared/components/TableSkeleton';
-import { useBoot } from '@/shared/hooks/useBoot';
-import { useCan } from '@/shared/hooks/useCan';
-import { request, restPath } from '@/shared/utils/request';
+// An add-on reads the docs by the name of their store, also on a screen that
+// opens before the one of the docs has loaded.
+import '@/stores/docs';
 
-const runtime = {
-  /** The design system, one instance, already themed by this app. */
-  ui,
-  components: {
-    CapabilityGate,
-    EmptyState,
-    LinkButton,
-    PageBody,
-    PageHeader,
-    ProBadge,
-    TableSkeleton,
-  },
-  hooks: { useBoot, useCan },
-  utils: { request, restPath },
-  router: { Link, useNavigate, useParams, useSearchParams },
-};
+import * as components from './components';
+import * as filters from './filters';
+import * as hooks from './hooks';
+import * as icons from './icons';
+import * as router from './router';
+import * as utils from './utils';
+
+/**
+ * One key per module beside this file, `ui` being the design system, already
+ * themed by this app. Pro imports each as `@wedocs/<key>` and gets its types
+ * from the module.
+ */
+const runtime = { ui, components, filters, hooks, icons, router, utils };
 
 export type WedocsRuntime = typeof runtime;
 

@@ -14,22 +14,36 @@ test( 'window.wedocs keeps its key set', () => {
 
   expect( keys( runtime ) ).toEqual( [
     'components',
+    'filters',
     'hooks',
+    'icons',
     'router',
     'ui',
     'utils',
   ] );
   expect( keys( runtime.components ) ).toEqual( [
     'CapabilityGate',
+    'ConfirmDialog',
     'EmptyState',
+    'HEADER_PILL',
+    'HeaderMenu',
     'LinkButton',
+    'LoadError',
     'PageBody',
     'PageHeader',
     'ProBadge',
+    'STATUS_LABELS',
+    'StatusDot',
     'TableSkeleton',
   ] );
   expect( keys( runtime.hooks ) ).toEqual( [ 'useBoot', 'useCan' ] );
-  expect( keys( runtime.utils ) ).toEqual( [ 'request', 'restPath' ] );
+  expect( keys( runtime.utils ) ).toEqual( [
+    'createWrites',
+    'dateTime',
+    'day',
+    'request',
+    'restPath',
+  ] );
   expect( keys( runtime.router ) ).toEqual( [
     'Link',
     'useNavigate',

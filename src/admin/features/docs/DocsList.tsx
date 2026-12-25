@@ -10,6 +10,7 @@ import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
 
+import { DocBadges, DocMenu, docItem, hasActions } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
 import { ArticleCount, LastEditor, SectionIcon } from './parts';
@@ -32,7 +33,7 @@ export function DocsList( {
       <ul className="flex flex-col gap-3">
         { docs.map( ( doc ) => (
           <li key={ doc.id }>
-            <Card className="gap-0 py-0 shadow-card ring-0">
+            <Card className="relative gap-0 py-0 shadow-card ring-0">
               <details open className="group/doc">
                 <summary className="flex min-h-15 cursor-pointer list-none items-center gap-2.5 rounded-xl px-4 outline-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring md:px-5 [&::-webkit-details-marker]:hidden">
                   <ChevronDown
@@ -46,7 +47,14 @@ export function DocsList( {
                   >
                     { doc.title }
                   </h2>
-                  <Badge variant="secondary" className="h-7 px-3 text-[13px]">
+                  <DocBadges item={ docItem( doc ) } />
+                  <Badge
+                    variant="secondary"
+                    // Room for the menu, which may not be inside the summary.
+                    className={ `h-7 px-3 text-[13px] ${
+                      hasActions( docItem( doc ) ) ? 'me-9' : ''
+                    }` }
+                  >
                     <ArticleCount count={ articleCount( doc ) } className="" />
                   </Badge>
                 </summary>
@@ -97,6 +105,9 @@ export function DocsList( {
                   ) }
                 </ul>
               </details>
+              <div className="absolute end-4 top-4 flex md:end-5">
+                <DocMenu item={ docItem( doc ) } />
+              </div>
             </Card>
           </li>
         ) ) }

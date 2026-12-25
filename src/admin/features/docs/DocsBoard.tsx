@@ -11,6 +11,7 @@ import type { Move } from '@/shared/board/layout';
 import { StatusDot } from '@/shared/components/StatusDot';
 import type { View } from '@/shared/components/ViewSwitch';
 
+import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
 import { ArticleCount } from './parts';
@@ -30,6 +31,7 @@ interface DocsBoardProps {
 
 function Head( { doc }: { readonly doc: DocColumn } ): JSX.Element {
   const count = articleCount( doc );
+  const item = docItem( doc );
 
   return (
     <>
@@ -46,6 +48,10 @@ function Head( { doc }: { readonly doc: DocColumn } ): JSX.Element {
           <ArticleCount count={ count } className="" />
         </span>
       </Badge>
+      <DocMenu item={ item } />
+      <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
+        <DocBadges item={ item } />
+      </div>
     </>
   );
 }

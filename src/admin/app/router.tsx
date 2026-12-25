@@ -15,7 +15,7 @@ import { applyFilters } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { FileQuestion } from 'lucide-react';
 import { Suspense, lazy } from 'react';
-import type { ComponentType, JSX } from 'react';
+import type { ComponentType, JSX, ReactNode } from 'react';
 import { createHashRouter } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 
@@ -110,7 +110,20 @@ function settingsRoute(): AppRoute {
     .map( ( panel ) => ( {
       path: panel.path,
       caps: panel.caps,
-      element: panel.element ?? ( () => <SettingsPanelPage panel={ panel } /> ),
+      element:
+        panel.element ??
+        ( () => (
+          <div className="flex flex-col gap-6">
+            <SettingsPanelPage panel={ panel } />
+            {
+              applyFilters(
+                FILTERS.SETTINGS_PANEL_AFTER,
+                [],
+                panel.id
+              ) as ReactNode[]
+            }
+          </div>
+        ) ),
     } ) );
   const first = children.find(
     ( child ) => child.path === `/settings/${ DEFAULT_PANEL }`

@@ -14,11 +14,13 @@ export const FILTERS = {
   NAV_GROUPS: 'wedocs.nav.groups',
   /** `SettingsPanel[]`: the panels of the Settings screen. */
   SETTINGS_PANELS: 'wedocs.settings.panels',
+  /** `ReactNode[]`, with the id of a settings panel: what goes under its form. */
+  SETTINGS_PANEL_AFTER: 'wedocs.settings.panel_after',
   /** `Shortcode[]`: what the Shortcodes panel explains. */
   SHORTCODES: 'wedocs.settings.shortcodes',
-  /** Actions in a doc row's menu. Applied by the docs screen. */
+  /** `DocAction[]`, with a `DocItem`: the menu of a doc or an article. Applied by the docs screen. */
   DOC_ROW_ACTIONS: 'wedocs.docs.row_actions',
-  /** Badges beside a title in the docs tree. Applied by the docs screen. */
+  /** `ReactNode[]`, with a `DocItem`: marks beside its title. Applied by the docs screen. */
   DOC_TREE_BADGES: 'wedocs.docs.tree_badges',
   /** Sections of the dashboard. Applied by the dashboard screen. */
   DASHBOARD_SECTIONS: 'wedocs.dashboard.sections',
