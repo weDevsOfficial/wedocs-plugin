@@ -2,8 +2,6 @@
 
 namespace WeDevs\WeDocs;
 
-use WeDevs\WeDocs\Admin\Migrate;
-
 /**
  * Ajax Class.
  */
@@ -30,17 +28,6 @@ class Ajax {
         // Handle weDocs documentation contact stuff.
         add_action('wp_ajax_wedocs_contact_feedback', [$this, 'handle_contact']);
         add_action('wp_ajax_nopriv_wedocs_contact_feedback', [$this, 'handle_contact']);
-
-        // Handle weDocs beta notice.
-        add_action( 'wp_ajax_hide_wedocs_beta_notice', [ $this, 'hide_beta_notice' ] );
-
-        // Data migration.
-        add_action('wp_ajax_wedocs_check_need_betterdocs_migration', [Migrate::class, 'need_migration']);
-        add_action('wp_ajax_wedocs_migrate_betterdocs_to_wedocs', [Migrate::class, 'do_migration']);
-
-        // Handle weDocs pro notice.
-        add_action( 'wp_ajax_hide_wedocs_pro_notice', [ $this, 'hide_pro_notice' ] );
-        add_action( 'wp_ajax_nopriv_hide_wedocs_pro_notice', [ $this, 'hide_pro_notice' ] );
 
         // Handle weDocs helpful feedback voting.
         add_action( 'wp_ajax_wedocs_helpful_feedback_vote', [ $this, 'handle_helpful_feedback_vote' ] );
@@ -178,6 +165,10 @@ class Ajax {
     public function hide_wedocs_rating() {
         check_ajax_referer('wedocs-admin-nonce');
 
+        if ( ! current_user_can( 'edit_docs' ) ) {
+            wp_send_json_error( __( 'Unauthorized operation', 'wedocs' ), 403 );
+        }
+
         update_option('wedocs_admin_footer_text_rated', 'yes');
         wp_send_json_success();
     }
@@ -263,78 +254,6 @@ class Ajax {
         }
 
         wp_send_json_success(__('Thanks for your feedback.', 'wedocs'));
-    }
-
-    /**
-     * Build a tree of docs with parent-child relation.
-     *
-     * @param array $docs
-     * @param int   $parent
-     *
-     * @return array
-     */
-    public function build_tree($docs, $parent = 0) {
-        $result = [];
-
-        if (!$docs) {
-            return $result;
-        }
-
-        $post_type_object = get_post_type_object('docs');
-
-        foreach ($docs as $key => $doc) {
-            if ($doc->post_parent == $parent) {
-                unset($docs[$key]);
-
-                // build tree and sort
-                $child = $this->build_tree($docs, $doc->ID);
-                usort($child, [$this, 'sort_callback']);
-
-                $result[] = [
-                    'post' => [
-                        'id'     => $doc->ID,
-                        'title'  => $doc->post_title,
-                        'status' => $doc->post_status,
-                        'order'  => $doc->menu_order,
-                        'caps'   => [
-                            'edit'   => current_user_can($post_type_object->cap->edit_post, $doc->ID),
-                            'delete' => current_user_can($post_type_object->cap->delete_post, $doc->ID),
-                        ],
-                    ],
-                    'child' => $child,
-                ];
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Sort callback for sorting posts with their menu order.
-     *
-     * @param array $a
-     * @param array $b
-     *
-     * @return int
-     */
-    public function sort_callback($a, $b) {
-        return $a['post']['order'] - $b['post']['order'];
-    }
-
-    /**
-     * Hide weDocs pro notice.
-     *
-     * @since 2.0.0
-     *
-     * @return void
-     */
-    public function hide_pro_notice() {
-        check_ajax_referer( 'wedocs-admin-nonce', 'nonce' );
-
-        $user_id = get_current_user_id();
-        update_user_meta( $user_id, 'wedocs_hide_pro_notice', true );
-
-        wp_send_json_success();
     }
 
     /**

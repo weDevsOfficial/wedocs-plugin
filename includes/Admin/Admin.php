@@ -81,7 +81,7 @@ class Admin {
                 $footer_text .= ' ' . sprintf( __( 'Thank you for using <strong>weDocs</strong>. Please leave us a %s&#9733;&#9733;&#9733;&#9733;&#9733;%s rating.', 'wedocs' ), '<a href="https://wordpress.org/support/view/plugin-reviews/wedocs?filter=5#postform" target="_blank" class="wedocs-rating-link" data-rated="' . esc_attr__( 'Thanks :)', 'wedocs' ) . '">', '</a>' );
                 $script = '<script type="text/javascript">
                     jQuery(function($){$( "a.wedocs-rating-link" ).click( function() {
-                        $.post( ajaxurl, { action: "wedocs_rated", _wpnonce: weDocs.nonce } );
+                        $.post( ajaxurl, { action: "wedocs_rated", _wpnonce: "' . wp_create_nonce( 'wedocs-admin-nonce' ) . '" } );
                         $( this ).parent().text( $( this ).data( "rated" ) );
                     });});
                     </script>

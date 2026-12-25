@@ -135,10 +135,11 @@ class Menu {
             return;
         }
 
+        // The capability of the menu can let in more users than these screens do.
         $all_submenus = array(
             array(
                 __( 'Dashboard', 'wedocs' ),
-                $this->capability,
+                current_user_can( 'edit_docs' ) ? 'edit_docs' : 'manage_categories',
                 App::url( '/dashboard' ),
             ),
             array(
@@ -148,12 +149,12 @@ class Menu {
             ),
             array(
                 __( 'Tags', 'wedocs' ),
-                $this->capability,
+                'manage_categories',
                 'edit-tags.php?taxonomy=doc_tag&post_type=docs',
             ),
             array(
                 __( 'FAQ', 'wedocs' ),
-                $this->capability,
+                'edit_docs',
                 App::url( '/faq' ),
             ),
             array(

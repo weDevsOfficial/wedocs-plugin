@@ -1,6 +1,16 @@
 // Side-effect stylesheet imports; webpack extracts them into app.css.
 declare module '*.css';
 
+/** The address of the file. */
+declare module '*.png' {
+  const url: string;
+  export default url;
+}
+declare module '*.svg' {
+  const url: string;
+  export default url;
+}
+
 interface Window {
   /** Boot data PHP prints on the admin page; read it through `useBoot`. */
   wedocsBoot?: import('./shared/hooks/useBoot').Boot;

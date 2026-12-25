@@ -5,6 +5,24 @@
  * `tests/js/fixtures/boot.json`.
  */
 
+export interface Offer {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly features: readonly {
+    readonly title?: string;
+    readonly description?: string;
+  }[];
+  readonly button_text: string;
+  readonly button_url: string;
+  readonly footer_features: readonly string[];
+}
+
+export interface Upgrade {
+  /** `running`, `done` until somebody has seen it, or `close`. */
+  readonly status: string;
+  readonly need_upgrade: boolean;
+}
+
 export interface Boot {
   /** REST root with a trailing slash, for example `https://site.test/wp-json/`. */
   readonly restRoot: string;
@@ -28,6 +46,10 @@ export interface Boot {
     /** The plugin's assets folder, without a trailing slash. */
     readonly assets: string;
   };
+  /** What to say where weDocs Pro is needed. Null while it is there. */
+  readonly offer?: Offer | null;
+  /** How far an update of the database is. Null for a user who cannot start it. */
+  readonly upgrade?: Upgrade | null;
   readonly locale: string;
   readonly isRtl: boolean;
 }

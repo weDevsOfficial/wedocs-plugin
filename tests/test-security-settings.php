@@ -70,9 +70,7 @@ class WeDocs_Settings_Security_Test extends WeDocs_Security_TestCase {
 				$data .= wp_json_encode( $script->extra );
 			}
 
-			// Both screens the inventory names: the block editor and the admin app.
 			$this->assertStringContainsString( 'weDocsEditorVars', $data, $role );
-			$this->assertStringContainsString( 'weDocsAdminVars', $data, $role );
 			$this->assertStringContainsString( 'has_api_key', $data, $role );
 			$this->assertStringNotContainsString( 'sk-TESTKEY123', $data, $role );
 		}

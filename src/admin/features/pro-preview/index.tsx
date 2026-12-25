@@ -9,6 +9,7 @@ import { ProBadge } from '@/shared/components/ProBadge';
 import type { NavItem } from '@/shared/nav';
 
 import { ProLocked } from './ProLocked';
+import { Sample } from './samples';
 
 export default function ProPreviewPage( {
   item,
@@ -23,9 +24,12 @@ export default function ProPreviewPage( {
         badge={ <ProBadge /> }
       />
       <PageBody>
-        <Card className="shadow-card ring-0">
-          <ProLocked label={ item.label } />
-        </Card>
+        <div className="flex flex-col gap-6">
+          <Card className="gap-0 py-0 shadow-card ring-0">
+            <ProLocked label={ item.label } />
+          </Card>
+          <Sample id={ item.id } />
+        </div>
       </PageBody>
     </>
   );

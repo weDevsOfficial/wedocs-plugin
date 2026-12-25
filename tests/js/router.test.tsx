@@ -50,6 +50,7 @@ function signInWith( caps: string[] ): void {
 beforeEach( () =>
   signInWith( [
     CAPS.MANAGE_DOCS,
+    CAPS.CREATE_DOCS,
     CAPS.MANAGE_SETTINGS,
     CAPS.MANAGE_MIGRATION,
   ] )

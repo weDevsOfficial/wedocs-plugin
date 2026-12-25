@@ -1,8 +1,8 @@
 /**
- * PostCSS for the new admin app only. postcss-loader takes the config nearest
- * to the stylesheet, so files under `src/admin` use this one and the old app
- * keeps the config at the plugin root, whose two plugins rewrite selectors for
- * its `.wedocs-document` scope.
+ * PostCSS for the admin app only. postcss-loader takes the config nearest
+ * to the stylesheet, so files under `src/admin` use this one and the blocks
+ * the config at the plugin root, whose two plugins rewrite selectors for their
+ * `.wedocs-document` scope.
  */
 
 const path = require( 'path' );

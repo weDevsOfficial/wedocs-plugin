@@ -5,7 +5,6 @@
   "author": "Tareq Hasan",
   "license": "GPL",
   "private": true,
-  "main": "src/index.js",
   "engines": {
     "node": ">=22.12.0",
     "npm": ">=10.0.0"
@@ -63,8 +62,6 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@headlessui/react": "^2.2.10",
-    "@heroicons/react": "^2.0.14",
     "@tailwindcss/forms": "^0.5.11",
     "@tiptap/extension-highlight": "^3.22.2",
     "@tiptap/extension-placeholder": "^3.22.2",
@@ -79,13 +76,9 @@
     "@wordpress/hooks": "^5.1.0",
     "@wordpress/html-entities": "^4.54.0",
     "@wordpress/i18n": "^6.27.0",
-    "daisyui": "^5.7.22",
-    "he": "^1.2.0",
     "less-loader": "^13.0.0",
     "lucide-react": "^1.72.0",
-    "react-responsive-carousel": "^3.2.23",
-    "react-router-dom": "^7.18.2",
-    "sweetalert2": "^11.7.1"
+    "react-router-dom": "^7.18.2"
   },
   "overrides": {
     "fast-uri": "4.1.2"

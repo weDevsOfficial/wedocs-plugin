@@ -103,7 +103,6 @@ class DocWriter {
      * @return array{content: string, usage: array|null, truncated: bool}|\WP_Error
      */
     public function write( array $args ) {
-        // Cleaned as the wp/v2/docs/ai/generate route does.
         $text   = sanitize_textarea_field( $args['prompt'] );
         $system = sanitize_textarea_field( $args['system_prompt'] );
 

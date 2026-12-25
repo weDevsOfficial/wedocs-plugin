@@ -6,6 +6,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Copy } from 'lucide-react';
 import type { JSX } from 'react';
 
+import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { FILTERS } from '@/shared/filters';
 import { useBoot } from '@/shared/hooks/useBoot';
@@ -198,7 +199,8 @@ export function ShortcodeHelp(): JSX.Element {
         { __(
           'Paste any of these into a page or post. Every attribute is optional, so the shortcode on its own works too.',
           'wedocs'
-        ) }
+        ) }{ ' ' }
+        <HelpLink to={ HELP.shortcodes } />
       </p>
       { shortcodes.map( ( shortcode ) => (
         <ShortcodeCard key={ shortcode.tag } { ...shortcode } />

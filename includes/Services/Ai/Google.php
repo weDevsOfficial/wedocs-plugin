@@ -180,7 +180,12 @@ class Google implements AiProviderInterface {
 
         // 2.5 models take an explicit thinking budget. Newer models and the
         // "-latest" aliases pick their own, so they get more headroom.
-        // The same filter as in the wp/v2/docs/ai/generate route.
+        /**
+         * Filters the thinking budget of a request to Google.
+         *
+         * @param int    $budget Tokens.
+         * @param string $model  Model.
+         */
         $budget = max( 0, (int) apply_filters( 'wedocs_ai_google_thinking_budget', $is_gemini_25 ? 1024 : 4096, $model ) );
 
         $config['maxOutputTokens'] += $budget;

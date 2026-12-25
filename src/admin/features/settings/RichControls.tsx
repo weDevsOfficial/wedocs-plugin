@@ -395,6 +395,8 @@ export function PostsControl( {
       >
         <ComboboxInput
           className="h-11 rounded-xl px-3"
+          // Its arrow has no name, and a search field needs none.
+          showTrigger={ false }
           disabled={ aria.disabled }
           aria-label={
             /* translators: %s: name of an option, such as "Hide from Pages". */

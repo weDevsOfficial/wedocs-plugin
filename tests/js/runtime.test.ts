@@ -38,9 +38,11 @@ test( 'window.wedocs keeps its key set', () => {
   ] );
   expect( keys( runtime.hooks ) ).toEqual( [ 'useBoot', 'useCan' ] );
   expect( keys( runtime.utils ) ).toEqual( [
+    'count',
     'createWrites',
     'dateTime',
     'day',
+    'percent',
     'request',
     'restPath',
   ] );

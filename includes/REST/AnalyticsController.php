@@ -63,7 +63,7 @@ class AnalyticsController extends RestController {
      * @return bool|\WP_Error
      */
     public function get_items_permissions_check( $request ) {
-        return current_user_can( wedocs_get_publish_cap() ) ? true : $this->permission_cap( 'manage_options' );
+        return current_user_can( wedocs_get_publish_cap() ) ? true : $this->permission_cap( 'edit_docs' );
     }
 
     /**

@@ -28,7 +28,6 @@ const field = ( key: string, type: string, more = {} ) => ( {
 
 const rich = {
   id: 'rich',
-  elsewhere: 'The token is on the current screen.',
   fields: [
     field( 'rich.palette', 'select', {
       section: 'Colours',
@@ -243,7 +242,6 @@ test( 'colours, an image, roles, an order and pages are changed and sent as they
       ( { textContent } ) => textContent
     )
   ).toEqual( [ 'Colours', 'Lists' ] );
-  expect( app.textContent ).toContain( 'The token is on the current screen.' );
 
   await typeIn( control( app, 'rich.color' ), '#abcdef80' );
   await typeIn(

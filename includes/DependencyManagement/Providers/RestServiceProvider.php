@@ -21,6 +21,7 @@ use WeDevs\WeDocs\Services\Ai\Images;
 use WeDevs\WeDocs\Services\Ai\Models;
 use WeDevs\WeDocs\Services\Ai\Summary;
 use WeDevs\WeDocs\Services\Analytics;
+use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocTrash;
 use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Services\DocVisibility;
@@ -75,7 +76,7 @@ class RestServiceProvider extends BaseServiceProvider {
      */
     public function register(): void {
         $this->share_with_implements_tags( Manager::class );
-        $this->share_with_implements_tags( DocsController::class )->addArguments( [ DocTree::class, DocTrash::class, DocVisibility::class ] );
+        $this->share_with_implements_tags( DocsController::class )->addArguments( [ DocTree::class, DocTrash::class, DocVisibility::class, DocAccess::class ] );
         $this->share_with_implements_tags( SettingsController::class )->addArgument( Settings::class );
         $this->share_with_implements_tags( UpgraderController::class )->addArgument( Upgrader::class );
         $this->share_with_implements_tags( PromotionController::class )->addArgument( Promotion::class );

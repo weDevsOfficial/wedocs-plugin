@@ -27,45 +27,14 @@ class WeDocs_Ai_Old_Code_Test extends WeDocs_Ai_TestCase {
 	}
 
 	/**
-	 * Ask the old route for a summary.
+	 * Ask for a summary.
 	 *
 	 * @param string $doc Fixture name.
 	 *
 	 * @return array
 	 */
 	private function generate( $doc ) {
-		return $this->ask( 'POST', '/wp/v2/docs/' . $this->docs[ $doc ] . '/ai-summary/generate' );
-	}
-
-	/**
-	 * Invariant 17.
-	 */
-	public function test_readers_start_no_paid_request_for_a_doc_they_cannot_read() {
-		foreach ( [ 'guest', 'subscriber', 'author' ] as $role ) {
-			$this->act_as( $role );
-
-			foreach ( [ 'DRAFT', 'PENDING', 'PRIVATE', 'PASSWORD', 'TRASHED' ] as $doc ) {
-				$result = $this->generate( $doc );
-
-				$this->assertSame( [ 403, 'wedocs_forbidden' ], [ $result['status'], $result['code'] ], "$role $doc" );
-			}
-		}
-
-		$this->assertSame( [], $this->http_calls );
-	}
-
-	/**
-	 * Invariant 17.
-	 */
-	public function test_an_address_gets_five_summaries_an_hour() {
-		for ( $i = 1; $i <= 5; $i++ ) {
-			$this->assertSame( 200, $this->generate( 'PUBLISHED' )['status'], "request $i" );
-		}
-
-		$refused = $this->generate( 'PUBLISHED' );
-
-		$this->assertSame( [ 429, 'wedocs_rate_limited' ], [ $refused['status'], $refused['code'] ] );
-		$this->assertCount( 5, $this->http_calls );
+		return $this->ask( 'POST', '/wedocs/v1/ai/summaries/' . $this->docs[ $doc ] . '/generate' );
 	}
 
 	/**

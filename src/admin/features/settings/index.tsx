@@ -61,7 +61,7 @@ export default function SettingsPage( {
               fallbackId={ fallbackId }
             />
           </Card>
-          <div className={ onList ? 'hidden lg:block' : '' }>
+          <div className={ `min-w-0 ${ onList ? 'hidden lg:block' : '' }` }>
             <LinkButton
               variant="ghost"
               className={ `mb-4 lg:hidden ${ HEADER_PILL }` }

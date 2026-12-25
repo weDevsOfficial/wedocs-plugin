@@ -115,7 +115,7 @@ class StoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( Voting::class )->addArguments( [ FeedbackStore::class, DocStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( FeedbackMail::class )->addArguments( [ FeedbackStore::class, WidgetStore::class, RateLimiter::class ] );
         $this->share_with_implements_tags( Search::class )->addArguments( [ SearchStore::class, DocStore::class, WidgetStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
-        $this->share_with_implements_tags( Analytics::class )->addArguments( [ AnalyticsStore::class, FeedbackStore::class, DocStore::class, SearchStore::class ] );
+        $this->share_with_implements_tags( Analytics::class )->addArguments( [ AnalyticsStore::class, FeedbackStore::class, DocStore::class, SearchStore::class, DocAccess::class ] );
         $this->share_with_implements_tags( AiModelStore::class );
         $this->share_with_implements_tags( AiSummaryStore::class );
         $this->share_with_implements_tags( OpenAi::class );

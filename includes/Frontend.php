@@ -103,7 +103,7 @@ class Frontend {
             && ( current_user_can( 'edit_post', $doc->ID ) || 'publish' === $doc->post_status );
 
         return [
-            'restUrl'     => esc_url_raw( rest_url( 'wp/v2/docs/' ) ),
+            'restUrl'     => esc_url_raw( rest_url( 'wedocs/v1/ai/summaries/' ) ),
             'protected'   => $protected,
             'canGenerate' => $can_generate,
         ];
@@ -131,9 +131,6 @@ class Frontend {
 
         wp_register_style( 'wedocs-faq', WEDOCS_ASSETS . '/css/faq.css', [], file_exists( $faq_css_path ) ? filemtime( $faq_css_path ) : WEDOCS_VERSION );
         wp_register_script( 'wedocs-faq', WEDOCS_ASSETS . '/js/faq.js', [], file_exists( $faq_js_path ) ? filemtime( $faq_js_path ) : WEDOCS_VERSION, true );
-
-        $store_dependencies = require WEDOCS_PATH . '/assets/dist/store.asset.php';
-        wp_register_script( 'wedocs-store-js', WEDOCS_ASSETS . '/dist/store.js', $store_dependencies['dependencies'], $store_dependencies['version'], true );
 
         ob_start();
         wedocs_get_template_part( 'modals/search', 'modal' );

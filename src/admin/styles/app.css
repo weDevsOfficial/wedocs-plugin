@@ -17,7 +17,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 
 /* Classes are read from this app and from plugin-ui's bundle, nothing else: the
- * old app in `src/` has its own stylesheet. */
+ * blocks have stylesheets of their own. */
 @source "../**/*.{ts,tsx}";
 @source "../../../node_modules/@wedevs/plugin-ui/dist/index.js";
 

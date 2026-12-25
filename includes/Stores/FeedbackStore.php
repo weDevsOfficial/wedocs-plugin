@@ -116,7 +116,7 @@ class FeedbackStore {
      */
     public function remember_vote( int $doc_id, string $vote, int $user_id, string $ip ): void {
         if ( $user_id ) {
-            // The ajax actions and the block read the first, wp/v2/docs/{id}/helpfullness the second.
+            // The ajax actions and the block read the first. The second is of votes cast before 3.0.
             update_post_meta( $doc_id, self::USER_VOTE_META . $user_id, $vote );
             update_user_meta( $user_id, self::VOTED_DOCS, implode( ',', array_merge( $this->voted_by_user( $user_id ), [ $doc_id ] ) ) );
         } else {

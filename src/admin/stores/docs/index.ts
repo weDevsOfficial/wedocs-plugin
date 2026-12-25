@@ -39,6 +39,7 @@ interface Row {
   readonly parent: number;
   readonly slug: string;
   readonly link: string;
+  readonly comments: number;
 }
 
 interface SectionRow extends Row {
@@ -65,6 +66,7 @@ const base = ( { modified, edit_url: editUrl, ...row }: Row ) => ( {
   parent: row.parent,
   slug: row.slug,
   link: row.link,
+  comments: row.comments,
 } );
 
 const toDoc = ( row: DocRow ): Doc => ( {

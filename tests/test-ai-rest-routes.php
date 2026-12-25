@@ -332,9 +332,9 @@ class WeDocs_Ai_Rest_Routes_Test extends WeDocs_Ai_TestCase {
 	}
 
 	/**
-	 * Invariant 17: readers share one limit for the old and the new route.
+	 * Invariant 17: readers have a limit.
 	 */
-	public function test_a_reader_gets_five_summaries_an_hour_from_both_routes() {
+	public function test_a_reader_gets_five_summaries_an_hour() {
 		$this->provider_answers( $this->text_from( 'openai', 'x' ) );
 
 		foreach ( [ 'guest', 'subscriber' ] as $index => $role ) {
@@ -343,7 +343,7 @@ class WeDocs_Ai_Rest_Routes_Test extends WeDocs_Ai_TestCase {
 
 			for ( $i = 1; $i <= 6; $i++ ) {
 				$id     = $this->make_doc( "D$i$role" );
-				$result = $this->ask( 'POST', $i % 2 ? "/wedocs/v1/ai/summaries/$id/generate" : "/wp/v2/docs/$id/ai-summary/generate" );
+				$result = $this->ask( 'POST', "/wedocs/v1/ai/summaries/$id/generate" );
 
 				$this->assertSame( 6 === $i ? 429 : 200, $result['status'], "$role $i" );
 			}

@@ -176,6 +176,7 @@ class DocStore implements DataStoreInterface {
      *     @type string   $search   Text the title must contain.
      *     @type int      $page     Page, from 1.
      *     @type int      $per_page Docs on a page.
+     *     @type int[]    $exclude  Post IDs to leave out.
      * }
      *
      * @return array{items: Doc[], total: int}
@@ -186,6 +187,7 @@ class DocStore implements DataStoreInterface {
             'post_status'            => $args['statuses'],
             'posts_per_page'         => $args['per_page'],
             'paged'                  => $args['page'],
+            'post__not_in'           => $args['exclude'] ?? [], // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
             'orderby'                => [
                 'menu_order' => 'ASC',
                 'ID'         => 'ASC',

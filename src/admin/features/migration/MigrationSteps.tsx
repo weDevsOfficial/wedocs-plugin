@@ -16,6 +16,7 @@ import type { JSX } from 'react';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { count, percent } from '@/shared/utils/numbers';
 import type { Migration } from '@/stores/migration';
@@ -101,6 +102,11 @@ function Ready( {
           source
         ) }
       </h2>
+      <p className="mt-1">
+        <HelpLink to={ HELP.migration }>
+          { __( 'How the migration works', 'wedocs' ) }
+        </HelpLink>
+      </p>
       <ul className="mt-3 max-w-2xl list-disc space-y-1.5 ps-5 text-[15px] leading-6">
         <li>
           { __(
@@ -326,6 +332,11 @@ export function MigrationSteps( props: MigrationStepsProps ): JSX.Element {
                   ),
                   source
                 )
+          }
+          action={
+            <HelpLink to={ HELP.migration }>
+              { __( 'How the migration works', 'wedocs' ) }
+            </HelpLink>
           }
         />
       );

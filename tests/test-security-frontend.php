@@ -316,7 +316,6 @@ class WeDocs_Security_Frontend_Test extends WeDocs_Security_TestCase {
 		$requests = [
 			[ '/wp/v2/docs', [ 'per_page' => 50 ] ],
 			[ '/wp/v2/docs', [ 'include' => $this->ids_of( 'V', 'V_S', 'PUB', 'EX' ) ] ],
-			[ '/wp/v2/docs/search', [ 'query' => 'SHAREDWORD' ] ],
 			[
 				'/wp/v2/search',
 				[

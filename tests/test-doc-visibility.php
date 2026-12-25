@@ -177,56 +177,6 @@ class DocVisibilityTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The plugin's own search, narrowed to an unpublished doc.
-	 */
-	public function test_docs_search_in_hidden_parent_returns_nothing() {
-		$this->assertSame(
-			[],
-			$this->rest_ids(
-				'/wp/v2/docs/search',
-				[
-					'query' => '',
-					'in'    => $this->ids['private_parent'],
-				]
-			)
-		);
-
-		$this->assertSame(
-			[],
-			$this->rest_ids(
-				'/wp/v2/docs/search',
-				[
-					'query' => '',
-					'in'    => $this->ids['draft_parent'],
-				]
-			)
-		);
-	}
-
-	/**
-	 * The plugin's own search, narrowed to a published doc, still works.
-	 */
-	public function test_docs_search_in_public_parent_returns_its_docs() {
-		$this->assertSame(
-			[ $this->ids['public_parent'], $this->ids['public_section'] ],
-			$this->rest_ids(
-				'/wp/v2/docs/search',
-				[
-					'query' => '',
-					'in'    => $this->ids['public_parent'],
-				]
-			)
-		);
-	}
-
-	/**
-	 * The plugin's own search across all docs.
-	 */
-	public function test_docs_search_by_word_does_not_return_hidden_docs() {
-		$this->assertSame( [], $this->rest_ids( '/wp/v2/docs/search', [ 'query' => 'SECRET_BODY' ] ) );
-	}
-
-	/**
 	 * The core search endpoint was not filtered at all.
 	 */
 	public function test_core_search_does_not_return_hidden_docs() {

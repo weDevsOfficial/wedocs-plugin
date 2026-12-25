@@ -3,7 +3,9 @@
 export {
   ArrowDown,
   ArrowUp,
+  BotMessageSquare,
   Check,
+  Compass,
   Copy,
   EllipsisVertical,
   ExternalLink,
@@ -16,6 +18,8 @@ export {
   LibraryBig,
   Lock,
   LockOpen,
+  Mail,
+  MessageCircle,
   Pencil,
   Plug,
   Plus,

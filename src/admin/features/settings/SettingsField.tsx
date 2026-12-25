@@ -211,12 +211,27 @@ function SelectControl( {
   aria,
   onChange,
 }: ControlProps ): JSX.Element {
+  const { source = '' } = field;
+  const models = useSelect(
+    ( select ) => select( settingsStore ).getModels( source ),
+    [ source ]
+  );
+  const { loadModels } = useDispatch( settingsStore );
+
+  useEffect( () => {
+    if ( source ) {
+      // Without the answer the choices that come with weDocs stay.
+      loadModels( source ).catch( () => undefined );
+    }
+  }, [ source, loadModels ] );
+
   const current = String( value ?? '' );
+  const choices = models?.length ? models : field.choices;
 
   return (
     <ChoiceControl
       aria={ aria }
-      choices={ withCurrent( field.choices, current, current ) }
+      choices={ withCurrent( choices, current, current ) }
       value={ current }
       onChange={ onChange }
     />

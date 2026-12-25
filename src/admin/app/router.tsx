@@ -27,7 +27,7 @@ import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { FILTERS } from '@/shared/filters';
 import { readBoot } from '@/shared/hooks/useBoot';
 import { CAPS } from '@/shared/hooks/useCan';
-import { PRO_PREVIEWS, visibleGroups } from '@/shared/nav';
+import { PREMIUM, PRO_PREVIEWS, visibleGroups } from '@/shared/nav';
 
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -52,6 +52,9 @@ const FaqPage = lazy(
 );
 const MigrationPage = lazy(
   () => import( /* webpackChunkName: "migration" */ '@/features/migration' )
+);
+const PremiumPage = lazy(
+  () => import( /* webpackChunkName: "premium" */ '@/features/premium' )
 );
 const ProPreviewPage = lazy(
   () => import( /* webpackChunkName: "pro-preview" */ '@/features/pro-preview' )
@@ -140,9 +143,13 @@ function settingsRoute(): AppRoute {
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
     { path: '/', element: DocsPage, caps: [ CAPS.MANAGE_DOCS ] },
-    { path: '/dashboard', element: DashboardPage, caps: [ CAPS.MANAGE_DOCS ] },
+    {
+      path: '/dashboard',
+      element: DashboardPage,
+      caps: [ CAPS.VIEW_DASHBOARD ],
+    },
     settingsRoute(),
-    { path: '/faq', element: FaqPage, caps: [ CAPS.MANAGE_DOCS ] },
+    { path: '/faq', element: FaqPage, caps: [ CAPS.EDIT_DOCS ] },
     {
       path: '/migrate',
       element: MigrationPage,
@@ -160,6 +167,12 @@ function baseRoutes(): AppRoute[] {
         element: () => <ProPreviewPage item={ item } />,
       } );
     }
+
+    routes.push( {
+      path: PREMIUM.path,
+      caps: PREMIUM.caps,
+      element: PremiumPage,
+    } );
   }
 
   return routes;

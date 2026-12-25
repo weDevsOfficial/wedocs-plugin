@@ -10,11 +10,10 @@ use WeDevs\WeDocs\Core\Plugin;
  * What a request may hold, how a value is cleaned, what is shown for a value
  * that was never saved and what the admin app draws all come from here.
  *
- * A group is a panel of the settings screen: `label`, `description`, `fields`
- * and, when a part of the panel is still on the current Settings screen,
- * `elsewhere`: a text that says which. The key of a field is its place in the
- * `wedocs_settings` option, with dots (`general.print`). It need not start with
- * the ID of the group. A field has:
+ * A group is a panel of the settings screen: `label`, `description` and
+ * `fields`. The key of a field is its place in the `wedocs_settings` option,
+ * with dots (`general.print`). It need not start with the ID of the group. A
+ * field has:
  *
  * - `type`: what the app draws, and the value it works with:
  *   - `switch`: `on` and `off`, or true and false.
@@ -39,7 +38,9 @@ use WeDevs\WeDocs\Core\Plugin;
  * - `section`: optional title of the part of the panel the field is in.
  * - `placeholder`: optional, for a `text`: what is used while it is empty.
  * - `fixed`: optional, for `choices`: the values that cannot be taken out.
- * - `source`: for `posts`: `pages` or `docs`, the REST base they come from.
+ * - `source`: for `posts`: `pages` or `docs`, the REST base they come from. For
+ *   a `select`, optional: the ID of the AI provider whose own list of models
+ *   takes the place of the choices.
  * - `show_if`: optional, lists of values by key: the app shows the field only
  *   while each of those fields has one of its values.
  * - `sets`: optional, for a `select`: by choice, the values of other fields that
@@ -153,7 +154,8 @@ class SettingsFields {
             'general.single_doc_template' => [
                 'type'        => 'select',
                 'label'       => __( 'Single Doc Template', 'wedocs' ),
-                'description' => __( 'Which template renders a single doc page. Automatic detects the active theme; the others force Classic, Block or Elementor.', 'wedocs' ),
+                'description' => __( 'Which template renders a single doc page. Automatic detects the active theme; the others force Classic, Block or Elementor.', 'wedocs' )
+                    . ( wedocs_elementor_can_render_single_doc() ? '' : ' ' . __( 'The Theme Builder of Elementor Pro is not active: with Elementor chosen, doc pages use the template of weDocs.', 'wedocs' ) ),
                 'schema'      => [
                     'type' => 'string',
                     'enum' => [ '', 'legacy', 'block', 'elementor' ],
@@ -178,6 +180,7 @@ class SettingsFields {
      */
     private function ai_fields(): array {
         $providers = wedocs_get_ai_provider_configs();
+        $stored    = wedocs_get_option( 'ai', 'wedocs_settings', [] );
         $names     = array_map(
             static function ( $provider ) {
                 return $provider['name'];
@@ -231,7 +234,8 @@ class SettingsFields {
                 ],
                 'default'     => (string) array_key_first( $models ),
                 'choices'     => $models,
-            ];
+                // Only with a key does the provider tell.
+            ] + ( empty( $stored['providers'][ $id ]['api_key'] ) ? [] : [ 'source' => $id ] );
         }
 
         // weDocs reads and limits these two, for a feature that needs Pro.
@@ -239,7 +243,7 @@ class SettingsFields {
             $fields['ai.image_analysis.enabled'] = [
                 'type'        => 'switch',
                 'label'       => __( 'Image Analysis', 'wedocs' ),
-                'description' => __( 'Let the AI read images you add to a prompt.', 'wedocs' ),
+                'description' => __( 'Let the AI read images you add to a prompt. It needs a model that can read images, and each image uses many more tokens.', 'wedocs' ),
                 'schema'      => [ 'type' => 'boolean' ],
                 'default'     => false,
             ];

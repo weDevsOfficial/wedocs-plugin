@@ -3,14 +3,12 @@
 import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { CircleAlert, ExternalLink, Lock } from 'lucide-react';
+import { CircleAlert, Lock } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
-import { LinkButton } from '@/shared/components/LinkButton';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
-import { useBoot } from '@/shared/hooks/useBoot';
 import type { ApiError } from '@/shared/utils/request';
 import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
@@ -26,7 +24,6 @@ export function SettingsForm( {
 }: {
   readonly group: string;
 } ): JSX.Element {
-  const { admin } = useBoot().urls;
   const { settings, draft } = useSelect( ( select ) => {
     const store = select( settingsStore );
     return { settings: store.getSettings(), draft: store.getDraft() };
@@ -80,27 +77,18 @@ export function SettingsForm( {
     );
   }
 
-  const { fields = [], elsewhere } =
+  const { fields = [] } =
     settings.groups.find( ( { id } ) => id === group ) ?? {};
-  const currentSettings = (
-    <LinkButton
-      variant={ fields.length ? 'outline' : undefined }
-      href={ `${ admin }admin.php?page=wedocs#/settings` }
-    >
-      { __( 'Open current settings', 'wedocs' ) }
-    </LinkButton>
-  );
 
   if ( ! fields.length ) {
     return (
       <EmptyState
-        icon={ ExternalLink }
-        title={ __( 'Still on the current Settings screen', 'wedocs' ) }
+        icon={ CircleAlert }
+        title={ __( 'No options here', 'wedocs' ) }
         description={ __(
-          'The options of this panel have not moved to the new design yet.',
+          'The site describes no options for this panel. Update weDocs and its add-ons.',
           'wedocs'
         ) }
-        action={ currentSettings }
       />
     );
   }
@@ -187,14 +175,6 @@ export function SettingsForm( {
             />
           </Fragment>
         ) ) }
-        { elsewhere ? (
-          <div className="flex flex-wrap items-center justify-between gap-4 py-5">
-            <p className="min-w-0 max-w-xl text-sm leading-6 text-muted-foreground">
-              { elsewhere }
-            </p>
-            { currentSettings }
-          </div>
-        ) : null }
       </div>
       <div className="sticky bottom-0 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
         { dirty ? (

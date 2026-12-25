@@ -19,6 +19,7 @@ import type { JSX, ReactNode } from 'react';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { useBoot } from '@/shared/hooks/useBoot';
+import { CAPS, useCan } from '@/shared/hooks/useCan';
 import type { ApiError } from '@/shared/utils/request';
 
 import { EntryDialog } from './EntryDialog';
@@ -228,15 +229,17 @@ const ADD_BELOW: Readonly< Record< EntryType, string > > = {
 };
 
 /**
- * Whether an entry can hold a new one: an article only with weDocs Pro.
+ * Whether an entry can hold a new one from this user: an article only with weDocs Pro.
  * @param type
  * @param entry
  */
 function useCanAdd( type: EntryType, entry: Entry ): boolean {
   const { isPro } = useBoot();
+  const canEdit = useCan( CAPS.EDIT_DOCS );
 
   return (
     Boolean( useEditing() ) &&
+    canEdit &&
     entry.editUrl !== null &&
     ( type !== 'article' || isPro )
   );

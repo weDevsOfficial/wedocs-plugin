@@ -23,7 +23,7 @@ import { store as editorStore } from '@wordpress/editor';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import AiDocWriterPreview from './AiDocWriterPreview';
-import aiService from '../utils/aiService';
+import aiService from './aiService';
 
 const AiDocWriterModal = ({ isOpen, onClose }) => {
     const [title, setTitle] = useState('');
@@ -226,10 +226,10 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
 
         try {
             // Get AI settings to determine provider and model
-            const aiSettings = await aiService.getAiSettings();
+            const aiSettings = aiService.getAiSettings();
 
             // Check if AI is properly configured
-            if (!aiSettings.providers[aiSettings.default_provider]?.api_key) {
+            if (!aiSettings.providers[aiSettings.default_provider]?.has_api_key) {
                 setError(__('AI service is not configured. Please set up your AI provider settings in weDocs > Settings > AI Control Settings.', 'wedocs'));
                 return;
             }
@@ -258,16 +258,14 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
 
             const selectedModel = aiSettings.providers[aiSettings.default_provider].selected_model;
 
-            // Prepare images for the API (only send filename and id).
+            // Prepare images for the API (only send the id).
             const imagePayload = images.map(img => ({
-                filename: img.filename,
                 id: img.id,
             }));
 
             const result = await aiService.generateContent(enhancedPrompt, {
                 provider: aiSettings.default_provider,
                 model: selectedModel,
-                feature: 'ai_doc_writer',
                 systemPrompt: systemPrompt,
                 maxTokens: 2000,
                 temperature: 0.7,

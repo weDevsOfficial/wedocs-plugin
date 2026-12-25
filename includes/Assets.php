@@ -12,7 +12,6 @@ class Assets {
      */
     public function __construct() {
         add_action( 'init', array( $this, 'register' ) );
-        add_action( 'init', array( $this, 'register_translations' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue' ) );
 
         // Runs right after core's global block-style enqueue (priority 10) on classic themes.
@@ -113,17 +112,11 @@ class Assets {
      * @return void
      */
     public function register() {
-        $assets_url  = wedocs()->plugin_url() . '/assets';
-        $assets_path = wedocs()->plugin_path() . '/assets';
+        $assets_url = wedocs()->plugin_url() . '/assets';
 
-        // Register admin scripts.
-        wp_register_script(
-            'wedocs-admin-script',
-            $assets_url . '/js/admin-script.js',
-            array( 'jquery' ),
-            filemtime( $assets_path . '/js/admin-script.js' ),
-            true
-        );
+        // A handle without a file: it brings jQuery and the variables below to the
+        // blocks and to the promotion notice.
+        wp_register_script( 'wedocs-admin-script', false, array( 'jquery' ), WEDOCS_VERSION, true );
 
         wp_localize_script(
             'wedocs-admin-script',
@@ -135,67 +128,6 @@ class Assets {
                 'isPro'     => wedocs_is_pro_active(),
             ),
         );
-
-        // Register the shared component registry. Pro reads its components from
-        // the `window.wedocs` namespace this bundle publishes, so it has to be
-        // in the dependency list of every weDocs admin bundle - that guarantees
-        // the registry exists before any weDocs React tree renders.
-        if ( file_exists( WEDOCS_PATH . '/assets/dist/shared.asset.php' ) ) {
-            $shared_dependencies = require WEDOCS_PATH . '/assets/dist/shared.asset.php';
-
-            wp_register_script(
-                'wedocs-shared-script',
-                $assets_url . '/dist/shared.js',
-                $shared_dependencies['dependencies'],
-                $shared_dependencies['version'],
-                true
-            );
-        }
-
-        if ( file_exists( WEDOCS_PATH . '/assets/dist/index.asset.php' ) ) {
-            $react_dependencies = require WEDOCS_PATH . '/assets/dist/index.asset.php';
-
-            // Adding wedocs necessary assets.
-            wp_register_style(
-                'wedocs-app-style',
-                $assets_url . '/dist/index.css',
-                array(),
-                $react_dependencies['version'],
-            );
-
-            wp_register_script(
-                'wedocs-app-script',
-                $assets_url . '/dist/index.js',
-                array_merge( $react_dependencies['dependencies'], array( 'wedocs-shared-script' ) ),
-                $react_dependencies['version'],
-                true
-            );
-
-            wp_localize_script(
-                'wedocs-app-script',
-                'weDocsAdminVars',
-                array(
-                    'adminUrl'     => admin_url(),
-                    'hasManageCap' => current_user_can( 'manage_options' ),
-                    'aiProviderConfigs' => wedocs_get_ai_provider_configs(),
-                    'adminUrl'      => admin_url(),
-                    'hasManageCap'  => current_user_can( 'manage_options' ),
-                    // Sorting routes need edit_docs; the app skips them otherwise.
-                    'canEditDocs'   => current_user_can( 'edit_docs' ),
-                    'elementorThemeBuilder' => wedocs_elementor_can_render_single_doc(),
-                    // The settings route is limited to these users; others skip the fetch
-                    // and get the one setting the docs screens need here.
-                    'canManageSettings' => \WeDevs\WeDocs\API\SettingsApi::current_user_can_manage_settings(),
-                    'commentsAllowed'   => wedocs_get_general_settings( 'comments', 'off' ),
-                    'migrationNonce' => wp_create_nonce( 'wedocs-migration' ),
-                    'weDocsUrl'     => admin_url( 'admin.php?page=wedocs#/' ),
-                    'pro_active'    => wedocs_is_pro_active(),
-                    'dokan_active'  => is_plugin_active( 'dokan-lite/dokan.php' ),
-                    'upgradePopupContent' => wedocs_get_upgrade_popup_content(),
-                    'siteUrl'       => home_url( '/' ),
-                ),
-            );
-        }
 
         if ( file_exists( WEDOCS_PATH . '/assets/dist/block.asset.php' ) ) {
             $block_dependencies = require WEDOCS_PATH . '/assets/dist/block.asset.php';
@@ -244,59 +176,7 @@ class Assets {
             );
         }
 
-        // Register FAQ assets.
-        if ( file_exists( WEDOCS_PATH . '/assets/dist/faq.asset.php' ) ) {
-            $faq_dependencies = require WEDOCS_PATH . '/assets/dist/faq.asset.php';
-
-            wp_register_style(
-                'wedocs-faq-style',
-                $assets_url . '/dist/faq.css',
-                array(),
-                $faq_dependencies['version'],
-            );
-
-            wp_register_script(
-                'wedocs-faq-script',
-                $assets_url . '/dist/faq.js',
-                array_merge( $faq_dependencies['dependencies'], array( 'wedocs-shared-script' ) ),
-                $faq_dependencies['version'],
-                true
-            );
-
-            wp_localize_script(
-                'wedocs-faq-script',
-                'weDocsFaqVars',
-                array(
-                    'restNonce' => wp_create_nonce( 'wp_rest' ),
-                ),
-            );
-        }
-
         wp_enqueue_style( 'wedocs-block-style' );
-    }
-
-    /**
-     * Register script translations.
-     *
-     * @since 2.0.2
-     *
-     * @return void
-     */
-    public function register_translations() {
-        wp_set_script_translations(
-            'wedocs-app-script',
-            'wedocs',
-            plugin_dir_path( WEDOCS_FILE ) . 'languages'
-        );
-
-        // The shared components carry their own strings ("Cancel",
-        // "Processing...", the toast fallbacks), so they need translations of
-        // their own - the app bundle's registration does not cover them.
-        wp_set_script_translations(
-            'wedocs-shared-script',
-            'wedocs',
-            plugin_dir_path( WEDOCS_FILE ) . 'languages'
-        );
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Stores\AnalyticsStore;
 use WeDevs\WeDocs\Stores\DocStore;
@@ -11,12 +12,9 @@ use WeDevs\WeDocs\Stores\SearchStore;
 /**
  * The numbers of the dashboard, and the views they count.
  *
- * WeDevs\WeDocs\Analytics still counts the views. maybe_count_view() is here
- * for when it goes, and nothing hooks it yet.
- *
  * @since WEDOCS_SINCE
  */
-class Analytics {
+class Analytics implements Hookable {
 
     /**
      * Docs in each list of the dashboard.
@@ -54,6 +52,13 @@ class Analytics {
     private $search;
 
     /**
+     * Who may read which doc.
+     *
+     * @var DocAccess
+     */
+    private $access;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -62,12 +67,25 @@ class Analytics {
      * @param FeedbackStore  $feedback Feedback store.
      * @param DocStore       $docs     Doc store.
      * @param SearchStore    $search   Search store.
+     * @param DocAccess      $access   Who may read which doc.
      */
-    public function __construct( AnalyticsStore $store, FeedbackStore $feedback, DocStore $docs, SearchStore $search ) {
+    public function __construct( AnalyticsStore $store, FeedbackStore $feedback, DocStore $docs, SearchStore $search, DocAccess $access ) {
         $this->store    = $store;
         $this->feedback = $feedback;
         $this->docs     = $docs;
         $this->search   = $search;
+        $this->access   = $access;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
+        add_action( 'template_redirect', [ $this, 'maybe_count_view' ] );
     }
 
     /**
@@ -119,13 +137,17 @@ class Analytics {
         arsort( $scores );
 
         $helpful = array_slice( array_keys( $scores ), 0, self::LISTED );
-        $recent  = $this->store->last_modified( self::LISTED );
+        // More than are shown: a draft or a private doc is left out for a user who may not read it.
+        $recent = $this->store->last_modified( 4 * self::LISTED );
 
         $listed = array_unique( array_merge( array_keys( $viewed ), $helpful, $recent ) );
 
         // All at once; each is found in memory afterwards.
         $this->docs->find_many( $listed );
         $this->search->load_ancestors( $listed );
+
+        $recent  = array_slice( array_filter( $recent, [ $this->access, 'can_read' ] ), 0, self::LISTED );
+        $helpful = array_filter( $helpful, [ $this->access, 'can_read' ] );
 
         $data = [
             'totals'       => [
@@ -170,7 +192,15 @@ class Analytics {
             ] + $row;
         }
 
-        // Documented in includes/Analytics.php.
+        /**
+         * Filters the numbers of the dashboard.
+         *
+         * An add-on puts its own lists here.
+         *
+         * @since 2.3.0
+         *
+         * @param array $data Numbers and lists.
+         */
         return apply_filters( 'wedocs_dashboard_stats', $data );
     }
 

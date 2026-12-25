@@ -5,7 +5,7 @@
 document.addEventListener('DOMContentLoaded', function() {
 	const summaryBlocks = document.querySelectorAll('.wp-block-wedocs-ai-summary');
 	const pageData = window.wedocsAiSummary || {};
-	const restBase = pageData.restUrl || '/wp-json/wp/v2/docs/';
+	const restBase = pageData.restUrl || '/wp-json/wedocs/v1/ai/summaries/';
 
 	// Summaries are plain text; never parse them as HTML.
 	const summaryNode = (text) => {
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
 					generateBtn.style.cursor = 'not-allowed';
 
 					try {
-						const response = await fetch(`${restBase}${postId}/ai-summary/generate`, {
+						const response = await fetch(`${restBase}${postId}/generate`, {
 							method: 'POST',
 							credentials: 'same-origin',
 							headers: {
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 						const data = await response.json();
 
-						if (data.success && data.summary) {
+						if (data.summary) {
 							// Replace the placeholder with the generated summary
 							const contentDiv = block.querySelector('.ai-summary-content');
 							if (contentDiv) {
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function() {
 	 */
 	async function loadSavedSummary(block, postId) {
 		try {
-			const response = await fetch(`${restBase}${postId}/ai-summary`, {
+			const response = await fetch(`${restBase}${postId}`, {
 				method: 'GET',
 				credentials: 'same-origin',
 				headers: {

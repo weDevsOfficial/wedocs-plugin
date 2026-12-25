@@ -32,7 +32,6 @@ phpunit.xml
 phpunit.xml.dist
 
 # Build / tooling config
-tailwind.config.js
 tailwind.blocks.config.js
 tailwind.scoped-forms.js
 postcss.config.js

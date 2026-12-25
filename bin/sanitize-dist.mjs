@@ -20,8 +20,6 @@ const BLANK =
 
 // Loaded on purpose, in every release so far.
 const ALLOWED = [
-  // The "what's new" badge of the old admin app (src/components/SearchFilter.js).
-  'https://cdn.headwayapp.co/widget.js',
   // The introduction video, played in a frame.
   'https://www.youtube-nocookie.com/embed/',
 ];

@@ -168,7 +168,6 @@ class Summary {
                 return $stored;
             }
 
-            // The bucket of the wp/v2/docs/{id}/ai-summary/generate route.
             $refused = $this->limiter->hit( 'ai_summary', self::READER_SUMMARIES_PER_HOUR, HOUR_IN_SECONDS );
 
             if ( $refused ) {

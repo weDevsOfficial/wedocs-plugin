@@ -156,7 +156,7 @@ class Settings {
             function () use ( $changes, &$sent ) {
                 $sent = $this->store->changed_groups( $this->with_model_of_new_key( $changes ) );
 
-                // The three hooks of this method are the ones of the wp/v2/docs/settings route.
+                // The three hooks of this method are from weDocs 2: other plugins listen to them.
                 $groups = apply_filters( 'wedocs_settings_data', $sent );
                 $groups = is_array( $groups ) ? $groups : $sent;
 
@@ -301,7 +301,7 @@ class Settings {
                 'label'       => $group['label'],
                 'description' => $group['description'],
                 'fields'      => $fields,
-            ] + array_intersect_key( $group, [ 'elsewhere' => true ] );
+            ];
         }
 
         return [

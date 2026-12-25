@@ -14,6 +14,7 @@ import {
   ArrowRightLeft,
   BookOpen,
   CircleHelp,
+  Crown,
   History,
   LayoutDashboard,
   LibraryBig,
@@ -66,7 +67,7 @@ const MAIN: NavGroup = {
       label: __( 'Dashboard', 'wedocs' ),
       path: '/dashboard',
       icon: LayoutDashboard,
-      caps: [ CAPS.MANAGE_DOCS ],
+      caps: [ CAPS.VIEW_DASHBOARD ],
     },
     {
       id: 'settings',
@@ -80,7 +81,7 @@ const MAIN: NavGroup = {
       label: __( 'FAQ', 'wedocs' ),
       path: '/faq',
       icon: CircleHelp,
-      caps: [ CAPS.MANAGE_DOCS ],
+      caps: [ CAPS.EDIT_DOCS ],
     },
     {
       id: 'migration',
@@ -136,6 +137,15 @@ export const PRO_PREVIEWS: NavGroup = {
   ],
 };
 
+/** What weDocs Pro has and what it costs. */
+export const PREMIUM: NavItem = {
+  id: 'premium',
+  label: __( 'Premium', 'wedocs' ),
+  path: '/premium',
+  icon: Crown,
+  caps: [ CAPS.MANAGE_DOCS ],
+};
+
 // Whether `pathname` is the entry's route, a screen below it or one of its
 // `match` routes.
 export function isNavItemActive( item: NavItem, pathname: string ): boolean {
@@ -186,7 +196,12 @@ export function useNav(): NavGroup[] {
     () =>
       visibleGroups(
         FILTERS.NAV_GROUPS,
-        isPro ? [ MAIN ] : [ MAIN, PRO_PREVIEWS ],
+        isPro
+          ? [ MAIN ]
+          : [
+              MAIN,
+              { ...PRO_PREVIEWS, items: [ ...PRO_PREVIEWS.items, PREMIUM ] },
+            ],
         select( meStore ).hasCap
       ),
     // `me` is what `hasCap` reads: a new user object means new answers.

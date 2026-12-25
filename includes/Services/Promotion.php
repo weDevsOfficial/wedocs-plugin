@@ -48,7 +48,15 @@ class Promotion {
      * @return array<string, string>|null Null when there is none, or it was closed.
      */
     public function current(): ?array {
-        // This filter is documented in includes/API/API.php.
+        /**
+         * Whether to show the remote upgrade promo. weDocs Pro turns it off
+         * while its licence is active, so paying customers are not asked to
+         * buy Premium.
+         *
+         * @since 2.6.2
+         *
+         * @param bool $show Whether to show the promo.
+         */
         if ( ! apply_filters( 'wedocs_show_promotional_notice', true ) ) {
             return null;
         }
@@ -107,7 +115,7 @@ class Promotion {
             set_transient( WEDOCS_PROMO_KEY, $promotion, DAY_IN_SECONDS );
         }
 
-        // Text from here and from the notice, an array from the old route.
+        // Text from here, an array from weDocs 2.
         $promotion = is_string( $promotion ) ? json_decode( $promotion, true ) : $promotion;
         $texts     = array_fill_keys( self::TEXTS, '' );
         $found     = array_filter( is_array( $promotion ) ? array_intersect_key( $promotion, $texts ) : [], 'is_string' );

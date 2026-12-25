@@ -12,6 +12,10 @@ import { meStore } from '@/stores/me';
 /** The capability names the boot data carries in `user.caps`. */
 export const CAPS = {
   MANAGE_DOCS: 'wedocs_manage_docs',
+  /** Start a new doc. A section or an article goes into a doc one may edit. */
+  CREATE_DOCS: 'wedocs_create_docs',
+  EDIT_DOCS: 'wedocs_edit_docs',
+  VIEW_DASHBOARD: 'wedocs_view_dashboard',
   MANAGE_SETTINGS: 'wedocs_manage_settings',
   MANAGE_MIGRATION: 'wedocs_manage_migration',
 } as const;

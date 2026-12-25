@@ -54,7 +54,7 @@ class DocTree {
      * @return array{items: Doc[], total: int, counts: array<int, array{sections: int, articles: int}>}
      */
     public function roots( array $args ): array {
-        $page = $this->store->query( $args );
+        $page = $this->store->query( $this->listed( $args ) );
         $ids  = [];
 
         foreach ( $page['items'] as $doc ) {
@@ -98,7 +98,7 @@ class DocTree {
      * }
      */
     public function board( array $args ): array {
-        $page     = $this->store->query( $args );
+        $page     = $this->store->query( $this->listed( $args ) );
         $open     = [];
         $children = [];
 
@@ -139,7 +139,21 @@ class DocTree {
         // At the end, unless the request names a place.
         $fields += [ 'menu_order' => $this->store->next_position( $parent ) ];
 
-        return $this->saved( $this->store->create( new Doc( 0, $this->with_vendor_flag( $fields, $parent ) ) ) );
+        $doc = $this->saved( $this->store->create( new Doc( 0, $this->with_vendor_flag( $fields, $parent ) ) ) );
+
+        if ( ! is_wp_error( $doc ) ) {
+            /**
+             * Fires when a doc, section or article was created in the admin app.
+             *
+             * @since WEDOCS_SINCE
+             *
+             * @param int $id     Post ID.
+             * @param int $parent Post ID of the one above, 0 for a doc.
+             */
+            do_action( 'wedocs_doc_created', $doc->get_id(), $parent );
+        }
+
+        return $doc;
     }
 
     /**
@@ -325,6 +339,27 @@ class DocTree {
             'next' => false === $index ? null : ( $order[ $index + 1 ] ?? null ),
             'prev' => false === $index ? null : ( $order[ $index - 1 ] ?? null ),
         ];
+    }
+
+    /**
+     * Filters of a list, with the docs that an add-on keeps from the current user.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args See DocStore::query().
+     *
+     * @return array
+     */
+    private function listed( array $args ): array {
+        /**
+         * Filters the docs that are left out of the list for the current user.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param int[]    $ids      Post IDs.
+         * @param string[] $statuses Statuses the list is made of.
+         */
+        return $args + [ 'exclude' => array_map( 'absint', (array) apply_filters( 'wedocs_unlisted_doc_ids', [], $args['statuses'] ) ) ];
     }
 
     /**

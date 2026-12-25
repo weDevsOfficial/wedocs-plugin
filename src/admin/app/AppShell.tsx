@@ -22,10 +22,12 @@ import {
   useSidebar,
 } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LifeBuoy } from 'lucide-react';
 import type { JSX } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
+import { Notices } from '@/features/notices/Notices';
+import { HELP } from '@/shared/components/HelpLink';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { useNav } from '@/shared/nav';
 import { NavMenu } from '@/shared/nav/NavMenu';
@@ -103,6 +105,15 @@ function Navigation( {
           <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
           { __( 'Back to WordPress', 'wedocs' ) }
         </a>
+        <a
+          href={ HELP.docs }
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-9.5 items-center gap-2.5 rounded-sm px-3.5 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <LifeBuoy aria-hidden="true" className="size-4" />
+          { __( 'Help', 'wedocs' ) }
+        </a>
         <p className="mt-1 px-3.5 text-sidebar-foreground/75">
           { sprintf(
             /* translators: %s: version number of the plugin. */
@@ -176,6 +187,7 @@ export function AppShell(): JSX.Element {
     >
       <Sidebar { ...menu } />
       <LayoutMain className="min-h-0 overflow-hidden md:my-3.5 md:me-3.5 md:rounded-3xl">
+        <Notices />
         <ErrorBoundary>
           <div
             key={ screen }

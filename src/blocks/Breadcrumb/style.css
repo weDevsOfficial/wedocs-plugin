@@ -9,14 +9,12 @@
    the utilities the blocks use. (`source(none)` + `@source` would be the
    tidier form, but it drops the `important` scope from the JS config, and the
    utilities then lose their `.wedocs-document` prefix.) */
+@source not "../../../src/admin";
 @source not "../../../src/assets";
-@source not "../../../src/components";
 @source not "../../../src/data";
 @source not "../../../src/editor";
-@source not "../../../src/faq";
-@source not "../../../src/hooks";
+@source not "../../../src/frontend";
 @source not "../../../src/icons";
-@source not "../../../src/utils";
 @source not "../../../src/*.js";
 @source not "../../../templates/admin";
 @source not "../../../includes";

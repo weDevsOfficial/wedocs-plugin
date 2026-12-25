@@ -61,7 +61,10 @@ export interface Field {
   readonly placeholder?: string;
   /** For `choices`: the values that cannot be taken out. */
   readonly fixed?: readonly string[];
-  /** For `posts`: the REST base they come from. */
+  /**
+   * For `posts`: the REST base they come from. For `select`: the AI provider
+   * whose own list of models takes the place of the choices.
+   */
   readonly source?: string;
   /** Shown only while each of these fields has one of these values. */
   readonly show_if?: Readonly< Record< string, readonly string[] > >;
@@ -74,8 +77,6 @@ interface Settings {
   readonly groups: readonly {
     readonly id: string;
     readonly fields: readonly Field[];
-    /** What of this panel is still on the current Settings screen. */
-    readonly elsewhere?: string;
   }[];
   readonly values: Values;
   /** Whether each secret is set. The secret itself never leaves the server. */
@@ -91,6 +92,8 @@ interface State {
   readonly settings?: Settings;
   readonly draft: Values;
   readonly pages?: readonly Page[];
+  /** The models of an AI provider, by its id. */
+  readonly models: Readonly< Record< string, Field[ 'choices' ] > >;
 }
 
 type Action =
@@ -101,6 +104,11 @@ type Action =
       readonly saved?: Values;
     }
   | { readonly type: 'SET_PAGES'; readonly pages: readonly Page[] }
+  | {
+      readonly type: 'SET_MODELS';
+      readonly provider: string;
+      readonly models: Field[ 'choices' ];
+    }
   | {
       readonly type: 'CHANGE';
       readonly key: string;
@@ -117,7 +125,10 @@ const without = ( values: Values, drop: ( key: string ) => boolean ): Values =>
     Object.entries( values ).filter( ( [ key ] ) => ! drop( key ) )
   );
 
-function reducer( state: State = { draft: {} }, action: Action ): State {
+function reducer(
+  state: State = { draft: {}, models: {} },
+  action: Action
+): State {
   switch ( action.type ) {
     case 'SET_SETTINGS': {
       const { settings, saved = {} } = action;
@@ -133,6 +144,11 @@ function reducer( state: State = { draft: {} }, action: Action ): State {
     }
     case 'SET_PAGES':
       return { ...state, pages: action.pages };
+    case 'SET_MODELS':
+      return {
+        ...state,
+        models: { ...state.models, [ action.provider ]: action.models },
+      };
     case 'CHANGE': {
       const { key, value } = action;
       const draft = without( state.draft, ( other ) => other === key );
@@ -204,6 +220,26 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
       };
     },
     /**
+     * The models an AI provider offers for the key of the site.
+     * @param provider
+     */
+    loadModels( provider: string ) {
+      return async ( { dispatch }: Thunk ): Promise< void > => {
+        const { models } = await request< {
+          models: { id: string; name: string }[];
+        } >( restPath( `/ai/models/${ provider }` ) );
+
+        dispatch( {
+          type: 'SET_MODELS',
+          provider,
+          models: models.map( ( { id, name } ) => ( {
+            value: id,
+            label: name,
+          } ) ),
+        } );
+      };
+    },
+    /**
      * The published pages or docs whose title or text has these words. Kept
      * nowhere: each field asks for its own.
      * @param source
@@ -232,6 +268,7 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
     getSettings: ( state: State ) => state.settings,
     getDraft: ( state: State ) => state.draft,
     getPages: ( state: State ) => state.pages,
+    getModels: ( state: State, provider: string ) => state.models[ provider ],
   },
 } );
 

@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\REST;
 
 use WeDevs\WeDocs\Models\Doc;
+use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocTrash;
 use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Services\DocVisibility;
@@ -45,6 +46,13 @@ class DocsController extends RestController {
     private $visibility;
 
     /**
+     * Doc access.
+     *
+     * @var DocAccess
+     */
+    private $access;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -52,11 +60,13 @@ class DocsController extends RestController {
      * @param DocTree       $tree       Doc tree.
      * @param DocTrash      $trash      Doc trash.
      * @param DocVisibility $visibility Doc visibility.
+     * @param DocAccess     $access     Doc access.
      */
-    public function __construct( DocTree $tree, DocTrash $trash, DocVisibility $visibility ) {
+    public function __construct( DocTree $tree, DocTrash $trash, DocVisibility $visibility, DocAccess $access ) {
         $this->tree       = $tree;
         $this->trash      = $trash;
         $this->visibility = $visibility;
+        $this->access     = $access;
     }
 
     /**
@@ -253,7 +263,8 @@ class DocsController extends RestController {
      * @return bool|\WP_Error
      */
     public function get_items_permissions_check( $request ) {
-        return current_user_can( wedocs_get_publish_cap() ) ? true : $this->permission_cap( 'edit_docs' );
+        // What is in Trash has no doc above it to judge it by.
+        return 'trash' !== $request['status'] && $this->access->can_list() ? true : $this->permission_cap( 'edit_docs' );
     }
 
     /**
@@ -267,6 +278,10 @@ class DocsController extends RestController {
      */
     public function create_item_permissions_check( $request ) {
         $allowed = $this->permission_cap( 'edit_docs' );
+
+        if ( true === $allowed && ! $request['parent'] && ! $this->access->can_create() ) {
+            $allowed = new \WP_Error( 'wedocs_permission_failure', __( 'You may work on the docs that are there, not start a new one.', 'wedocs' ), [ 'status' => rest_authorization_required_code() ] );
+        }
 
         return true === $allowed ? $this->fields_permission( $request, new Doc() ) : $allowed;
     }
@@ -727,6 +742,7 @@ class DocsController extends RestController {
             'parent'   => $doc->get_parent(),
             'slug'     => $doc->get_slug(),
             'link'     => (string) get_permalink( $doc->get_id() ),
+            'comments' => $doc->get_comment_count(),
         ];
     }
 

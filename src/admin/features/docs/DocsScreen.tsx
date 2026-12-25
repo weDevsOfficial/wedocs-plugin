@@ -5,14 +5,22 @@
 
 import { Button, Card } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
-import { BookOpen, CircleAlert, Funnel, Plus, SearchX } from 'lucide-react';
+import {
+  BookOpen,
+  CircleAlert,
+  Funnel,
+  Plus,
+  SearchX,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { JSX } from 'react';
 
 import { layoutOf, moveTo } from '@/shared/board/layout';
 import type { Move } from '@/shared/board/layout';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { HeaderMenu } from '@/shared/components/HeaderMenu';
+import { HEADER_PILL, HeaderMenu } from '@/shared/components/HeaderMenu';
+import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -20,6 +28,7 @@ import { STATUS_LABELS } from '@/shared/components/StatusDot';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
 import { useBoot } from '@/shared/hooks/useBoot';
+import { CAPS, useCan } from '@/shared/hooks/useCan';
 
 import { DocsBoard } from './DocsBoard';
 import { DocsList } from './DocsList';
@@ -59,7 +68,8 @@ const SORT_OPTIONS: readonly ( readonly [ DocSort, string ] )[] = [
 ];
 
 /**
- * Asks for a title. Where nothing can be saved here, it opens the editor of WordPress.
+ * Asks for a title. Where nothing can be saved here, it opens the editor of
+ * WordPress. Not there for a user who may not start a doc.
  * @param root0
  * @param root0.inHeader
  */
@@ -67,7 +77,8 @@ function NewDocButton( {
   inHeader = false,
 }: {
   readonly inHeader?: boolean;
-} ): JSX.Element {
+} ): JSX.Element | null {
+  const canCreate = useCan( CAPS.CREATE_DOCS );
   const editing = useEditing();
   const newDocUrl = `${ useBoot().urls.admin }post-new.php?post_type=docs`;
   const looks = inHeader
@@ -82,6 +93,10 @@ function NewDocButton( {
       { __( 'New doc', 'wedocs' ) }
     </>
   );
+
+  if ( ! canCreate ) {
+    return null;
+  }
 
   return editing ? (
     <Button { ...looks } onClick={ () => editing.create( 'doc', 0 ) }>
@@ -111,6 +126,9 @@ function Screen( {
   onRetry,
   onMoveSection,
 }: Omit< DocsScreenProps, 'actions' > ): JSX.Element {
+  const { admin } = useBoot().urls;
+  const canCreate = useCan( CAPS.CREATE_DOCS );
+  const canEdit = useCan( CAPS.EDIT_DOCS );
   const [ search, setSearch ] = useState( '' );
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
@@ -150,12 +168,32 @@ function Screen( {
             { docs ? (
               <EmptyState
                 icon={ BookOpen }
-                title={ __( 'No docs yet', 'wedocs' ) }
-                description={ __(
-                  'Start with your first doc. Its sections and articles go inside it.',
-                  'wedocs'
-                ) }
-                action={ <NewDocButton /> }
+                title={
+                  canCreate
+                    ? __( 'No docs yet', 'wedocs' )
+                    : __( 'No docs for you', 'wedocs' )
+                }
+                description={
+                  canCreate
+                    ? __(
+                        'Start with your first doc. Its sections and articles go inside it.',
+                        'wedocs'
+                      )
+                    : __(
+                        'Docs show here once an administrator lets you edit one.',
+                        'wedocs'
+                      )
+                }
+                action={
+                  canCreate ? (
+                    <div className="flex flex-col items-center gap-4">
+                      <NewDocButton />
+                      <HelpLink to={ HELP.createDoc }>
+                        { __( 'How to create a doc', 'wedocs' ) }
+                      </HelpLink>
+                    </div>
+                  ) : null
+                }
               />
             ) : (
               <TableSkeleton />
@@ -220,6 +258,16 @@ function Screen( {
           onChange={ setStatus }
         />
         <span className="ms-auto" />
+        { canEdit ? (
+          <LinkButton
+            variant="ghost"
+            className={ HEADER_PILL }
+            href={ `${ admin }edit.php?post_status=trash&post_type=docs` }
+          >
+            <Trash2 aria-hidden="true" />
+            { __( 'Trash', 'wedocs' ) }
+          </LinkButton>
+        ) : null }
         <HeaderMenu
           label={ __( 'Sort', 'wedocs' ) }
           options={ SORT_OPTIONS }

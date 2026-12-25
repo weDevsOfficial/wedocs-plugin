@@ -284,7 +284,7 @@ abstract class WeDocs_Visibility_TestCase extends WeDocs_Security_TestCase {
 			$this->assertSame( [], $this->rest_ids( $this->rest( 'GET', '/wp/v2/search', [ 'search' => 'Secret' ] ) ), $role );
 
 			foreach ( $hidden as $id ) {
-				foreach ( [ "/wp/v2/docs/$id", "/wp/v2/docs/$id/parents", "/wp/V2/DOCS/$id" ] as $route ) {
+				foreach ( [ "/wp/v2/docs/$id", "/wp/V2/DOCS/$id" ] as $route ) {
 					$this->assertRestRefused( $this->rest( 'GET', $route ), 'rest_forbidden' );
 				}
 			}

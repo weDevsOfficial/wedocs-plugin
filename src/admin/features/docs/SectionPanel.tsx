@@ -1,14 +1,21 @@
 /** The side panel a card or a row opens: the section's articles and the facts about it. */
 
 import { DropdownMenuItem } from '@wedevs/plugin-ui';
-import { __ } from '@wordpress/i18n';
-import { ArrowDown, ArrowUp, FileText, Pencil } from 'lucide-react';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import {
+  ArrowDown,
+  ArrowUp,
+  FileText,
+  MessageCircle,
+  Pencil,
+} from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 
 import { LinkButton } from '@/shared/components/LinkButton';
 import { SidePanel } from '@/shared/components/SidePanel';
 import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 import { dateTime } from '@/shared/utils/dates';
+import { count } from '@/shared/utils/numbers';
 
 import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
 import { DocBadges, DocMenu } from './extras';
@@ -114,6 +121,29 @@ export function SectionPanel( {
                     </span>
                   </a>
                   <span className="flex min-h-10.5 shrink-0 items-center gap-1.5">
+                    { article.comments ? (
+                      <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+                        <MessageCircle
+                          aria-hidden="true"
+                          className="size-3.5"
+                        />
+                        <span aria-hidden="true">
+                          { count( article.comments ) }
+                        </span>
+                        <span className="sr-only">
+                          { sprintf(
+                            /* translators: %s: number of comments. */
+                            _n(
+                              '%s comment',
+                              '%s comments',
+                              article.comments,
+                              'wedocs'
+                            ),
+                            count( article.comments )
+                          ) }
+                        </span>
+                      </span>
+                    ) : null }
                     { article.status === 'publish' ? null : (
                       <StatusDot status={ article.status } />
                     ) }

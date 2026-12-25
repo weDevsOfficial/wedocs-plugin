@@ -536,50 +536,6 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * Invariant 29. The REST route and the form draw on one allowance.
-	 */
-	public function test_doc_feedback_form_and_rest_route_share_one_allowance() {
-		$this->make_doc( 'PUB' );
-
-		$GLOBALS['wp_rest_server'] = null;
-
-		for ( $i = 1; $i <= 3; $i++ ) {
-			$response = $this->rest(
-				'POST',
-				'/wp/v2/docs/' . $this->docs['PUB'] . '/feedback',
-				[
-					'name'    => 'Reader',
-					'email'   => 'reader@example.org',
-					'subject' => 'A question',
-					'message' => 'Hello',
-				]
-			);
-
-			$this->assertSame( 200, $response->get_status(), "REST call $i" );
-		}
-
-		$this->assertTrue( $this->contact_feedback( $this->docs['PUB'] )['json']['success'] );
-		$this->assertTrue( $this->contact_feedback( $this->docs['PUB'] )['json']['success'] );
-		$this->assertFalse( $this->contact_feedback( $this->docs['PUB'] )['json']['success'] );
-
-		$refused = $this->rest(
-			'POST',
-			'/wp/v2/docs/' . $this->docs['PUB'] . '/feedback',
-			[
-				'name'    => 'Reader',
-				'email'   => 'reader@example.org',
-				'subject' => 'A question',
-				'message' => 'Hello',
-			]
-		);
-
-		$GLOBALS['wp_rest_server'] = null;
-
-		$this->assertSame( 429, $refused->get_status() );
-		$this->assertCount( 5, $this->sent_mails() );
-	}
-
-	/**
 	 * Invariant 35. The allowance belongs to the address of the connection:
 	 * a header the visitor writes does not buy a new one, another address has
 	 * its own, and each form counts for itself.
@@ -655,50 +611,6 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 		$this->assertSame( $record['start'], $stored[0][1]['start'] );
 		$this->assertLessThanOrEqual( MINUTE_IN_SECONDS, $stored[0][2] );
 		$this->assertGreaterThan( 0, $stored[0][2] );
-	}
-
-	/**
-	 * Invariant 29. The REST route mails about docs, not about any post.
-	 */
-	public function test_doc_feedback_rest_route_sends_mail_about_docs_only() {
-		$this->make_doc( 'PUB' );
-
-		$others = [
-			'page'       => self::factory()->post->create( [ 'post_type' => 'page' ] ),
-			'post'       => self::factory()->post->create(),
-			'attachment' => self::factory()->attachment->create(),
-			'nothing'    => $this->docs['PUB'] + 1000,
-		];
-		$fields = [
-			'name'    => 'Reader',
-			'email'   => 'reader@example.org',
-			'subject' => 'A question',
-			'message' => 'Hello',
-		];
-
-		$GLOBALS['wp_rest_server'] = null;
-
-		foreach ( $others as $type => $id ) {
-			foreach ( [ 'guest', 'subscriber', 'administrator' ] as $role ) {
-				$this->act_as( $role );
-
-				$result = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs/' . $id . '/feedback', $fields ) );
-
-				$this->assertSame( 404, $result['status'], "$role $type" );
-				$this->assertSame( 'rest_doc_invalid_id', $result['code'], "$role $type" );
-			}
-		}
-
-		$this->assertCount( 0, $this->sent_mails() );
-
-		$this->act_as( 'guest' );
-
-		$sent = $this->rest( 'POST', '/wp/v2/docs/' . $this->docs['PUB'] . '/feedback', $fields );
-
-		$GLOBALS['wp_rest_server'] = null;
-
-		$this->assertSame( 200, $sent->get_status() );
-		$this->assertCount( 1, $this->sent_mails() );
 	}
 
 	/**
@@ -1170,43 +1082,6 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	/**
 	 * Invariant 41.
 	 */
-	public function test_users_who_are_not_administrators_cannot_run_or_probe_the_migration() {
-		$count = wp_count_posts( 'docs' );
-
-		foreach ( array_merge( $this->low_roles, [ 'editor' ] ) as $role ) {
-			$this->act_as( $role );
-
-			foreach ( $this->migration_actions as $action ) {
-				$result = $this->ajax( $action, [ 'nonce' => $this->nonce( 'wedocs-migration' ) ] );
-
-				$this->assertSame( 403, $result['status'], "$role $action" );
-				$this->assertFalse( $result['json']['success'], "$role $action" );
-				$this->assertSame( 'You are not allowed to perform this action.', $result['json']['data']['message'], "$role $action" );
-			}
-		}
-
-		$this->assertEquals( $count, wp_count_posts( 'docs' ) );
-	}
-
-	/**
-	 * Invariant 41.
-	 */
-	public function test_migration_needs_its_nonce_even_for_an_administrator() {
-		$this->act_as( 'administrator' );
-
-		foreach ( $this->migration_actions as $action ) {
-			foreach ( [ [], [ 'nonce' => $this->nonce() ] ] as $post ) {
-				$result = $this->ajax( $action, $post );
-
-				$this->assertSame( 403, $result['status'], $action );
-				$this->assertSame( 'Security verification failed.', $result['json']['data']['message'], $action );
-			}
-		}
-	}
-
-	/**
-	 * Invariant 41.
-	 */
 	public function test_visitor_has_no_migration_action() {
 		foreach ( $this->migration_actions as $action ) {
 			$result = $this->ajax( $action, [ 'nonce' => $this->nonce( 'wedocs-migration' ) ] );
@@ -1329,11 +1204,13 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * The action writes an option whose name comes from the request.
+	 * The action notes that the promotion of today is closed, and writes no other option.
 	 */
 	public function test_only_an_administrator_with_a_nonce_dismisses_the_promotional_offer() {
 		$action = 'wedocs_dismiss_promotional_offer_notice';
 		$option = 'wedocs_test_offer';
+
+		set_transient( WEDOCS_PROMO_KEY, wp_json_encode( [ 'key' => $option ] ) );
 
 		foreach ( [ 'subscriber', 'author', 'editor' ] as $role ) {
 			$this->act_as( $role );
@@ -1356,5 +1233,9 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 		$this->ajax( $action, [ '_wpnonce' => $this->nonce( 'wedocs-ajax' ), 'dismissed' => 1, 'option_name' => $option ] );
 
 		$this->assertSame( 'hide', get_option( $option ) );
+
+		$this->ajax( $action, [ '_wpnonce' => $this->nonce( 'wedocs-ajax' ), 'dismissed' => 1, 'option_name' => 'no_such_offer' ] );
+
+		$this->assertFalse( get_option( 'no_such_offer' ) );
 	}
 }

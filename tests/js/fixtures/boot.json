@@ -9,6 +9,9 @@
     "name": "Admin",
     "caps": [
       "wedocs_manage_docs",
+      "wedocs_create_docs",
+      "wedocs_edit_docs",
+      "wedocs_view_dashboard",
       "wedocs_manage_settings",
       "wedocs_manage_migration"
     ]
@@ -18,6 +21,8 @@
     "docsHome": "https://example.test/docs/",
     "assets": "https://example.test/wp-content/plugins/wedocs/assets"
   },
+  "offer": null,
+  "upgrade": null,
   "locale": "en_US",
   "isRtl": false
 }

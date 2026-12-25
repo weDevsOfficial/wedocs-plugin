@@ -19,6 +19,8 @@ export interface Entry {
   readonly slug?: string;
   /** Its page on the site. */
   readonly link?: string;
+  /** Number of approved comments. */
+  readonly comments?: number;
 }
 
 export type Article = Entry;

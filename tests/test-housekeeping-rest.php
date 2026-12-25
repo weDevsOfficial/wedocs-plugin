@@ -196,7 +196,6 @@ class WeDocs_Housekeeping_Rest_Test extends WeDocs_Settings_Api_TestCase {
 		$this->assertSame( [ 'hidden' => true ], $this->hide( [ 'key' => 'wedocs_test_sale' ] )['data'] );
 		$this->assertSame( 200, $this->hide( [ 'key' => 'wedocs_test_sale' ] )['status'], 'A second tab.' );
 		$this->assertNull( $this->shown() );
-		$this->assertFalse( $this->rest( 'GET', '/wp/v2/docs/promotion-notice' )->get_data() );
 	}
 
 	/**

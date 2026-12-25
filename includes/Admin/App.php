@@ -2,9 +2,11 @@
 
 namespace WeDevs\WeDocs\Admin;
 
-use WeDevs\WeDocs\API\SettingsApi;
 use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\Settings;
+use WeDevs\WeDocs\Services\Upgrader;
 
 /**
  * The weDocs page in the WordPress admin: one app (src/admin, built to
@@ -157,12 +159,13 @@ class App implements Hookable {
     private function boot_data() {
         $user      = wp_get_current_user();
         $docs_home = (int) wedocs_get_general_settings( 'docs_home' );
+        $is_pro    = Plugin::instance()->is_pro_exists();
 
         return [
             'restRoot' => esc_url_raw( rest_url() ),
             'nonce'    => wp_create_nonce( 'wp_rest' ),
             'version'  => WEDOCS_VERSION,
-            'isPro'    => Plugin::instance()->is_pro_exists(),
+            'isPro'    => $is_pro,
             'isDokan'  => function_exists( 'dokan' ),
             'siteName' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
             'user'     => [
@@ -175,6 +178,10 @@ class App implements Hookable {
                 'docsHome' => esc_url_raw( $docs_home ? (string) get_permalink( $docs_home ) : home_url( '/' ) ),
                 'assets'   => esc_url_raw( WEDOCS_ASSETS ),
             ],
+            // What the screens of weDocs Pro say while it is not there.
+            'offer'    => $is_pro ? null : wedocs_get_upgrade_popup_content(),
+            // How far an update of the database is, for who can start it.
+            'upgrade'  => current_user_can( 'manage_options' ) ? wedocs_get_container()->get( Upgrader::class )->state() : null,
             'locale'   => get_user_locale(),
             'isRtl'    => is_rtl(),
         ];
@@ -189,9 +196,15 @@ class App implements Hookable {
      * @return string[]
      */
     private function app_capabilities() {
-        $allowed = [
-            'wedocs_manage_docs'      => current_user_can( wedocs_get_publish_cap() ),
-            'wedocs_manage_settings'  => SettingsApi::current_user_can_manage_settings(),
+        $access    = wedocs_get_container()->get( DocAccess::class );
+        $edit_docs = current_user_can( 'edit_docs' );
+        $allowed   = [
+            'wedocs_manage_docs'      => $access->can_list(),
+            'wedocs_create_docs'      => $access->can_create(),
+            'wedocs_edit_docs'        => $edit_docs,
+            // wedocs_get_publish_cap() lets more users into the page than into the numbers.
+            'wedocs_view_dashboard'   => $edit_docs || current_user_can( 'manage_categories' ),
+            'wedocs_manage_settings'  => wedocs_get_container()->get( Settings::class )->current_user_can_manage(),
             'wedocs_manage_migration' => current_user_can( apply_filters( 'wedocs_migration_management_capabilities', 'manage_options' ) ),
         ];
 

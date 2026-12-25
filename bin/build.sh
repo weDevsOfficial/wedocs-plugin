@@ -86,7 +86,8 @@ for file in \
     lib/packages/league/container/src/Container.php \
     assets/dist/app.js \
     assets/dist/vendor.js \
-    assets/dist/index.js \
+    assets/dist/block.js \
+    assets/dist/editor.js \
     assets/dist/frontend.css \
     assets/dist/site.js \
     assets/dist/site.css \
