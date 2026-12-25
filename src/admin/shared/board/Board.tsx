@@ -32,7 +32,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { __, sprintf } from '@wordpress/i18n';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import { DashedPlace, SortableCard } from './SortableCard';
@@ -155,14 +155,34 @@ export function Board<
     } )
   );
 
-  const home = layoutOf( columns );
+  const home = useMemo( () => layoutOf( columns ), [ columns ] );
   const layout = drag?.layout ?? home;
-  const cards = new Map(
-    columns.flatMap( ( column ) =>
-      column.cards.map( ( card ) => [ card.id, card ] )
-    )
+  // Every place a card passes draws the board again. What is in the cards does
+  // not change then, so the same elements are used, and React leaves them alone.
+  const { cards, frames } = useMemo(
+    () => ( {
+      cards: new Map(
+        columns.flatMap( ( column ) =>
+          column.cards.map( ( card ) => [
+            card.id,
+            {
+              card,
+              live: face( card, { live: true } ),
+              menu: menu( card, column ),
+            },
+          ] )
+        )
+      ),
+      frames: new Map(
+        columns.map( ( column ) => [
+          column.id,
+          { head: head( column ), foot: foot?.( column ) },
+        ] )
+      ),
+    } ),
+    [ columns, face, foot, head, menu ]
   );
-  const inHand = drag ? cards.get( drag.id ) : undefined;
+  const inHand = drag ? cards.get( drag.id )?.card : undefined;
   const homeColumn = drag ? columnOf( columns, home, drag.id ) : undefined;
 
   // Where the card in the hand would land: a column and a place among its cards.
@@ -187,7 +207,7 @@ export function Board<
       sprintf(
         /* translators: 1: title of a card, 2: its place in the list, 3: number of cards, 4: title of the column it is in. */
         __( 'Picked up %1$s. Position %2$d of %3$d in %4$s.', 'wedocs' ),
-        cards.get( active.id )?.title ?? '',
+        cards.get( active.id )?.card.title ?? '',
         ids.indexOf( active.id ) + 1,
         ids.length,
         column?.title ?? ''
@@ -280,22 +300,22 @@ export function Board<
           { columns.map( ( column ) => {
             const ids = layout[ column.id ] ?? [];
             const items = ids.map( ( id ) => {
-              const card = cards.get( id );
+              const parts = cards.get( id );
 
-              return card ? (
+              return parts ? (
                 <SortableCard
                   key={ id }
-                  card={ card }
+                  card={ parts.card }
                   movable={ Boolean( onMove ) }
-                  picture={ face( card, {} ) }
-                  menu={ menu( card, column ) }
+                  picture={ inHand?.id === id ? face( inHand, {} ) : null }
+                  menu={ parts.menu }
                   landing={
                     homeColumn === column
                       ? undefined
                       : __( 'Drop here', 'wedocs' )
                   }
                 >
-                  { face( card, { live: true } ) }
+                  { parts.live }
                 </SortableCard>
               ) : null;
             } );
@@ -320,7 +340,7 @@ export function Board<
                 key={ column.id }
                 column={ column }
                 empty={ ids.length === 0 }
-                head={ head( column ) }
+                head={ frames.get( column.id )?.head }
               >
                 <SortableContext
                   items={ [ ...ids ] }
@@ -334,7 +354,7 @@ export function Board<
                     </DashedPlace>
                   ) }
                 </SortableContext>
-                { foot?.( column ) }
+                { frames.get( column.id )?.foot }
               </ColumnFrame>
             );
           } ) }

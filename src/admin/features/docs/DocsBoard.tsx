@@ -2,6 +2,7 @@
 
 import { Badge } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
+import { memo, useMemo } from 'react';
 import type { JSX } from 'react';
 
 import { Board } from '@/shared/board/Board';
@@ -30,7 +31,7 @@ interface DocsBoardProps {
   readonly onAnnounce: ( message: string ) => void;
 }
 
-function Head( { doc }: { readonly doc: DocColumn } ): JSX.Element {
+const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
   const count = articleCount( doc );
   const item = docItem( doc );
 
@@ -60,7 +61,7 @@ function Head( { doc }: { readonly doc: DocColumn } ): JSX.Element {
       </div>
     </>
   );
-}
+} );
 
 export function DocsBoard( {
   view,
@@ -69,30 +70,28 @@ export function DocsBoard( {
   onMove,
   onAnnounce,
 }: DocsBoardProps ): JSX.Element {
-  const shared: Pick<
-    BoardProps< Section, DocColumn >,
-    'columns' | 'head' | 'face' | 'menu' | 'foot' | 'emptyLabel'
-  > = {
-    columns: docs,
-    head: ( doc ) => <Head doc={ doc } />,
-    face: ( section, { lifted, live } ) => (
-      <CardFace
-        section={ section }
-        lifted={ lifted }
-        onOpen={ live ? () => onOpen( section ) : undefined }
-      />
-    ),
-    menu: ( section, doc ) => (
-      <SectionMenu
-        section={ section }
-        doc={ doc }
-        docs={ docs }
-        onMove={ onMove }
-      />
-    ),
-    foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
-    emptyLabel: __( 'No sections yet', 'wedocs' ),
-  };
+  const shared = useMemo<
+    Pick<
+      BoardProps< Section, DocColumn >,
+      'columns' | 'head' | 'face' | 'menu' | 'foot' | 'emptyLabel'
+    >
+  >(
+    () => ( {
+      columns: docs,
+      head: ( doc ) => <Head doc={ doc } />,
+      face: ( section, { lifted, live } ) => (
+        <CardFace
+          section={ section }
+          lifted={ lifted }
+          onOpen={ live ? onOpen : undefined }
+        />
+      ),
+      menu: ( section, doc ) => <SectionMenu section={ section } doc={ doc } />,
+      foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
+      emptyLabel: __( 'No sections yet', 'wedocs' ),
+    } ),
+    [ docs, onOpen ]
+  );
 
   return view === 'cards' ? (
     <CardGrid { ...shared } />

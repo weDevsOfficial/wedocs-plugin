@@ -105,22 +105,34 @@ async function fetchDocs(): Promise< Doc[] > {
 
 const writes = createWrites( fetchDocs );
 
+/** What is right below a doc or a section on this screen. The server refuses a move when it knows better. */
+interface Seen {
+  readonly parent: number;
+  readonly ids: readonly number[];
+}
+
 async function saveMove(
   sectionId: number,
   docId: number,
   order: readonly number[],
-  changesDoc: boolean
+  seen: readonly Seen[]
 ): Promise< void > {
+  // Two docs: where the section was, and where it goes.
+  const changesDoc = seen.length > 1;
+
   if ( changesDoc ) {
     await request( restPath( `/docs/${ sectionId }` ), {
       method: 'POST',
-      data: { parent: docId },
+      data: { parent: docId, seen },
     } );
   }
 
   const { updated } = await request< { updated: number[] } >(
     restPath( '/docs/order' ),
-    { method: 'POST', data: { ids: order } }
+    {
+      method: 'POST',
+      data: { ids: order, ...( changesDoc ? {} : { seen } ) },
+    }
   );
 
   if ( updated.length < order.length ) {
@@ -135,7 +147,18 @@ async function saveMove(
 
 function reducer( state: State = {}, action: Action ): State {
   if ( action.type === 'SET_DOCS' ) {
-    return { docs: action.docs };
+    const shown = new Map( state.docs?.map( ( doc ) => [ doc.id, doc ] ) );
+
+    return {
+      // A doc that did not change stays the same object: the board draws only the others again.
+      docs: action.docs.map( ( doc ) => {
+        const old = shown.get( doc.id );
+
+        return old && JSON.stringify( old ) === JSON.stringify( doc )
+          ? old
+          : doc;
+      } ),
+    };
   }
 
   if ( action.type === 'MOVE_SECTION' && state.docs ) {
@@ -193,19 +216,24 @@ const change =
     return answer;
   };
 
+const inDocs = ( docs: readonly Doc[] ) =>
+  docs.flatMap( ( { sections } ) => [
+    ...sections,
+    ...sections.flatMap( ( { articles } ) => articles ),
+  ] );
+
 /**
  * The ids right below a doc, a section or an article, in their order.
  * @param docs
  * @param parent
  */
 const below = ( docs: readonly Doc[], parent: number ): number[] =>
-  docs
-    .flatMap( ( { sections } ) => [
-      ...sections,
-      ...sections.flatMap( ( { articles } ) => articles ),
-    ] )
+  inDocs( docs )
     .filter( ( entry ) => entry.parent === parent )
     .map( ( { id } ) => id );
+
+const parentOf = ( docs: readonly Doc[], id: number ) =>
+  inDocs( docs ).find( ( entry ) => entry.id === id )?.parent;
 
 const post = < Answer >( path: string, data: object ) =>
   request< Answer >( restPath( path ), { method: 'POST', data } );
@@ -228,15 +256,20 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
      */
     moveSection( sectionId: number, docId: number, order: readonly number[] ) {
       return async ( { select, dispatch }: Thunk ): Promise< void > => {
-        const changesDoc = ! select
-          .getDocs()
-          ?.find( ( { id } ) => id === docId )
-          ?.sections.some( ( { id } ) => id === sectionId );
+        const seen = ( select.getDocs() ?? [] )
+          .filter(
+            ( { id, sections } ) =>
+              id === docId || sections.some( ( one ) => one.id === sectionId )
+          )
+          .map( ( { id, sections } ) => ( {
+            parent: id,
+            ids: sections.map( ( one ) => one.id ),
+          } ) );
 
         dispatch( { type: 'MOVE_SECTION', sectionId, docId, order } );
 
         await writes.save(
-          () => saveMove( sectionId, docId, order, changesDoc ),
+          () => saveMove( sectionId, docId, order, seen ),
           ( docs ) => dispatch( { type: 'SET_DOCS', docs } )
         );
       };
@@ -249,20 +282,24 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
     saveEntry( id: number | undefined, entry: EntryValues ) {
       const { isVendor, ...values } = entry;
 
-      return change( async ( docs ) => {
+      return change( async ( docs = [] ) => {
+        const place = id && values.parent;
         const saved = await post< { id: number } >(
           id ? `/docs/${ id }` : '/docs',
           {
             ...values,
+            ...( place
+              ? { seen: [ { parent: parentOf( docs, id ), ids: [ id ] } ] }
+              : {} ),
             ...( isVendor === undefined
               ? {}
               : { meta: { _is_vendor_doc: isVendor ? '1' : '0' } } ),
           }
         );
 
-        if ( id && values.parent ) {
-          // Moved: to the end of its new place.
-          const others = below( docs ?? [], values.parent );
+        if ( place ) {
+          // To the end of its new place.
+          const others = below( docs, place );
           await post( '/docs/order', {
             ids: [ ...others.filter( ( other ) => other !== id ), id ],
           } );

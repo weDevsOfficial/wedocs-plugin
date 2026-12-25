@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Button } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
 import { EllipsisVertical, GripVertical } from 'lucide-react';
+import { memo } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import type { BoardCard } from './layout';
@@ -106,10 +107,45 @@ export function DashedPlace( {
   );
 }
 
+type Sortable = ReturnType< typeof useSortable >;
+
+// Memo: dnd-kit draws every card of the board again for each place a card passes.
+const DragHandle = memo(
+  ( {
+    id,
+    title,
+    activatorRef,
+    attributes,
+    listeners,
+  }: BoardCard &
+    Pick< Sortable, 'attributes' | 'listeners' > & {
+      readonly activatorRef: Sortable[ 'setActivatorNodeRef' ];
+    } ): JSX.Element => {
+    return (
+      <Button
+        data-testid={ `wedocs-card-drag-${ id }` }
+        ref={ activatorRef }
+        { ...attributes }
+        { ...listeners }
+        variant="ghost"
+        size="icon-sm"
+        aria-label={ sprintf(
+          /* translators: %s: title of a card. */
+          __( 'Drag %s', 'wedocs' ),
+          title
+        ) }
+        className="cursor-grab opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
+      >
+        <GripVertical aria-hidden="true" />
+      </Button>
+    );
+  }
+);
+
 interface SortableCardProps {
   readonly card: BoardCard;
   readonly movable: boolean;
-  /** The card with nothing to press, for the size of its dashed place. */
+  /** The card with nothing to press, for the size of its dashed place while it is dragged. */
   readonly picture: ReactNode;
   readonly menu: ReactNode;
   /** Written in the place it would land, once that is in another column. */
@@ -157,22 +193,13 @@ export function SortableCard( {
           </div>
           <div className="absolute end-2 top-2.5 flex text-muted-foreground">
             { movable ? (
-              <Button
-                data-testid={ `wedocs-card-drag-${ card.id }` }
-                ref={ setActivatorNodeRef }
-                { ...attributes }
-                { ...listeners }
-                variant="ghost"
-                size="icon-sm"
-                aria-label={ sprintf(
-                  /* translators: %s: title of a card. */
-                  __( 'Drag %s', 'wedocs' ),
-                  card.title
-                ) }
-                className="cursor-grab opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
-              >
-                <GripVertical aria-hidden="true" />
-              </Button>
+              <DragHandle
+                id={ card.id }
+                title={ card.title }
+                activatorRef={ setActivatorNodeRef }
+                attributes={ attributes }
+                listeners={ listeners }
+              />
             ) : null }
             { menu }
           </div>

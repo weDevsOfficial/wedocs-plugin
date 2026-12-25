@@ -7,8 +7,21 @@ import type { Doc, DocStatus, Section } from './types';
 /** A doc as a column of the board, and its sections as the cards. */
 export type DocColumn = Doc & BoardColumn< Section >;
 
+const columns = new WeakMap< Doc, DocColumn >();
+
+function toColumn( doc: Doc ): DocColumn {
+  const column = columns.get( doc ) ?? { ...doc, cards: doc.sections };
+  columns.set( doc, column );
+
+  return column;
+}
+
+/**
+ * A doc that did not change keeps its column, so a move draws two of them again and not all.
+ * @param docs
+ */
 export const toColumns = ( docs: readonly Doc[] ): readonly DocColumn[] =>
-  docs.map( ( doc ) => ( { ...doc, cards: doc.sections } ) );
+  docs.map( toColumn );
 
 export function articleCount( doc: Doc ): number {
   return doc.sections.reduce(

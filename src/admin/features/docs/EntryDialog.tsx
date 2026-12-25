@@ -22,6 +22,7 @@ import type { FormEvent, JSX, ReactNode } from 'react';
 
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
+import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
 import type { ApiError } from '@/shared/utils/request';
 
 import type {
@@ -112,6 +113,14 @@ export function EntryDialog( {
   const [ saving, setSaving ] = useState< DocStatus | 'same' >();
   const [ error, setError ] = useState( '' );
   const field = useId();
+  const [ question, leave ] = useLeaveGuard(
+    open &&
+      ( title !== ( entry?.title ?? '' ) ||
+        slug !== ( entry?.slug ?? '' ) ||
+        place !== ( entry?.parent ?? parent ) ||
+        isVendor ),
+    onClose
+  );
 
   const sections = docs.flatMap( ( doc ) =>
     doc.sections.map( ( section ) => ( {
@@ -187,7 +196,7 @@ export function EntryDialog( {
       open={ open }
       // A click beside a form must not throw away what was typed.
       disablePointerDismissal
-      onOpenChange={ ( next ) => next || saving || onClose() }
+      onOpenChange={ ( next ) => next || saving || leave() }
     >
       <DialogContent
         showCloseButton={ false }
@@ -353,6 +362,7 @@ export function EntryDialog( {
             </Button>
           </DialogFooter>
         </form>
+        { question }
       </DialogContent>
     </Dialog>
   );

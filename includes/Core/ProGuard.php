@@ -32,6 +32,30 @@ class ProGuard implements Hookable {
     public function register_hooks(): void {
         add_action( 'admin_notices', [ $this, 'pro_update_notice' ] );
         add_action( 'admin_post_wedocs_update_pro_now', [ $this, 'update_pro_now' ] );
+        add_action( 'wp_loaded', [ $this, 'drop_pro_rewrite_rules' ] );
+    }
+
+    /**
+     * Rebuild the rewrite rules once when Pro is gone and left its own behind.
+     *
+     * Pro drops them when it is deactivated. It cannot when its folder was
+     * deleted or when it is paused, and WordPress then answers /changelog/ with
+     * the blog posts.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function drop_pro_rewrite_rules(): void {
+        if ( post_type_exists( 'wedocs_changelog' ) || ! in_array( 'index.php?post_type=wedocs_changelog', (array) get_option( 'rewrite_rules' ), true ) ) {
+            return;
+        }
+
+        // Pro's note that its rules are stored. With it gone this never runs
+        // twice, also when somebody else adds the same rule.
+        if ( delete_option( 'wedocs_changelog_cpt_rewrite_v2' ) ) {
+            flush_rewrite_rules( false );
+        }
     }
 
     /**

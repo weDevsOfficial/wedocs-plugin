@@ -17,6 +17,22 @@ import '@/styles/app.css';
 bootRequest();
 exposeRuntime();
 
+// A dialog moves the focus on from its last control to its first one frame
+// after the key. A second Tab before that would leave the dialog.
+document.addEventListener(
+  'keydown',
+  ( event ) => {
+    if (
+      event.key === 'Tab' &&
+      event.target instanceof Element &&
+      event.target.hasAttribute( 'data-base-ui-focus-guard' )
+    ) {
+      event.preventDefault();
+    }
+  },
+  true
+);
+
 function mount(): void {
   const node = document.getElementById( 'wedocs-app' );
 

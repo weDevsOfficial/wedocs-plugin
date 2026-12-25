@@ -69,6 +69,7 @@ function isScoped( selector ) {
 const FULL_SCREEN = [
   'body.wedocs-fullscreen #adminmenumain',
   'body:has(#wedocs-app) #wpfooter',
+  'body.wedocs-fullscreen .wp-responsive-open #adminmenumain',
   'body.wedocs-fullscreen #wpcontent',
 ];
 

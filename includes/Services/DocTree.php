@@ -172,10 +172,11 @@ class DocTree {
      *
      * @param int   $id     Post ID.
      * @param array $fields Values by the names a Doc carries them under. The others stay.
+     * @param array $seen   See changed_since().
      *
      * @return Doc|\WP_Error
      */
-    public function update( int $id, array $fields ) {
+    public function update( int $id, array $fields, array $seen = [] ) {
         $doc = $this->store->find( $id );
 
         // Changing the status here would leave the marks of Trash behind.
@@ -187,6 +188,10 @@ class DocTree {
 
         if ( $parent && $parent !== $doc->get_parent() && ! $this->can_hold( $parent, $id ) ) {
             return $this->invalid_parent();
+        }
+
+        if ( $this->changed_since( $seen ) ) {
+            return $this->outdated();
         }
 
         $moved  = $parent !== $doc->get_parent() || isset( $fields['vendor_flag'] );
@@ -215,14 +220,19 @@ class DocTree {
      *
      * @param int[] $ids    Post IDs, first to last.
      * @param int   $offset Position of the first one: the docs on the pages before.
+     * @param array $seen   See changed_since().
      *
      * @return int[]|\WP_Error IDs of the docs that were written.
      */
-    public function reorder( array $ids, int $offset ) {
+    public function reorder( array $ids, int $offset, array $seen = [] ) {
         $docs = $this->editable( $ids );
 
         if ( ! $docs ) {
             return $this->nothing_editable();
+        }
+
+        if ( $this->changed_since( $seen ) ) {
+            return $this->outdated();
         }
 
         $updated = [];
@@ -392,6 +402,35 @@ class DocTree {
     }
 
     /**
+     * Whether docs were moved since a client loaded them.
+     *
+     * One that was added since does not count: it stays where it is.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array[] $seen What the client shows: the `ids` right below a `parent`, in their order.
+     *
+     * @return bool
+     */
+    private function changed_since( array $seen ): bool {
+        foreach ( $seen as [ 'parent' => $parent, 'ids' => $ids ] ) {
+            $now = [];
+
+            foreach ( $this->readable_below( [ $parent ] ) as $doc ) {
+                if ( $doc->get_parent() === $parent && in_array( $doc->get_id(), $ids, true ) ) {
+                    $now[] = $doc->get_id();
+                }
+            }
+
+            if ( $now !== $ids ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The docs among some IDs that the current user may edit.
      *
      * @since WEDOCS_SINCE
@@ -473,6 +512,17 @@ class DocTree {
      */
     private function invalid_parent(): \WP_Error {
         return new \WP_Error( 'wedocs_invalid_parent', __( 'The doc cannot be placed there. Choose another doc or section.', 'wedocs' ), [ 'status' => 400 ] );
+    }
+
+    /**
+     * The error for a move in a list that is out of date.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return \WP_Error
+     */
+    private function outdated(): \WP_Error {
+        return new \WP_Error( 'wedocs_docs_changed', __( 'Nothing was moved: the docs were changed in another window or by another user. This is how they are now.', 'wedocs' ), [ 'status' => 409 ] );
     }
 
     /**

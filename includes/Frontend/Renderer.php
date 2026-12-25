@@ -49,6 +49,13 @@ class Renderer {
     private $printed = [];
 
     /**
+     * Whether the header of the theme opened a <main>, which its footer closes.
+     *
+     * @var bool
+     */
+    private $in_main = false;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -247,6 +254,34 @@ class Renderer {
             ]
         );
         wp_add_inline_script( self::HANDLE, 'window.wedocsFrontend = ' . wp_json_encode( $this->config(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+    }
+
+    /**
+     * Print the header of a classic theme, and see whether the <main> of the page starts in it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function theme_header(): void {
+        ob_start();
+        get_header();
+        $header = (string) ob_get_clean();
+
+        $this->in_main = substr_count( $header, '<main' ) > substr_count( $header, '</main' );
+
+        echo $header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the header of the theme.
+    }
+
+    /**
+     * The element around the content of a page of weDocs. A page has one <main>.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string `main`, or `div` when the theme has opened one.
+     */
+    public function main_tag(): string {
+        return $this->in_main ? 'div' : 'main';
     }
 
     /**

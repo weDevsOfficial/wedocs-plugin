@@ -38,7 +38,11 @@ test( 'window.wedocs keeps its key set', () => {
     'TableSkeleton',
     'usePages',
   ] );
-  expect( keys( runtime.hooks ) ).toEqual( [ 'useBoot', 'useCan' ] );
+  expect( keys( runtime.hooks ) ).toEqual( [
+    'useBoot',
+    'useCan',
+    'useLeaveGuard',
+  ] );
   expect( keys( runtime.utils ) ).toEqual( [
     'count',
     'createWrites',

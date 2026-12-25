@@ -7,6 +7,7 @@ const path = require( 'path' );
 
 const FULL_SCREEN = `
 body.wedocs-fullscreen #adminmenumain, body:has(#wedocs-app) #wpfooter { display: none }
+@media (max-width: 782px) { body.wedocs-fullscreen .wp-responsive-open #adminmenumain { display: block } }
 body.wedocs-fullscreen #wpcontent { margin-inline-start: 0 }`;
 
 function check( css ) {

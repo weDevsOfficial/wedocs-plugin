@@ -7,7 +7,7 @@ import type { JSX } from 'react';
 
 import { Board } from '@/shared/board/Board';
 import type { BoardProps } from '@/shared/board/Board';
-import { CardMenu } from '@/shared/board/CardMenu';
+import { CardMenu, MovesProvider } from '@/shared/board/CardMenu';
 import { CardGrid } from '@/shared/board/CardGrid';
 import type { Move } from '@/shared/board/layout';
 import type { View } from '@/shared/components/ViewSwitch';
@@ -69,8 +69,7 @@ export function FaqBoard( {
       <CardMenu
         card={ card }
         column={ column }
-        columns={ columns }
-        onMove={ card.question.editable ? onMove : undefined }
+        movable={ card.question.editable }
         after={
           <DropdownMenuItem
             data-testid="wedocs-action-delete"
@@ -130,29 +129,31 @@ export function FaqBoard( {
     );
   };
 
-  if ( view === 'list' ) {
-    return (
+  const views: Readonly< Record< View, () => JSX.Element > > = {
+    list: () => (
       <FaqList
         { ...shared }
         onOpen={ ( question, { group } ) => onEditQuestion( question, group ) }
       />
-    );
-  }
-
-  if ( view === 'cards' ) {
-    return <CardGrid { ...shared } face={ face } />;
-  }
+    ),
+    cards: () => <CardGrid { ...shared } face={ face } />,
+    board: () => (
+      <Board
+        { ...shared }
+        face={ face }
+        dragHelp={ __(
+          'Press Space to pick up the question, the arrow keys to move it, Space again to drop it and Escape to put it back.',
+          'wedocs'
+        ) }
+        onMove={ onMove }
+        onAnnounce={ onAnnounce }
+      />
+    ),
+  };
 
   return (
-    <Board
-      { ...shared }
-      face={ face }
-      dragHelp={ __(
-        'Press Space to pick up the question, the arrow keys to move it, Space again to drop it and Escape to put it back.',
-        'wedocs'
-      ) }
-      onMove={ onMove }
-      onAnnounce={ onAnnounce }
-    />
+    <MovesProvider columns={ columns } onMove={ onMove }>
+      { views[ view ]() }
+    </MovesProvider>
   );
 }

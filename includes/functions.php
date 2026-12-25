@@ -762,7 +762,7 @@ if ( ! function_exists( 'wedocs_template_wrapper_start' ) ) {
      */
     function wedocs_template_wrapper_start() {
         echo '<div id="primary" class="content-area">';
-        echo '<main id="main" class="site-main" role="main">';
+        echo 'main' === wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->main_tag() ? '<main id="main" class="site-main" role="main">' : '<div class="site-main">';
     }
 }
 
@@ -776,7 +776,7 @@ if ( !function_exists( 'wedocs_template_wrapper_end' ) ) {
      * @return void
      */
     function wedocs_template_wrapper_end() {
-        echo '</main><!-- .site-main -->';
+        echo '</' . wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->main_tag() . '><!-- .site-main -->'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- `main` or `div`.
         echo '</div><!-- .content-area -->';
     }
 }

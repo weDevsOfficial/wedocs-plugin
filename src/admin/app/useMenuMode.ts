@@ -4,7 +4,12 @@
  * (`styles/fullscreen.css`). The browser remembers what was chosen last.
  */
 
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 export type MenuMode = 'wedocs' | 'wordpress';
 
@@ -51,6 +56,21 @@ export function useMenuMode(): {
 
     return () => document.body.classList.remove( FULL_SCREEN_CLASS );
   }, [ mode ] );
+
+  // On a phone the WordPress menu lies over the app. WordPress counts on a new
+  // page to close it, and a screen of the app is none.
+  useEffect( () => {
+    const close = () =>
+      document
+        .querySelector< HTMLElement >(
+          '.wp-responsive-open #wp-admin-bar-menu-toggle a'
+        )
+        ?.click();
+
+    window.addEventListener( 'hashchange', close );
+
+    return () => window.removeEventListener( 'hashchange', close );
+  }, [] );
 
   useLayoutEffect( () => {
     const menu = document.getElementById( 'adminmenuwrap' );

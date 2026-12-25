@@ -49,11 +49,49 @@ const scopeToAppRoot = () => ( {
       } );
 
       rule.selectors = [ ...new Set( scoped ) ];
+
+      // Written for right to left already. The build turns the rest around
+      // for app-rtl.css, and these with it.
+      if ( rule.selector.includes( ':dir(rtl)' ) ) {
+        rule.before( '/*rtl:ignore*/' );
+      }
     } );
   },
 } );
 scopeToAppRoot.postcss = true;
 
+/**
+ * Tailwind writes `group-has-*` as `.utility:is(.group:has(…) *)`. Browsers
+ * cannot tell which elements that is about, so they work out the style of the
+ * whole page again for every element that is added or removed: 0.17 seconds with
+ * 300 docs on the board, several times in one drag. The same rule with the group
+ * in front, `.group:has(…) .utility`, touches only the elements with that utility.
+ */
+const GROUP_HAS =
+  /:is\((:where\(\.group(?:\\.|[\w-])*\):has\((?:[^()]|\([^()]*\))*\)) \*\)/;
+
+const groupBeforeUtility = () => ( {
+  postcssPlugin: 'wedocs-group-before-utility',
+  OnceExit( root ) {
+    root.walkRules( GROUP_HAS, ( rule ) => {
+      rule.selectors = rule.selectors.map( ( selector ) => {
+        const [ whole, group ] = selector.match( GROUP_HAS ) ?? [];
+
+        return group
+          ? selector
+              .replace( whole, '' )
+              .replace( `${ APP_ROOT } `, `${ APP_ROOT } ${ group } ` )
+          : selector;
+      } );
+    } );
+  },
+} );
+groupBeforeUtility.postcss = true;
+
 module.exports = {
-  plugins: [ require( '@tailwindcss/postcss' ), scopeToAppRoot ],
+  plugins: [
+    require( '@tailwindcss/postcss' ),
+    scopeToAppRoot,
+    groupBeforeUtility,
+  ],
 };

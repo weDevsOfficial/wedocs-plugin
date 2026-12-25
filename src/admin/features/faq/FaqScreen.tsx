@@ -16,6 +16,7 @@ import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
+import { useAnnounce } from '@/shared/hooks/useAnnounce';
 
 import { DeleteDialog } from './DeleteDialog';
 import { FaqBoard } from './FaqBoard';
@@ -86,7 +87,7 @@ export function FaqScreen( {
 }: FaqScreenProps ): JSX.Element {
   const [ search, setSearch ] = useState( '' );
   const [ view, setView ] = useView( 'faq' );
-  const [ message, setMessage ] = useState( '' );
+  const [ announcer, announce ] = useAnnounce();
   // The subject stays while its dialog closes; a new key starts a fresh form.
   const [ dialog, setDialog ] = useState< {
     readonly key: number;
@@ -131,7 +132,7 @@ export function FaqScreen( {
       onMoveQuestion( card.question.id, from.group.id, to.group.id, order );
     }
 
-    setMessage(
+    announce(
       sprintf(
         /* translators: 1: a question, 2: its place in the list, 3: number of questions, 4: name of a FAQ group. */
         __( '%1$s was moved to position %2$d of %3$d in %4$s.', 'wedocs' ),
@@ -150,7 +151,7 @@ export function FaqScreen( {
     order.splice( index - by, 1 );
     order.splice( index, 0, id );
     onOrderGroups( order );
-    setMessage(
+    announce(
       sprintf(
         /* translators: 1: name of a FAQ group, 2: its place, 3: number of groups. */
         __( '%1$s was moved to position %2$d of %3$d.', 'wedocs' ),
@@ -249,7 +250,7 @@ export function FaqScreen( {
           onDeleteQuestion={ ( question, group ) =>
             show( { kind: 'delete', group, question } )
           }
-          onAnnounce={ setMessage }
+          onAnnounce={ announce }
         />
       ) }
       { subject?.kind === 'group' ? (
@@ -285,9 +286,7 @@ export function FaqScreen( {
           }
         />
       ) : null }
-      <div aria-live="assertive" className="sr-only">
-        { message }
-      </div>
+      { announcer }
     </>
   );
 }

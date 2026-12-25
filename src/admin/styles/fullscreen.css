@@ -14,6 +14,13 @@ body:has(#wedocs-app) #wpfooter {
 	display: none;
 }
 
+/* The menu button in the admin bar opens it over the page. */
+@media (max-width: 782px) {
+	body.wedocs-fullscreen .wp-responsive-open #adminmenumain {
+		display: block;
+	}
+}
+
 body.wedocs-fullscreen #wpcontent {
 	margin-inline-start: 0;
 	padding-inline-start: 0;

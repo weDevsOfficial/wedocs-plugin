@@ -101,9 +101,7 @@ class DocStore implements DataStoreInterface {
      * @return int|\WP_Error Its ID.
      */
     public function create( BaseModel $model ): int|\WP_Error {
-        $id = wp_insert_post( wp_slash( [ 'post_type' => Doc::POST_TYPE ] + $this->post_fields( $model ) ), true );
-
-        return $this->save_vendor_flag( $id, $model );
+        return wp_insert_post( wp_slash( [ 'post_type' => Doc::POST_TYPE ] + $this->post_fields( $model ) ), true );
     }
 
     /**
@@ -116,9 +114,7 @@ class DocStore implements DataStoreInterface {
      * @return int|\WP_Error Its ID.
      */
     public function update( BaseModel $model ): int|\WP_Error {
-        $id = wp_update_post( wp_slash( [ 'ID' => $model->get_id() ] + $this->post_fields( $model ) ), true );
-
-        return $this->save_vendor_flag( $id, $model );
+        return wp_update_post( wp_slash( [ 'ID' => $model->get_id() ] + $this->post_fields( $model ) ), true );
     }
 
     /**
@@ -506,7 +502,14 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
-     * Get the post fields a doc carries.
+     * Get the post fields a doc carries, with its vendor flag when it has one.
+     *
+     * The flag is stored before WordPress says that the doc was saved, so an
+     * add-on that sends saved docs somewhere knows who may see this one.
+     *
+     * Post_Types::propagate_vendor_doc_meta() takes a changed flag to the
+     * content below. It misses the very first write on a doc, a known gap that
+     * is kept: docs/audit/2026-12-25-gaps-found-by-regression-tests.md, 3.
      *
      * @since WEDOCS_SINCE
      *
@@ -519,6 +522,12 @@ class DocStore implements DataStoreInterface {
 
         foreach ( array_intersect_key( $model->get_data(), self::POST_FIELDS ) as $name => $value ) {
             $fields[ self::POST_FIELDS[ $name ] ] = $value;
+        }
+
+        $flag = $model->get_prop( 'vendor_flag' );
+
+        if ( null !== $flag ) {
+            $fields['meta_input'] = [ self::VENDOR_META => $flag ];
         }
 
         return $fields;
@@ -536,29 +545,5 @@ class DocStore implements DataStoreInterface {
      */
     public function set_vendor_flag( int $id, string $flag ): void {
         update_post_meta( $id, self::VENDOR_META, $flag );
-    }
-
-    /**
-     * Write the vendor flag of a saved doc, when the model carries one.
-     *
-     * Post_Types::propagate_vendor_doc_meta() takes a changed flag to the
-     * content below. It misses the very first write on a doc, a known gap that
-     * is kept: docs/audit/2026-12-25-gaps-found-by-regression-tests.md, 3.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param int|\WP_Error $id    What saving the post answered.
-     * @param BaseModel     $model Doc.
-     *
-     * @return int|\WP_Error The same answer.
-     */
-    private function save_vendor_flag( $id, BaseModel $model ) {
-        $flag = $model->get_prop( 'vendor_flag' );
-
-        if ( null !== $flag && ! is_wp_error( $id ) ) {
-            $this->set_vendor_flag( $id, $flag );
-        }
-
-        return $id;
     }
 }

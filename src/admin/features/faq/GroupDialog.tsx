@@ -15,6 +15,7 @@ import { ImagePlus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, JSX } from 'react';
 
+import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
 import type { ApiError } from '@/shared/utils/request';
 
 import { fieldErrors } from './model';
@@ -46,6 +47,11 @@ export function GroupDialog( {
   const [ choosing, setChoosing ] = useState( false );
   const [ errors, setErrors ] = useState< Record< string, string > >( {} );
   const [ saving, setSaving ] = useState( false );
+  const [ question, leave ] = useLeaveGuard(
+    open &&
+      ( name !== ( group?.name ?? '' ) || icon.id !== ( group?.icon ?? 0 ) ),
+    onClose
+  );
   const form = useRef< HTMLFormElement >( null );
   const field = useId();
 
@@ -108,7 +114,7 @@ export function GroupDialog( {
       open={ open && ! choosing }
       // A click beside a form must not throw away what was typed.
       disablePointerDismissal
-      onOpenChange={ ( next ) => next || saving || onClose() }
+      onOpenChange={ ( next ) => next || saving || leave() }
     >
       <DialogContent
         showCloseButton={ false }
@@ -216,6 +222,7 @@ export function GroupDialog( {
             </Button>
           </DialogFooter>
         </form>
+        { question }
       </DialogContent>
     </Dialog>
   );

@@ -118,6 +118,7 @@ class DocsController extends RestController {
                         'minimum'     => 0,
                         'maximum'     => 1000000,
                     ],
+                    'seen'   => $this->seen_arg(),
                 ],
             ],
         ] );
@@ -149,7 +150,7 @@ class DocsController extends RestController {
                 'methods'             => \WP_REST_Server::EDITABLE,
                 'callback'            => [ $this, 'update_item' ],
                 'permission_callback' => [ $this, 'update_item_permissions_check' ],
-                'args'                => $this->field_args(),
+                'args'                => $this->field_args() + [ 'seen' => $this->seen_arg() ],
             ],
             [
                 'methods'             => \WP_REST_Server::DELETABLE,
@@ -242,6 +243,42 @@ class DocsController extends RestController {
         }
 
         return $args;
+    }
+
+    /**
+     * Argument with what the client shows, so that a window that is out of date moves nothing.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array
+     */
+    private function seen_arg(): array {
+        return [
+            'description' => __( 'What is below a doc or section now, in order. The request is refused when that was changed.', 'wedocs' ),
+            'type'        => 'array',
+            'default'     => [],
+            // Where the doc was, and where it goes.
+            'maxItems'    => 2,
+            'items'       => [
+                'type'                 => 'object',
+                'additionalProperties' => false,
+                'properties'           => [
+                    'parent' => [
+                        'type'     => 'integer',
+                        'minimum'  => 1,
+                        'required' => true,
+                    ],
+                    'ids'    => [
+                        'type'     => 'array',
+                        'items'    => [
+                            'type'    => 'integer',
+                            'minimum' => 1,
+                        ],
+                        'required' => true,
+                    ],
+                ],
+            ],
+        ];
     }
 
     /**
@@ -488,7 +525,7 @@ class DocsController extends RestController {
     public function update_item( $request ) {
         $invalid = $this->title_error( $request );
 
-        return $invalid ? $invalid : $this->answer( $this->tree->update( $request['id'], $this->fields( $request ) ) );
+        return $invalid ? $invalid : $this->answer( $this->tree->update( $request['id'], $this->fields( $request ), $request['seen'] ) );
     }
 
     /**
@@ -525,7 +562,7 @@ class DocsController extends RestController {
      * @return \WP_REST_Response|\WP_Error `{ updated: ids }`
      */
     public function reorder_items( $request ) {
-        return $this->answer_updated( $this->tree->reorder( $request['ids'], $request['offset'] ) );
+        return $this->answer_updated( $this->tree->reorder( $request['ids'], $request['offset'], $request['seen'] ) );
     }
 
     /**

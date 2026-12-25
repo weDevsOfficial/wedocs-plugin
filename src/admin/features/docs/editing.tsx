@@ -14,7 +14,7 @@ import {
   Store,
   Trash2,
 } from 'lucide-react';
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, memo, useContext, useMemo, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -251,39 +251,41 @@ function useCanAdd( type: EntryType, entry: Entry ): boolean {
  * @param root0.type
  * @param root0.entry
  */
-export function AddButton( {
-  type,
-  entry,
-}: {
-  readonly type: EntryType;
-  readonly entry: Entry;
-} ): JSX.Element | null {
-  const editing = useEditing();
+export const AddButton = memo(
+  ( {
+    type,
+    entry,
+  }: {
+    readonly type: EntryType;
+    readonly entry: Entry;
+  } ): JSX.Element | null => {
+    const editing = useEditing();
 
-  if ( ! useCanAdd( type, entry ) ) {
-    return null;
+    if ( ! useCanAdd( type, entry ) ) {
+      return null;
+    }
+
+    return (
+      <Button
+        data-testid={ `wedocs-docs-add-${ entry.id }` }
+        variant="ghost"
+        onClick={ () =>
+          editing?.create( type === 'doc' ? 'section' : 'article', entry.id )
+        }
+        aria-label={ sprintf(
+          /* translators: 1: "Add section" or "Add article", 2: title of the doc or section it goes to. */
+          __( '%1$s to %2$s', 'wedocs' ),
+          ADD_BELOW[ type ],
+          entry.title
+        ) }
+        className="mt-3 h-11 w-full justify-start px-4 text-[15px] font-medium"
+      >
+        <Plus aria-hidden="true" />
+        { ADD_BELOW[ type ] }
+      </Button>
+    );
   }
-
-  return (
-    <Button
-      data-testid={ `wedocs-docs-add-${ entry.id }` }
-      variant="ghost"
-      onClick={ () =>
-        editing?.create( type === 'doc' ? 'section' : 'article', entry.id )
-      }
-      aria-label={ sprintf(
-        /* translators: 1: "Add section" or "Add article", 2: title of the doc or section it goes to. */
-        __( '%1$s to %2$s', 'wedocs' ),
-        ADD_BELOW[ type ],
-        entry.title
-      ) }
-      className="mt-3 h-11 w-full justify-start px-4 text-[15px] font-medium"
-    >
-      <Plus aria-hidden="true" />
-      { ADD_BELOW[ type ] }
-    </Button>
-  );
-}
+);
 
 interface EntryMenuProps {
   readonly type: EntryType;

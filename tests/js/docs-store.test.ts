@@ -108,7 +108,13 @@ test( 'a move inside a doc shows at once and saves only the order', async () => 
     [ 2, 21 ],
   ] );
   await saved;
-  expect( writes() ).toEqual( [ [ '/docs/order', { ids: [ 12, 11 ] } ] ] );
+  // With what was on screen before, so that an old window moves nothing.
+  expect( writes() ).toEqual( [
+    [
+      '/docs/order',
+      { ids: [ 12, 11 ], seen: [ { parent: 1, ids: [ 11, 12 ] } ] },
+    ],
+  ] );
 } );
 
 test( 'a move to another doc saves the doc first, then the order', async () => {
@@ -120,7 +126,16 @@ test( 'a move to another doc saves the doc first, then the order', async () => {
     [ 2, 21, 11 ],
   ] );
   expect( writes() ).toEqual( [
-    [ '/docs/11', { parent: 2 } ],
+    [
+      '/docs/11',
+      {
+        parent: 2,
+        seen: [
+          { parent: 1, ids: [ 11, 12 ] },
+          { parent: 2, ids: [ 21 ] },
+        ],
+      },
+    ],
     [ '/docs/order', { ids: [ 21, 11 ] } ],
   ] );
 } );
@@ -140,8 +155,8 @@ test( 'two quick moves are saved one after the other', async () => {
   await Promise.all( [ first, second ] );
 
   expect( writes().map( ( [ , data ] ) => data ) ).toEqual( [
-    { ids: [ 12, 11 ] },
-    { ids: [ 11, 12 ] },
+    { ids: [ 12, 11 ], seen: [ { parent: 1, ids: [ 11, 12 ] } ] },
+    { ids: [ 11, 12 ], seen: [ { parent: 1, ids: [ 12, 11 ] } ] },
   ] );
 } );
 

@@ -52,7 +52,7 @@ if (function_exists('wp_is_block_theme') && wp_is_block_theme()) {
         <?php echo $wedocs_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- blocks of the theme. ?>
 <?php
 } else {
-    get_header();
+    wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->theme_header();
 }
 /**
  * The template for displaying a single doc

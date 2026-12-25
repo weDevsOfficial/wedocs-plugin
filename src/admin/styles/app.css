@@ -20,6 +20,10 @@
  * blocks have stylesheets of their own. */
 @source "../**/*.{ts,tsx}";
 @source "../../../node_modules/@wedevs/plugin-ui/dist/index.js";
+/* Icons in the count of an avatar group, which no screen has. For these the
+ * browser checks every icon of the page each time an element comes or goes,
+ * which a drag on a full board does all the time. See also postcss.config.js. */
+@source not inline("group-has-data-[size={xs,sm,md,lg}]/avatar-group:[&>svg]:size-{3,4,5}");
 
 /* Tailwind's `dark:` follows the operating system by default. plugin-ui marks
  * dark mode with a `.dark` class, so `dark:` follows that class instead and a
@@ -103,8 +107,10 @@
 	margin: 0;
 }
 
-.pui-root :where(h1, h2, h3, h4, h5, h6) {
+/* `:is()`, not `:where()`: right to left, wp-admin sets Arial with `.rtl h1`. */
+.pui-root :is(h1, h2, h3, h4, h5, h6) {
 	padding: 0;
+	font-family: inherit;
 	font-size: inherit;
 	font-weight: inherit;
 	color: inherit;
