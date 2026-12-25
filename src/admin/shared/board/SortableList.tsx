@@ -107,7 +107,7 @@ function ListRow( {
       data-testid={ `wedocs-card-${ id }` }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
-      className="border-b border-border bg-card last:rounded-b-xl last:border-b-0"
+      className="border-b border-border bg-card first:rounded-t-xl last:rounded-b-xl last:border-b-0"
     >
       { isDragging ? (
         <DashedPlace>
@@ -124,6 +124,7 @@ function ListRow( {
           { movable ? (
             <Button
               data-testid={ `wedocs-card-drag-${ id }` }
+              type="button"
               ref={ setActivatorNodeRef }
               { ...attributes }
               { ...listeners }

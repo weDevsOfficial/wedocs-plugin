@@ -19,6 +19,7 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
+import { moved, SortableList } from '@/shared/board/SortableList';
 import { settingsStore } from '@/stores/settings';
 import type { Post } from '@/stores/settings';
 
@@ -265,28 +266,30 @@ export function OrderControl( {
 }: ControlProps ): JSX.Element {
   const order = ( value ?? [] ) as readonly string[];
 
-  const swap = ( from: number, to: number ) => {
-    const next = [ ...order ];
-    next.splice( to, 0, ...next.splice( from, 1 ) );
-    onChange( next );
-  };
+  const items = order.map( ( key ) => {
+    const place = field.choices.findIndex( ( { value: one } ) => one === key );
+
+    return { id: place + 1, key, title: field.choices[ place ]?.label ?? key };
+  } );
+  const sort = ( sorted: readonly { readonly key: string }[] ) =>
+    onChange( sorted.map( ( { key } ) => key ) );
+  const swap = ( from: number, to: number ) => sort( moved( items, from, to ) );
 
   return (
     <Group aria={ aria }>
-      <ol className="flex flex-col gap-2">
-        { order.map( ( key, index ) => {
-          const label =
-            field.choices.find( ( choice ) => choice.value === key )?.label ??
-            key;
-
-          return (
-            <li key={ key } className={ ROW }>
-              <span className="min-w-0 flex-1">{ label }</span>
+      <div className="rounded-xl border border-border">
+        <SortableList
+          items={ items }
+          onSort={ aria.disabled ? undefined : sort }
+        >
+          { ( { key, title: label }, index ) => (
+            <>
+              <span className="min-w-0 flex-1 py-1 text-sm">{ label }</span>
               <Button
                 data-testid={ `${ aria[ 'data-testid' ] }-${ key }-up` }
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 aria-label={
                   /* translators: %s: name of the entry that moves. */
                   sprintf( __( 'Move %s up', 'wedocs' ), label )
@@ -301,7 +304,7 @@ export function OrderControl( {
                 data-testid={ `${ aria[ 'data-testid' ] }-${ key }-down` }
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 aria-label={
                   /* translators: %s: name of the entry that moves. */
                   sprintf( __( 'Move %s down', 'wedocs' ), label )
@@ -312,10 +315,10 @@ export function OrderControl( {
               >
                 <ArrowDown aria-hidden="true" />
               </Button>
-            </li>
-          );
-        } ) }
-      </ol>
+            </>
+          ) }
+        </SortableList>
+      </div>
     </Group>
   );
 }

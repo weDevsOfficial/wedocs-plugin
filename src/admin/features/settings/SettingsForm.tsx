@@ -2,13 +2,15 @@
 
 import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
+import { applyFilters } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { CircleAlert, Lock } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent, JSX } from 'react';
+import type { FormEvent, JSX, ReactNode } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
+import { FILTERS } from '@/shared/filters';
 import type { ApiError } from '@/shared/utils/request';
 import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
@@ -147,6 +149,30 @@ export function SettingsForm( {
     />
   );
 
+  const preview = applyFilters(
+    FILTERS.SETTINGS_PANEL_PREVIEW,
+    null,
+    group
+  ) as ReactNode;
+  const parts = sections.map( ( section ) => (
+    <Fragment key={ section[ 0 ]!.key }>
+      { section[ 0 ]!.section ? (
+        <h3 className="pb-3 pt-8 text-base font-semibold leading-6 text-foreground">
+          { section[ 0 ]!.section }
+        </h3>
+      ) : null }
+      { section[ 0 ]!.preview ? (
+        <TemplateSection
+          choice={ draw( section[ 0 ]!, true ) }
+          options={ section.slice( 1 ).map( ( field ) => draw( field, true ) ) }
+          { ...section[ 0 ]!.preview }
+        />
+      ) : (
+        section.map( ( field ) => draw( field, Boolean( preview ) ) )
+      ) }
+    </Fragment>
+  ) );
+
   const changed = Object.fromEntries(
     fields.flatMap( ( { key } ) =>
       key in draft ? [ [ key, draft[ key ]! ] as const ] : []
@@ -189,28 +215,19 @@ export function SettingsForm( {
       onSubmit={ submit }
       noValidate
     >
-      <div className="divide-y divide-border px-6">
-        { sections.map( ( section ) => (
-          <Fragment key={ section[ 0 ]!.key }>
-            { section[ 0 ]!.section ? (
-              <h3 className="pb-3 pt-8 text-base font-semibold leading-6 text-foreground">
-                { section[ 0 ]!.section }
-              </h3>
-            ) : null }
-            { section[ 0 ]!.preview ? (
-              <TemplateSection
-                choice={ draw( section[ 0 ]!, true ) }
-                options={ section
-                  .slice( 1 )
-                  .map( ( field ) => draw( field, true ) ) }
-                { ...section[ 0 ]!.preview }
-              />
-            ) : (
-              section.map( ( field ) => draw( field ) )
-            ) }
-          </Fragment>
-        ) ) }
-      </div>
+      { preview ? (
+        // Beside each other where the panel has the room, whatever is around it.
+        <div className="@container px-6">
+          <div className="grid items-start gap-x-8 @2xl:grid-cols-[17rem_minmax(0,1fr)]">
+            <div className="min-w-0 divide-y divide-border">{ parts }</div>
+            <div className="min-w-0 py-6 @2xl:sticky @2xl:top-0">
+              { preview }
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="divide-y divide-border px-6">{ parts }</div>
+      ) }
       { /* Down to the edge, over the padding of PageBody. */ }
       <div className="sticky -bottom-6 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
         { dirty ? (

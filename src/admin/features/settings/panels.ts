@@ -168,7 +168,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         path: '/settings/assistant/placement',
         icon: PanelBottomOpen,
         pro: true,
-        description: __( 'The pages the widget shows on.', 'wedocs' ),
+        description: __( 'The order of the tabs in the widget.', 'wedocs' ),
       },
       {
         id: 'assistant-preference',
@@ -177,7 +177,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         icon: SlidersHorizontal,
         pro: true,
         description: __(
-          'The colours, the icon and the texts of the widget.',
+          'The fonts and colours of the widget, and the pages it stays away from.',
           'wedocs'
         ),
       },
@@ -215,7 +215,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         icon: BookA,
         pro: true,
         description: __(
-          'The layout and the colours of the glossary page.',
+          'How a term and its explanation look inside your docs.',
           'wedocs'
         ),
       },

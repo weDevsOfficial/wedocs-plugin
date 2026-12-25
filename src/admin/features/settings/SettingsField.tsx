@@ -16,7 +16,7 @@ import { useEffect, useId } from 'react';
 import type { JSX } from 'react';
 
 import { settingsStore } from '@/stores/settings';
-import type { Field, Value } from '@/stores/settings';
+import type { Field, Value, Values } from '@/stores/settings';
 
 import {
   ChoicesControl,
@@ -220,6 +220,67 @@ const withCurrent = (
     ? choices
     : [ { value, label }, ...choices ];
 
+// The first of the colours a choice brings, without white and those nobody sees.
+const coloursOf = ( values: Values = {} ): readonly string[] =>
+  [ ...new Set( Object.values( values ).map( String ) ) ]
+    .filter( ( color ) => /^#(?!f{6}$)([0-9a-f]{6})(?!00$)/i.test( color ) )
+    .slice( 0, 4 );
+
+function PaletteControl( {
+  aria: { id, disabled, ...aria },
+  palettes,
+  value,
+  onChange,
+}: Pick< ControlProps, 'aria' > & {
+  readonly palettes: readonly ( Choice & {
+    readonly colors: readonly string[];
+  } )[];
+  readonly value: string;
+  readonly onChange: ( value: string ) => void;
+} ): JSX.Element {
+  return (
+    <div
+      { ...aria }
+      id={ id }
+      role="radiogroup"
+      tabIndex={ -1 }
+      className="flex flex-col gap-2 rounded-xl outline-none"
+    >
+      { palettes.map( ( { value: name, label, colors } ) => (
+        <label
+          key={ name }
+          htmlFor={ `${ id }-${ name }` }
+          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-3.5 py-2 text-sm hover:bg-muted/50 has-[:checked]:border-primary has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:disabled]:cursor-default has-[:disabled]:opacity-60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+        >
+          <input
+            id={ `${ id }-${ name }` }
+            type="radio"
+            name={ id }
+            className="m-0! size-4 shrink-0 accent-primary"
+            data-testid={ `${ aria[ 'data-testid' ] }-${ name }` }
+            value={ name }
+            checked={ value === name }
+            disabled={ disabled }
+            onChange={ () => onChange( name ) }
+          />
+          <span className="min-w-0 flex-1">{ label }</span>
+          <span aria-hidden="true" className="flex shrink-0 gap-1">
+            { colors.map( ( color, index ) => (
+              <span
+                key={ color }
+                className={ `h-4 rounded-full ring-1 ring-black/10 ${
+                  index ? 'w-4' : 'w-8'
+                }` }
+                style={ { background: color } }
+              />
+            ) ) }
+          </span>
+        </label>
+      ) ) }
+    </div>
+  );
+}
+
 function SelectControl( {
   field,
   value,
@@ -242,6 +303,22 @@ function SelectControl( {
 
   const current = String( value ?? '' );
   const choices = models?.length ? models : field.choices;
+  const palettes = field.choices.map( ( choice ) => ( {
+    ...choice,
+    colors: coloursOf( field.sets?.[ choice.value ] ),
+  } ) );
+
+  // A choice that fills in colours shows them.
+  if ( palettes.length && palettes.every( ( { colors } ) => colors.length ) ) {
+    return (
+      <PaletteControl
+        aria={ aria }
+        palettes={ palettes }
+        value={ current }
+        onChange={ onChange }
+      />
+    );
+  }
 
   return (
     <ChoiceControl

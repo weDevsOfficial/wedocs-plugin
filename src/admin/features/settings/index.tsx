@@ -8,6 +8,7 @@
 import { Card } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
 import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
@@ -105,23 +106,36 @@ export function SettingsPanelPage( {
       <SettingsForm key={ panel.id } group={ panel.id } />
     );
 
+  const card = useRef< HTMLDivElement >( null );
+
+  // The list stays beside a long panel, so another one can be opened from far down in it.
+  useEffect( () => {
+    const area = card.current?.closest( '[data-scroll-area]' );
+
+    if ( area ) {
+      area.scrollTop = 0;
+    }
+  }, [ panel.id ] );
+
   return (
-    // plugin-ui's card cuts off what is outside it, and Save could not stay in view.
-    <Card className="gap-0 overflow-visible py-0 shadow-card ring-0">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold leading-7 text-foreground">
-              { panel.label }
-            </h2>
-            { locked ? <ProBadge /> : null }
+    <div ref={ card }>
+      { /* plugin-ui's card cuts off what is outside it, and Save could not stay in view. */ }
+      <Card className="gap-0 overflow-visible py-0 shadow-card ring-0">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold leading-7 text-foreground">
+                { panel.label }
+              </h2>
+              { locked ? <ProBadge /> : null }
+            </div>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+              { panel.description }
+            </p>
           </div>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            { panel.description }
-          </p>
         </div>
-      </div>
-      { locked ? <ProLocked label={ panel.label } /> : body }
-    </Card>
+        { locked ? <ProLocked label={ panel.label } /> : body }
+      </Card>
+    </div>
   );
 }

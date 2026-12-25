@@ -2,6 +2,7 @@
 
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { ExternalLink } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
@@ -93,27 +94,55 @@ function Preview( { url }: { readonly url: string } ): JSX.Element {
     return () => measure.disconnect();
   }, [] );
 
+  // The docs are what the options are about, and a theme can have a high header above them.
+  const showDocs = ( {
+    contentWindow,
+    contentDocument,
+  }: HTMLIFrameElement ) => {
+    const docs = contentDocument?.querySelector(
+      '[data-wedocs-part^="docs-home"]'
+    );
+
+    contentWindow?.scrollTo(
+      0,
+      ( docs?.getBoundingClientRect().top ?? 0 ) - 12
+    );
+    setLoading( false );
+  };
+
   return (
-    <div
-      ref={ frame }
-      aria-busy={ loading }
-      className="sticky top-4 h-[26rem] overflow-hidden rounded-xl border border-border bg-white"
-    >
-      { /* Only a picture: nothing in it can be clicked or reached with Tab. */ }
-      <iframe
-        data-testid="wedocs-template-preview"
-        title={ __( 'Preview of the template', 'wedocs' ) }
-        src={ shown }
-        tabIndex={ -1 }
-        onLoad={ () => setLoading( false ) }
-        className="pointer-events-none origin-top-left border-0 transition-opacity rtl:origin-top-right"
-        style={ {
-          width: PAGE_WIDTH,
-          height: scale ? 416 / scale : 0,
-          opacity: loading ? 0.4 : 1,
-          transform: `scale(${ scale })`,
-        } }
-      />
+    <div className="sticky top-4">
+      <div
+        ref={ frame }
+        aria-busy={ loading }
+        className="h-[26rem] overflow-hidden rounded-xl border border-border bg-white"
+      >
+        { /* Only a picture: nothing in it can be clicked or reached with Tab. */ }
+        <iframe
+          data-testid="wedocs-template-preview"
+          title={ __( 'Preview of the template', 'wedocs' ) }
+          src={ shown }
+          tabIndex={ -1 }
+          onLoad={ ( { currentTarget } ) => showDocs( currentTarget ) }
+          className="pointer-events-none origin-top-left border-0 transition-opacity rtl:origin-top-right"
+          style={ {
+            width: PAGE_WIDTH,
+            height: scale ? 416 / scale : 0,
+            opacity: loading ? 0.4 : 1,
+            transform: `scale(${ scale })`,
+          } }
+        />
+      </div>
+      <a
+        data-testid="wedocs-template-preview-open"
+        href={ address }
+        target="_blank"
+        rel="noreferrer"
+        className="mt-2 inline-flex items-center gap-1.5 rounded-sm text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        { __( 'Open the preview in a new tab', 'wedocs' ) }
+        <ExternalLink aria-hidden="true" className="size-3.5" />
+      </a>
     </div>
   );
 }

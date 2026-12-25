@@ -16,6 +16,8 @@ export const FILTERS = {
   SETTINGS_PANELS: 'wedocs.settings.panels',
   /** `ReactNode[]`, with the id of a settings panel: what goes under its form. */
   SETTINGS_PANEL_AFTER: 'wedocs.settings.panel_after',
+  /** `ReactNode`, with the id of a settings panel: a picture of what its options do, beside them. */
+  SETTINGS_PANEL_PREVIEW: 'wedocs.settings.panel_preview',
   /** `Shortcode[]`: what the Shortcodes panel explains. */
   SHORTCODES: 'wedocs.settings.shortcodes',
   /** `DocAction[]`, with a `DocItem`: the menu of a doc, a section or an article. Applied by the docs screen. */
