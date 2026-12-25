@@ -3,17 +3,24 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\REST\AnalyticsController;
 use WeDevs\WeDocs\REST\DocsController;
+use WeDevs\WeDocs\REST\FeedbackController;
 use WeDevs\WeDocs\REST\Manager;
 use WeDevs\WeDocs\REST\PromotionController;
+use WeDevs\WeDocs\REST\SearchController;
 use WeDevs\WeDocs\REST\SettingsController;
 use WeDevs\WeDocs\REST\UpgraderController;
+use WeDevs\WeDocs\Services\Analytics;
 use WeDevs\WeDocs\Services\DocTrash;
 use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Services\DocVisibility;
+use WeDevs\WeDocs\Services\FeedbackMail;
 use WeDevs\WeDocs\Services\Promotion;
+use WeDevs\WeDocs\Services\Search;
 use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\Upgrader;
+use WeDevs\WeDocs\Services\Voting;
 
 /**
  * The REST controllers of `wedocs/v1` and the manager that registers them.
@@ -38,6 +45,9 @@ class RestServiceProvider extends BaseServiceProvider {
         SettingsController::class,
         UpgraderController::class,
         PromotionController::class,
+        FeedbackController::class,
+        SearchController::class,
+        AnalyticsController::class,
     ];
 
     /**
@@ -53,5 +63,8 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( SettingsController::class )->addArgument( Settings::class );
         $this->share_with_implements_tags( UpgraderController::class )->addArgument( Upgrader::class );
         $this->share_with_implements_tags( PromotionController::class )->addArgument( Promotion::class );
+        $this->share_with_implements_tags( FeedbackController::class )->addArguments( [ Voting::class, FeedbackMail::class ] );
+        $this->share_with_implements_tags( SearchController::class )->addArgument( Search::class );
+        $this->share_with_implements_tags( AnalyticsController::class )->addArgument( Analytics::class );
     }
 }

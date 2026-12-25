@@ -326,11 +326,13 @@ class DocStore implements DataStoreInterface {
     public function unpublished_ids(): array {
         $ids = get_posts(
             [
-                'post_type'      => Doc::POST_TYPE,
-                'post_status'    => [ 'draft', 'pending', 'private', 'future' ],
-                'posts_per_page' => -1,
-                'fields'         => 'ids',
-                'no_found_rows'  => true,
+                'post_type'                  => Doc::POST_TYPE,
+                'post_status'                => [ 'draft', 'pending', 'private', 'future' ],
+                'posts_per_page'             => -1,
+                'fields'                     => 'ids',
+                'no_found_rows'              => true,
+                // Frontend leaves vendor docs out for visitors, and what is below a private one has to stay hidden.
+                'wedocs_include_vendor_docs' => true,
             ]
         );
 
@@ -459,16 +461,18 @@ class DocStore implements DataStoreInterface {
     private function child_parents( array $parent_ids, $statuses ): array {
         $parents = get_posts(
             [
-                'post_type'       => Doc::POST_TYPE,
-                'post_status'     => $statuses,
-                'post_parent__in' => $parent_ids,
-                'posts_per_page'  => -1,
-                'fields'          => 'id=>parent',
-                'orderby'         => [
+                'post_type'                  => Doc::POST_TYPE,
+                'post_status'                => $statuses,
+                'post_parent__in'            => $parent_ids,
+                'posts_per_page'             => -1,
+                'fields'                     => 'id=>parent',
+                'orderby'                    => [
                     'menu_order' => 'ASC',
                     'ID'         => 'ASC',
                 ],
-                'no_found_rows'   => true,
+                'no_found_rows'              => true,
+                // The tree itself; who may see which doc is for the caller to check.
+                'wedocs_include_vendor_docs' => true,
             ]
         );
 

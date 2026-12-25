@@ -29,7 +29,9 @@ class RateLimiter {
      *                        status 429 and, in `retry_after`, the seconds until the window ends.
      */
     public function hit( string $bucket, int $max, int $window ): ?\WP_Error {
-        $ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+        // Behind a proxy all visitors have its address, unless the site names theirs with the wedocs_client_ip filter.
+        $ip   = wedocs_get_client_ip();
+        $ip   = $ip ? $ip : 'unknown';
         $key  = 'wedocs_rl_' . $bucket . '_' . md5( $ip );
         $data = get_transient( $key );
 
