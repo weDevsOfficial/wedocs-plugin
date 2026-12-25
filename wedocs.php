@@ -45,6 +45,8 @@ use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\DependencyManagement\Providers\CoreServiceProvider;
 use WeDevs\WeDocs\DependencyManagement\Providers\LegacyServiceProvider;
+use WeDevs\WeDocs\DependencyManagement\Providers\RestServiceProvider;
+use WeDevs\WeDocs\DependencyManagement\Providers\StoreServiceProvider;
 use WeDevs\WeDocs\ThirdParty\Packages\League\Container\Container;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -372,6 +374,8 @@ function wedocs_get_container() {
         $container = new Container();
         $container->addServiceProvider( new CoreServiceProvider() );
         $container->addServiceProvider( new LegacyServiceProvider() );
+        $container->addServiceProvider( new StoreServiceProvider() );
+        $container->addServiceProvider( new RestServiceProvider() );
     }
 
     return $container;

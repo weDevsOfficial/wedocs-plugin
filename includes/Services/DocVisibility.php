@@ -1,0 +1,285 @@
+<?php
+
+namespace WeDevs\WeDocs\Services;
+
+use WeDevs\WeDocs\Models\Doc;
+use WeDevs\WeDocs\Stores\DocStore;
+
+/**
+ * Keep sections and articles out of sight while a doc above them is not
+ * readable by the current visitor.
+ *
+ * A doc switched to Draft (or Private, or Pending) keeps its sections and
+ * articles published, and WordPress judges each post by its own status. Here a
+ * section or article is visible only while every doc above it is published, or
+ * readable by the current user. Nothing is rewritten: publishing the doc again
+ * brings its content straight back.
+ *
+ * WeDevs\WeDocs\DocVisibility still adds the hooks for these rules. The methods
+ * that take hook arguments are here for when it goes, and nothing adds them yet.
+ *
+ * @since WEDOCS_SINCE
+ */
+class DocVisibility {
+
+    /**
+     * Doc store.
+     *
+     * @var DocStore
+     */
+    private $store;
+
+    /**
+     * Hidden doc ids by user, for the docs as they are now.
+     *
+     * @var array<int, int[]>
+     */
+    private $hidden = [];
+
+    /**
+     * State of the posts that $hidden was read from.
+     *
+     * @var string
+     */
+    private $hidden_at = '';
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param DocStore $store Doc store.
+     */
+    public function __construct( DocStore $store ) {
+        $this->store = $store;
+    }
+
+    /**
+     * IDs of docs a user may not see because a doc above them is unpublished
+     * and not readable to them.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int|null $user_id User. Defaults to the current user.
+     *
+     * @return int[]
+     */
+    public function hidden_ids( ?int $user_id = null ): array {
+        $user_id = $user_id ?? get_current_user_id();
+
+        // WordPress changes this value on every change of a post.
+        $posts_state = wp_cache_get_last_changed( 'posts' );
+
+        if ( $posts_state !== $this->hidden_at ) {
+            $this->hidden    = [];
+            $this->hidden_at = $posts_state;
+        }
+
+        if ( ! isset( $this->hidden[ $user_id ] ) ) {
+            $unreadable = array_filter(
+                $this->store->unpublished_ids(),
+                static function ( $doc_id ) use ( $user_id ) {
+                    return ! user_can( $user_id, 'read_post', $doc_id );
+                }
+            );
+
+            $this->hidden[ $user_id ] = $this->store->descendant_ids( $unreadable );
+        }
+
+        return $this->hidden[ $user_id ];
+    }
+
+    /**
+     * Whether a doc may be shown to the current user.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $doc_id Post ID.
+     *
+     * @return bool
+     */
+    public function is_visible( int $doc_id ): bool {
+        return ! in_array( $doc_id, $this->hidden_ids(), true );
+    }
+
+    /**
+     * Take hidden docs out of WP_Query args.
+     *
+     * WP_Query ignores post__not_in as soon as post__in is set, so the hidden
+     * ids are removed from post__in as well. A post__in left empty would mean
+     * "no restriction", hence the [ 0 ] that matches nothing.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array    $args    WP_Query args.
+     * @param int|null $user_id User to judge visibility for. Defaults to the current user.
+     *
+     * @return array
+     */
+    public function restrict_query_args( array $args, ?int $user_id = null ): array {
+        $hidden = $this->hidden_ids( $user_id );
+
+        if ( ! $hidden ) {
+            return $args;
+        }
+
+        $excluded             = array_map( 'intval', (array) ( $args['post__not_in'] ?? [] ) );
+        $args['post__not_in'] = array_values( array_unique( array_merge( $excluded, $hidden ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+
+        if ( ! empty( $args['post__in'] ) ) {
+            $allowed          = array_values( array_diff( array_map( 'intval', (array) $args['post__in'] ), $hidden ) );
+            $args['post__in'] = $allowed ? $allowed : [ 0 ];
+        }
+
+        return $args;
+    }
+
+    /**
+     * Answer 404 for a section or article under a hidden doc.
+     *
+     * For `template_redirect`, priority 1.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function hide_single_doc() {
+        if ( ! is_singular( Doc::POST_TYPE ) || $this->is_visible( get_queried_object_id() ) ) {
+            return;
+        }
+
+        global $wp_query;
+
+        $wp_query->set_404();
+        status_header( 404 );
+        nocache_headers();
+    }
+
+    /**
+     * Leave hidden docs out of REST collections and searches.
+     *
+     * For `rest_docs_query`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args WP_Query args.
+     *
+     * @return array
+     */
+    public function exclude_from_rest_query( $args ) {
+        return $this->restrict_query_args( $args );
+    }
+
+    /**
+     * Leave hidden docs out of the core search endpoint (/wp/v2/search).
+     *
+     * For `rest_post_search_query`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args WP_Query args.
+     *
+     * @return array
+     */
+    public function exclude_from_rest_search( $args ) {
+        return $this->names_docs( (array) ( $args['post_type'] ?? [] ) ) ? $this->restrict_query_args( $args ) : $args;
+    }
+
+    /**
+     * Leave hidden docs out of the front-end search, archives and feeds.
+     *
+     * A single doc is answered by hide_single_doc() instead. For
+     * `pre_get_posts`, priority 20: after Frontend::docs_search_filter(), which
+     * narrows a search with post__in.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Query $query Query.
+     *
+     * @return void
+     */
+    public function exclude_from_main_query( $query ) {
+        if ( is_admin() || ! $query->is_main_query() || $query->is_singular() ) {
+            return;
+        }
+
+        // post_type is still raw here: a search or a doc_tag archive leaves it
+        // empty and WP_Query resolves it to docs, among others, later on.
+        $post_types = array_filter( (array) $query->get( 'post_type' ) );
+
+        if ( $post_types ? ! $this->names_docs( $post_types ) : ! $query->is_search() && ! $query->is_tax() ) {
+            return;
+        }
+
+        $args = $this->restrict_query_args(
+            [
+                'post__in'     => (array) $query->get( 'post__in' ),
+                'post__not_in' => (array) $query->get( 'post__not_in' ),
+            ]
+        );
+
+        $query->set( 'post__in', $args['post__in'] );
+        $query->set( 'post__not_in', $args['post__not_in'] );
+    }
+
+    /**
+     * Leave sections and articles of an unpublished doc out of the XML sitemap.
+     *
+     * Search engines crawl as visitors, so the list is built for a logged-out
+     * user whoever requests the sitemap. For `wp_sitemaps_posts_query_args`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array  $args      WP_Query args.
+     * @param string $post_type Post type of the sitemap.
+     *
+     * @return array
+     */
+    public function exclude_from_sitemap( $args, $post_type ) {
+        return Doc::POST_TYPE === $post_type ? $this->restrict_query_args( $args, 0 ) : $args;
+    }
+
+    /**
+     * Refuse a single hidden doc over REST, the way its unpublished parent is refused.
+     *
+     * For `rest_request_before_callbacks`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param mixed            $response Result so far.
+     * @param array            $handler  Route handler.
+     * @param \WP_REST_Request $request  Request.
+     *
+     * @return mixed
+     */
+    public function guard_rest_item( $response, $handler, $request ) {
+        if ( is_wp_error( $response ) || 'GET' !== $request->get_method() ) {
+            return $response;
+        }
+
+        // The doc itself and every read route under it (parents, ai-summary, ...).
+        // WordPress matches REST routes case-insensitively, so this must too.
+        if ( ! preg_match( '#^/wp/v2/docs/(\d+)(?:/|$)#i', $request->get_route(), $matches ) || $this->is_visible( (int) $matches[1] ) ) {
+            return $response;
+        }
+
+        return new \WP_Error(
+            'rest_forbidden',
+            __( 'Sorry, you are not allowed to do that.', 'wedocs' ),
+            [ 'status' => rest_authorization_required_code() ]
+        );
+    }
+
+    /**
+     * Whether a list of post types lets docs in.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string[] $post_types Post types of a query.
+     *
+     * @return bool
+     */
+    private function names_docs( array $post_types ): bool {
+        return (bool) array_intersect( [ Doc::POST_TYPE, 'any' ], $post_types );
+    }
+}

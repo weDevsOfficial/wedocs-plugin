@@ -1,0 +1,163 @@
+<?php
+/**
+ * The base every wedocs/v1 controller stands on: the manager, the rate limiter
+ * and the layering check.
+ *
+ * @package WeDocs
+ */
+
+use WeDevs\WeDocs\REST\Contracts\RestRoute;
+use WeDevs\WeDocs\Services\RateLimiter;
+
+/**
+ * Parts that no docs route shows.
+ */
+class WeDocs_Rest_Base_Test extends WeDocs_Security_TestCase {
+
+	public function test_a_controller_added_with_the_filter_is_registered() {
+		$added = new class() implements RestRoute {
+			public function register_routes() {
+				register_rest_route(
+					'wedocs/v1',
+					'/added',
+					[
+						'methods'             => 'GET',
+						'callback'            => '__return_empty_array',
+						'permission_callback' => '__return_true',
+					]
+				);
+			}
+		};
+
+		add_filter(
+			'wedocs_rest_controllers',
+			static function ( $controllers ) use ( $added ) {
+				return array_merge( $controllers, [ $added, new stdClass() ] );
+			}
+		);
+
+		$this->assertSame( 200, $this->rest( 'GET', '/wedocs/v1/added' )->get_status() );
+		$this->assertArrayHasKey( '/wedocs/v1/docs', rest_get_server()->get_routes() );
+	}
+
+	public function test_the_rate_limiter_refuses_the_call_after_the_last_allowed_one() {
+		$limiter = wedocs_get_container()->get( RateLimiter::class );
+
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->assertNull( $limiter->hit( 'test', 3, 60 ) );
+		}
+
+		$refused = $limiter->hit( 'test', 3, 60 );
+
+		$this->assertSame( 'wedocs_rate_limited', $refused->get_error_code() );
+		$this->assertSame( 429, $refused->get_error_data()['status'] );
+		$this->assertEqualsWithDelta( 60, $refused->get_error_data()['retry_after'], 2 );
+
+		// Another bucket and another address have a window of their own.
+		$this->assertNull( $limiter->hit( 'other', 3, 60 ) );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';
+		$this->assertNull( $limiter->hit( 'test', 3, 60 ) );
+	}
+
+	public function test_a_forwarded_address_does_not_open_a_new_window() {
+		$limiter = wedocs_get_container()->get( RateLimiter::class );
+		$limiter->hit( 'test', 1, 60 );
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.1';
+		$refused                         = $limiter->hit( 'test', 1, 60 );
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+
+		$this->assertWPError( $refused );
+	}
+
+	public function test_the_window_does_not_move_with_each_call() {
+		$limiter = wedocs_get_container()->get( RateLimiter::class );
+		$key     = 'wedocs_rl_test_' . md5( '203.0.113.7' );
+
+		// 50 seconds of a window of 60 are over.
+		set_transient(
+			$key,
+			[
+				'count' => 1,
+				'start' => time() - 50,
+			],
+			10
+		);
+
+		$this->assertNull( $limiter->hit( 'test', 2, 60 ) );
+		$this->assertEqualsWithDelta( 10, get_option( '_transient_timeout_' . $key ) - time(), 2 );
+		$this->assertEqualsWithDelta( 10, $limiter->hit( 'test', 2, 60 )->get_error_data()['retry_after'], 2 );
+	}
+
+	public function test_an_old_endpoint_and_a_new_one_share_a_bucket() {
+		$limiter = wedocs_get_container()->get( RateLimiter::class );
+
+		$this->assertTrue( wedocs_rate_limit_ok( 'test', 2, 60 ) );
+		$this->assertNull( $limiter->hit( 'test', 2, 60 ) );
+		$this->assertFalse( wedocs_rate_limit_ok( 'test', 2, 60 ) );
+		$this->assertWPError( $limiter->hit( 'test', 2, 60 ) );
+	}
+
+	/**
+	 * Files that break the layering, and what the check calls it.
+	 *
+	 * @return array[]
+	 */
+	public function data_broken_layers() {
+		return [
+			'query in a service'          => [ 'Services/A.php', 'new \WP_Query( [] );', 'DATA' ],
+			'get_posts in a controller'   => [ 'REST/A.php', 'get_posts( [] );', 'DATA' ],
+			'meta in a model'             => [ 'Models/A.php', 'get_post_meta( 1, "x", true );', 'DATA' ],
+			'option in a service'         => [ 'Services/A.php', '\update_option( "x", 1 );', 'DATA' ],
+			'wpdb in a controller'        => [ 'REST/A.php', 'global $wpdb;', 'DATA' ],
+			'wpdb through GLOBALS'        => [ 'REST/A.php', '$GLOBALS["wpdb"]->query( "x" );', 'DATA' ],
+			'store built in a service'    => [ 'Services/A.php', 'new \WeDevs\WeDocs\Stores\DocStore();', 'NEW' ],
+			'service built in a service'  => [ 'Services/A.php', 'new DocTree( $store );', 'NEW' ],
+			'store used by a controller'  => [ 'REST/A.php', 'use WeDevs\WeDocs\Stores\DocStore;', 'LAYER' ],
+			'controller used by a store'  => [ 'Stores/A.php', 'use WeDevs\WeDocs\REST\Manager;', 'LAYER' ],
+			'service used by a store'     => [ 'Stores/A.php', 'use WeDevs\WeDocs\Services\DocTree;', 'LAYER' ],
+			'controller in a service'     => [ 'Services/A.php', 'use WeDevs\WeDocs\REST\Manager;', 'LAYER' ],
+			// These are fine.
+			'query in a store'            => [ 'Stores/A.php', 'new \WP_Query( [] );', '' ],
+			'model built in a service'    => [ 'Services/A.php', 'new Doc( 1 );', '' ],
+			'method named get_option'     => [ 'Services/A.php', '$this->store->get_option( 1 );', '' ],
+			'named in a comment'          => [ 'Services/A.php', '// WP_Query, get_posts() and $wpdb', '' ],
+			'an old file is not judged'   => [ 'Old.php', 'get_posts( [] );', '' ],
+		];
+	}
+
+	/**
+	 * Eval 6: tests/contracts/architecture.php finds a broken layer.
+	 *
+	 * @dataProvider data_broken_layers
+	 *
+	 * @param string $file     File below includes/.
+	 * @param string $code     Code in it.
+	 * @param string $expected Start of the line the check prints, '' when it must pass.
+	 */
+	public function test_the_architecture_check_finds_a_broken_layer( $file, $code, $expected ) {
+		$dir = get_temp_dir() . 'wedocs-layers-' . wp_generate_password( 8, false );
+
+		foreach ( [ 'Services/DocTree.php', 'Stores/DocStore.php' ] as $known ) {
+			wp_mkdir_p( dirname( "$dir/includes/$known" ) );
+			file_put_contents( "$dir/includes/$known", '<?php' );
+		}
+
+		wp_mkdir_p( dirname( "$dir/includes/$file" ) );
+		file_put_contents( "$dir/includes/$file", "<?php\n$code\n" );
+
+		exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/contracts/architecture.php' ) . ' ' . escapeshellarg( $dir ) . ' 2>&1', $output, $status );
+
+		$this->rmdir( $dir );
+		$this->delete_folders( $dir );
+
+		$output = implode( "\n", $output );
+
+		if ( '' === $expected ) {
+			$this->assertSame( [ 0, 'architecture ok' ], [ $status, $output ] );
+		} else {
+			$this->assertSame( 1, $status, $output );
+			$this->assertStringStartsWith( "$expected includes/$file:2 ", $output );
+		}
+	}
+}
