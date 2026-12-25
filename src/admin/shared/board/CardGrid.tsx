@@ -30,7 +30,7 @@ export function CardGrid<
               { head( column ) }
             </div>
             { column.cards.length ? (
-              <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 { column.cards.map( ( card ) => (
                   <li key={ card.id } className="relative min-w-0">
                     { face( card, { live: true } ) }
