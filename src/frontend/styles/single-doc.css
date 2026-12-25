@@ -1673,6 +1673,7 @@
 
               .doc-search-hit-container .doc-search-hit-icon {
                 align-self: start;
+                flex-shrink: 0;
                 width: 20px;
                 height: 22px;
                 margin: 0;
