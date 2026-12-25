@@ -4,8 +4,9 @@
  *
  * Every rule of assets/dist/app.css has to sit under `.pui-root`, the app
  * root, so the stylesheet cannot restyle wp-admin around the app. Keyframes
- * and font faces have no selector to scope. Lists each selector that is not
- * under `.pui-root` and exits 1 when there is one.
+ * and font faces have no selector to scope. The full-screen rules are the one
+ * exception, and they are pinned here: exactly these selectors, each once, no
+ * other. Lists what differs and exits 1 when something does.
  */
 
 /* eslint-disable no-console -- a command line tool: printing is what it does. */
@@ -64,6 +65,13 @@ function isScoped( selector ) {
   );
 }
 
+// src/admin/styles/fullscreen.css, on <body> while the app is mounted.
+const FULL_SCREEN = [
+  'body.wedocs-fullscreen #adminmenumain',
+  'body.wedocs-fullscreen #wpfooter',
+  'body.wedocs-fullscreen #wpcontent',
+];
+
 const outside = [];
 let rules = 0;
 let properties = 0;
@@ -87,15 +95,28 @@ root.walkRules( ( rule ) => {
   }
 } );
 
+const unexpected = outside.filter(
+  ( selector ) => ! FULL_SCREEN.includes( selector )
+);
+const wrongCount = FULL_SCREEN.filter(
+  ( selector ) =>
+    outside.filter( ( candidate ) => candidate === selector ).length !== 1
+);
+
 console.log(
   `${ path.relative( process.cwd(), file ) }: ${ rules } rules, ${
     outside.length
-  } selectors outside .pui-root`
+  } selectors outside .pui-root, ${ unexpected.length } of them not allowed`
 );
-outside.forEach( ( selector ) => console.log( `  ${ selector }` ) );
+unexpected.forEach( ( selector ) =>
+  console.log( `  not allowed: ${ selector }` )
+);
+wrongCount.forEach( ( selector ) =>
+  console.log( `  full-screen selector missing or repeated: ${ selector }` )
+);
 // `@property` has no selector: it registers a custom property for the whole
 // document. Tailwind registers its own `--tw-*` names, nothing wp-admin reads.
 console.log(
   `${ properties } @property registrations (document-wide by definition, all --tw-*)`
 );
-process.exit( outside.length ? 1 : 0 );
+process.exit( unexpected.length || wrongCount.length ? 1 : 0 );

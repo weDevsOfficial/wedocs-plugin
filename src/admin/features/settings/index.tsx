@@ -5,7 +5,7 @@
  * and a panel's own address shows the panel, with a link back to the list.
  */
 
-import { Button, Card } from '@wedevs/plugin-ui';
+import { Card } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
 import { ArrowLeft } from 'lucide-react';
 import type { JSX } from 'react';
@@ -13,7 +13,9 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import { ProLocked } from '@/features/pro-preview/ProLocked';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { HEADER_PILL } from '@/shared/components/HeaderMenu';
 import { LinkButton } from '@/shared/components/LinkButton';
+import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useBoot } from '@/shared/hooks/useBoot';
@@ -21,6 +23,10 @@ import { NavMenu } from '@/shared/nav/NavMenu';
 
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
+
+// `NavMenu` is drawn for the dark frame. On a card its colours are the light ones.
+const ON_LIGHT =
+  '[--sidebar-accent-foreground:var(--foreground)] [--sidebar-accent:var(--muted)] [--sidebar-border:var(--border)] [--sidebar-foreground:var(--foreground)] [--sidebar-ring:var(--ring)]';
 
 export default function SettingsPage( {
   groups,
@@ -41,27 +47,32 @@ export default function SettingsPage( {
         title={ __( 'Settings', 'wedocs' ) }
         description={ __( 'How weDocs works on this site.', 'wedocs' ) }
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <Card className={ `gap-0 py-2 ${ onList ? '' : 'hidden lg:flex' }` }>
-          <NavMenu
-            label={ __( 'Settings', 'wedocs' ) }
-            groups={ groups }
-            fallbackId={ fallbackId }
-          />
-        </Card>
-        <div className={ onList ? 'hidden lg:block' : '' }>
-          <LinkButton
-            variant="ghost"
-            size="sm"
-            className="mb-3 lg:hidden"
-            to="/settings"
+      <PageBody>
+        <div className="grid items-start gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
+          <Card
+            className={ `gap-0 p-3 shadow-card ring-0 ${ ON_LIGHT } ${
+              onList ? '' : 'hidden lg:flex'
+            }` }
           >
-            <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
-            { __( 'All settings', 'wedocs' ) }
-          </LinkButton>
-          <Outlet />
+            <NavMenu
+              label={ __( 'Settings', 'wedocs' ) }
+              groups={ groups }
+              fallbackId={ fallbackId }
+            />
+          </Card>
+          <div className={ onList ? 'hidden lg:block' : '' }>
+            <LinkButton
+              variant="ghost"
+              className={ `mb-4 lg:hidden ${ HEADER_PILL }` }
+              to="/settings"
+            >
+              <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+              { __( 'All settings', 'wedocs' ) }
+            </LinkButton>
+            <Outlet />
+          </div>
         </div>
-      </div>
+      </PageBody>
     </>
   );
 }
@@ -77,7 +88,7 @@ export function SettingsPanelPage( {
   const locked = panel.pro && ! isPro;
 
   return (
-    <Card className="gap-0 py-0">
+    <Card className="gap-0 py-0 shadow-card ring-0">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -90,10 +101,6 @@ export function SettingsPanelPage( {
             { panel.description }
           </p>
         </div>
-        { locked ? null : (
-          // Nothing to save until the options load from `wedocs/v1`.
-          <Button disabled>{ __( 'Save changes', 'wedocs' ) }</Button>
-        ) }
       </div>
       { locked ? (
         <ProLocked label={ panel.label } />

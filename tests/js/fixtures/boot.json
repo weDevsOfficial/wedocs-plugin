@@ -3,6 +3,7 @@
   "nonce": "test-nonce",
   "version": "3.0.0",
   "isPro": false,
+  "siteName": "Example Site",
   "user": {
     "id": 1,
     "name": "Admin",

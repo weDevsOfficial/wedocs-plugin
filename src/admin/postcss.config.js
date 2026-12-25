@@ -5,6 +5,8 @@
  * its `.wedocs-document` scope.
  */
 
+const path = require( 'path' );
+
 const APP_ROOT = '.pui-root';
 
 /**
@@ -12,10 +14,16 @@ const APP_ROOT = '.pui-root';
  * its imports: the theme variables on `:root` and, for browsers without
  * `@property`, the `--tw-*` defaults on `*`. This moves both under the app
  * root, so the stylesheet sets nothing on wp-admin around the app.
+ *
+ * `fullscreen.css` is the one file that is meant to reach wp-admin.
  */
 const scopeToAppRoot = () => ( {
   postcssPlugin: 'wedocs-scope-to-app-root',
   OnceExit( root ) {
+    if ( path.basename( root.source.input.file ) === 'fullscreen.css' ) {
+      return;
+    }
+
     root.walkRules( ( rule ) => {
       if (
         rule.parent.type === 'atrule' &&

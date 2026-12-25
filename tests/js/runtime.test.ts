@@ -23,6 +23,7 @@ test( 'window.wedocs keeps its key set', () => {
     'CapabilityGate',
     'EmptyState',
     'LinkButton',
+    'PageBody',
     'PageHeader',
     'ProBadge',
     'TableSkeleton',
