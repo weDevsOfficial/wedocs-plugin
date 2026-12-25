@@ -44,7 +44,7 @@ function zipDirectories( sourceDirs, sourceFiles, outPath ) {
 const { version } = JSON.parse( fs.readFileSync( 'package.json' ) );
 const zipFileName = 'wedocs.v' + version + '.zip';
 zipDirectories(
-  [ 'assets/', 'includes/', 'languages/', 'vendor/', 'templates/' ],
+  [ 'assets/', 'includes/', 'languages/', 'lib/', 'vendor/', 'templates/' ],
   [ 'wedocs.php', 'readme.txt' ],
   zipFileName
 )

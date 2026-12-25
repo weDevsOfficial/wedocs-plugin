@@ -9,7 +9,8 @@ Author URI: https://wedocs.co/?utm_source=wporg&utm_medium=banner&utm_campaign=a
 License: GPL2
 Text Domain: wedocs
 Domain Path: /languages
-Requires PHP: 7.4
+Requires at least: 6.6
+Requires PHP: 8.0
 */
 
 /*
@@ -40,10 +41,105 @@ Requires PHP: 7.4
 
 // don't call the file directly
 use Appsero\Client;
-use WeDevs\WeDocs\Capability;
+use WeDevs\WeDocs\Core\LegacyServices;
+use WeDevs\WeDocs\Core\Plugin;
+use WeDevs\WeDocs\DependencyManagement\Providers\CoreServiceProvider;
+use WeDevs\WeDocs\DependencyManagement\Providers\LegacyServiceProvider;
+use WeDevs\WeDocs\ThirdParty\Packages\League\Container\Container;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+/*
+ * WordPress runs this file on whatever PHP the site has, so it must parse on
+ * PHP older than WEDOCS_MIN_PHP. Keep newer syntax (typed properties, union
+ * types, match, enums) out of this file; every other file loads after the
+ * checks below.
+ */
+define( 'WEDOCS_MIN_PHP', '8.0' );
+define( 'WEDOCS_MIN_WP', '6.6' );
+
+/**
+ * Check that the site runs the PHP and WordPress versions weDocs needs.
+ *
+ * Fails closed: below either version it queues an admin notice, switches the
+ * plugin off on the next admin request and returns false, so that nothing
+ * else of weDocs loads and the site keeps working.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @return bool
+ */
+function wedocs_check_environment() {
+    global $wp_version;
+
+    $php_ok = version_compare( PHP_VERSION, WEDOCS_MIN_PHP, '>=' );
+    $wp_ok  = version_compare( $wp_version, WEDOCS_MIN_WP, '>=' );
+
+    if ( $php_ok && $wp_ok ) {
+        return true;
+    }
+
+    // The text is built inside the callback: translating at file load is too early.
+    add_action(
+        'admin_notices',
+        function () use ( $php_ok ) {
+            global $wp_version;
+
+            if ( ! current_user_can( 'activate_plugins' ) ) {
+                return;
+            }
+
+            $message = $php_ok
+                ? sprintf(
+                    /* translators: 1: required WordPress version, 2: current WordPress version. */
+                    __( 'weDocs needs WordPress %1$s or newer, and this site runs WordPress %2$s. weDocs has been switched off so the rest of your site keeps working. Update WordPress, then activate weDocs again.', 'wedocs' ),
+                    WEDOCS_MIN_WP,
+                    $wp_version
+                )
+                : sprintf(
+                    /* translators: 1: required PHP version, 2: current PHP version. */
+                    __( 'weDocs needs PHP %1$s or newer, and this site runs PHP %2$s. weDocs has been switched off so the rest of your site keeps working. Ask your host to update PHP, then activate weDocs again.', 'wedocs' ),
+                    WEDOCS_MIN_PHP,
+                    PHP_VERSION
+                );
+
+            printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( $message ) );
+        }
+    );
+
+    add_action(
+        'admin_init',
+        function () {
+            deactivate_plugins( plugin_basename( __FILE__ ) );
+        }
+    );
+
+    return false;
+}
+
+if ( ! wedocs_check_environment() ) {
+    return;
+}
+
+// Checked before the require: a missing file would be a fatal error on every page.
+if ( ! is_readable( __DIR__ . '/vendor/autoload.php' ) || ! is_readable( __DIR__ . '/lib/packages/league/container/src/Container.php' ) ) {
+    add_action(
+        'admin_notices',
+        function () {
+            if ( ! current_user_can( 'activate_plugins' ) ) {
+                return;
+            }
+
+            printf(
+                '<div class="notice notice-error"><p>%s</p></div>',
+                esc_html__( 'weDocs could not start because some of its files are missing. Install weDocs again from the Plugins screen. If you installed it from the source code, run "composer install" in the plugin folder.', 'wedocs' )
+            );
+        }
+    );
+
+    return;
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -54,6 +150,14 @@ require_once __DIR__ . '/includes/functions.php';
 require_once plugin_dir_path(__FILE__) . 'assets/build/blocks/helpers/block-styles.php';
 // require_once __DIR__ . '/includes/captcha-config.php'; // todo add later
 
+/*
+ * WeDocs and wedocs() are declared inside a condition on purpose. PHP declares
+ * the top-level classes and functions of a file when it compiles the file, even
+ * if the file returns early, and weDocs Pro and themes read class_exists( 'WeDocs' )
+ * or function_exists( 'wedocs' ) as "weDocs is running". Neither may exist when
+ * a check above stopped the load.
+ */
+if ( ! class_exists( 'WeDocs', false ) ) :
 /**
  * WeDocs class.
  *
@@ -96,13 +200,6 @@ final class WeDocs {
     private $post_type = 'docs';
 
     /**
-     * Holds various class instances
-     *
-     * @var array
-     */
-    private $container = [];
-
-    /**
      * Class constructor.
      */
     private function __construct() {
@@ -110,8 +207,6 @@ final class WeDocs {
         $this->init_actions();
 
         register_activation_hook( __FILE__, [ $this, 'activate' ] );
-
-        add_action( 'after_setup_theme', [ $this, 'init_classes' ] );
 
         $this->init_action_scheduler();
     }
@@ -156,8 +251,10 @@ final class WeDocs {
      * @return mixed
      */
     public function __get( $prop ) {
-        if ( array_key_exists( $prop, $this->container ) ) {
-            return $this->container[ $prop ];
+        $legacy = wedocs_get_container()->get( LegacyServices::class );
+
+        if ( $legacy->has( $prop ) ) {
+            return $legacy->get( $prop );
         }
 
         return $this->{$prop};
@@ -169,114 +266,9 @@ final class WeDocs {
      * @return void
      */
     public function init_actions() {
+        // Read at file load, as before. The hooks that were added here are now
+        // added by the services of CoreServiceProvider, on the same hooks.
         $this->theme_dir_path = apply_filters( 'wedocs_theme_dir_path', 'wedocs/' );
-
-        // Localize our plugin
-        add_action( 'init', [ $this, 'localization_setup' ] );
-        add_action( 'init', [ $this, 'register_blocks' ] );
-        // add_action('init', [$this, 'register_blocks']);
-        add_filter('block_categories_all', [$this, 'register_block_category']);
-        add_filter( 'render_block', [ $this, 'gate_pro_blocks' ], 10, 2 );
-
-        // registeer our widget
-        add_action( 'widgets_init', [ $this, 'register_widget' ] );
-    }
-
-    public function register_blocks() {
-        // Modern WordPress block registration using block.json files
-        $block_directories = [
-            // Free blocks
-            'assets/build/blocks/DocsGrid',
-            'assets/build/blocks/Breadcrumb',
-            'assets/build/blocks/HelpfulFeedback',
-            'assets/build/blocks/QuickSearch',
-            'assets/build/blocks/PrintButton',
-            'assets/build/blocks/DocNavigation',
-            'assets/build/blocks/Sidebar',
-            'assets/build/blocks/Search',
-            'assets/build/blocks/HelpfulModal',
-            'assets/build/blocks/LastUpdated',
-            // Pro blocks — always registered so they appear in the inserter;
-            // JS handles the pro gate and shows the PRO badge when pro is inactive.
-            'assets/build/blocks/TableOfContents',
-            // 'assets/build/blocks/AdvanceContributors',
-            'assets/build/blocks/Contributors',
-            'assets/build/blocks/SocialShare',
-            'assets/build/blocks/AISummary',
-            'assets/build/blocks/DocActions',
-            'assets/build/blocks/ReadingProgress',
-            'assets/build/blocks/FontSizeSwitcher',
-        ];
-
-
-        foreach ( $block_directories as $block_dir ) {
-            $block_path = plugin_dir_path(__FILE__) . $block_dir;
-
-            if ( file_exists( $block_path . '/block.json' ) ) {
-
-                // Register block using block.json (modern approach - render callback is handled by block.json)
-                register_block_type( $block_path );
-            }
-        }
-    }
-
-    /**
-     * Prevent pro-only blocks from rendering on the frontend when weDocs Pro is inactive.
-     * Covers blocks that use a save() function (static HTML stored in DB).
-     *
-     * @param string $block_content Rendered block HTML.
-     * @param array  $block         Block data.
-     * @return string
-     */
-    public function gate_pro_blocks( $block_content, $block ) {
-        static $pro_active = null;
-        if ( $pro_active === null ) {
-            $pro_active = function_exists( 'wedocs_is_pro_active' ) && wedocs_is_pro_active();
-        }
-
-        if ( $pro_active ) {
-            return $block_content;
-        }
-
-        $pro_blocks = [
-            'wedocs/reading-progress',
-            'wedocs/ai-summary',
-            'wedocs/doc-actions',
-            'wedocs/font-size-switcher',
-        ];
-
-        if ( isset( $block['blockName'] ) && in_array( $block['blockName'], $pro_blocks, true ) ) {
-            return '';
-        }
-
-        return $block_content;
-    }
-
-    /**
-     * Register the weDocs block category.
-     *
-     * @param array $categories Existing block categories.
-     * @return array Modified block categories.
-     */
-    public function register_block_category($categories) {
-        // Check if weDocs category already exists
-        foreach ($categories as $category) {
-            if ($category['slug'] === 'wedocs') {
-                return $categories;
-            }
-        }
-
-        // Add weDocs category at the beginning
-        return array_merge(
-            [
-                [
-                    'slug'  => 'wedocs',
-                    'title' => __('weDocs', 'wedocs'),
-                    'icon'  => null
-                ]
-            ],
-            $categories
-        );
     }
 
     /**
@@ -297,64 +289,15 @@ final class WeDocs {
     /**
      * Initialize the classes.
      *
+     * Kept for code that calls it directly. The classes are created by
+     * LegacyServices, which also runs this on after_setup_theme.
+     *
      * @since 1.4
      *
      * @return void
      */
     public function init_classes() {
-        $this->container['post_type'] = new WeDevs\WeDocs\Post_Types();
-
-        // Sections and articles follow the visibility of the doc above them.
-        $this->container['doc_visibility'] = new WeDevs\WeDocs\DocVisibility();
-
-        // Sections and articles go to Trash, and come back, with their doc.
-        $this->container['doc_trash'] = new WeDevs\WeDocs\DocTrash();
-
-        if ( is_admin() ) {
-            $this->container['admin'] = new WeDevs\WeDocs\Admin();
-        } else {
-            $this->container['frontend'] = new WeDevs\WeDocs\Frontend();
-        }
-
-        if ( wp_doing_ajax() ) {
-            $this->container['ajax'] = new WeDevs\WeDocs\Ajax();
-        }
-
-        $this->container['api']        = new WeDevs\WeDocs\API();
-        $this->container['analytics']  = new WeDevs\WeDocs\Analytics();
-        $this->container['assets']     = new WeDevs\WeDocs\Assets();
-        $this->container['migrate']    = new WeDevs\WeDocs\Admin\Migrate();
-        $this->container['upgrader']   = new WeDevs\WeDocs\Upgrader\Upgrader();
-        $this->container['capability'] = new Capability();
-        $this->container['templates']  = new WeDevs\WeDocs\Templates\TemplateManager();
-
-        // Initialize Elementor integration if Elementor is active
-        if ( did_action( 'elementor/loaded' ) ) {
-            $this->container['elementor'] = new WeDevs\WeDocs\Elementor();
-        }
-
-        // Initialize Dokan vendor dashboard integration if Dokan is active
-        if ( function_exists( 'dokan' ) ) {
-            $this->container['dokan_vendor_dashboard'] = new WeDevs\WeDocs\Dokan\VendorDashboard();
-        }
-    }
-
-    /**
-     * Initialize plugin for localization.
-     *
-     * @uses load_plugin_textdomain()
-     */
-    public function localization_setup() {
-        load_plugin_textdomain( 'wedocs', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-    }
-
-    /**
-     * Register the search widget.
-     *
-     * @return void
-     */
-    public function register_widget() {
-        register_widget( 'WeDevs\WeDocs\Widget' );
+        wedocs_get_container()->get( LegacyServices::class )->init_classes();
     }
 
     /**
@@ -412,7 +355,29 @@ final class WeDocs {
         return $this->theme_dir_path;
     }
 } // WeDocs
+endif;
 
+/**
+ * Get the weDocs dependency container.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @return Container
+ */
+function wedocs_get_container() {
+    static $container = null;
+
+    if ( null === $container ) {
+        // Providers only declare what they can build; nothing is created here.
+        $container = new Container();
+        $container->addServiceProvider( new CoreServiceProvider() );
+        $container->addServiceProvider( new LegacyServiceProvider() );
+    }
+
+    return $container;
+}
+
+if ( ! function_exists( 'wedocs' ) ) :
 /**
  * Initialize the plugin.
  *
@@ -421,9 +386,12 @@ final class WeDocs {
 function wedocs() {
     return WeDocs::init();
 }
+endif;
 
 // kick it off
 wedocs();
+
+add_action( 'plugins_loaded', [ Plugin::instance(), 'boot' ] );
 
 
 /**

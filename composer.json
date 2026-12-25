@@ -12,11 +12,14 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
+    "php": ">=8.0",
     "woocommerce/action-scheduler": "dev-trunk"
   },
   "autoload": {
     "psr-4": {
-      "WeDevs\\WeDocs\\": "includes/"
+      "WeDevs\\WeDocs\\": "includes/",
+      "WeDevs\\WeDocs\\ThirdParty\\Packages\\League\\Container\\": "lib/packages/league/container/src/",
+      "WeDevs\\WeDocs\\ThirdParty\\Packages\\Psr\\Container\\": "lib/packages/psr/container/src/"
     }
   },
   "require-dev": {
@@ -25,7 +28,10 @@
     "tareq1988/wp-php-cs-fixer": "dev-master",
     "wp-coding-standards/wpcs": "^3.1",
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-    "phpcompatibility/phpcompatibility-wp": "^2.1"
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "league/container": "^4.2",
+    "brianhenryie/strauss": "^0.32",
+    "psr/simple-cache": "^2.0"
   },
   "scripts": {
     "phpcs": [
@@ -33,11 +39,32 @@
     ],
     "phpcbf": [
       "phpcbf -p"
+    ],
+    "packages:prefix": [
+      "@php vendor/bin/strauss"
     ]
   },
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "8.0.30"
+    }
+  },
+  "extra": {
+    "strauss": {
+      "target_directory": "lib/packages",
+      "namespace_prefix": "WeDevs\\WeDocs\\ThirdParty\\Packages\\",
+      "packages": [
+        "league/container"
+      ],
+      "classmap_output": false,
+      "exclude_from_copy": {
+        "file_patterns": [
+          "/(README|CHANGELOG|CONTRIBUTING)\\.md$|\\.gitignore$/"
+        ]
+      }
     }
   }
 }

@@ -26,7 +26,7 @@ jobs:
       - name: Use desired version of PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
+          php-version: '8.0'
 
       # setup-php's `tools: wp-cli` is flaky (wp: not found -> POT step 127); install the phar.
       - name: Install WP-CLI
