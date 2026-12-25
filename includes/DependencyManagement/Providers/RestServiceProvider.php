@@ -3,6 +3,8 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\REST\AiController;
+use WeDevs\WeDocs\REST\AiSummaryController;
 use WeDevs\WeDocs\REST\AnalyticsController;
 use WeDevs\WeDocs\REST\DocsController;
 use WeDevs\WeDocs\REST\FeedbackController;
@@ -11,6 +13,10 @@ use WeDevs\WeDocs\REST\PromotionController;
 use WeDevs\WeDocs\REST\SearchController;
 use WeDevs\WeDocs\REST\SettingsController;
 use WeDevs\WeDocs\REST\UpgraderController;
+use WeDevs\WeDocs\Services\Ai\DocWriter;
+use WeDevs\WeDocs\Services\Ai\Images;
+use WeDevs\WeDocs\Services\Ai\Models;
+use WeDevs\WeDocs\Services\Ai\Summary;
 use WeDevs\WeDocs\Services\Analytics;
 use WeDevs\WeDocs\Services\DocTrash;
 use WeDevs\WeDocs\Services\DocTree;
@@ -48,6 +54,8 @@ class RestServiceProvider extends BaseServiceProvider {
         FeedbackController::class,
         SearchController::class,
         AnalyticsController::class,
+        AiController::class,
+        AiSummaryController::class,
     ];
 
     /**
@@ -66,5 +74,7 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( FeedbackController::class )->addArguments( [ Voting::class, FeedbackMail::class ] );
         $this->share_with_implements_tags( SearchController::class )->addArgument( Search::class );
         $this->share_with_implements_tags( AnalyticsController::class )->addArgument( Analytics::class );
+        $this->share_with_implements_tags( AiController::class )->addArguments( [ DocWriter::class, Models::class, Images::class ] );
+        $this->share_with_implements_tags( AiSummaryController::class )->addArgument( Summary::class );
     }
 }

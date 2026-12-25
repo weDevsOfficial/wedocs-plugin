@@ -3,6 +3,14 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Services\Ai\Anthropic;
+use WeDevs\WeDocs\Services\Ai\Client;
+use WeDevs\WeDocs\Services\Ai\DocWriter;
+use WeDevs\WeDocs\Services\Ai\Google;
+use WeDevs\WeDocs\Services\Ai\Images;
+use WeDevs\WeDocs\Services\Ai\Models;
+use WeDevs\WeDocs\Services\Ai\OpenAi;
+use WeDevs\WeDocs\Services\Ai\Summary;
 use WeDevs\WeDocs\Services\Analytics;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocTrash;
@@ -16,6 +24,8 @@ use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\Upgrader;
 use WeDevs\WeDocs\Services\Voting;
 use WeDevs\WeDocs\Settings\SettingsFields;
+use WeDevs\WeDocs\Stores\AiModelStore;
+use WeDevs\WeDocs\Stores\AiSummaryStore;
 use WeDevs\WeDocs\Stores\AnalyticsStore;
 use WeDevs\WeDocs\Stores\DocStore;
 use WeDevs\WeDocs\Stores\FeedbackStore;
@@ -57,6 +67,16 @@ class StoreServiceProvider extends BaseServiceProvider {
         FeedbackMail::class,
         Search::class,
         Analytics::class,
+        AiModelStore::class,
+        AiSummaryStore::class,
+        OpenAi::class,
+        Anthropic::class,
+        Google::class,
+        Client::class,
+        Models::class,
+        Images::class,
+        DocWriter::class,
+        Summary::class,
     ];
 
     /**
@@ -88,5 +108,15 @@ class StoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( FeedbackMail::class )->addArguments( [ FeedbackStore::class, WidgetStore::class, RateLimiter::class ] );
         $this->share_with_implements_tags( Search::class )->addArguments( [ SearchStore::class, DocStore::class, WidgetStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( Analytics::class )->addArguments( [ AnalyticsStore::class, FeedbackStore::class, DocStore::class, SearchStore::class ] );
+        $this->share_with_implements_tags( AiModelStore::class );
+        $this->share_with_implements_tags( AiSummaryStore::class );
+        $this->share_with_implements_tags( OpenAi::class );
+        $this->share_with_implements_tags( Anthropic::class );
+        $this->share_with_implements_tags( Google::class );
+        $this->share_with_implements_tags( Client::class )->addArguments( [ SettingsStore::class, RateLimiter::class, OpenAi::class, Anthropic::class, Google::class ] );
+        $this->share_with_implements_tags( Models::class )->addArguments( [ Client::class, AiModelStore::class, RateLimiter::class ] );
+        $this->share_with_implements_tags( Images::class )->addArgument( SettingsStore::class );
+        $this->share_with_implements_tags( DocWriter::class )->addArguments( [ Client::class, Images::class ] );
+        $this->share_with_implements_tags( Summary::class )->addArguments( [ AiSummaryStore::class, DocVisibility::class, Client::class, RateLimiter::class ] );
     }
 }

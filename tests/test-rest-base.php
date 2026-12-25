@@ -59,6 +59,35 @@ class WeDocs_Rest_Base_Test extends WeDocs_Security_TestCase {
 		$this->assertNull( $limiter->hit( 'test', 3, 60 ) );
 	}
 
+	public function test_a_user_keeps_the_same_window_at_another_address() {
+		$limiter = wedocs_get_container()->get( RateLimiter::class );
+
+		$this->assertNull( $limiter->hit( 'test', 1, 60, 5 ) );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';
+		$this->assertWPError( $limiter->hit( 'test', 1, 60, 5 ) );
+
+		// Another user there, and a visitor, have windows of their own.
+		$this->assertNull( $limiter->hit( 'test', 1, 60, 6 ) );
+		$this->assertNull( $limiter->hit( 'test', 1, 60 ) );
+	}
+
+	public function test_a_site_behind_a_proxy_can_name_the_address() {
+		$limiter = wedocs_get_container()->get( RateLimiter::class );
+		$visitor = '198.51.100.1';
+
+		add_filter(
+			'wedocs_client_ip',
+			static function () use ( &$visitor ) {
+				return $visitor;
+			}
+		);
+
+		$this->assertNull( $limiter->hit( 'test', 1, 60 ) );
+		$visitor = '198.51.100.2';
+		$this->assertNull( $limiter->hit( 'test', 1, 60 ) );
+		$this->assertWPError( $limiter->hit( 'test', 1, 60 ) );
+	}
+
 	public function test_a_forwarded_address_does_not_open_a_new_window() {
 		$limiter = wedocs_get_container()->get( RateLimiter::class );
 		$limiter->hit( 'test', 1, 60 );
@@ -177,7 +206,7 @@ class WeDocs_Rest_Base_Test extends WeDocs_Security_TestCase {
 		$this->assertGreaterThan( 5, count( $routes ) );
 
 		foreach ( $routes as $route ) {
-			$path = str_replace( '(?P<id>-?\d+)', (string) $doc, $route );
+			$path = str_replace( [ '(?P<id>-?\d+)', '(?P<provider>[a-z0-9_-]+)' ], [ (string) $doc, 'openai' ], $route );
 
 			$this->assertStringNotContainsString( '(?P', $path, 'Give this part of the route a value here.' );
 
