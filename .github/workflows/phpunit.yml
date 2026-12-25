@@ -1,0 +1,109 @@
+name: PHPUnit
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  push:
+    branches: ['develop']
+    paths-ignore:
+      - '**.md'
+
+# Cancels a previous run of this workflow that has not completed.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: Run PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # The lowest PHP the suite supports and the newest one it runs on with
+    # PHPUnit 9.6 and the WordPress test library.
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.0', '8.6']
+
+    services:
+      # The install script creates this database and the test library empties
+      # it on every run, so it must be a throwaway. A service container is
+      # exactly that.
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      # tests/bootstrap.php reads WP_TESTS_DIR; without it, it looks in another
+      # folder than the one bin/install-wp-tests.sh fills.
+      WP_TESTS_DIR: /tmp/wordpress-tests-lib
+      WP_CORE_DIR: /tmp/wordpress/
+
+    steps:
+      # The job never pushes, so the checkout token is not kept on disk.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          coverage: none
+          tools: composer:v2
+
+      - name: Get composer cache directory
+        id: composercache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composercache.outputs.dir }}
+          key: "${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}"
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      # No `version:`: pnpm/action-setup reads package.json "packageManager",
+      # and passing both makes the action fail with "multiple versions".
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Use Node.js (version from .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      # The Quick Search answers with a template from assets/build, which is
+      # not in the repository. Its escaping tests fail, by design, when that
+      # folder is missing or older than src.
+      - name: Build assets
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      # svn fetches the WordPress test library; it is not on the runner image
+      # by default.
+      - name: Install subversion
+        run: sudo apt-get update && sudo apt-get install -y subversion
+
+      - name: Install the WordPress test library
+        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+
+      # tests/support/class-wedocs-process-guard.php makes this step fail when
+      # PHP ends before PHPUnit has printed its result.
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit

@@ -43,6 +43,7 @@ Requires PHP: 8.0
 use Appsero\Client;
 use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Plugin;
+use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\DependencyManagement\Providers\CoreServiceProvider;
 use WeDevs\WeDocs\DependencyManagement\Providers\LegacyServiceProvider;
 use WeDevs\WeDocs\DependencyManagement\Providers\RestServiceProvider;
@@ -61,6 +62,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 define( 'WEDOCS_MIN_PHP', '8.0' );
 define( 'WEDOCS_MIN_WP', '6.6' );
+
+// What weDocs Pro is built against. weDocs and Pro run only as a matching pair.
+define( 'WEDOCS_PLATFORM_VERSION', '1.0' );
 
 /**
  * Check that the site runs the PHP and WordPress versions weDocs needs.
@@ -372,10 +376,13 @@ function wedocs_get_container() {
     if ( null === $container ) {
         // Providers only declare what they can build; nothing is created here.
         $container = new Container();
-        $container->addServiceProvider( new CoreServiceProvider() );
-        $container->addServiceProvider( new LegacyServiceProvider() );
-        $container->addServiceProvider( new StoreServiceProvider() );
-        $container->addServiceProvider( new RestServiceProvider() );
+        // register() binds everything now. Left to the container, a provider binds
+        // on the first request for one of its own names, and the services of a
+        // later provider would be missing from the list Plugin::boot() asks for.
+        foreach ( [ new CoreServiceProvider(), new LegacyServiceProvider(), new StoreServiceProvider(), new RestServiceProvider() ] as $provider ) {
+            $container->addServiceProvider( $provider );
+            $provider->register();
+        }
     }
 
     return $container;
@@ -396,6 +403,11 @@ endif;
 wedocs();
 
 add_action( 'plugins_loaded', [ Plugin::instance(), 'boot' ] );
+
+// Before any weDocs Pro boots, which every release does on plugins_loaded
+// priority 10. A provider cannot add this hook: the services get their hooks
+// in boot(), and WordPress loads Pro's file before this one.
+add_action( 'plugins_loaded', [ ProGuard::class, 'stop_outdated_pro' ], 1 );
 
 
 /**

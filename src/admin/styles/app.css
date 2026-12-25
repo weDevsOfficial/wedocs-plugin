@@ -1,0 +1,147 @@
+/**
+ * weDocs admin app: Tailwind 4 entry.
+ *
+ * plugin-ui's ThemeProvider writes the design tokens (`--primary`,
+ * `--background` and the rest) on its `.pui-root` element. The `@theme inline`
+ * block maps them to Tailwind utilities (`bg-primary`, `text-foreground`).
+ *
+ * Everything here is scoped to `.pui-root`, which is the app root and the
+ * wrapper plugin-ui puts around what it renders at the end of <body> (sheets,
+ * dialogs, tooltips). No rule reaches wp-admin outside it; `tests/js/css-scope.js`
+ * checks the built file.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+
+/* Classes are read from this app and from plugin-ui's bundle, nothing else: the
+ * old app in `src/` has its own stylesheet. */
+@source "../**/*.{ts,tsx}";
+@source "../../../node_modules/@wedevs/plugin-ui/dist/index.js";
+
+/* Tailwind's `dark:` follows the operating system by default. plugin-ui marks
+ * dark mode with a `.dark` class, so `dark:` follows that class instead and a
+ * dark OS does not repaint a light app. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-info: var(--info);
+	--color-info-foreground: var(--info-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--radius-2xl: calc(var(--radius) + 8px);
+}
+
+.pui-root {
+	@import "tailwindcss/preflight.css" layer(base);
+	/* `important`: wp-admin's stylesheets are not layered, and an unlayered
+	 * rule beats a layered one whatever its specificity. */
+	@import "tailwindcss/utilities.css" source(none) important;
+
+	font-family: var(--font-sans);
+	line-height: 1.5;
+	color: var(--foreground);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ─── wp-admin element rules, undone inside the app ───
+ * Preflight sits in `@layer base`, so wp-admin's bare-element rules
+ * (`p { margin: 1em 0; font-size: 13px }`, `h2 { font-size: 1.3em }`,
+ * `a { color: #2271b1 }`, `li { margin-bottom: 6px }`) win over it. These
+ * repeat the parts of preflight the app relies on, unlayered and at the
+ * lowest specificity that still beats a bare element, so every utility
+ * still wins over them. `@layer base` itself stays layered. */
+.pui-root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, dd, figure, blockquote, pre) {
+	margin: 0;
+}
+
+.pui-root :where(h1, h2, h3, h4, h5, h6) {
+	padding: 0;
+	font-size: inherit;
+	font-weight: inherit;
+	color: inherit;
+}
+
+.pui-root :where(p) {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.pui-root :where(ul, ol) {
+	padding: 0;
+	list-style: none;
+}
+
+.pui-root a,
+.pui-root a:hover,
+.pui-root a:active,
+.pui-root a:focus {
+	color: inherit;
+	text-decoration: inherit;
+	box-shadow: none;
+}
+
+/* plugin-ui draws its hairlines with a bare `border` and counts on the border
+ * token being the default colour. Tailwind 4's own default is the text colour. */
+.pui-root *,
+.pui-root ::before,
+.pui-root ::after {
+	border-color: var(--border);
+}
+
+/* A button is clickable; a disabled one is not. */
+.pui-root :where(button, [role='button']):not(:disabled, [aria-disabled='true']) {
+	cursor: pointer;
+}
+
+/* ─── Screen entrance ───
+ * A screen fades up when its route opens. Only for people who have not asked
+ * for reduced motion; without the animation the screen is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+	.pui-root .wedocs-screen {
+		animation: wedocs-screen-in 180ms ease-out;
+	}
+}
+
+@keyframes wedocs-screen-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}

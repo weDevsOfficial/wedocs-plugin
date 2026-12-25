@@ -32,6 +32,9 @@ wedocs*.zip
 # (it syncs the git-tracked set and would strip this untracked build).
 assets/build/
 
+# Built new admin app (src/admin, `pnpm run build:admin`), not committed either
+/assets/dist/
+
 # Playwright MCP scratch output (screenshots, console logs)
 .playwright-mcp/
 
