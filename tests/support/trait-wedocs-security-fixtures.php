@@ -148,24 +148,32 @@ trait WeDocs_Security_Fixtures {
 	 *
 	 * Harness: PHPUnit runs many requests in one PHP process, the plugin caches
 	 * the hidden doc ids per request. This is the only reflection in the suite;
-	 * when that cache moves, change it here.
+	 * when that cache moves, change it here. Until then every test fails: a
+	 * reset that does nothing would let one request answer for the next.
 	 *
 	 * @return void
 	 */
 	protected function start_new_request() {
-		if ( class_exists( '\WeDevs\WeDocs\DocVisibility' ) && property_exists( '\WeDevs\WeDocs\DocVisibility', 'hidden' ) ) {
-			$cache = new ReflectionProperty( '\WeDevs\WeDocs\DocVisibility', 'hidden' );
+		$class = '\WeDevs\WeDocs\DocVisibility';
+		$cache = property_exists( $class, 'hidden' ) ? new ReflectionProperty( $class, 'hidden' ) : null;
 
-			if ( PHP_VERSION_ID < 80100 ) {
-				$cache->setAccessible( true );
-			}
-
-			$cache->setValue( null, [] );
+		if ( $cache && PHP_VERSION_ID < 80100 ) {
+			$cache->setAccessible( true );
 		}
+
+		if ( ! $cache || ! $cache->isStatic() || ! is_array( $cache->getValue() ) ) {
+			$this->fail( 'The tests empty the per-request cache of hidden doc ids, the static array DocVisibility::$hidden, between two requests. It is not there any more: point start_new_request() in ' . __FILE__ . ' at the new cache.' );
+		}
+
+		$cache->setValue( null, [] );
 	}
 
 	/**
 	 * Send a REST request through the server, as a fresh request.
+	 *
+	 * A handler that answers by itself and ends the request (wp_send_json_*(),
+	 * wp_die()) is returned as the response the client receives: the status it
+	 * sent and the JSON it printed.
 	 *
 	 * @param string $method HTTP method.
 	 * @param string $route  Route, for example /wp/v2/docs/12/parents.
@@ -185,7 +193,37 @@ trait WeDocs_Security_Fixtures {
 			$request->set_body( wp_json_encode( $params ) );
 		}
 
-		return rest_get_server()->dispatch( $request );
+		$status = 200;
+		$record = static function ( $header, $code ) use ( &$status ) {
+			$status = (int) $code;
+
+			return $header;
+		};
+
+		add_filter( 'status_header', $record, 10, 2 );
+		// In an admin-ajax test the die handler of the test library would take the buffer opened here.
+		add_filter( 'wp_die_ajax_handler', [ 'WeDocs_Process_Guard', 'get_die_handler' ], PHP_INT_MAX );
+		ob_start();
+
+		try {
+			$response = rest_get_server()->dispatch( $request );
+			$printed  = ob_get_clean();
+		} catch ( WPDieException $e ) {
+			$printed  = '';
+			$response = new WP_REST_Response( json_decode( ob_get_clean(), true ), $e->getCode() ? $e->getCode() : $status );
+		} catch ( Throwable $e ) {
+			ob_end_clean();
+
+			throw $e;
+		} finally {
+			remove_filter( 'status_header', $record, 10 );
+			remove_filter( 'wp_die_ajax_handler', [ 'WeDocs_Process_Guard', 'get_die_handler' ], PHP_INT_MAX );
+		}
+
+		// What a handler printed before it returned stays visible, as it was.
+		echo $printed; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		return $response;
 	}
 
 	/**

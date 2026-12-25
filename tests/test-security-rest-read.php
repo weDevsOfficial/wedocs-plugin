@@ -415,6 +415,29 @@ class WeDocs_Security_Rest_Read_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * Invariant 13. The route leaves vendor docs out by itself, also for a
+	 * caller the front-end exclusion does not apply to.
+	 */
+	public function test_contributors_route_leaves_vendor_docs_out_for_callers_with_edit_docs() {
+		$user = self::factory()->user->create();
+
+		$this->make_vendor_doc();
+
+		foreach ( [ 'PUB', 'V' ] as $name ) {
+			update_post_meta( $this->docs[ $name ], 'wedocs_contributors', [ $user ] );
+		}
+
+		foreach ( [ 'editor', 'administrator' ] as $role ) {
+			$this->act_as( $role );
+
+			$result = $this->rest_result( $this->rest( 'GET', '/wp/v2/docs/contributors' ) );
+
+			$this->assertSame( 200, $result['status'], $role );
+			$this->assertSame( [ $this->docs['PUB'] ], array_keys( $result['data'] ), $role );
+		}
+	}
+
+	/**
 	 * Invariant 14.
 	 */
 	public function test_callers_who_cannot_edit_get_no_raw_fields_and_no_locked_body_from_search() {

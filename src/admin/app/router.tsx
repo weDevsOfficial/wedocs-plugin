@@ -1,0 +1,198 @@
+/**
+ * The route table of the admin app.
+ *
+ * Every route is wrapped in a capability gate, an error boundary and
+ * suspense, and its screen is a chunk of its own that loads when the route
+ * opens. Pro adds routes through the `wedocs.routes` filter and gets the same
+ * wrapping, so a Pro screen does not add its own.
+ *
+ * To add a screen: a folder in `features/` with a default export, a lazy
+ * import here and one entry in `routes`.
+ */
+
+import { Skeleton } from '@wedevs/plugin-ui';
+import { applyFilters } from '@wordpress/hooks';
+import { __ } from '@wordpress/i18n';
+import { FileQuestion } from 'lucide-react';
+import { Suspense, lazy } from 'react';
+import type { ComponentType, JSX } from 'react';
+import { createHashRouter } from 'react-router-dom';
+import type { RouteObject } from 'react-router-dom';
+
+import { DEFAULT_PANEL, SETTINGS_PANELS } from '@/features/settings/panels';
+import { CapabilityGate } from '@/shared/components/CapabilityGate';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { TableSkeleton } from '@/shared/components/TableSkeleton';
+import { FILTERS } from '@/shared/filters';
+import { readBoot } from '@/shared/hooks/useBoot';
+import { CAPS } from '@/shared/hooks/useCan';
+import { PRO_PREVIEWS, visibleGroups } from '@/shared/nav';
+
+import { AppShell } from './AppShell';
+import { ErrorBoundary } from './ErrorBoundary';
+
+export interface AppRoute {
+  /** Hash path, for example `/dashboard`. Left out, the route is its parent's index. */
+  readonly path?: string;
+  readonly element: ComponentType;
+  /** The route shows "no access" unless the user holds every one. */
+  readonly caps?: readonly string[];
+  readonly children?: readonly AppRoute[];
+}
+
+const DocsPage = lazy(
+  () => import( /* webpackChunkName: "docs" */ '@/features/docs' )
+);
+const SectionPage = lazy(
+  () => import( /* webpackChunkName: "section" */ '@/features/section' )
+);
+const DashboardPage = lazy(
+  () => import( /* webpackChunkName: "dashboard" */ '@/features/dashboard' )
+);
+const FaqPage = lazy(
+  () => import( /* webpackChunkName: "faq" */ '@/features/faq' )
+);
+const MigrationPage = lazy(
+  () => import( /* webpackChunkName: "migration" */ '@/features/migration' )
+);
+const ProPreviewPage = lazy(
+  () => import( /* webpackChunkName: "pro-preview" */ '@/features/pro-preview' )
+);
+const SettingsPage = lazy(
+  () => import( /* webpackChunkName: "settings" */ '@/features/settings' )
+);
+const SettingsPanelPage = lazy( () =>
+  import( /* webpackChunkName: "settings" */ '@/features/settings' ).then(
+    ( module ) => ( { default: module.SettingsPanelPage } )
+  )
+);
+
+/** The loading state of a screen: shown while its chunk arrives. */
+function ScreenSkeleton(): JSX.Element {
+  return (
+    <>
+      <div className="mb-6 space-y-2">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </div>
+      <div className="rounded-xl bg-card ring-1 ring-foreground/10">
+        <TableSkeleton />
+      </div>
+    </>
+  );
+}
+
+function NotFound(): JSX.Element {
+  return (
+    <EmptyState
+      icon={ FileQuestion }
+      title={ __( 'Page not found', 'wedocs' ) }
+      description={ __(
+        'This address does not open a weDocs screen. Pick one from the menu.',
+        'wedocs'
+      ) }
+    />
+  );
+}
+
+/** The Settings screen with one child route per panel the user may see. */
+function settingsRoute(): AppRoute {
+  // Every panel gets a route; the gate on the route decides who sees it.
+  const panels = visibleGroups(
+    FILTERS.SETTINGS_PANELS,
+    SETTINGS_PANELS,
+    () => true
+  );
+  const children = panels
+    .flatMap( ( group ) => group.items )
+    .map( ( panel ) => ( {
+      path: panel.path,
+      caps: panel.caps,
+      element: panel.element ?? ( () => <SettingsPanelPage panel={ panel } /> ),
+    } ) );
+  const first = children.find(
+    ( child ) => child.path === `/settings/${ DEFAULT_PANEL }`
+  );
+
+  return {
+    path: '/settings',
+    caps: [ CAPS.MANAGE_SETTINGS ],
+    element: () => <SettingsPage groups={ panels } />,
+    // `/settings` itself shows the first panel.
+    children: first
+      ? [ { element: first.element, caps: first.caps }, ...children ]
+      : children,
+  };
+}
+
+function baseRoutes(): AppRoute[] {
+  const routes: AppRoute[] = [
+    { path: '/', element: DocsPage, caps: [ CAPS.MANAGE_DOCS ] },
+    { path: '/section/:id', element: SectionPage, caps: [ CAPS.MANAGE_DOCS ] },
+    { path: '/dashboard', element: DashboardPage, caps: [ CAPS.MANAGE_DOCS ] },
+    settingsRoute(),
+    { path: '/faq', element: FaqPage, caps: [ CAPS.MANAGE_DOCS ] },
+    {
+      path: '/migrate',
+      element: MigrationPage,
+      caps: [ CAPS.MANAGE_MIGRATION ],
+    },
+  ];
+
+  // With Pro present, Pro registers these paths itself; two routes on one
+  // path would leave Pro's unreachable.
+  if ( ! readBoot().isPro ) {
+    for ( const item of PRO_PREVIEWS.items ) {
+      routes.push( {
+        path: item.path,
+        caps: item.caps,
+        element: () => <ProPreviewPage item={ item } />,
+      } );
+    }
+  }
+
+  return routes;
+}
+
+function wrap( route: AppRoute ): RouteObject {
+  const Screen = route.element;
+  const element = (
+    <CapabilityGate caps={ route.caps ?? [] }>
+      { /* Keyed, so a screen that failed does not leave the next one on the error state. */ }
+      <ErrorBoundary key={ route.path }>
+        <Suspense fallback={ <ScreenSkeleton /> }>
+          <Screen />
+        </Suspense>
+      </ErrorBoundary>
+    </CapabilityGate>
+  );
+
+  return route.path === undefined
+    ? { index: true, element }
+    : { path: route.path, element, children: route.children?.map( wrap ) };
+}
+
+/**
+ * The routes under the shell. The filters run here and not at module scope,
+ * so an add-on script that loads after this one and registers before the app
+ * mounts is included.
+ */
+export function buildRoutes(): RouteObject[] {
+  const routes = applyFilters( FILTERS.ROUTES, baseRoutes() ) as AppRoute[];
+
+  return [
+    {
+      element: <AppShell />,
+      children: [ ...routes.map( wrap ), { path: '*', element: <NotFound /> } ],
+    },
+  ];
+}
+
+let router: ReturnType< typeof createHashRouter > | undefined;
+
+/** The hash router, built once. */
+export function getRouter(): ReturnType< typeof createHashRouter > {
+  router ??= createHashRouter( buildRoutes() );
+
+  return router;
+}

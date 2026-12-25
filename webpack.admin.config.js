@@ -1,0 +1,44 @@
+/**
+ * Build of the new admin app: src/admin to assets/dist.
+ *
+ * The old app keeps webpack.config.js and assets/build. The two builds share
+ * nothing, so neither can clean or overwrite the other's output.
+ */
+
+const path = require( 'path' );
+
+// wp-scripts copies every block.json and PHP file under its source folder into
+// the output. Pointed at the app, nothing from src/blocks lands in assets/dist.
+process.env.WP_SOURCE_PATH = 'src/admin';
+
+const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+
+module.exports = {
+  ...defaultConfig,
+  entry: {
+    app: path.resolve( __dirname, 'src/admin/index.tsx' ),
+  },
+  output: {
+    ...defaultConfig.output,
+    path: path.resolve( __dirname, 'assets/dist' ),
+    // Lazy screen chunks load from wherever app.js was served.
+    publicPath: 'auto',
+  },
+  resolve: {
+    ...defaultConfig.resolve,
+    alias: {
+      ...defaultConfig.resolve.alias,
+      '@': path.resolve( __dirname, 'src/admin' ),
+    },
+  },
+  optimization: {
+    ...defaultConfig.optimization,
+    // One shared chunk for the design system and the router, so app.js
+    // stays small and a screen chunk holds only that screen.
+    splitChunks: {
+      ...defaultConfig.optimization.splitChunks,
+      chunks: 'all',
+      name: 'vendor',
+    },
+  },
+};

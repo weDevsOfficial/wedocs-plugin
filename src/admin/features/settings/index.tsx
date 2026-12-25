@@ -1,0 +1,112 @@
+/**
+ * Settings: the list of panels beside the open panel.
+ *
+ * On a phone the two do not fit side by side, so `/settings` shows the list
+ * and a panel's own address shows the panel, with a link back to the list.
+ */
+
+import { Button, Card } from '@wedevs/plugin-ui';
+import { __ } from '@wordpress/i18n';
+import { ArrowLeft } from 'lucide-react';
+import type { JSX } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+
+import { ProLocked } from '@/features/pro-preview/ProLocked';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { LinkButton } from '@/shared/components/LinkButton';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { ProBadge } from '@/shared/components/ProBadge';
+import { useBoot } from '@/shared/hooks/useBoot';
+import { NavMenu } from '@/shared/nav/NavMenu';
+
+import { DEFAULT_PANEL } from './panels';
+import type { SettingsGroup, SettingsPanel } from './panels';
+
+export default function SettingsPage( {
+  groups,
+}: {
+  readonly groups: readonly SettingsGroup[];
+} ): JSX.Element {
+  const { pathname } = useLocation();
+  const onList = pathname.replace( /\/$/, '' ) === '/settings';
+  // `/settings` shows the first panel beside the list at desktop width (Tailwind's
+  // `lg`), so the list lights it there. On a phone it shows the list alone.
+  const fallbackId = window.matchMedia( '(min-width: 64rem)' ).matches
+    ? DEFAULT_PANEL
+    : undefined;
+
+  return (
+    <>
+      <PageHeader
+        title={ __( 'Settings', 'wedocs' ) }
+        description={ __( 'How weDocs works on this site.', 'wedocs' ) }
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <Card className={ `gap-0 py-2 ${ onList ? '' : 'hidden lg:flex' }` }>
+          <NavMenu
+            label={ __( 'Settings', 'wedocs' ) }
+            groups={ groups }
+            fallbackId={ fallbackId }
+          />
+        </Card>
+        <div className={ onList ? 'hidden lg:block' : '' }>
+          <LinkButton
+            variant="ghost"
+            size="sm"
+            className="mb-3 lg:hidden"
+            to="/settings"
+          >
+            <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+            { __( 'All settings', 'wedocs' ) }
+          </LinkButton>
+          <Outlet />
+        </div>
+      </div>
+    </>
+  );
+}
+
+// One panel: its heading, then its options, or the Pro notice while the panel
+// needs weDocs Pro.
+export function SettingsPanelPage( {
+  panel,
+}: {
+  readonly panel: SettingsPanel;
+} ): JSX.Element {
+  const { isPro } = useBoot();
+  const locked = panel.pro && ! isPro;
+
+  return (
+    <Card className="gap-0 py-0">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold leading-7 text-foreground">
+              { panel.label }
+            </h2>
+            { locked ? <ProBadge /> : null }
+          </div>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            { panel.description }
+          </p>
+        </div>
+        { locked ? null : (
+          // Nothing to save until the options load from `wedocs/v1`.
+          <Button disabled>{ __( 'Save changes', 'wedocs' ) }</Button>
+        ) }
+      </div>
+      { locked ? (
+        <ProLocked label={ panel.label } />
+      ) : (
+        <EmptyState
+          icon={ panel.icon }
+          title={ __( 'No options to show yet', 'wedocs' ) }
+          description={ __(
+            'The options of this panel show here once they are loaded from your site.',
+            'wedocs'
+          ) }
+        />
+      ) }
+    </Card>
+  );
+}

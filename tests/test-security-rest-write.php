@@ -130,6 +130,34 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * Invariant 23. Editing the doc is not enough: the flag asks for edit_docs
+	 * by itself. A role can hold the capabilities to edit published docs of
+	 * others without edit_docs.
+	 */
+	public function test_user_who_may_edit_the_doc_but_holds_no_edit_docs_cannot_change_the_vendor_flag() {
+		$this->make_vendor_doc();
+
+		$this->act_as( 'subscriber' );
+
+		wp_get_current_user()->add_cap( 'edit_others_docs' );
+		wp_get_current_user()->add_cap( 'edit_published_docs' );
+
+		$this->assertTrue( current_user_can( 'edit_post', $this->docs['PUB'] ) );
+		$this->assertFalse( current_user_can( 'edit_docs' ) );
+
+		$set   = $this->rest( 'POST', '/wp/v2/docs/' . $this->docs['PUB'], [ 'meta' => [ '_is_vendor_doc' => '1' ] ] );
+		$clear = $this->rest( 'POST', '/wp/v2/docs/' . $this->docs['V'], [ 'meta' => [ '_is_vendor_doc' => '0' ] ] );
+
+		$this->assertSame( 403, $set->get_status() );
+		$this->assertSame( 403, $clear->get_status() );
+		$this->assertNotSame( '1', get_post_meta( $this->docs['PUB'], '_is_vendor_doc', true ) );
+		$this->assertSame( '1', get_post_meta( $this->docs['V'], '_is_vendor_doc', true ) );
+
+		// The same user does change what edit_post covers.
+		$this->assertSame( 200, $this->rest( 'POST', '/wp/v2/docs/' . $this->docs['PUB'], [ 'title' => 'Renamed' ] )->get_status() );
+	}
+
+	/**
 	 * Invariant 23.
 	 */
 	public function test_callers_without_edit_docs_cannot_clear_the_vendor_flag() {
@@ -256,6 +284,35 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 					$this->assertSame( 'publish', get_post_status( $id ), $role );
 				}
 			}
+		}
+	}
+
+	/**
+	 * Invariant 24. A docs capability is not enough: the caller must be
+	 * allowed to edit this doc.
+	 */
+	public function test_doc_the_caller_cannot_edit_is_not_deleted_by_a_caller_with_edit_docs() {
+		$locked = $this->docs['PUB'];
+
+		add_filter(
+			'map_meta_cap',
+			static function ( $caps, $cap, $user_id, $args ) use ( $locked ) {
+				return 'edit_post' === $cap && isset( $args[0] ) && (int) $args[0] === $locked ? [ 'do_not_allow' ] : $caps;
+			},
+			10,
+			4
+		);
+
+		$this->act_as( 'editor' );
+
+		$this->assertTrue( current_user_can( 'edit_docs' ) );
+
+		foreach ( [ [], [ 'force' => true ] ] as $params ) {
+			$result = $this->rest_result( $this->rest( 'DELETE', '/wp/v2/docs/' . $this->docs['PUB'], $params ) );
+
+			$this->assertSame( 403, $result['status'] );
+			$this->assertSame( 'wedocs_permission_failure', $result['code'] );
+			$this->assertSame( 'publish', get_post_status( $this->docs['PUB'] ) );
 		}
 	}
 
@@ -943,6 +1000,153 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * Invariant 38. With Pro active an image goes to the AI provider only when
+	 * the caller uploaded it or is an administrator.
+	 *
+	 * Pro counts as active once its version constant exists, and a constant
+	 * stays for the rest of the PHP process: this test runs in one of its own.
+	 * No Pro code is loaded.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_images_of_another_user_are_not_sent_to_the_ai_provider() {
+		define( 'WEDOCS_PRO_VERSION', '0.0.0-tests' );
+
+		$this->configure_ai_provider();
+
+		$images = [];
+
+		foreach ( [ 'editor', 'author', 'administrator' ] as $owner ) {
+			$images[ $owner ] = self::factory()->attachment->create(
+				[
+					'file'           => 'picture.jpg',
+					'post_mime_type' => 'image/jpeg',
+					'post_author'    => $this->user_id( $owner ),
+				]
+			);
+		}
+
+		$generate = function ( $image_ids ) {
+			$this->http_calls = [];
+
+			return $this->rest_result(
+				$this->rest(
+					'POST',
+					'/wp/v2/docs/ai/generate',
+					[
+						'prompt' => 'x',
+						'images' => $image_ids,
+					]
+				)
+			);
+		};
+
+		$this->act_as( 'editor' );
+
+		foreach ( [ [ $images['author'] ], [ $images['administrator'] ], [ $images['editor'], $images['author'] ] ] as $image_ids ) {
+			$refused = $generate( $image_ids );
+
+			$this->assertSame( 403, $refused['status'] );
+			$this->assertSame( 'wedocs_attachment_permission_denied', $refused['code'] );
+			$this->assertSame( [], $this->http_calls );
+		}
+
+		// The editor's own image, and any image for an administrator, pass this check.
+		$this->assertNotContains( $generate( [ $images['editor'] ] )['code'], [ 'wedocs_attachment_permission_denied', 'wedocs_pro_feature' ] );
+		$this->assertCount( 1, $this->http_calls );
+
+		$this->act_as( 'administrator' );
+
+		$this->assertNotContains( $generate( [ $images['editor'], $images['author'] ] )['code'], [ 'wedocs_attachment_permission_denied', 'wedocs_pro_feature' ] );
+		$this->assertCount( 1, $this->http_calls );
+	}
+
+	/**
+	 * Invariant 38. With Pro active the upload route asks for edit_docs and
+	 * for the right to upload files. Runs in a process of its own, as above.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_callers_without_edit_docs_or_upload_rights_cannot_upload_an_ai_image() {
+		define( 'WEDOCS_PRO_VERSION', '0.0.0-tests' );
+
+		$before = wp_count_posts( 'attachment' )->inherit;
+
+		foreach ( array_merge( [ 'guest' ], $this->low_roles ) as $role ) {
+			$this->act_as( $role );
+
+			$result = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs/ai/upload-image' ) );
+
+			$this->assertSame( 403, $result['status'], $role );
+			$this->assertSame( 'wedocs_permission_failure', $result['code'], $role );
+		}
+
+		// A contributor may not upload files, with or without edit_docs.
+		$this->act_as( 'contributor' );
+
+		wp_get_current_user()->add_cap( 'edit_docs' );
+
+		$result = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs/ai/upload-image' ) );
+
+		$this->assertSame( 403, $result['status'] );
+		$this->assertSame( 'wedocs_upload_permission_failure', $result['code'] );
+
+		// An editor gets past both checks, to the handler that finds no file.
+		$this->act_as( 'editor' );
+
+		$result = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs/ai/upload-image' ) );
+
+		$this->assertSame( 400, $result['status'] );
+		$this->assertSame( 'wedocs_no_image', $result['code'] );
+		$this->assertSame( $before, wp_count_posts( 'attachment' )->inherit );
+	}
+
+	/**
+	 * Invariant 38. Checked before Pro is asked for, so it holds without Pro.
+	 */
+	public function test_ai_generate_refuses_an_attachment_that_is_not_an_image() {
+		$this->configure_ai_provider();
+		$this->act_as( 'editor' );
+
+		$document = self::factory()->attachment->create(
+			[
+				'file'           => 'manual.pdf',
+				'post_mime_type' => 'application/pdf',
+				'post_author'    => get_current_user_id(),
+			]
+		);
+		$deleted  = self::factory()->attachment->create(
+			[
+				'file'           => 'picture.jpg',
+				'post_mime_type' => 'image/jpeg',
+				'post_author'    => get_current_user_id(),
+			]
+		);
+
+		wp_delete_attachment( $deleted, true );
+
+		foreach ( [ $document, $deleted, $this->docs['PUB'] ] as $id ) {
+			$result = $this->rest_result(
+				$this->rest(
+					'POST',
+					'/wp/v2/docs/ai/generate',
+					[
+						'prompt' => 'x',
+						'images' => [ $id ],
+					]
+				)
+			);
+
+			$this->assertSame( 400, $result['status'], "id $id" );
+			$this->assertSame( 'rest_invalid_param', $result['code'], "id $id" );
+		}
+
+		$this->assertSame( [], $this->http_calls );
+	}
+
+	/**
 	 * Invariant 38.
 	 */
 	public function test_ai_generate_refuses_more_than_8000_tokens() {
@@ -1012,6 +1216,28 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 			$this->assertRestRefused( $read, 'wedocs_permission_failure' );
 			$this->assertSame( $blogname, get_option( 'blogname' ), $role );
 		}
+	}
+
+	/**
+	 * Invariant 39. The hide route answers by itself and ends the request; the
+	 * harness hands that over as the response the client receives.
+	 */
+	public function test_administrator_reads_and_hides_a_promotion_notice() {
+		$this->act_as( 'administrator' );
+
+		$read = $this->rest( 'GET', '/wp/v2/docs/promotion-notice' );
+		$hide = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs/hide-promotion-notice', [ 'option_name' => 'wedocs_promo_test' ] ) );
+
+		$this->assertSame( 200, $read->get_status() );
+		$this->assertSame( 200, $hide['status'] );
+		$this->assertSame(
+			[
+				'success' => true,
+				'data'    => 'Successfully dismissed.',
+			],
+			$hide['data']
+		);
+		$this->assertSame( 'hide', get_option( 'wedocs_promo_test' ) );
 	}
 
 	/**
