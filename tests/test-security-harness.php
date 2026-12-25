@@ -12,11 +12,11 @@
 class WeDocs_Security_Harness_Test extends WeDocs_Security_TestCase {
 
 	/**
-	 * Without the hooks of phpunit.xml.dist a bare exit() in the code under
-	 * test ends the run with exit code 0 and no result.
+	 * Without the guard a bare exit() in the code under test ends the run with
+	 * exit code 0 and no result.
 	 */
 	public function test_run_fails_when_php_ends_before_phpunit_has_reported() {
-		$this->assertTrue( WeDocs_Process_Guard::is_armed(), 'PHPUnit runs without the WeDocs_Process_Guard extension of phpunit.xml.dist.' );
+		$this->assertTrue( WeDocs_Process_Guard::is_armed(), 'tests/bootstrap.php did not arm WeDocs_Process_Guard.' );
 	}
 
 	/**

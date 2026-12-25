@@ -1327,4 +1327,34 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 			}
 		);
 	}
+
+	/**
+	 * The action writes an option whose name comes from the request.
+	 */
+	public function test_only_an_administrator_with_a_nonce_dismisses_the_promotional_offer() {
+		$action = 'wedocs_dismiss_promotional_offer_notice';
+		$option = 'wedocs_test_offer';
+
+		foreach ( [ 'subscriber', 'author', 'editor' ] as $role ) {
+			$this->act_as( $role );
+
+			$answer = $this->ajax( $action, [ '_wpnonce' => $this->nonce( 'wedocs-ajax' ), 'dismissed' => 1, 'option_name' => $option ] );
+
+			$this->assertFalse( $answer['json']['success'], $role );
+			$this->assertFalse( get_option( $option ), $role );
+		}
+
+		$this->act_as( 'administrator' );
+
+		foreach ( [ [], [ '_wpnonce' => 'wrong' ] ] as $nonce ) {
+			$answer = $this->ajax( $action, $nonce + [ 'dismissed' => 1, 'option_name' => $option ] );
+
+			$this->assertFalse( $answer['json']['success'] );
+			$this->assertFalse( get_option( $option ) );
+		}
+
+		$this->ajax( $action, [ '_wpnonce' => $this->nonce( 'wedocs-ajax' ), 'dismissed' => 1, 'option_name' => $option ] );
+
+		$this->assertSame( 'hide', get_option( $option ) );
+	}
 }

@@ -48,6 +48,20 @@ if ( !file_exists( $_tests_dir . '/includes/functions.php' ) ) {
     exit( 1 );
 }
 
+// wedocs.php loads this file whatever the test, and would stop with a bare PHP error.
+if ( ! file_exists( dirname( __DIR__ ) . '/assets/build/blocks/helpers/block-styles.php' ) ) {
+    echo 'The built assets are missing. Build the plugin first: pnpm install && pnpm run build' . PHP_EOL;
+    exit( 1 );
+}
+
+require_once __DIR__ . '/support/class-wedocs-process-guard.php';
+
+// Not in the process of a single isolated test, where PHPUnit watches the exit
+// itself, nor when PHPUnit only lists the tests.
+if ( ! isset( $GLOBALS['__PHPUNIT_BOOTSTRAP'] ) && ! preg_grep( '/^--list-/', $_SERVER['argv'] ) ) {
+    WeDocs_Process_Guard::arm();
+}
+
 // Give access to tests_add_filter() function.
 require_once $_tests_dir . '/includes/functions.php';
 
@@ -85,8 +99,6 @@ delete_option( 'wedocs_activation_redirect' );
 
 // The roles in memory predate activation; a later request reads them again.
 wp_roles()->for_site();
-
-require_once __DIR__ . '/support/class-wedocs-process-guard.php';
 
 // Code under test that ends the request must not end the run with it.
 WeDocs_Process_Guard::add_filters();

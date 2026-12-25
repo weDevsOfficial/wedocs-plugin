@@ -6,7 +6,12 @@
  */
 
 use PHPUnit\Runner\AfterLastTestHook;
+use PHPUnit\Runner\AfterRiskyTestHook;
+use PHPUnit\Runner\AfterSkippedTestHook;
+use PHPUnit\Runner\AfterTestErrorHook;
+use PHPUnit\Runner\AfterTestFailureHook;
 use PHPUnit\Runner\AfterTestHook;
+use PHPUnit\Runner\AfterTestWarningHook;
 use PHPUnit\Runner\BeforeFirstTestHook;
 use PHPUnit\Runner\BeforeTestHook;
 
@@ -18,19 +23,28 @@ use PHPUnit\Runner\BeforeTestHook;
  *
  * Two layers. The WordPress filters turn the endings WordPress lets a test
  * intercept into exceptions, so the test goes on and can assert on what was
- * sent. The PHPUnit hooks catch every other ending (a bare exit or die): the
- * run then exits 1 and names the test that was running.
+ * sent. A shutdown function catches every other ending (a bare exit or die):
+ * the run then exits 1 and names the test that was running.
  *
- * The hooks are registered in phpunit.xml.dist, the filters in tests/bootstrap.php.
+ * tests/bootstrap.php arms the guard before it loads the plugin, so an exit
+ * while the plugin loads or in a data provider counts too, and adds the
+ * filters. phpunit.xml.dist registers the PHPUnit hooks.
  */
-class WeDocs_Process_Guard implements BeforeFirstTestHook, BeforeTestHook, AfterTestHook, AfterLastTestHook {
+class WeDocs_Process_Guard implements BeforeFirstTestHook, BeforeTestHook, AfterTestHook, AfterLastTestHook, AfterTestErrorHook, AfterTestFailureHook, AfterTestWarningHook, AfterRiskyTestHook, AfterSkippedTestHook {
 
 	/**
-	 * Whether tests are running and PHPUnit has not reported yet.
+	 * Whether the run has started and not every test has run yet.
 	 *
 	 * @var bool
 	 */
 	private static $armed = false;
+
+	/**
+	 * Whether a test did not pass.
+	 *
+	 * @var bool
+	 */
+	private static $failed = false;
 
 	/**
 	 * The test that is running, empty between two tests.
@@ -57,11 +71,25 @@ class WeDocs_Process_Guard implements BeforeFirstTestHook, BeforeTestHook, After
 
 	/**
 	 * Start watching.
+	 *
+	 * Called before the plugin loads: shutdown functions run in the order they
+	 * were registered, and this one has to come before any of the plugin's.
+	 *
+	 * @return void
 	 */
-	public function executeBeforeFirstTest(): void {
+	public static function arm() {
 		self::$armed = true;
 
 		register_shutdown_function( [ __CLASS__, 'fail_on_early_exit' ] );
+	}
+
+	/**
+	 * Refuse a run that the bootstrap did not arm.
+	 */
+	public function executeBeforeFirstTest(): void {
+		if ( ! self::$armed ) {
+			throw new RuntimeException( 'tests/bootstrap.php must call WeDocs_Process_Guard::arm() before it loads the plugin.' );
+		}
 	}
 
 	/**
@@ -85,6 +113,61 @@ class WeDocs_Process_Guard implements BeforeFirstTestHook, BeforeTestHook, After
 	}
 
 	/**
+	 * Remember that a test did not pass. phpunit.xml.dist makes all five fail the run.
+	 *
+	 * @param string $test    Class and method.
+	 * @param string $message What happened.
+	 * @param float  $time    Seconds it took.
+	 */
+	public function executeAfterTestError( string $test, string $message, float $time ): void {
+		self::$failed = true;
+	}
+
+	/**
+	 * See executeAfterTestError().
+	 *
+	 * @param string $test    Class and method.
+	 * @param string $message What happened.
+	 * @param float  $time    Seconds it took.
+	 */
+	public function executeAfterTestFailure( string $test, string $message, float $time ): void {
+		self::$failed = true;
+	}
+
+	/**
+	 * See executeAfterTestError().
+	 *
+	 * @param string $test    Class and method.
+	 * @param string $message What happened.
+	 * @param float  $time    Seconds it took.
+	 */
+	public function executeAfterTestWarning( string $test, string $message, float $time ): void {
+		self::$failed = true;
+	}
+
+	/**
+	 * See executeAfterTestError().
+	 *
+	 * @param string $test    Class and method.
+	 * @param string $message What happened.
+	 * @param float  $time    Seconds it took.
+	 */
+	public function executeAfterRiskyTest( string $test, string $message, float $time ): void {
+		self::$failed = true;
+	}
+
+	/**
+	 * See executeAfterTestError().
+	 *
+	 * @param string $test    Class and method.
+	 * @param string $message What happened.
+	 * @param float  $time    Seconds it took.
+	 */
+	public function executeAfterSkippedTest( string $test, string $message, float $time ): void {
+		self::$failed = true;
+	}
+
+	/**
 	 * Every test ran: PHPUnit prints its result next and sets the exit code.
 	 */
 	public function executeAfterLastTest(): void {
@@ -98,6 +181,12 @@ class WeDocs_Process_Guard implements BeforeFirstTestHook, BeforeTestHook, After
 	 */
 	public static function fail_on_early_exit() {
 		if ( ! self::$armed ) {
+			// An exit here stops the shutdown functions of the plugin, one of
+			// which could otherwise replace the exit code of a failed run by 0.
+			if ( self::$failed ) {
+				exit( 1 );
+			}
+
 			return;
 		}
 
@@ -106,7 +195,7 @@ class WeDocs_Process_Guard implements BeforeFirstTestHook, BeforeTestHook, After
 		} elseif ( '' !== self::$last ) {
 			$where = 'after this test: ' . self::$last;
 		} else {
-			$where = 'before the first test';
+			$where = 'before the first test: while the plugin loaded, in the bootstrap or in a data provider';
 		}
 
 		fwrite(

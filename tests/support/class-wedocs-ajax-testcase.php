@@ -82,13 +82,15 @@ abstract class WeDocs_Ajax_TestCase extends WP_Ajax_UnitTestCase {
 				foreach ( $callbacks as $callback ) {
 					$function = $callback['function'];
 
-					if ( ! is_array( $function ) || ( ! is_object( $function[0] ) && ! class_exists( $function[0] ) ) ) {
+					if ( $function instanceof Closure ) {
+						$source = new ReflectionFunction( $function );
+					} elseif ( is_array( $function ) && ( is_object( $function[0] ) || class_exists( $function[0] ) ) ) {
+						$source = new ReflectionClass( $function[0] );
+					} else {
 						continue;
 					}
 
-					$class = new ReflectionClass( $function[0] );
-
-					if ( 0 === strpos( (string) $class->getFileName(), $plugin_classes ) ) {
+					if ( 0 === strpos( (string) $source->getFileName(), $plugin_classes ) ) {
 						remove_filter( $hook_name, $function, $priority );
 					}
 				}
