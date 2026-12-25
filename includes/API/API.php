@@ -1184,7 +1184,7 @@ class API extends WP_REST_Controller {
 
         $docs         = get_posts( $args );
         $contributors = array();
-        $hidden       = \WeDevs\WeDocs\DocVisibility::hidden_ids();
+        $hidden       = wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class )->hidden_ids();
         foreach ( $docs as $doc ) {
             if ( in_array( (int) $doc->ID, $hidden, true ) ) {
                 continue;
@@ -1236,7 +1236,7 @@ class API extends WP_REST_Controller {
         }
 
         // post__in overrides post__not_in in WP_Query, so hidden docs leave both.
-        $args = \WeDevs\WeDocs\DocVisibility::restrict_query_args( $args );
+        $args = wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class )->restrict_query_args( $args );
 
         $query  = new WP_Query( $args );
         $docs   = $query->get_posts();
@@ -1375,7 +1375,7 @@ class API extends WP_REST_Controller {
         $doc_statuses = array( 'publish', 'private' );
 
         // Check doc status is valid.
-        if ( 'docs' !== get_post_type( $doc_id ) || ! in_array( $doc_status, $doc_statuses, true ) || ! \WeDevs\WeDocs\DocVisibility::is_visible( $doc_id ) ) {
+        if ( 'docs' !== get_post_type( $doc_id ) || ! in_array( $doc_status, $doc_statuses, true ) || ! wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class )->is_visible( $doc_id ) ) {
             return new WP_Error( 'rest_doc_invalid_status', __( 'Doc status not valid for update helpful data', 'wedocs' ), [ 'status' => 403 ] );
         }
 
@@ -1435,7 +1435,7 @@ class API extends WP_REST_Controller {
             return false;
         }
 
-        return \WeDevs\WeDocs\DocVisibility::is_visible( $doc );
+        return wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class )->is_visible( $doc->ID );
     }
 
     /**
@@ -3270,7 +3270,7 @@ class API extends WP_REST_Controller {
         }
 
         // Anonymous / low-privilege callers: published, unlocked docs only.
-        if ( 'publish' !== $doc->post_status || post_password_required( $doc ) ) {
+        if ( 'publish' !== $doc->post_status || post_password_required( $doc ) || ! $this->can_read_doc( $doc ) ) {
             return new WP_Error( 'wedocs_forbidden', __( 'You are not allowed to generate this summary.', 'wedocs' ), [ 'status' => 403 ] );
         }
 

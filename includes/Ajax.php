@@ -86,7 +86,7 @@ class Ajax {
             'order'          => 'ASC',
             'meta_query'     => wedocs_exclude_vendor_doc_meta_query(),
             // Sections and articles of a doc this visitor cannot read stay hidden.
-            'post__not_in'   => DocVisibility::hidden_ids(),
+            'post__not_in'   => wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class )->hidden_ids(),
         ]);
 
         wp_send_json_success( $this->build_search_docs_tree( $docs ) );
@@ -626,7 +626,7 @@ class Ajax {
             's'              => $query,
             'post_status'    => 'publish',
             // Leave out sections and articles under a doc the user cannot read.
-            'post__not_in'   => DocVisibility::hidden_ids(),
+            'post__not_in'   => wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class )->hidden_ids(),
         ];
 
         $query_obj = new \WP_Query( $args );

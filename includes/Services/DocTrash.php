@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Stores\DocStore;
 
@@ -9,13 +10,12 @@ use WeDevs\WeDocs\Stores\DocStore;
  * Move a doc's sections and articles to Trash together with it, and bring them
  * back or delete them with it.
  *
- * WeDevs\WeDocs\DocTrash still adds the hooks for these rules, and they run for
- * every way a doc is trashed or restored. The methods that take hook arguments
- * are here for when it goes, and nothing adds them yet.
+ * The rules hang on the hooks of WordPress, so they run for every way a doc is
+ * trashed or restored.
  *
  * @since WEDOCS_SINCE
  */
-class DocTrash {
+class DocTrash implements Hookable {
 
     /**
      * Doc store.
@@ -43,6 +43,20 @@ class DocTrash {
      */
     public function __construct( DocStore $store ) {
         $this->store = $store;
+    }
+
+    /**
+     * Follow every doc that goes to Trash, comes back or is deleted.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
+        add_action( 'wp_trash_post', [ $this, 'trash_descendants' ] );
+        add_action( 'untrashed_post', [ $this, 'untrash_descendants' ] );
+        add_filter( 'wp_untrash_post_status', [ $this, 'keep_previous_status' ], 10, 3 );
+        add_action( 'before_delete_post', [ $this, 'delete_descendants' ] );
     }
 
     /**

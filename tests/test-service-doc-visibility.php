@@ -1,22 +1,19 @@
 <?php
 /**
- * The visibility service, on the hooks of the class it takes over from.
+ * The visibility service: its hooks and what it answers.
  *
  * @package WeDocs
  */
 
 require_once __DIR__ . '/support/class-wedocs-visibility-testcase.php';
-require_once __DIR__ . '/support/trait-wedocs-swap-hooks.php';
 
-use WeDevs\WeDocs\DocVisibility as OldDocVisibility;
 use WeDevs\WeDocs\Services\DocVisibility;
 
 /**
- * Every rule of the old class holds when only the service is hooked.
+ * The rules themselves are tested page by page in test-doc-visibility.php and
+ * the security tests; here is what those cannot see.
  */
 class WeDocs_Service_Doc_Visibility_Test extends WeDocs_Visibility_TestCase {
-
-	use WeDocs_Swap_Hooks;
 
 	/**
 	 * The service.
@@ -26,73 +23,48 @@ class WeDocs_Service_Doc_Visibility_Test extends WeDocs_Visibility_TestCase {
 	private $service;
 
 	/**
-	 * Take the old class off its hooks and put the service on them.
+	 * Take the service the plugin runs with.
 	 */
 	public function set_up() {
 		parent::set_up();
 
 		$this->service = wedocs_get_container()->get( DocVisibility::class );
-
-		$this->assertSame(
-			[
-				'pre_get_posts 20',
-				'rest_docs_query 10',
-				'rest_post_search_query 10',
-				'rest_request_before_callbacks 10',
-				'template_redirect 1',
-				'wp_sitemaps_posts_query_args 10',
-			],
-			$this->swap_hooks( OldDocVisibility::class, $this->service )
-		);
 	}
 
 	/**
-	 * Until the old class goes, the service must not run a second time next to it.
+	 * After Frontend::docs_search_filter(), which narrows a search with post__in.
 	 */
-	public function test_the_plugin_does_not_hook_the_service() {
-		$this->assertNotInstanceOf( 'WeDevs\WeDocs\Framework\Contracts\Hookable', $this->service );
+	public function test_the_rules_hang_on_every_way_to_a_doc() {
+		$this->assertSame( 1, has_action( 'template_redirect', [ $this->service, 'hide_single_doc' ] ) );
+		$this->assertSame( 10, has_filter( 'rest_docs_query', [ $this->service, 'exclude_from_rest_query' ] ) );
+		$this->assertSame( 10, has_filter( 'rest_post_search_query', [ $this->service, 'exclude_from_rest_search' ] ) );
+		$this->assertSame( 20, has_action( 'pre_get_posts', [ $this->service, 'exclude_from_main_query' ] ) );
+		$this->assertSame( 10, has_filter( 'wp_sitemaps_posts_query_args', [ $this->service, 'exclude_from_sitemap' ] ) );
+		$this->assertSame( 10, has_filter( 'rest_request_before_callbacks', [ $this->service, 'guard_rest_item' ] ) );
 	}
 
 	/**
-	 * The ids and the query args, against the old class.
+	 * Frontend takes vendor docs out of the queries of a visitor, and so once
+	 * out of the search for unpublished docs: what was published below a
+	 * private vendor doc could be read, over REST with its whole content.
 	 */
-	public function test_it_answers_what_the_old_class_answers() {
-		$this->make_doc( 'MIXED', 'publish', $this->docs['PUB'] );
-		$this->make_doc( 'NESTED_DRAFT', 'draft', $this->docs['S_hidden'] );
-		$this->make_doc( 'NESTED', 'publish', $this->docs['NESTED_DRAFT'] );
+	public function test_what_is_below_a_private_vendor_doc_is_hidden_from_a_visitor() {
+		$root    = $this->make_doc( 'PV', 'private' );
+		$section = $this->make_doc( 'PV_S', 'publish', $root, [ 'post_content' => 'Secret of the vendors' ] );
 
-		$queries = [
-			[ 's' => 'word' ],
-			[ 'post__in' => array_values( $this->docs ) ],
-			[ 'post__in' => [ $this->docs['S_hidden'] ], 'post__not_in' => [ 999999 ] ],
-			[ 'post__in' => [] ],
-		];
+		update_post_meta( $root, '_is_vendor_doc', '1' );
+		delete_post_meta( $section, '_is_vendor_doc' );
+		$this->act_as( 'guest' );
 
-		foreach ( [ 'guest', 'subscriber', 'author', 'editor', 'administrator' ] as $role ) {
-			$this->act_as( $role );
-			$this->start_new_request();
+		$result = $this->rest_result( $this->rest( 'GET', '/wp/v2/docs/' . $section ) );
 
-			$this->assertEqualsCanonicalizing( OldDocVisibility::hidden_ids(), $this->service->hidden_ids(), $role );
-			$this->assertEqualsCanonicalizing( OldDocVisibility::hidden_ids( 0 ), $this->service->hidden_ids( 0 ), $role );
-
-			foreach ( $this->docs as $name => $id ) {
-				$this->assertSame( OldDocVisibility::is_visible( $id ), $this->service->is_visible( $id ), "$role $name" );
-			}
-
-			foreach ( $queries as $args ) {
-				$old = OldDocVisibility::restrict_query_args( $args );
-				$new = $this->service->restrict_query_args( $args );
-
-				$this->assertEqualsCanonicalizing( $old['post__not_in'] ?? [], $new['post__not_in'] ?? [], $role );
-				unset( $old['post__not_in'], $new['post__not_in'] );
-				$this->assertSame( $old, $new, $role );
-			}
-		}
+		$this->assertSame( 401, $result['status'] );
+		$this->assertStringNotContainsString( 'Secret of the vendors', $result['text'] );
+		$this->assertStringNotContainsString( 'Secret of the vendors', $this->rest_result( $this->rest( 'GET', '/wp/v2/docs' ) )['text'] );
 	}
 
 	/**
-	 * The old class keeps its answer for the whole request, also after the
-	 * request itself published the doc. The service notices.
+	 * The answer is kept for the request, but not past a change of a post.
 	 */
 	public function test_a_change_in_the_same_request_is_seen() {
 		$this->assertFalse( $this->service->is_visible( $this->docs['S_hidden'] ) );

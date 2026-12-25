@@ -14,6 +14,8 @@ use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\REST\Manager;
+use WeDevs\WeDocs\Services\DocTrash;
+use WeDevs\WeDocs\Services\DocVisibility;
 
 /**
  * weDocs starts through the container: the Hookable services add the hooks the
@@ -29,8 +31,8 @@ class WeDocs_Core_Boot_Test extends WP_UnitTestCase {
 	 */
 	private $legacy_classes = [
 		'post_type'              => 'WeDevs\WeDocs\Post_Types',
-		'doc_visibility'         => 'WeDevs\WeDocs\DocVisibility',
-		'doc_trash'              => 'WeDevs\WeDocs\DocTrash',
+		'doc_visibility'         => 'WeDevs\WeDocs\Services\DocVisibility',
+		'doc_trash'              => 'WeDevs\WeDocs\Services\DocTrash',
 		'admin'                  => 'WeDevs\WeDocs\Admin',
 		'frontend'               => 'WeDevs\WeDocs\Frontend',
 		'ajax'                   => 'WeDevs\WeDocs\Ajax',
@@ -84,7 +86,7 @@ class WeDocs_Core_Boot_Test extends WP_UnitTestCase {
 		$services = wedocs_get_container()->get( Hookable::class );
 
 		$this->assertSame(
-			[ Localization::class, Blocks::class, Widgets::class, LegacyServices::class, ProGuard::class, App::class, Manager::class ],
+			[ Localization::class, Blocks::class, Widgets::class, LegacyServices::class, ProGuard::class, App::class, DocVisibility::class, DocTrash::class, Manager::class ],
 			array_map( 'get_class', $services )
 		);
 

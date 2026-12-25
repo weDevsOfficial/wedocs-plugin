@@ -47,10 +47,10 @@ class LegacyServices implements Hookable {
         $this->services['post_type'] = $container->get( \WeDevs\WeDocs\Post_Types::class );
 
         // Sections and articles follow the visibility of the doc above them.
-        $this->services['doc_visibility'] = $container->get( \WeDevs\WeDocs\DocVisibility::class );
+        $this->services['doc_visibility'] = $container->get( \WeDevs\WeDocs\Services\DocVisibility::class );
 
         // Sections and articles go to Trash, and come back, with their doc.
-        $this->services['doc_trash'] = $container->get( \WeDevs\WeDocs\DocTrash::class );
+        $this->services['doc_trash'] = $container->get( \WeDevs\WeDocs\Services\DocTrash::class );
 
         if ( is_admin() ) {
             $this->services['admin'] = $container->get( \WeDevs\WeDocs\Admin::class );

@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Stores\DocStore;
 
@@ -15,12 +16,9 @@ use WeDevs\WeDocs\Stores\DocStore;
  * readable by the current user. Nothing is rewritten: publishing the doc again
  * brings its content straight back.
  *
- * WeDevs\WeDocs\DocVisibility still adds the hooks for these rules. The methods
- * that take hook arguments are here for when it goes, and nothing adds them yet.
- *
  * @since WEDOCS_SINCE
  */
-class DocVisibility {
+class DocVisibility implements Hookable {
 
     /**
      * Doc store.
@@ -52,6 +50,23 @@ class DocVisibility {
      */
     public function __construct( DocStore $store ) {
         $this->store = $store;
+    }
+
+    /**
+     * Apply the rules to pages, queries, REST and the sitemap.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
+        add_action( 'template_redirect', [ $this, 'hide_single_doc' ], 1 );
+        add_filter( 'rest_docs_query', [ $this, 'exclude_from_rest_query' ] );
+        add_filter( 'rest_post_search_query', [ $this, 'exclude_from_rest_search' ] );
+        // After Frontend::docs_search_filter(), which narrows a search with post__in.
+        add_action( 'pre_get_posts', [ $this, 'exclude_from_main_query' ], 20 );
+        add_filter( 'wp_sitemaps_posts_query_args', [ $this, 'exclude_from_sitemap' ], 10, 2 );
+        add_filter( 'rest_request_before_callbacks', [ $this, 'guard_rest_item' ], 10, 3 );
     }
 
     /**

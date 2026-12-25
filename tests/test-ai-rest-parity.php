@@ -428,12 +428,6 @@ class WeDocs_Ai_Rest_Parity_Test extends WeDocs_Ai_TestCase {
 
 				$where = "$name $state for $role";
 
-				if ( 'CHILD' === $state && 'generate' === $name && ! $is_editor ) {
-					$this->assertSame( [ 200, 404 ], [ $old['status'], $new['status'] ], $where );
-					$this->assertSame( [ [], '' ], [ $new['sent'], $new['meta'] ], $where );
-					continue;
-				}
-
 				$this->assertSame( [ $old['sent'], $old['meta'] ], [ $new['sent'], $new['meta'] ], $where );
 
 				if ( ! $is_editor && 'GET' === $method || 'generate' === $name ) {

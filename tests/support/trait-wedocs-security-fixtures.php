@@ -146,26 +146,14 @@ trait WeDocs_Security_Fixtures {
 	/**
 	 * Forget what the plugin keeps for the length of one request.
 	 *
-	 * Harness: PHPUnit runs many requests in one PHP process, the plugin caches
-	 * the hidden doc ids per request. This is the only reflection in the suite;
-	 * when that cache moves, change it here. Until then every test fails: a
-	 * reset that does nothing would let one request answer for the next.
+	 * Harness: PHPUnit runs many requests in one PHP process, the plugin keeps
+	 * the hidden doc ids of each user until a post changes. A test that changes
+	 * what a user may read, and no post, needs this between two requests.
 	 *
 	 * @return void
 	 */
 	protected function start_new_request() {
-		$class = '\WeDevs\WeDocs\DocVisibility';
-		$cache = property_exists( $class, 'hidden' ) ? new ReflectionProperty( $class, 'hidden' ) : null;
-
-		if ( $cache && PHP_VERSION_ID < 80100 ) {
-			$cache->setAccessible( true );
-		}
-
-		if ( ! $cache || ! $cache->isStatic() || ! is_array( $cache->getValue() ) ) {
-			$this->fail( 'The tests empty the per-request cache of hidden doc ids, the static array DocVisibility::$hidden, between two requests. It is not there any more: point start_new_request() in ' . __FILE__ . ' at the new cache.' );
-		}
-
-		$cache->setValue( null, [] );
+		wp_cache_set_posts_last_changed();
 	}
 
 	/**

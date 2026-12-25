@@ -1,65 +1,32 @@
 <?php
 /**
- * The trash rules: the class of today and the service that takes over.
+ * The trash rules: sections and articles share the fate of their doc.
  *
  * @package WeDocs
  */
 
 require_once __DIR__ . '/support/class-wedocs-docs-api-testcase.php';
-require_once __DIR__ . '/support/trait-wedocs-swap-hooks.php';
 
-use WeDevs\WeDocs\DocTrash as OldDocTrash;
 use WeDevs\WeDocs\Services\DocTrash;
 
 /**
- * Every test runs twice: on the hooks as they are, and with only the service
- * on them.
+ * On the hooks of WordPress, whatever trashes, restores or deletes the doc.
  */
 class WeDocs_Service_Doc_Trash_Test extends WeDocs_Docs_Api_TestCase {
 
-	use WeDocs_Swap_Hooks;
+	public function test_the_rules_hang_on_the_hooks_of_wordpress() {
+		$service = wedocs_get_container()->get( DocTrash::class );
 
-	/**
-	 * Who holds the hooks.
-	 *
-	 * @return array[]
-	 */
-	public function data_hooked() {
-		return [
-			'the old class' => [ false ],
-			'the service'   => [ true ],
-		];
-	}
-
-	/**
-	 * Take the old class off its hooks and put the service on them.
-	 *
-	 * @param bool $service Whether to do so.
-	 *
-	 * @return void
-	 */
-	private function hook( $service ) {
-		$new = wedocs_get_container()->get( DocTrash::class );
-
-		$this->assertNotInstanceOf( 'WeDevs\WeDocs\Framework\Contracts\Hookable', $new );
-
-		if ( $service ) {
-			$this->assertSame(
-				[ 'before_delete_post 10', 'untrashed_post 10', 'wp_trash_post 10', 'wp_untrash_post_status 10' ],
-				$this->swap_hooks( OldDocTrash::class, $new )
-			);
-		}
+		$this->assertSame( 10, has_action( 'wp_trash_post', [ $service, 'trash_descendants' ] ) );
+		$this->assertSame( 10, has_action( 'untrashed_post', [ $service, 'untrash_descendants' ] ) );
+		$this->assertSame( 10, has_filter( 'wp_untrash_post_status', [ $service, 'keep_previous_status' ] ) );
+		$this->assertSame( 10, has_action( 'before_delete_post', [ $service, 'delete_descendants' ] ) );
 	}
 
 	/**
 	 * A branch goes to Trash marked, and comes back with its statuses and slugs.
-	 *
-	 * @dataProvider data_hooked
-	 *
-	 * @param bool $service Who holds the hooks.
 	 */
-	public function test_a_branch_is_trashed_and_restored( $service ) {
-		$this->hook( $service );
+	public function test_a_branch_is_trashed_and_restored() {
 		$this->act_as( 'editor' );
 
 		$ids   = $this->make_branch( 'DOC' );
@@ -102,14 +69,8 @@ class WeDocs_Service_Doc_Trash_Test extends WeDocs_Docs_Api_TestCase {
 
 	/**
 	 * What was trashed first stays with what it was trashed with.
-	 *
-	 * @dataProvider data_hooked
-	 *
-	 * @param bool $service Who holds the hooks.
 	 */
-	public function test_content_trashed_before_keeps_its_own_mark( $service ) {
-		$this->hook( $service );
-
+	public function test_content_trashed_before_keeps_its_own_mark() {
 		$ids = $this->make_branch( 'DOC' );
 
 		wp_trash_post( $ids[1] );
@@ -123,14 +84,8 @@ class WeDocs_Service_Doc_Trash_Test extends WeDocs_Docs_Api_TestCase {
 
 	/**
 	 * An article restored on its own while its doc is in Trash comes back as a draft.
-	 *
-	 * @dataProvider data_hooked
-	 *
-	 * @param bool $service Who holds the hooks.
 	 */
-	public function test_an_article_restored_without_its_doc_is_a_draft( $service ) {
-		$this->hook( $service );
-
+	public function test_an_article_restored_without_its_doc_is_a_draft() {
 		$ids = $this->make_branch( 'DOC' );
 
 		wp_trash_post( $ids[0] );
@@ -141,14 +96,8 @@ class WeDocs_Service_Doc_Trash_Test extends WeDocs_Docs_Api_TestCase {
 
 	/**
 	 * Emptying the Trash removes the branch, and nothing of another post type.
-	 *
-	 * @dataProvider data_hooked
-	 *
-	 * @param bool $service Who holds the hooks.
 	 */
-	public function test_deleting_a_trashed_doc_deletes_what_went_with_it( $service ) {
-		$this->hook( $service );
-
+	public function test_deleting_a_trashed_doc_deletes_what_went_with_it() {
 		$ids  = $this->make_branch( 'DOC' );
 		$page = self::factory()->post->create( [ 'post_type' => 'page', 'post_parent' => $ids[0] ] );
 
@@ -161,14 +110,8 @@ class WeDocs_Service_Doc_Trash_Test extends WeDocs_Docs_Api_TestCase {
 
 	/**
 	 * Other post types are left to WordPress.
-	 *
-	 * @dataProvider data_hooked
-	 *
-	 * @param bool $service Who holds the hooks.
 	 */
-	public function test_other_post_types_are_left_alone( $service ) {
-		$this->hook( $service );
-
+	public function test_other_post_types_are_left_alone() {
 		$page  = self::factory()->post->create( [ 'post_type' => 'page' ] );
 		$child = $this->make_doc( 'UNDER_PAGE', 'publish', $page );
 

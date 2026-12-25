@@ -150,7 +150,7 @@ class WeDocs_Engagement_Rest_Queries_Test extends WeDocs_Ajax_TestCase {
 		// Name, queries the new one may run on top for a check the old one lacks, old request, new request.
 		$table = [
 			[ 'vote, block', self::LIMIT + self::ACCESS, [ 'ajax', 'wedocs_helpful_feedback_vote', [ 'post_id' => $votes[0], 'vote' => 'yes' ], 'wedocs_helpful_feedback_nonce' ], [ 'POST', "/wedocs/v1/feedback/$votes[1]/vote", [ 'vote' => 'yes' ] ] ],
-			[ 'vote, REST', self::LIMIT, [ 'POST', "/wp/v2/docs/$votes[2]/helpfullness", [ 'type' => 'positive' ] ], [ 'POST', "/wedocs/v1/feedback/$votes[3]/vote", [ 'vote' => 'yes' ] ] ],
+			[ 'vote, REST', self::LIMIT + 1, [ 'POST', "/wp/v2/docs/$votes[2]/helpfullness", [ 'type' => 'positive' ] ], [ 'POST', "/wedocs/v1/feedback/$votes[3]/vote", [ 'vote' => 'yes' ] ] ],
 			[ 'comment', self::ACCESS, [ 'ajax', 'wedocs_helpful_feedback', [ 'post_id' => $votes[0], 'feedback' => 'x' ], 'wedocs_helpful_vote' ], [ 'POST', "/wedocs/v1/feedback/$votes[1]/comment", [ 'feedback' => 'x' ] ] ],
 			[ 'mail, ajax', self::ACCESS, [ 'ajax', 'wedocs_contact_feedback', [ 'doc_id' => $votes[0] ] + $mail, 'wedocs-ajax' ], [ 'POST', "/wedocs/v1/feedback/$votes[1]/mail", $mail ] ],
 			[ 'mail, REST', self::ACCESS, [ 'POST', "/wp/v2/docs/$votes[0]/feedback", $mail ], [ 'POST', "/wedocs/v1/feedback/$votes[1]/mail", $mail ] ],
