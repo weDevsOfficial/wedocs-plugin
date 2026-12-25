@@ -31,38 +31,52 @@ interface DocsBoardProps {
   readonly onAnnounce: ( message: string ) => void;
 }
 
-const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
-  const count = articleCount( doc );
-  const item = docItem( doc );
+const Head = memo(
+  ( {
+    doc,
+    wide,
+  }: {
+    readonly doc: DocColumn;
+    /** Whether there is room for the marks beside the title. A column of the board has none. */
+    readonly wide: boolean;
+  } ): JSX.Element => {
+    const count = articleCount( doc );
+    const item = docItem( doc );
 
-  return (
-    <>
-      <StatusDot status={ doc.status } />
-      <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
-      <h2
-        title={ doc.title }
-        className="min-w-0 flex-1 truncate text-xl leading-7.5 font-medium"
-      >
-        { doc.title }
-      </h2>
-      <Badge variant="secondary" className="h-7.5 px-3.5 text-sm">
-        <span aria-hidden="true">{ count }</span>
-        <span className="sr-only">
-          <ArticleCount count={ count } className="" />
-        </span>
-      </Badge>
-      <DocMenu
-        item={ item }
-        after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
-      >
-        <EntryItems type="doc" entry={ doc } />
-      </DocMenu>
-      <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
-        <DocBadges item={ item } />
-      </div>
-    </>
-  );
-} );
+    return (
+      <>
+        <StatusDot status={ doc.status } />
+        <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
+        <h2
+          title={ doc.title }
+          className={ `min-w-0 truncate text-xl leading-7.5 font-medium ${
+            wide ? '' : 'flex-1'
+          }` }
+        >
+          { doc.title }
+        </h2>
+        { wide ? <DocBadges item={ item } /> : null }
+        <Badge variant="secondary" className="ms-auto h-7.5 px-3.5 text-sm">
+          <span aria-hidden="true">{ count }</span>
+          <span className="sr-only">
+            <ArticleCount count={ count } className="" />
+          </span>
+        </Badge>
+        <DocMenu
+          item={ item }
+          after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
+        >
+          <EntryItems type="doc" entry={ doc } />
+        </DocMenu>
+        { wide ? null : (
+          <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
+            <DocBadges item={ item } />
+          </div>
+        ) }
+      </>
+    );
+  }
+);
 
 export function DocsBoard( {
   view,
@@ -79,7 +93,7 @@ export function DocsBoard( {
   >(
     () => ( {
       columns: docs,
-      head: ( doc ) => <Head doc={ doc } />,
+      head: ( doc ) => <Head doc={ doc } wide={ view === 'cards' } />,
       face: ( section, { lifted, live } ) => (
         <CardFace
           section={ section }
@@ -91,7 +105,7 @@ export function DocsBoard( {
       foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
       emptyLabel: __( 'No sections yet', 'wedocs' ),
     } ),
-    [ docs, onOpen ]
+    [ docs, onOpen, view ]
   );
 
   return view === 'cards' ? (
