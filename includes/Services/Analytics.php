@@ -147,7 +147,7 @@ class Analytics implements Hookable {
     }
 
     /**
-     * Create the tables on a site that was updated: only an activation runs the installer.
+     * Create or update the tables on a site that was updated: only an activation runs the installer.
      *
      * For `admin_init`.
      *
@@ -156,7 +156,7 @@ class Analytics implements Hookable {
      * @return void
      */
     public function start_counting() {
-        if ( ! $this->stats->since() ) {
+        if ( ! $this->stats->is_current() || ! $this->stats->since() ) {
             $this->stats->create_tables();
         }
     }

@@ -22,6 +22,15 @@ class StatsStore {
     const SINCE_OPTION = 'wedocs_stats_since';
 
     /**
+     * Option with the release the tables of this site are from.
+     *
+     * Not `wedocs_version`: that one says which updates of the data are done.
+     *
+     * @var string
+     */
+    const VERSION_OPTION = 'wedocs_db_version';
+
+    /**
      * Search terms that are kept. The ones nobody searched for the longest go first.
      *
      * @var int
@@ -47,7 +56,21 @@ class StatsStore {
     }
 
     /**
-     * Create the tables, and start counting today when they were not there.
+     * Whether the tables are as this version of weDocs needs them.
+     *
+     * Tables of a newer weDocs count too: an older one must not change them back.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_current(): bool {
+        return version_compare( (string) get_option( self::VERSION_OPTION, '0' ), WEDOCS_DB_VERSION, '>=' );
+    }
+
+    /**
+     * Create the tables or bring them up to date, and start counting today
+     * when they were not there.
      *
      * @since WEDOCS_SINCE
      *
@@ -56,7 +79,7 @@ class StatsStore {
     public function create_tables(): void {
         global $wpdb;
 
-        if ( $this->since() && $this->has_tables() ) {
+        if ( $this->is_current() && $this->since() && $this->has_tables() ) {
             return;
         }
 
@@ -87,7 +110,11 @@ KEY last_searched (last_searched)
 
         // A database user without the right to create tables: tried again later.
         if ( $this->has_tables() ) {
-            update_option( self::SINCE_OPTION, current_time( 'Y-m-d' ), true );
+            update_option( self::VERSION_OPTION, WEDOCS_DB_VERSION, true );
+
+            if ( ! $this->since() ) {
+                update_option( self::SINCE_OPTION, current_time( 'Y-m-d' ), true );
+            }
         }
     }
 

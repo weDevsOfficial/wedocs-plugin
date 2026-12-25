@@ -67,6 +67,10 @@ define( 'WEDOCS_MIN_WP', '6.6' );
 // What weDocs Pro is built against. weDocs and Pro run only as a matching pair.
 define( 'WEDOCS_PLATFORM_VERSION', '1.0' );
 
+// The last release that changed a table of weDocs. Raise it with every such
+// change: a site with an older one gets its tables updated in the admin.
+define( 'WEDOCS_DB_VERSION', '3.0.0' );
+
 /**
  * Check that the site runs the PHP and WordPress versions weDocs needs.
  *
