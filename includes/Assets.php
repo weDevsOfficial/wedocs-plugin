@@ -14,7 +14,6 @@ class Assets {
         add_action( 'init', array( $this, 'register' ) );
         add_action( 'init', array( $this, 'register_translations' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue' ) );
-        add_action( 'wedocs_load_faq_page', array( $this, 'enqueue_faq_assets' ) );
 
         // Runs right after core's global block-style enqueue (priority 10) on classic themes.
         add_action( 'enqueue_block_assets', array( $this, 'dequeue_block_styles_when_unused' ), 20 );
@@ -314,31 +313,10 @@ class Assets {
         wp_enqueue_script( 'wedocs-admin-script' );
         wp_enqueue_script( 'wedocs-block-script' );
 
-        // Enqueue admin app scripts.
-        if ( 'toplevel_page_wedocs' === get_current_screen()->id ) {
-            wp_enqueue_style( 'wedocs-app-style' );
-            wp_enqueue_script( 'wedocs-app-script' );
-        }
-
         // Enqueue editor scripts for docs post type
         $screen = get_current_screen();
         if ( $screen && ( 'post' === $screen->base && 'docs' === $screen->post_type ) ) {
             wp_enqueue_script( 'wedocs-editor-script' );
         }
-    }
-
-    /**
-     * Enqueue FAQ page assets.
-     *
-     * @since 2.5.0
-     *
-     * @return void
-     */
-    public function enqueue_faq_assets() {
-        wp_enqueue_media();
-        // Shared Tailwind build, so the FAQ stylesheet only carries its own rules.
-        wp_enqueue_style( 'wedocs-app-style' );
-        wp_enqueue_style( 'wedocs-faq-style' );
-        wp_enqueue_script( 'wedocs-faq-script' );
     }
 }

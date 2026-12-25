@@ -7,25 +7,23 @@ use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 
 /**
- * The page of the new admin app (src/admin, built to assets/dist).
- *
- * It sits beside the current app until its last screen is replaced; then the
- * weDocs menu opens this page and the old one goes.
+ * The weDocs page in the WordPress admin: one app (src/admin, built to
+ * assets/dist) with every screen. Menu adds it to the WordPress menu.
  *
  * @since WEDOCS_SINCE
  */
 class App implements Hookable {
 
-    const SLUG = 'wedocs-app';
+    const SLUG = 'wedocs';
 
     const HANDLE = 'wedocs-app';
 
     /**
-     * Hook suffix of the page, empty until the menu is built.
+     * What WordPress calls the page.
      *
      * @var string
      */
-    private $hook_suffix = '';
+    const HOOK_SUFFIX = 'toplevel_page_wedocs';
 
     /**
      * Register the hooks of the page.
@@ -35,30 +33,72 @@ class App implements Hookable {
      * @return void
      */
     public function register_hooks(): void {
-        add_action( 'admin_menu', [ $this, 'add_page' ], 20 );
+        add_action( 'load-' . self::HOOK_SUFFIX, [ $this, 'open' ] );
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
+        // After the pages are registered and before WordPress refuses one it does not know.
+        add_action( 'admin_menu', [ $this, 'redirect_old_page' ], PHP_INT_MAX );
     }
 
     /**
-     * Add the page under the weDocs menu.
+     * Get the address of a screen of the app.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $path Path of the screen, for example `/settings`.
+     *
+     * @return string
+     */
+    public static function url( string $path = '/' ): string {
+        return admin_url( 'admin.php?page=' . self::SLUG ) . '#' . $path;
+    }
+
+    /**
+     * Prepare the page.
      *
      * @since WEDOCS_SINCE
      *
      * @return void
      */
-    public function add_page() {
-        $title = __( 'New design', 'wedocs' );
-
-        $this->hook_suffix = (string) add_submenu_page( 'wedocs', $title, $title, wedocs_get_publish_cap(), self::SLUG, [ $this, 'render' ] );
-
+    public function open() {
         // The app fills the page: a notice would be printed behind it.
-        add_action(
-            'load-' . $this->hook_suffix,
-            static function () {
-                remove_all_actions( 'admin_notices' );
-                remove_all_actions( 'all_admin_notices' );
-            }
+        remove_all_actions( 'admin_notices' );
+        remove_all_actions( 'all_admin_notices' );
+
+        // Fires for add-ons: the FAQ is a screen of this page now.
+        do_action( 'wedocs_load_faq_page' );
+    }
+
+    /**
+     * Send a link to a page of an earlier version on to its screen.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function redirect_old_page() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page was asked for.
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+        /**
+         * Filters the screens that took the place of admin pages.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param array<string, string> $pages Path of the screen by the slug of the page.
+         */
+        $pages = apply_filters(
+            'wedocs_replaced_admin_pages',
+            [
+                'wedocs-faq'        => '/faq',
+                'wedocs-changelog'  => '/changelogs',
+                'wedocs-glossaries' => '/glossaries',
+            ]
         );
+
+        if ( isset( $pages[ $page ] ) && current_user_can( wedocs_get_publish_cap() ) ) {
+            wp_safe_redirect( self::url( $pages[ $page ] ) );
+            exit;
+        }
     }
 
     /**
@@ -88,7 +128,7 @@ class App implements Hookable {
     public function enqueue( $hook_suffix ) {
         $dist = WEDOCS_PATH . '/assets/dist/';
 
-        if ( '' === $this->hook_suffix || $hook_suffix !== $this->hook_suffix || ! is_readable( $dist . 'app.asset.php' ) ) {
+        if ( self::HOOK_SUFFIX !== $hook_suffix || ! is_readable( $dist . 'app.asset.php' ) ) {
             return;
         }
 

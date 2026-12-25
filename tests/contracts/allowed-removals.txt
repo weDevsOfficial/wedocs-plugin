@@ -1,0 +1,1 @@
+handles: script wedocs-upsell-script  # the previews are screens of the admin app

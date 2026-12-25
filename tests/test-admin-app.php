@@ -16,8 +16,10 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 		$this->act_as( $role );
 
 		$app = wedocs_get_container()->get( App::class );
-		$app->add_page();
-		$app->enqueue( get_plugin_page_hookname( App::SLUG, 'wedocs' ) );
+
+		if ( current_user_can( wedocs_get_publish_cap() ) ) {
+			$app->enqueue( App::HOOK_SUFFIX );
+		}
 
 		$inline = wp_scripts()->get_data( App::HANDLE, 'before' );
 
@@ -38,7 +40,7 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 		$this->assertTrue( wp_style_is( App::HANDLE ) );
 
 		$GLOBALS['wp_scripts'] = null;
-		wedocs_get_container()->get( App::class )->enqueue( 'toplevel_page_wedocs' );
+		wedocs_get_container()->get( App::class )->enqueue( 'edit.php' );
 		$this->assertFalse( wp_script_is( App::HANDLE ) );
 	}
 
@@ -61,11 +63,12 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 	}
 
 	public function test_the_page_needs_the_capability_of_the_wedocs_menu() {
-		global $submenu;
+		global $menu;
 
-		$this->open_as( 'administrator' );
+		$this->act_as( 'administrator' );
+		( new \WeDevs\WeDocs\Admin\Menu() )->add_admin_menu();
 
-		$this->assertSame( [ wedocs_get_publish_cap() ], array_values( array_unique( wp_list_pluck( wp_list_filter( $submenu['wedocs'], [ 2 => App::SLUG ] ), 1 ) ) ) );
+		$this->assertSame( [ wedocs_get_publish_cap() ], array_values( array_unique( wp_list_pluck( wp_list_filter( $menu, [ 2 => App::SLUG ] ), 1 ) ) ) );
 	}
 
 	public function test_boot_data_holds_no_login_name_or_address() {
