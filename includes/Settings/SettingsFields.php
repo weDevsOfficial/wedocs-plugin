@@ -1,0 +1,304 @@
+<?php
+
+namespace WeDevs\WeDocs\Settings;
+
+use WeDevs\WeDocs\Core\Plugin;
+
+/**
+ * The one description of the weDocs settings.
+ *
+ * What a request may hold, how a value is cleaned, what is shown for a value
+ * that was never saved and what the admin app draws all come from here.
+ *
+ * A group is a panel of the settings screen: `label`, `description` and
+ * `fields`. The key of a field is its place in the `wedocs_settings` option,
+ * with dots (`general.print`). A field has:
+ *
+ * - `type`: what the app draws: `switch`, `select`, `text`, `page`, `number`,
+ *   or `secret` for a value that never leaves the server.
+ * - `label` and `description`.
+ * - `schema`: the JSON schema a value must fit.
+ * - `default`: the value while none is stored.
+ * - `choices`: labels by value, for a `select`. The schema decides whether
+ *   another value is accepted.
+ * - `sanitize`: optional callback that gives the value to store, or a WP_Error.
+ *   Left out, every text in the value goes through sanitize_text_field().
+ *
+ * @since WEDOCS_SINCE
+ */
+class SettingsFields {
+
+    /**
+     * Get every group, with the ones other plugins add.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array[] Groups by ID.
+     */
+    public function groups(): array {
+        $groups = [
+            'general' => [
+                'label'       => __( 'General', 'wedocs' ),
+                'description' => __( 'The docs home page and what readers can do on an article.', 'wedocs' ),
+                'fields'      => $this->general_fields(),
+            ],
+            'ai'      => [
+                'label'       => __( 'AI Control', 'wedocs' ),
+                'description' => __( 'The AI provider, its model and its API key.', 'wedocs' ),
+                'fields'      => $this->ai_fields(),
+            ],
+        ];
+
+        /**
+         * Filters the groups and fields of the weDocs settings.
+         *
+         * Only a described field can be read or saved through `wedocs/v1/settings`.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param array[] $groups Groups by ID. See the class SettingsFields for the keys of a group and a field.
+         */
+        $groups = (array) apply_filters( 'wedocs_settings_groups', $groups );
+
+        foreach ( $groups as $id => $group ) {
+            $groups[ $id ] = $group + [
+                'label'       => $id,
+                'description' => '',
+                'fields'      => [],
+            ];
+
+            foreach ( $groups[ $id ]['fields'] as $path => $field ) {
+                $groups[ $id ]['fields'][ $path ] = $field + [
+                    'type'        => 'text',
+                    'label'       => $path,
+                    'description' => '',
+                    'schema'      => [ 'type' => 'string' ],
+                    'default'     => '',
+                ];
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Get the fields of every group.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array[] Fields by their place in the option.
+     */
+    public function all(): array {
+        return array_merge( ...array_column( $this->groups(), 'fields' ) );
+    }
+
+    /**
+     * Fields of the General panel.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array[]
+     */
+    private function general_fields(): array {
+        return [
+            'general.docs_home'           => [
+                'type'        => 'page',
+                'label'       => __( 'weDocs Home', 'wedocs' ),
+                'description' => __( 'The page that holds the [wedocs] shortcode.', 'wedocs' ),
+                'schema'      => [
+                    'type'    => 'integer',
+                    'minimum' => 0,
+                ],
+                'default'     => 0,
+                'sanitize'    => [ $this, 'sanitize_page' ],
+            ],
+            'general.email'               => $this->on_off( __( 'Email Feedback on Article', 'wedocs' ), __( 'Invite readers to share their thoughts through an email feedback form', 'wedocs' ), 'on' ),
+            'general.email_to'            => [
+                'type'        => 'text',
+                'label'       => __( 'Email Address', 'wedocs' ),
+                'description' => __( 'Where feedback is sent. Separate several addresses with a comma. Left empty, it goes to the administrator of the site.', 'wedocs' ),
+                'schema'      => [
+                    'type'      => 'string',
+                    'maxLength' => 500,
+                ],
+                'default'     => '',
+                'sanitize'    => [ $this, 'sanitize_emails' ],
+            ],
+            'general.enable_search'       => $this->on_off( __( 'Enable searchbar on docs home', 'wedocs' ), __( 'Enable searchbar on docs homepage, applicable only for those using the [weDocs] shortcode', 'wedocs' ), 'on' ),
+            'general.helpful'             => $this->on_off( __( 'Helpful Feedback on Article', 'wedocs' ), __( 'Enabling helpful feedback on your article allows readers to provide opinions on your content', 'wedocs' ), 'on' ),
+            'general.comments'            => $this->on_off( __( 'Allow Comments on Article', 'wedocs' ), __( 'Increase reader engagement by turning on comments', 'wedocs' ), 'off' ),
+            'general.print'               => $this->on_off( __( 'Allow Article Printing', 'wedocs' ), __( 'Allow users to print articles directly from the website', 'wedocs' ), 'on' ),
+            'general.show_faq'            => $this->on_off( __( 'Show FAQ on Docs Home', 'wedocs' ), __( 'Display the FAQ section on the documentation home page where the [wedocs] shortcode is used', 'wedocs' ), 'off' ),
+            'general.single_doc_template' => [
+                'type'        => 'select',
+                'label'       => __( 'Single Doc Template', 'wedocs' ),
+                'description' => __( 'Which template renders a single doc page. Automatic detects the active theme; the others force Classic, Block or Elementor.', 'wedocs' ),
+                'schema'      => [
+                    'type' => 'string',
+                    'enum' => [ '', 'legacy', 'block', 'elementor' ],
+                ],
+                'default'     => '',
+                'choices'     => [
+                    ''          => __( 'Automatic (Detect)', 'wedocs' ),
+                    'legacy'    => __( 'Classic (PHP Template)', 'wedocs' ),
+                    'block'     => __( 'Block (Block Theme Template)', 'wedocs' ),
+                    'elementor' => __( 'Elementor (requires Elementor Pro)', 'wedocs' ),
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Fields of the AI Control panel: the provider, and a model and a key for each.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array[]
+     */
+    private function ai_fields(): array {
+        $providers = wedocs_get_ai_provider_configs();
+        $names     = array_map(
+            static function ( $provider ) {
+                return $provider['name'];
+            },
+            $providers
+        );
+
+        $fields = [
+            'ai.default_provider' => [
+                'type'        => 'select',
+                'label'       => __( 'Default AI Provider', 'wedocs' ),
+                'description' => __( 'This provider will be used as the default for all AI features unless overridden.', 'wedocs' ),
+                'schema'      => [
+                    'type' => 'string',
+                    'enum' => array_keys( $names ),
+                ],
+                'default'     => 'openai',
+                'choices'     => $names,
+            ],
+        ];
+
+        foreach ( $providers as $id => $provider ) {
+            $models = array_map(
+                static function ( $model ) {
+                    return is_array( $model ) ? $model['name'] : $model;
+                },
+                $provider['models']
+            );
+
+            $fields[ "ai.providers.$id.api_key" ] = [
+                'type'        => 'secret',
+                /* translators: %s: name of an AI provider. */
+                'label'       => sprintf( __( '%s API Key', 'wedocs' ), $provider['name'] ),
+                'description' => __( 'The key is kept on your site and is never shown again.', 'wedocs' ),
+                'schema'      => [
+                    'type'      => [ 'string', 'null' ],
+                    'maxLength' => 500,
+                ],
+            ];
+
+            // No enum: the provider's own list has models this one does not know.
+            $fields[ "ai.providers.$id.selected_model" ] = [
+                'type'        => 'select',
+                /* translators: %s: name of an AI provider. */
+                'label'       => sprintf( __( '%s Model', 'wedocs' ), $provider['name'] ),
+                'description' => __( 'Select the model for this provider', 'wedocs' ),
+                'schema'      => [
+                    'type'      => 'string',
+                    'minLength' => 1,
+                    'maxLength' => 200,
+                ],
+                'default'     => (string) array_key_first( $models ),
+                'choices'     => $models,
+            ];
+        }
+
+        // weDocs reads and limits these two, for a feature that needs Pro.
+        if ( Plugin::instance()->is_pro_exists() ) {
+            $fields['ai.image_analysis.enabled'] = [
+                'type'        => 'switch',
+                'label'       => __( 'Image Analysis', 'wedocs' ),
+                'description' => __( 'Let the AI read images you add to a prompt.', 'wedocs' ),
+                'schema'      => [ 'type' => 'boolean' ],
+                'default'     => false,
+            ];
+
+            $fields['ai.image_analysis.max_size'] = [
+                'type'        => 'number',
+                'label'       => __( 'Maximum Image Size', 'wedocs' ),
+                'description' => __( 'Set the maximum file size for image uploads. Minimum: 100KB, Maximum: 5MB (5120KB). Default: 1MB (1024KB).', 'wedocs' ),
+                'schema'      => [
+                    'type'    => 'integer',
+                    'minimum' => 100,
+                    'maximum' => 5120,
+                ],
+                'default'     => 1024,
+            ];
+        }
+
+        return $fields;
+    }
+
+    /**
+     * A field that is stored as `on` or `off`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $label       Label.
+     * @param string $description Description.
+     * @param string $fallback    Value while none is stored.
+     *
+     * @return array
+     */
+    private function on_off( string $label, string $description, string $fallback ): array {
+        return [
+            'type'        => 'switch',
+            'label'       => $label,
+            'description' => $description,
+            'schema'      => [
+                'type' => 'string',
+                'enum' => [ 'on', 'off' ],
+            ],
+            'default'     => $fallback,
+        ];
+    }
+
+    /**
+     * Accept the ID of a page, or 0 for none.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return int|\WP_Error
+     */
+    public function sanitize_page( int $id ) {
+        // get_post_type( 0 ) answers for the global post.
+        if ( 0 === $id || 'page' === get_post_type( $id ) ) {
+            return $id;
+        }
+
+        return new \WP_Error( 'wedocs_invalid_page', __( 'Choose a page of this site.', 'wedocs' ) );
+    }
+
+    /**
+     * Accept e-mail addresses with a comma between them, or nothing.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $emails E-mail addresses.
+     *
+     * @return string|\WP_Error
+     */
+    public function sanitize_emails( string $emails ) {
+        $emails = array_filter( array_map( 'trim', explode( ',', $emails ) ) );
+
+        foreach ( $emails as $email ) {
+            if ( ! is_email( $email ) ) {
+                return new \WP_Error( 'wedocs_invalid_email', __( 'Enter a valid email address.', 'wedocs' ) );
+            }
+        }
+
+        return implode( ', ', $emails );
+    }
+}
