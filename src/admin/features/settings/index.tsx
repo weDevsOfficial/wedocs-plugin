@@ -13,6 +13,7 @@ import type { JSX } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { ProLocked } from '@/features/pro-preview/ProLocked';
+import { SettingsSample } from '@/features/pro-preview/settings-samples';
 import { HEADER_PILL } from '@/shared/components/HeaderMenu';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { PageBody } from '@/shared/components/PageBody';
@@ -134,7 +135,13 @@ export function SettingsPanelPage( {
             </p>
           </div>
         </div>
-        { locked ? <ProLocked label={ panel.label } /> : body }
+        { locked ? (
+          <ProLocked label={ panel.label }>
+            <SettingsSample id={ panel.id } />
+          </ProLocked>
+        ) : (
+          body
+        ) }
       </Card>
     </div>
   );

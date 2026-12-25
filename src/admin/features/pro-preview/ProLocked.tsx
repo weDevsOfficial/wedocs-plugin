@@ -2,7 +2,7 @@
 
 import { __, sprintf } from '@wordpress/i18n';
 import { Check, Lock } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LinkButton } from '@/shared/components/LinkButton';
@@ -13,8 +13,11 @@ const UPGRADE_URL =
 
 export function ProLocked( {
   label,
+  children,
 }: {
   readonly label: string;
+  /** What it looks like. */
+  readonly children?: ReactNode;
 } ): JSX.Element {
   // The site can change its words with the PHP filter `wedocs_upgrade_popup_content`.
   const { offer } = useBoot();
@@ -48,6 +51,7 @@ export function ProLocked( {
           </div>
         }
       />
+      { children }
       { offer?.features?.length ? (
         <div className="border-t border-border px-6 py-6">
           <p className="mx-auto mb-4 max-w-3xl text-[15px] leading-7 font-semibold">

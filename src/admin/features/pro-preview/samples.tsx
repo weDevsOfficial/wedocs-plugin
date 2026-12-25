@@ -53,7 +53,7 @@ function Rows( {
 }
 
 // Drawn, because a real one could be reached with the keyboard.
-function SwitchPicture( { on }: { readonly on: boolean } ): JSX.Element {
+export function SwitchPicture( { on }: { readonly on: boolean } ): JSX.Element {
   return (
     <span
       className={ `flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 ${

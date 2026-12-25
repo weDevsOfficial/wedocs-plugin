@@ -113,11 +113,22 @@ export function SettingsForm( {
 
   const valueOf = ( key: string ): Value | undefined =>
     key in draft ? draft[ key ] : settings.values[ key ];
-  const visible = fields.filter( ( { show_if: conditions = {} } ) =>
+  const holds = ( conditions: Field[ 'show_if' ] = {} ) =>
     Object.entries( conditions ).every( ( [ key, values ] ) =>
       values.includes( String( valueOf( key ) ) )
-    )
-  );
+    );
+  const visible = fields
+    .filter( ( { show_if: conditions } ) => holds( conditions ) )
+    .map( ( field ) =>
+      field.choices_if
+        ? {
+            ...field,
+            choices: field.choices.filter( ( { value } ) =>
+              holds( field.choices_if?.[ value ] )
+            ),
+          }
+        : field
+    );
   // Fields that follow each other under one title.
   const sections = visible.reduce< Field[][] >( ( list, field ) => {
     const last = list.at( -1 );
@@ -245,8 +256,11 @@ export function SettingsForm( {
       { preview ? (
         // Beside each other where the panel has the room, whatever is around it.
         <div className="@container px-6">
-          <div className="grid items-start gap-x-8 @2xl:grid-cols-[17rem_minmax(0,1fr)]">
-            <div className="min-w-0 divide-y divide-border">{ parts }</div>
+          { /* A drawn preview has a size of its own, and the options take what is left. A page can use all the room there is. */ }
+          <div className="grid items-start gap-x-8 @2xl:grid-cols-[minmax(17rem,1fr)_minmax(0,27rem)] @2xl:has-[iframe]:grid-cols-[17rem_minmax(0,1fr)]">
+            <div className="@container/options min-w-0 divide-y divide-border">
+              { parts }
+            </div>
             <div className="min-w-0 py-6 @2xl:sticky @2xl:top-0">
               { preview }
             </div>
