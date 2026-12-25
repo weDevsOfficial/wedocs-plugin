@@ -45,6 +45,17 @@ abstract class ArticleTemplate {
     }
 
     /**
+     * Whether it has a dark look too, which weDocs Pro brings.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function has_dark(): bool {
+        return true;
+    }
+
+    /**
      * Draw what stands above the doc.
      *
      * @since WEDOCS_SINCE

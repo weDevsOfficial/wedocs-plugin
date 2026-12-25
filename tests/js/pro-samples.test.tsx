@@ -34,11 +34,8 @@ test.each( [
     [ 'layout.column', 'general.collapse_articles' ],
   ],
   [ 'templates.home', 'directory', [] ],
-  [
-    'templates.article',
-    'classic',
-    [ 'templates.copy_page', 'templates.scheme' ],
-  ],
+  [ 'templates.article', 'classic', [ 'templates.copy_page' ] ],
+  [ 'templates', undefined, [ 'templates.scheme' ] ],
   [ 'general.print', 'on', [] ],
 ] )(
   'after %s with %s stand the options of Pro, and none can be used',

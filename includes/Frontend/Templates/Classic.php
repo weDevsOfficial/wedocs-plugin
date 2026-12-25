@@ -19,6 +19,13 @@ class Classic extends ArticleTemplate {
     /**
      * {@inheritDoc}
      */
+    public function has_dark(): bool {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function label(): string {
         return __( 'Classic', 'wedocs' );
     }

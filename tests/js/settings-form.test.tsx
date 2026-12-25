@@ -112,8 +112,28 @@ const many = {
   ],
 };
 
+const looks = {
+  id: 'looks',
+  fields: [
+    field( 'templates.scheme', 'template', {
+      choices: [
+        { value: 'light', label: 'Light' },
+        { value: 'dark', label: 'Dark' },
+      ],
+    } ),
+    field( 'templates.home', 'template', {
+      choices: [
+        { value: 'cards', label: 'Cards' },
+        { value: 'tiles', label: 'Tiles' },
+      ],
+      light_only: [ 'cards' ],
+    } ),
+  ],
+};
+
 const answer = {
   groups: [
+    looks,
     many,
     rich,
     placement,
@@ -144,6 +164,8 @@ const answer = {
     },
   ],
   values: {
+    'templates.scheme': 'light',
+    'templates.home': 'cards',
     'many.roles': [ 'r0', 'r1' ],
     'rich.palette': 'custom',
     'rich.color': '#112233',
@@ -637,6 +659,26 @@ test( 'the options of Pro are locked in a panel of weDocs only while Pro is not 
   window.wedocsBoot = { ...boot, isPro: true };
   expect( ( await open( 'general' ) ).querySelector( locked ) ).toBeNull();
   window.wedocsBoot = boot;
+} );
+
+test( 'with the dark look chosen, a template without one says so', async () => {
+  const app = await open( 'looks' );
+  const template = ( name: string ) =>
+    app.querySelector(
+      `label:has( [data-testid="wedocs-setting-templates.home-${ name }"] )`
+    )!.textContent;
+
+  expect( template( 'cards' ) ).toBe( 'Cards' );
+  await act( async () =>
+    app
+      .querySelector< HTMLElement >(
+        '[data-testid="wedocs-setting-templates.scheme-dark"]'
+      )!
+      .click()
+  );
+  expect( template( 'cards' ) ).toBe( 'CardsLight only' );
+  expect( template( 'tiles' ) ).toBe( 'Tiles' );
+  await click( app, 'Discard' );
 } );
 
 test( 'a panel the user may not see says so and has no form', async () => {

@@ -80,6 +80,17 @@ abstract class HomeTemplate {
     }
 
     /**
+     * Whether it has a dark look too, which weDocs Pro brings.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function has_dark(): bool {
+        return true;
+    }
+
+    /**
      * Get more classes for the element of the part.
      *
      * @since WEDOCS_SINCE

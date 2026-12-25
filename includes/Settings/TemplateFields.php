@@ -91,6 +91,8 @@ class TemplateFields {
             'choices'     => array_map( static fn( $template ) => $template->label(), $templates ),
             // The app shows them with a badge, and nobody can choose one.
             'locked'      => (object) array_diff_key( $pro, $templates ),
+            // These stay light when the docs are dark.
+            'light_only'  => array_keys( array_filter( $templates, static fn( $template ) => ! $template->has_dark() ) ),
             'preview'     => $preview,
         ];
     }
@@ -169,7 +171,7 @@ class TemplateFields {
             'articles'  => self::number( __( 'Articles per section', 'wedocs' ), __( 'The rest is one click away.', 'wedocs' ), 1, 8 ),
             'icons'     => self::on_off( __( 'Icons', 'wedocs' ), __( 'The icon you pick for a doc in the Docs screen.', 'wedocs' ) ),
             'text'      => self::on_off( __( 'Short text of each doc', 'wedocs' ), __( 'Its excerpt, or the start of its text.', 'wedocs' ) ),
-            'count'     => self::on_off( __( 'Number of articles', 'wedocs' ), __( 'How many articles a doc has.', 'wedocs' ) ),
+            'count'     => self::on_off( __( 'Number of articles', 'wedocs' ), __( 'How many articles are in it.', 'wedocs' ) ),
             'one_color' => self::on_off( __( 'One colour for all covers', 'wedocs' ), __( 'The colour of your docs instead of one for each cover.', 'wedocs' ) ),
         ];
     }

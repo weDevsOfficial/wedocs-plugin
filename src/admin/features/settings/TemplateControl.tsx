@@ -1,14 +1,19 @@
 /** Templates to choose from, each with a small drawing. Those only Pro has lead to what Pro is. */
 
 import { cn } from '@wedevs/plugin-ui';
+import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import type { JSX } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ProBadge } from '@/shared/components/ProBadge';
+import { settingsStore } from '@/stores/settings';
 
 import type { ControlProps } from './SettingsField';
 import { TemplateThumb } from './TemplateThumb';
+
+/** Light, dark, or as the device of the reader. */
+export type Look = 'light' | 'dark' | 'auto';
 
 const CARD =
   'relative block overflow-hidden rounded-xl border bg-card text-start transition-shadow';
@@ -22,6 +27,15 @@ export function TemplateControl( {
 }: ControlProps ): JSX.Element {
   const kind = field.key.replace( 'templates.', '' );
   const { id, disabled, ...rest } = aria;
+  // An option of weDocs Pro. The pictures show the templates as they will look.
+  const scheme = useSelect( ( select ) => {
+    const store = select( settingsStore );
+    const key = 'templates.scheme';
+
+    return ( store.getDraft()[ key ] ??
+      store.getSettings()?.values[ key ] ??
+      'light' ) as Look;
+  }, [] );
 
   return (
     <div
@@ -52,8 +66,19 @@ export function TemplateControl( {
             disabled={ disabled }
             onChange={ () => onChange( choice.value ) }
           />
-          <TemplateThumb kind={ kind } name={ choice.value } />
+          <TemplateThumb
+            kind={ kind }
+            name={ choice.value }
+            look={
+              field.light_only?.includes( choice.value ) ? 'light' : scheme
+            }
+          />
           <span className={ NAME }>{ choice.label }</span>
+          { scheme !== 'light' && field.light_only?.includes( choice.value ) ? (
+            <span className="absolute end-1.5 top-1.5 rounded-full bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground shadow-sm">
+              { __( 'Light only', 'wedocs' ) }
+            </span>
+          ) : null }
         </label>
       ) ) }
       { Object.entries( field.locked ?? {} ).map( ( [ name, label ] ) => (

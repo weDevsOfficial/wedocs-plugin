@@ -51,6 +51,7 @@ use WeDevs\WeDocs\Core\Plugin;
  *   while each of those fields has one of its values.
  * - `choices_if`: optional, for an `order`: by choice, the same for the choice.
  *   One that does not show keeps its place.
+ * - `light_only`: optional, for a `template`: the choices without a dark look.
  * - `locked`: for a `template`: labels by value of those only weDocs Pro has.
  * - `preview`: for a `template`: callback that gives the `url` of a page to show it
  *   on, or '' and a `note` that says why there is none.

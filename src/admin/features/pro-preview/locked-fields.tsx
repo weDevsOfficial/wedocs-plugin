@@ -6,6 +6,7 @@
 import { __ } from '@wordpress/i18n';
 import type { JSX } from 'react';
 
+import { TemplateThumb } from '@/features/settings/TemplateThumb';
 import { ProBadge } from '@/shared/components/ProBadge';
 import type { Value as Stored } from '@/stores/settings';
 
@@ -16,15 +17,26 @@ interface LockedOption {
   readonly key: string;
   readonly label: string;
   readonly help: string;
-  readonly value: Option[ 1 ];
+  /** What the control holds. Left out for `templates.scheme`, which is a choice of pictures. */
+  readonly value?: Option[ 1 ];
   /** The value of the option before it that brings this one. */
   readonly when?: string;
 }
 
 const MODEL = /^ai\.providers\..+\.selected_model$/;
 
-/** By the key of the option before them. */
+/** By the key of the option before them, or by the panel they are the first of. */
 const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
+  templates: [
+    {
+      key: 'templates.scheme',
+      label: __( 'Light or dark', 'wedocs' ),
+      help: __(
+        'For the docs and not for your theme around them. Cards and Classic stay light.',
+        'wedocs'
+      ),
+    },
+  ],
   'general.docs_home': [
     {
       key: 'general.docs_url_structure',
@@ -73,25 +85,19 @@ const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
       ),
       value: false,
     },
-    {
-      key: 'templates.scheme',
-      label: __( 'Light or dark', 'wedocs' ),
-      help: __( 'For the docs home and the single doc page.', 'wedocs' ),
-      value: __( 'Light', 'wedocs' ),
-    },
   ],
 };
 
 /**
- * What stands locked after an option.
+ * What stands locked after an option, or first in a panel.
  *
- * @param after   Key of the option.
+ * @param after   Key of the option, or id of the panel.
  * @param value   Its value on the screen.
  * @param stacked Whether the control goes under its name.
  */
 export function lockedFields(
   after: string,
-  value: Stored | undefined,
+  value?: Stored,
   stacked = false
 ): JSX.Element[] {
   const options = LOCKED[ MODEL.test( after ) ? 'ai.model' : after ] ?? [];
@@ -123,7 +129,20 @@ export function lockedFields(
           aria-hidden="true"
           className="flex select-none opacity-60 md:justify-end"
         >
-          <Value value={ shown } wide />
+          { shown === undefined ? (
+            <span className="grid w-full grid-cols-3 gap-2">
+              { [ 'light', 'dark', 'auto' ].map( ( look ) => (
+                <span
+                  key={ look }
+                  className="overflow-hidden rounded-lg border border-border"
+                >
+                  <TemplateThumb kind="scheme" name={ look } />
+                </span>
+              ) ) }
+            </span>
+          ) : (
+            <Value value={ shown } wide />
+          ) }
         </div>
       </div>
     ) );

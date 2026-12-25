@@ -21,6 +21,13 @@ class Cards extends HomeTemplate {
     /**
      * {@inheritDoc}
      */
+    public function has_dark(): bool {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function label(): string {
         return __( 'Cards', 'wedocs' );
     }

@@ -2,6 +2,8 @@
 
 import type { JSX } from 'react';
 
+import type { Look } from './TemplateControl';
+
 // x, y, width, height, and the class of the fill, by default the quiet grey.
 type Bar = readonly [ number, number, number, number, string? ];
 
@@ -46,6 +48,17 @@ const THUMBS: Readonly< Record< string, readonly Bar[] > > = {
         [ x + 15, y + 8, 18, 2 ],
       ];
     } ),
+  ],
+  'home-tiles': [
+    ...times( 2, ( doc ) => [
+      [ 6, 6 + doc * 36, 42, 5, DARK ],
+      ...times( 3, ( i ): readonly Bar[] => [
+        [ 6 + i * 50, 16 + doc * 36, 47, 18, PAPER ],
+        [ 10 + i * 50, 20 + doc * 36, 10, 10, SOFT ],
+        [ 24 + i * 50, 22 + doc * 36, 22, 3, DARK ],
+        [ 24 + i * 50, 28 + doc * 36, 14, 2 ],
+      ] ),
+    ] ),
   ],
   'home-directory': [
     [ 4, 5, 50, 6, DARK ],
@@ -154,33 +167,70 @@ const THUMBS: Readonly< Record< string, readonly Bar[] > > = {
 
 const UNKNOWN: readonly Bar[] = [ [ 20, 10, 60, 7, DARK ], ...text( 20, 120 ) ];
 
+// The same bars on a dark page.
+const ON_DARK: Readonly< Record< string, string > > = {
+  [ PAPER ]: 'fill-white/10',
+  [ DARK ]: 'fill-white/75',
+};
+
+function Page( {
+  bars,
+  dark = false,
+  className = '',
+}: {
+  readonly bars: readonly Bar[];
+  readonly dark?: boolean;
+  readonly className?: string;
+} ): JSX.Element {
+  const quiet = dark ? 'fill-white/25' : 'fill-muted-foreground/25';
+
+  return (
+    <svg
+      viewBox="0 0 160 80"
+      className={ `block w-full p-2 ${
+        dark ? 'bg-[#14171e]' : 'bg-muted'
+      } ${ className }` }
+    >
+      { bars.map( ( [ x, y, width, height, fill = quiet ], key ) => (
+        <rect
+          key={ key }
+          x={ x }
+          y={ y }
+          width={ width }
+          height={ height }
+          rx={ Math.min( 2, height / 2 ) }
+          className={ dark ? ON_DARK[ fill ] ?? fill : fill }
+        />
+      ) ) }
+    </svg>
+  );
+}
+
 export function TemplateThumb( {
   kind,
   name,
+  look = 'light',
 }: {
-  /** `home` or `article`. */
+  /** `home`, `article` or `scheme`. */
   readonly kind: string;
   readonly name: string;
+  readonly look?: Look;
 } ): JSX.Element {
+  const bars =
+    THUMBS[ kind === 'scheme' ? 'home-panel' : `${ kind }-${ name }` ] ??
+    UNKNOWN;
+  const shown = kind === 'scheme' ? name : look;
+
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 160 80"
-      className="block w-full bg-muted p-2"
-    >
-      { ( THUMBS[ `${ kind }-${ name }` ] ?? UNKNOWN ).map(
-        ( [ x, y, width, height, fill = 'fill-muted-foreground/25' ], key ) => (
-          <rect
-            key={ key }
-            x={ x }
-            y={ y }
-            width={ width }
-            height={ height }
-            rx={ Math.min( 2, height / 2 ) }
-            className={ fill }
-          />
-        )
-      ) }
-    </svg>
+    <span aria-hidden="true" className="relative block">
+      <Page bars={ bars } dark={ shown === 'dark' } />
+      { shown === 'auto' ? (
+        <Page
+          bars={ bars }
+          dark
+          className="absolute inset-0 [clip-path:polygon(60%_0,100%_0,100%_100%,40%_100%)]"
+        />
+      ) : null }
+    </span>
   );
 }

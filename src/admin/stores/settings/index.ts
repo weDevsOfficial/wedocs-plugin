@@ -83,6 +83,8 @@ export interface Field {
   readonly sets?: Readonly< Record< string, Values > >;
   /** For `template`: labels by value of those only weDocs Pro has. */
   readonly locked?: Readonly< Record< string, string > >;
+  /** For `template`: the choices without a dark look. */
+  readonly light_only?: readonly string[];
   /** For `template`: the page a preview shows, or why there is none. */
   readonly preview?: { readonly url: string; readonly note: string };
 }
