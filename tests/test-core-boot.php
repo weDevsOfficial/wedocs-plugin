@@ -9,6 +9,7 @@ use WeDevs\WeDocs\Core\Blocks;
 use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Localization;
 use WeDevs\WeDocs\Core\Plugin;
+use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 
@@ -81,7 +82,7 @@ class WeDocs_Core_Boot_Test extends WP_UnitTestCase {
 		$services = wedocs_get_container()->get( Hookable::class );
 
 		$this->assertSame(
-			[ Localization::class, Blocks::class, Widgets::class, LegacyServices::class ],
+			[ Localization::class, Blocks::class, Widgets::class, LegacyServices::class, ProGuard::class ],
 			array_map( 'get_class', $services )
 		);
 

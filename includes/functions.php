@@ -834,7 +834,7 @@ function wedocs_user_documentation_handling_capabilities() {
  * @return bool
  */
 function wedocs_pro_exists() {
-    if ( ! class_exists( 'WeDocs_Pro' ) ) {
+    if ( ! class_exists( 'WeDocs_Pro' ) || \WeDevs\WeDocs\Core\ProGuard::pro_needs_update() ) {
         return false;
     }
 
@@ -1166,7 +1166,8 @@ function wedocs_get_ai_settings_for_frontend() {
  * @return bool True if Pro is active, false otherwise.
  */
 function wedocs_is_pro_active() {
-	return defined( 'WEDOCS_PRO_VERSION' );
+	// A Pro that weDocs did not start has defined its constant all the same.
+	return defined( 'WEDOCS_PRO_VERSION' ) && ! \WeDevs\WeDocs\Core\ProGuard::pro_needs_update();
 }
 
 /**
