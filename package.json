@@ -59,6 +59,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.0.14",
     "@tailwindcss/forms": "^0.5.11",

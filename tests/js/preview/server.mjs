@@ -10,6 +10,12 @@
  *
  * Query args change the boot fixture: `?pro=1`, `?rtl=1`, `?caps=` (a comma
  * list; empty is a user with no weDocs capability).
+ *
+ * `?docs=sample` shows the Docs screen with the docs of tests/js/fixtures,
+ * `?docs=extreme` with long and lopsided ones, `?docs=loading` while they load.
+ * That needs one more build, which writes outside assets/dist:
+ *
+ *   pnpm exec wp-scripts build --config tests/js/preview/webpack.config.js
  */
 
 /* eslint-disable no-console -- a command line tool: printing is what it does. */
@@ -27,6 +33,7 @@ const folders = {
   '/assets/': join( plugin, 'assets' ),
   '/wp-includes/': join( wp, 'wp-includes' ),
   '/wp-admin/css/': join( wp, 'wp-admin/css' ),
+  '/preview/': join( plugin, 'node_modules/.cache/wedocs-preview' ),
 };
 
 const types = {
@@ -65,8 +72,12 @@ function packages() {
   return list;
 }
 
-/** The script tags of the app's dependencies, each after what it depends on. */
-function scripts() {
+/**
+ * The script tags of the app's dependencies, each after what it depends on.
+ *
+ * @param {boolean} withDocs Whether the sample docs are asked for.
+ */
+function scripts( withDocs ) {
   const list = packages();
   const asset = readFileSync(
     join( plugin, 'assets/dist/app.asset.php' ),
@@ -102,6 +113,7 @@ function scripts() {
     ...tags,
     '<script src="/assets/dist/vendor.js"></script>',
     '<script src="/assets/dist/app.js"></script>',
+    ...( withDocs ? [ '<script src="/preview/board.js"></script>' ] : [] ),
   ].join( '\n\t' );
 }
 
@@ -123,7 +135,7 @@ function page( query ) {
     rtl: rtl ? '-rtl' : '',
     // `<` escaped, so a value can never close the script element.
     boot: JSON.stringify( boot ).replace( /</g, '\\u003c' ),
-    scripts: scripts(),
+    scripts: scripts( query.has( 'docs' ) ),
   };
 
   return readFileSync(

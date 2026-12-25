@@ -3,6 +3,7 @@
 import { Card } from '@wedevs/plugin-ui';
 import type { JSX } from 'react';
 
+import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import type { NavItem } from '@/shared/nav';
@@ -21,9 +22,11 @@ export default function ProPreviewPage( {
         description={ item.description }
         badge={ <ProBadge /> }
       />
-      <Card>
-        <ProLocked label={ item.label } />
-      </Card>
+      <PageBody>
+        <Card className="shadow-card ring-0">
+          <ProLocked label={ item.label } />
+        </Card>
+      </PageBody>
     </>
   );
 }

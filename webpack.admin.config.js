@@ -6,6 +6,7 @@
  */
 
 const path = require( 'path' );
+const CopyWebpackPlugin = require( 'copy-webpack-plugin' );
 
 // wp-scripts copies every block.json and PHP file under its source folder into
 // the output. Pointed at the app, nothing from src/blocks lands in assets/dist.
@@ -24,6 +25,21 @@ module.exports = {
     // Lazy screen chunks load from wherever app.js was served.
     publicPath: 'auto',
   },
+  plugins: [
+    ...defaultConfig.plugins,
+    // The font's licence has to travel with the font files.
+    new CopyWebpackPlugin( {
+      patterns: [
+        {
+          from: require.resolve(
+            '@fontsource-variable/plus-jakarta-sans/LICENSE'
+          ),
+          to: 'fonts/OFL.txt',
+          toType: 'file',
+        },
+      ],
+    } ),
+  ],
   resolve: {
     ...defaultConfig.resolve,
     alias: {

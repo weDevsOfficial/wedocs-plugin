@@ -24,6 +24,7 @@ import {
 import { CapabilityGate } from '@/shared/components/CapabilityGate';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LinkButton } from '@/shared/components/LinkButton';
+import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
@@ -38,6 +39,7 @@ const runtime = {
     CapabilityGate,
     EmptyState,
     LinkButton,
+    PageBody,
     PageHeader,
     ProBadge,
     TableSkeleton,
