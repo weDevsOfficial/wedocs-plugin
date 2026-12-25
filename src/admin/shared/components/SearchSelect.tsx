@@ -19,7 +19,7 @@ export const SEARCH_FROM = 10;
 
 // As wide as its button, never higher than the room below the admin bar, and the search
 // without the box that WordPress draws around a field.
-const LIST = `w-(--anchor-width)! rounded-xl
+const LIST = `min-w-(--anchor-width) rounded-xl
   [&_[data-slot=command]]:rounded-xl
   [&_[data-slot=command-list]]:max-h-[min(300px,calc(var(--available-height)-6rem))]
   [&_[data-slot=command-input-wrapper]]:h-11
