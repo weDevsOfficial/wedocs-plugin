@@ -10,6 +10,10 @@ import type { JSX, ReactNode } from 'react';
 
 import type { BoardCard } from './layout';
 
+/** In the hand: tilted and light violet. */
+export const LIFTED =
+  'cursor-grabbing bg-lifted motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]';
+
 interface CardSurfaceProps {
   readonly title: string;
   readonly icon: ReactNode;
@@ -33,9 +37,7 @@ export function CardSurface( {
   return (
     <div
       className={ `relative rounded-xl p-4 pb-3.5 shadow-card ${
-        lifted
-          ? 'cursor-grabbing bg-lifted motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]'
-          : 'bg-card'
+        lifted ? LIFTED : 'bg-card'
       }` }
     >
       <div className="flex min-h-5 items-start gap-2.5 pe-16">

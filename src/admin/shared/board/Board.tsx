@@ -11,13 +11,8 @@
 import {
   DndContext,
   DragOverlay,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
   closestCorners,
   useDroppable,
-  useSensor,
-  useSensors,
 } from '@dnd-kit/core';
 import type {
   Announcements,
@@ -28,13 +23,13 @@ import type {
 } from '@dnd-kit/core';
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { __, sprintf } from '@wordpress/i18n';
 import { useMemo, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
+import { dropAnimation, useDragSensors } from './drag';
 import { DashedPlace, SortableCard } from './SortableCard';
 import { columnOf, layoutOf, moveTo } from './layout';
 import type { BoardCard, BoardColumn, BoardId, Layout, Move } from './layout';
@@ -144,16 +139,7 @@ export function Board<
   onAnnounce,
 }: BoardProps< Card, Column > ): JSX.Element {
   const [ drag, setDrag ] = useState< Drag | null >( null );
-  const sensors = useSensors(
-    // A few pixels first, so a click still opens the card.
-    useSensor( MouseSensor, { activationConstraint: { distance: 6 } } ),
-    useSensor( TouchSensor, {
-      activationConstraint: { delay: 250, tolerance: 8 },
-    } ),
-    useSensor( KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    } )
-  );
+  const sensors = useDragSensors();
 
   const home = useMemo( () => layoutOf( columns ), [ columns ] );
   const layout = drag?.layout ?? home;
@@ -360,15 +346,7 @@ export function Board<
           } ) }
         </div>
       </div>
-      <DragOverlay
-        // The drop slides through the Web Animations API, which the
-        // reduced-motion rule in app.css does not reach.
-        dropAnimation={
-          window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
-            ? null
-            : undefined
-        }
-      >
+      <DragOverlay dropAnimation={ dropAnimation() }>
         { inHand ? (
           // dnd-kit measures this element. Measuring the tilted card itself
           // gives a wider box, and the arrow keys then stop in the same column.
