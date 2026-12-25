@@ -27,3 +27,6 @@ console.error = ( ...args ) => {
   }
 };
 /* eslint-enable no-console */
+
+// jsdom does not scroll.
+Element.prototype.scrollIntoView = () => {};

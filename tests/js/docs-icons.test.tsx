@@ -68,9 +68,6 @@ const iconsShown = () =>
 
 const save = jest.fn();
 
-// jsdom does not scroll.
-Element.prototype.scrollIntoView = jest.fn();
-
 async function show( doc: Doc ): Promise< void > {
   const actions = {
     save,
