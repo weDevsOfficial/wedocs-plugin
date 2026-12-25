@@ -180,36 +180,73 @@ class Renderer {
     /**
      * Load the runtime and the stylesheet.
      *
-     * Registered here, not on wp_enqueue_scripts: a block theme draws its
-     * content before that hook runs.
-     *
      * @since WEDOCS_SINCE
      *
      * @return void
      */
     public function enqueue(): void {
-        if ( ! wp_script_is( self::HANDLE, 'registered' ) ) {
-            $asset = require WEDOCS_PATH . '/assets/dist/site.asset.php';
-
-            wp_register_style( self::HANDLE, WEDOCS_ASSETS . '/dist/site.css', [], $asset['version'] );
-            wp_style_add_data( self::HANDLE, 'rtl', 'replace' );
-            wp_add_inline_style( self::HANDLE, Colors::css() );
-
-            wp_register_script(
-                self::HANDLE,
-                WEDOCS_ASSETS . '/dist/site.js',
-                $asset['dependencies'],
-                $asset['version'],
-                [
-                    'in_footer' => true,
-                    'strategy'  => 'defer',
-                ]
-            );
-            wp_add_inline_script( self::HANDLE, 'window.wedocsFrontend = ' . wp_json_encode( $this->config(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
-        }
+        $this->register();
 
         wp_enqueue_style( self::HANDLE );
         wp_enqueue_script( self::HANDLE );
+    }
+
+    /**
+     * Get the tags that load the runtime, for an add-on that brings them into
+     * the page when the reader first asks for its part.
+     *
+     * Without what the page has already, so call it when the scripts of the
+     * footer are out.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string Link, style and script tags, '' when the runtime is on the page.
+     */
+    public function deferred_tags(): string {
+        $this->register();
+
+        ob_start();
+
+        // Copies, so that WordPress does not take what is only written down here for printed.
+        foreach ( [ clone wp_styles(), clone wp_scripts() ] as $files ) {
+            $files->do_items( self::HANDLE );
+        }
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Register the runtime and the stylesheet.
+     *
+     * Not on wp_enqueue_scripts: a block theme draws its content before that
+     * hook runs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    private function register(): void {
+        if ( wp_script_is( self::HANDLE, 'registered' ) ) {
+            return;
+        }
+
+        $asset = require WEDOCS_PATH . '/assets/dist/site.asset.php';
+
+        wp_register_style( self::HANDLE, WEDOCS_ASSETS . '/dist/site.css', [], $asset['version'] );
+        wp_style_add_data( self::HANDLE, 'rtl', 'replace' );
+        wp_add_inline_style( self::HANDLE, Colors::css() );
+
+        wp_register_script(
+            self::HANDLE,
+            WEDOCS_ASSETS . '/dist/site.js',
+            $asset['dependencies'],
+            $asset['version'],
+            [
+                'in_footer' => true,
+                'strategy'  => 'defer',
+            ]
+        );
+        wp_add_inline_script( self::HANDLE, 'window.wedocsFrontend = ' . wp_json_encode( $this->config(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
     }
 
     /**

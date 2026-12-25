@@ -218,6 +218,53 @@ final class Colors {
     }
 
     /**
+     * Make a pair of picked colours readable, for a part with colours of its own.
+     *
+     * The colour behind gets a little darker when that is enough, so that the
+     * pick stays recognisable. Otherwise the text turns white or black.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $fill   Colour behind the text.
+     * @param string $text   Colour of the text.
+     * @param string $behind Colour behind the fill, which shows when that is see-through.
+     *
+     * @return array{0: string, 1: string} Fill and text as `#rrggbb`.
+     */
+    public static function readable_pair( string $fill, string $text, string $behind = '#ffffff' ): array {
+        $fill = self::flat( $fill, self::parse( $behind ) ?? [ 255, 255, 255 ] );
+        $text = self::flat( $text, $fill );
+
+        for ( $share = 0; $share <= 0.25; $share += 0.05 ) {
+            $darker = self::mix( $fill, [ 0, 0, 0 ], $share );
+
+            if ( self::contrast( $text, $darker ) >= self::READABLE ) {
+                return [ self::hex( $darker ), self::hex( $text ) ];
+            }
+        }
+
+        $white = [ 255, 255, 255 ];
+
+        return [ self::hex( $fill ), self::hex( self::contrast( $white, $fill ) >= self::READABLE ? $white : [ 0, 0, 0 ] ) ];
+    }
+
+    /**
+     * Get what a colour looks like on another one.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $color  Hex colour, see-through with 8 digits.
+     * @param int[]  $behind Colour behind it.
+     *
+     * @return int[]
+     */
+    private static function flat( string $color, array $behind ): array {
+        $alpha = 9 === strlen( $color ) ? hexdec( substr( $color, 7 ) ) / 255 : 1;
+
+        return self::mix( $behind, self::parse( $color ) ?? $behind, $alpha );
+    }
+
+    /**
      * Make a colour darker until it can be read on a light one.
      *
      * @since WEDOCS_SINCE

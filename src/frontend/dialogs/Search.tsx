@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
 import { text } from '../config';
 import { Dialog, Icon, Skeleton } from '../kit';
-import { request } from '../request';
+import { useSearch } from '../search';
 
 export interface SearchProps {
   /** Words to start with. */
@@ -11,24 +11,6 @@ export interface SearchProps {
   /** Whether a result opens in a new tab. */
   newTab?: boolean;
 }
-
-interface Result {
-  id: number;
-  title: { rendered: string };
-  permalink: string;
-  path: string[];
-}
-
-// Most results shown.
-const LIMIT = 20;
-
-// WordPress sends titles as markup. This gives the text and runs nothing.
-const plain = ( html: string ) =>
-  new DOMParser().parseFromString( html, 'text/html' ).body.textContent ?? '';
-
-// Bytes, as the server counts: one Chinese letter can be a word.
-const isLongEnough = ( query: string ) =>
-  new TextEncoder().encode( query ).length > 1;
 
 // Let the arrow keys walk from the field through the results.
 function onKeyDown( event: KeyboardEvent< HTMLElement > ) {
@@ -55,55 +37,7 @@ export default function Search( {
   onClose,
 }: SearchProps & { onClose: () => void } ) {
   const [ query, setQuery ] = useState( first );
-  const [ results, setResults ] = useState< Result[] | null >( null );
-  const [ error, setError ] = useState( '' );
-  const words = query.trim();
-
-  useEffect( () => {
-    setError( '' );
-
-    if ( ! isLongEnough( words ) ) {
-      setResults( null );
-      return;
-    }
-
-    const stop = new AbortController();
-    const timer = setTimeout( () => {
-      request< Result[] >(
-        `/search/quick?path=1&per_page=${ LIMIT }&query=${ encodeURIComponent(
-          words
-        ) }`,
-        { signal: stop.signal }
-      )
-        .then( setResults )
-        .catch( ( reason: Error ) => {
-          if ( ! stop.signal.aborted ) {
-            setResults( null );
-            setError( reason.message );
-          }
-        } );
-    }, 250 );
-
-    return () => {
-      clearTimeout( timer );
-      stop.abort();
-    };
-  }, [ words ] );
-
-  let status = text( 'searchHint' );
-
-  if ( error ) {
-    status = error;
-  } else if ( results ) {
-    status = results.length
-      ? text( 'searchResults' ).replace(
-          '%d',
-          results.length + ( results.length < LIMIT ? '' : '+' )
-        )
-      : text( 'searchEmpty' );
-  } else if ( isLongEnough( words ) ) {
-    status = '';
-  }
+  const { results, status } = useSearch( query );
 
   return (
     <Dialog
@@ -137,11 +71,11 @@ export default function Search( {
         { ! status && <Skeleton lines={ 4 } /> }
         { results && results.length > 0 && (
           <ul className="wedocs-fe-finder__results">
-            { results.map( ( { id, title, permalink, path } ) => (
+            { results.map( ( { id, title, link, path } ) => (
               <li key={ id } className="wedocs-fe-finder__item">
                 <a
                   className="wedocs-fe-result"
-                  href={ permalink }
+                  href={ link }
                   { ...( newTab && {
                     target: '_blank',
                     rel: 'noopener noreferrer',
@@ -149,13 +83,9 @@ export default function Search( {
                 >
                   <Icon name="doc" />
                   <span className="wedocs-fe-result__text">
-                    <span className="wedocs-fe-result__title">
-                      { plain( title.rendered ) }
-                    </span>
-                    { path.length > 0 && (
-                      <span className="wedocs-fe-result__path">
-                        { path.map( plain ).join( ' / ' ) }
-                      </span>
+                    <span className="wedocs-fe-result__title">{ title }</span>
+                    { path && (
+                      <span className="wedocs-fe-result__path">{ path }</span>
                     ) }
                   </span>
                 </a>

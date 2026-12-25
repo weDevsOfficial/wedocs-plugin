@@ -14,12 +14,13 @@ async function open< Props extends object >(
   const { default: Dialog } = await load();
 
   // Asked for twice, while the file was loading.
-  if ( document.querySelector( '.wedocs-frontend dialog[open]' ) ) {
+  if ( document.querySelector( '[data-wedocs-dialog]' ) ) {
     return;
   }
 
   const host = document.createElement( 'div' );
   host.className = 'wedocs-frontend';
+  host.dataset.wedocsDialog = '';
   document.body.append( host );
 
   const root = createRoot( host );

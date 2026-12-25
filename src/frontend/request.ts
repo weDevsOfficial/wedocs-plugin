@@ -1,7 +1,8 @@
 import { config, text } from './config';
 
 interface Options {
-  data?: Record< string, unknown >;
+  /** A form is sent as it is, with its files; anything else as JSON. */
+  data?: Record< string, unknown > | FormData;
   signal?: AbortSignal;
 }
 
@@ -19,15 +20,20 @@ export async function request< T >(
     config.rest +
     ( config.rest.includes( '?' ) ? path.replace( '?', '&' ) : path );
 
+  const json = data && ! ( data instanceof FormData );
+
   const response = await fetch( url, {
     method: data ? 'POST' : 'GET',
-    body: data ? JSON.stringify( data ) : undefined,
+    body: json ? JSON.stringify( data ) : data,
     credentials: 'same-origin',
     headers: {
-      ...( data ? { 'Content-Type': 'application/json' } : {} ),
+      ...( json ? { 'Content-Type': 'application/json' } : {} ),
       ...( config.nonce ? { 'X-WP-Nonce': config.nonce } : {} ),
     },
     signal,
+  } ).catch( ( reason ) => {
+    // The browser's own words for "no connection" are in English.
+    throw signal?.aborted ? reason : new Error( text( 'error' ) );
   } );
   const answer = await response.json().catch( () => null );
 

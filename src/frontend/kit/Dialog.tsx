@@ -13,6 +13,7 @@ import { Icon } from './Icon';
 export function Dialog( {
   title,
   hideTitle = false,
+  keepScroll = false,
   className,
   onClose,
   children,
@@ -20,6 +21,8 @@ export function Dialog( {
   title: string;
   /** Keep the title for screen readers only. */
   hideTitle?: boolean;
+  /** Let the page behind scroll, for a dialog that leaves it in view. */
+  keepScroll?: boolean;
   className?: string;
   onClose: () => void;
   children: ReactNode;
@@ -33,9 +36,11 @@ export function Dialog( {
     const page = document.documentElement;
     const { overflow, paddingRight } = page.style;
 
-    // The page behind stays where it is, also where the scroll bar has a width.
-    page.style.paddingRight = `${ window.innerWidth - page.clientWidth }px`;
-    page.style.overflow = 'hidden';
+    if ( ! keepScroll ) {
+      // The page behind stays where it is, also where the scroll bar has a width.
+      page.style.paddingRight = `${ window.innerWidth - page.clientWidth }px`;
+      page.style.overflow = 'hidden';
+    }
 
     dialog.showModal();
     dialog.querySelector< HTMLElement >( '[data-autofocus]' )?.focus();
@@ -45,6 +50,7 @@ export function Dialog( {
       page.style.paddingRight = paddingRight;
       dialog.close();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it opens and closes.
   }, [] );
 
   return (
@@ -55,7 +61,8 @@ export function Dialog( {
       aria-labelledby={ id }
       onClose={ onClose }
       onMouseDown={ ( event: MouseEvent ) =>
-        event.target === event.currentTarget && onClose()
+        // Not on the second half of the double click that has opened it.
+        event.target === event.currentTarget && event.detail < 2 && onClose()
       }
     >
       <div className="wedocs-fe-dialog__box">

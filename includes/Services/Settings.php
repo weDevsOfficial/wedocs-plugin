@@ -281,7 +281,7 @@ class Settings {
                 if ( ! $readonly && 'secret' === $field['type'] ) {
                     $secrets[ $path ] = ! empty( _wp_array_get( $settings, explode( '.', $path ) ) );
                 } elseif ( ! $readonly ) {
-                    $values[ $path ] = $this->shown_value( $field, _wp_array_get( $settings, explode( '.', $path ) ) );
+                    $values[ $path ] = self::shown_value( $field, _wp_array_get( $settings, explode( '.', $path ) ) );
                 }
 
                 $fields[] = [
@@ -312,7 +312,7 @@ class Settings {
     }
 
     /**
-     * The value of a field as the app gets it.
+     * The value of a field as the app gets it, or an add-on that has described it.
      *
      * A value that does not fit counts as not saved, as it does for the templates.
      *
@@ -323,7 +323,7 @@ class Settings {
      *
      * @return mixed
      */
-    private function shown_value( array $field, $value ) {
+    public static function shown_value( array $field, $value ) {
         if ( isset( $field['read'] ) ) {
             $value = call_user_func( $field['read'], $value );
         }

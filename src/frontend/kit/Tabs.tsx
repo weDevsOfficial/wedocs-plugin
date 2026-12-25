@@ -5,22 +5,33 @@ import { cx } from './cx';
 
 interface Tab {
   id: string;
-  label: string;
+  /** Its text, with an icon if it has one. */
+  label: ReactNode;
   content: ReactNode;
 }
 
 // Tabs with their panels. The arrow keys, Home and End move between them.
+// The content of a panel is drawn when it is first opened, and stays.
 export function Tabs( {
   tabs,
   label,
   initial,
+  onOpen,
 }: {
   tabs: Tab[];
   label: string;
   initial?: string;
+  onOpen?: ( id: string ) => void;
 } ) {
   const base = useId();
-  const [ open, setOpen ] = useState( initial ?? tabs[ 0 ]?.id );
+  const [ seen, setSeen ] = useState( [ initial ?? tabs[ 0 ]?.id ] );
+  // The last one is open.
+  const open = seen[ seen.length - 1 ];
+
+  const setOpen = ( id: string ) => {
+    setSeen( [ ...seen.filter( ( other ) => other !== id ), id ] );
+    onOpen?.( id );
+  };
 
   const onKeyDown = ( event: KeyboardEvent< HTMLDivElement > ) => {
     const at = tabs.findIndex( ( tab ) => tab.id === open );
@@ -59,6 +70,7 @@ export function Tabs( {
             aria-selected={ id === open }
             aria-controls={ `${ base }-${ id }-panel` }
             tabIndex={ id === open ? 0 : -1 }
+            data-autofocus={ id === open || undefined }
             className={ cx(
               'wedocs-fe-tabs__tab',
               id === open && 'wedocs-fe-tabs__tab--open'
@@ -78,7 +90,7 @@ export function Tabs( {
           hidden={ id !== open }
           className="wedocs-fe-tabs__panel"
         >
-          { content }
+          { seen.includes( id ) && content }
         </div>
       ) ) }
     </div>
