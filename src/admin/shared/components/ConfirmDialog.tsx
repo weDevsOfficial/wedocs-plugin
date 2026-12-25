@@ -1,0 +1,64 @@
+/** Asks before something that cannot be taken back. It stays open, busy, until that is done. */
+
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Button,
+} from '@wedevs/plugin-ui';
+import { __ } from '@wordpress/i18n';
+import type { JSX, ReactNode } from 'react';
+
+interface ConfirmDialogProps {
+  readonly open: boolean;
+  readonly title: string;
+  readonly description: ReactNode;
+  /** What the button does, for example "Delete". */
+  readonly confirm: string;
+  readonly destructive?: boolean;
+  readonly busy?: boolean;
+  readonly onConfirm: () => void;
+  readonly onClose: () => void;
+}
+
+export function ConfirmDialog( {
+  open,
+  title,
+  description,
+  confirm,
+  destructive = false,
+  busy = false,
+  onConfirm,
+  onClose,
+}: ConfirmDialogProps ): JSX.Element {
+  return (
+    <AlertDialog
+      open={ open }
+      onOpenChange={ ( next ) => next || busy || onClose() }
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle className="[overflow-wrap:anywhere]">
+            { title }
+          </AlertDialogTitle>
+          <AlertDialogDescription>{ description }</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <Button variant="outline" disabled={ busy } onClick={ onClose }>
+            { __( 'Cancel', 'wedocs' ) }
+          </Button>
+          <Button
+            variant={ destructive ? 'destructive' : 'default' }
+            disabled={ busy }
+            onClick={ onConfirm }
+          >
+            { confirm }
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

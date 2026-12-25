@@ -16,7 +16,9 @@ use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocTrash;
 use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Services\DocVisibility;
+use WeDevs\WeDocs\Services\Faqs;
 use WeDevs\WeDocs\Services\FeedbackMail;
+use WeDevs\WeDocs\Services\Migration;
 use WeDevs\WeDocs\Services\Promotion;
 use WeDevs\WeDocs\Services\RateLimiter;
 use WeDevs\WeDocs\Services\Search;
@@ -28,8 +30,10 @@ use WeDevs\WeDocs\Stores\AiModelStore;
 use WeDevs\WeDocs\Stores\AiSummaryStore;
 use WeDevs\WeDocs\Stores\AnalyticsStore;
 use WeDevs\WeDocs\Stores\DocStore;
+use WeDevs\WeDocs\Stores\FaqStore;
 use WeDevs\WeDocs\Stores\FeedbackStore;
 use WeDevs\WeDocs\Stores\HousekeepingStore;
+use WeDevs\WeDocs\Stores\MigrationStore;
 use WeDevs\WeDocs\Stores\SearchStore;
 use WeDevs\WeDocs\Stores\SettingsStore;
 use WeDevs\WeDocs\Stores\WidgetStore;
@@ -77,6 +81,10 @@ class StoreServiceProvider extends BaseServiceProvider {
         Images::class,
         DocWriter::class,
         Summary::class,
+        FaqStore::class,
+        Faqs::class,
+        MigrationStore::class,
+        Migration::class,
     ];
 
     /**
@@ -118,5 +126,10 @@ class StoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( Images::class )->addArgument( SettingsStore::class );
         $this->share_with_implements_tags( DocWriter::class )->addArguments( [ Client::class, Images::class ] );
         $this->share_with_implements_tags( Summary::class )->addArguments( [ AiSummaryStore::class, DocVisibility::class, Client::class, RateLimiter::class ] );
+
+        $this->share_with_implements_tags( FaqStore::class );
+        $this->share_with_implements_tags( Faqs::class )->addArgument( FaqStore::class );
+        $this->share_with_implements_tags( MigrationStore::class );
+        $this->share_with_implements_tags( Migration::class )->addArgument( MigrationStore::class );
     }
 }

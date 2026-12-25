@@ -1,36 +1,66 @@
-/** FAQ: the question groups shown on the docs home. The list arrives with the `wedocs/v1` data layer. */
+/** The FAQ route: the screen with the groups of the site, and what each action does. */
 
-import { Card } from '@wedevs/plugin-ui';
+import { toast } from '@wedevs/plugin-ui';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { CircleHelp } from 'lucide-react';
+import { useEffect } from 'react';
 import type { JSX } from 'react';
 
-import { EmptyState } from '@/shared/components/EmptyState';
-import { PageBody } from '@/shared/components/PageBody';
-import { PageHeader } from '@/shared/components/PageHeader';
+import type { ApiError } from '@/shared/utils/request';
+import { faqStore } from '@/stores/faq';
+
+import { FaqScreen } from './FaqScreen';
+
+/**
+ * Reports a change that shows at once and could not be saved.
+ * @param saved
+ */
+const report = ( saved: Promise< void > ): void => {
+  saved.catch( ( { message }: ApiError ) => toast.error( message ) );
+};
 
 export default function FaqPage(): JSX.Element {
+  const { groups, error } = useSelect( ( select ) => {
+    const store = select( faqStore );
+    return { groups: store.getGroups(), error: store.getError() };
+  }, [] );
+  const {
+    load,
+    moveQuestion,
+    orderGroups,
+    setActive,
+    saveGroup,
+    duplicateGroup,
+    deleteGroup,
+    saveQuestion,
+    deleteQuestion,
+    loadQuestion,
+  } = useDispatch( faqStore );
+
+  // On every visit: somebody else may have changed them. The ones the store
+  // still has stay on screen meanwhile.
+  useEffect( () => void load(), [ load ] );
+
   return (
-    <>
-      <PageHeader
-        title={ __( 'FAQ', 'wedocs' ) }
-        description={ __(
-          'Groups of questions and answers for your docs home.',
-          'wedocs'
-        ) }
-      />
-      <PageBody>
-        <Card className="shadow-card ring-0">
-          <EmptyState
-            icon={ CircleHelp }
-            title={ __( 'No FAQ groups yet', 'wedocs' ) }
-            description={ __(
-              'Collect the questions your readers ask most into a group.',
-              'wedocs'
-            ) }
-          />
-        </Card>
-      </PageBody>
-    </>
+    <FaqScreen
+      groups={ groups }
+      error={ error }
+      onRetry={ () => void load() }
+      onMoveQuestion={ ( ...move ) => report( moveQuestion( ...move ) ) }
+      onOrderGroups={ ( order ) => report( orderGroups( order ) ) }
+      onSetActive={ ( id, active ) => report( setActive( id, active ) ) }
+      onSaveGroup={ saveGroup }
+      onDuplicateGroup={ ( id ) =>
+        report(
+          duplicateGroup( id ).then(
+            () => void toast.success( __( 'Group duplicated.', 'wedocs' ) )
+          )
+        )
+      }
+      onDeleteGroup={ deleteGroup }
+      onSaveQuestion={ saveQuestion }
+      onDeleteQuestion={ deleteQuestion }
+      onLoadQuestion={ loadQuestion }
+    />
   );
 }

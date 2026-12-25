@@ -1,72 +1,20 @@
-/** The Docs screen without its looks: where a section is, where it goes, and which docs show. */
+/** The Docs screen without its looks: which docs show, and as what columns. */
 
-import { __ } from '@wordpress/i18n';
+import type { BoardColumn } from '@/shared/board/layout';
 
 import type { Doc, DocStatus, Section } from './types';
 
-/** Doc id => the ids of its sections, in order. */
-export type Layout = Readonly< Record< number, readonly number[] > >;
+/** A doc as a column of the board, and its sections as the cards. */
+export type DocColumn = Doc & BoardColumn< Section >;
 
-export const STATUS_LABELS: Readonly< Record< DocStatus, string > > = {
-  publish: __( 'Published', 'wedocs' ),
-  draft: __( 'Draft', 'wedocs' ),
-  private: __( 'Private', 'wedocs' ),
-  pending: __( 'Pending review', 'wedocs' ),
-  future: __( 'Scheduled', 'wedocs' ),
-};
+export const toColumns = ( docs: readonly Doc[] ): readonly DocColumn[] =>
+  docs.map( ( doc ) => ( { ...doc, cards: doc.sections } ) );
 
 export function articleCount( doc: Doc ): number {
   return doc.sections.reduce(
     ( count, section ) => count + section.articles.length,
     0
   );
-}
-
-export function layoutOf( docs: readonly Doc[] ): Layout {
-  return Object.fromEntries(
-    docs.map( ( doc ) => [ doc.id, doc.sections.map( ( { id } ) => id ) ] )
-  );
-}
-
-/**
- * The doc that holds this section, or the doc itself when `id` is one.
- * @param layout
- * @param id
- */
-export function docIdOf( layout: Layout, id: number ): number | undefined {
-  if ( id in layout ) {
-    return id;
-  }
-
-  const entry = Object.entries( layout ).find( ( [ , ids ] ) =>
-    ids.includes( id )
-  );
-
-  return entry && Number( entry[ 0 ] );
-}
-
-/**
- * The layout with the section taken out of its place and put at `index` of `docId`.
- * @param layout
- * @param sectionId
- * @param docId
- * @param index
- */
-export function moveTo(
-  layout: Layout,
-  sectionId: number,
-  docId: number,
-  index: number
-): Layout {
-  const next = Object.fromEntries(
-    Object.entries( layout ).map( ( [ id, ids ] ) => [
-      id,
-      ids.filter( ( other ) => other !== sectionId ),
-    ] )
-  );
-  next[ docId ]?.splice( index, 0, sectionId );
-
-  return next;
 }
 
 export type StatusFilter = 'any' | DocStatus;

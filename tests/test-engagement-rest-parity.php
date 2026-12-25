@@ -278,6 +278,23 @@ class WeDocs_Engagement_Rest_Parity_Test extends WeDocs_Engagement_TestCase {
 	}
 
 	/**
+	 * The numbers of the new route without the one value the old one does not have:
+	 * the time of the last change, for a client that writes it in its own language.
+	 *
+	 * @param array $data Numbers.
+	 *
+	 * @return array
+	 */
+	private function as_old_stats( $data ) {
+		foreach ( $data['recent'] as $index => $row ) {
+			$this->assertMatchesRegularExpression( '/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/', $row['changed'] );
+			unset( $data['recent'][ $index ]['changed'] );
+		}
+
+		return $data;
+	}
+
+	/**
 	 * GET wp/v2/docs/dashboard-stats and GET wedocs/v1/analytics.
 	 *
 	 * @dataProvider data_roles
@@ -300,7 +317,7 @@ class WeDocs_Engagement_Rest_Parity_Test extends WeDocs_Engagement_TestCase {
 			$this->assertSame( $old->get_status(), $new->get_status() );
 
 			if ( 200 === $new->get_status() ) {
-				$this->assertEquals( $old->get_data(), $new->get_data() );
+				$this->assertEquals( $old->get_data(), $this->as_old_stats( $new->get_data() ) );
 			}
 
 			foreach ( array_values( $this->docs ) as $index => $id ) {
@@ -334,7 +351,7 @@ class WeDocs_Engagement_Rest_Parity_Test extends WeDocs_Engagement_TestCase {
 		$new = $this->rest( 'GET', '/wedocs/v1/analytics' )->get_data();
 
 		$this->assertCount( 2, $calls );
-		$this->assertEquals( $calls[0], $calls[1] );
+		$this->assertEquals( $calls[0], [ $this->as_old_stats( $calls[1][0] ) ] );
 		$this->assertSame( [ 'added' ], $new['top_tags'] );
 	}
 }

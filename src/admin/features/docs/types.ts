@@ -3,7 +3,9 @@
  * share one. The data layer fills these from `wedocs/v1`.
  */
 
-export type DocStatus = 'publish' | 'draft' | 'private' | 'pending' | 'future';
+import type { DocStatus } from '@/shared/components/StatusDot';
+
+export type { DocStatus };
 
 export interface Article {
   readonly id: number;

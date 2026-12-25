@@ -5,24 +5,21 @@ import { __ } from '@wordpress/i18n';
 import { ChevronDown } from 'lucide-react';
 import type { JSX } from 'react';
 
+import type { Move } from '@/shared/board/layout';
+import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
+import { StatusDot } from '@/shared/components/StatusDot';
 
 import { articleCount } from './model';
-import {
-  ArticleCount,
-  LastChange,
-  LastEditor,
-  SectionIcon,
-  StatusDot,
-} from './parts';
+import type { DocColumn } from './model';
+import { ArticleCount, LastEditor, SectionIcon } from './parts';
 import { SectionMenu } from './SectionMenu';
-import type { Move } from './SectionMenu';
-import type { Doc, Section } from './types';
+import type { Section } from './types';
 
 interface DocsListProps {
-  readonly docs: readonly Doc[];
+  readonly docs: readonly DocColumn[];
   readonly onOpen: ( section: Section ) => void;
-  readonly onMove?: Move;
+  readonly onMove?: Move< Section >;
 }
 
 export function DocsList( {

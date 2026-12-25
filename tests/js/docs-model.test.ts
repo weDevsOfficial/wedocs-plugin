@@ -1,6 +1,7 @@
 /** Which docs show, in what order, where a moved section ends up, and how long ago something was. */
 
-import { moveTo, visibleDocs } from '@/features/docs/model';
+import { visibleDocs } from '@/features/docs/model';
+import { moveTo } from '@/shared/board/layout';
 import { timeSince } from '@/shared/utils/dates';
 
 import { DOCS, applyMove } from './fixtures/docs';

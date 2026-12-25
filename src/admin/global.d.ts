@@ -10,14 +10,15 @@ interface Window {
   wp?: {
     media?: ( options: {
       title: string;
+      button?: { text: string };
       library: { type: string };
       multiple: boolean;
     } ) => {
-      on: ( event: 'select', callback: () => void ) => void;
+      on: ( event: 'select' | 'close', callback: () => void ) => void;
       open: () => void;
       state: () => {
         get: ( name: 'selection' ) => {
-          first: () => { toJSON: () => { url: string } };
+          first: () => { toJSON: () => { id: number; url: string } };
         };
       };
     };

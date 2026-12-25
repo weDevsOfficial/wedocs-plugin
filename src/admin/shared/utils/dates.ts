@@ -3,7 +3,7 @@
 import { readBoot } from '@/shared/hooks/useBoot';
 
 // `de_DE_formal` is a WordPress locale, not a language tag: `Intl` wants `de-DE`.
-function language(): string {
+export function language(): string {
   return readBoot().locale.split( '_' ).slice( 0, 2 ).join( '-' );
 }
 
@@ -44,4 +44,14 @@ export function dateTime( date: string ): string {
     dateStyle: 'medium',
     timeStyle: 'short',
   } ).format( new Date( date ) );
+}
+
+/**
+ * The date alone, for example "Dec 2, 2026".
+ * @param date
+ */
+export function day( date: string ): string {
+  return new Intl.DateTimeFormat( language(), { dateStyle: 'medium' } ).format(
+    new Date( date )
+  );
 }

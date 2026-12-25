@@ -7,8 +7,11 @@ use WeDevs\WeDocs\REST\AiController;
 use WeDevs\WeDocs\REST\AiSummaryController;
 use WeDevs\WeDocs\REST\AnalyticsController;
 use WeDevs\WeDocs\REST\DocsController;
+use WeDevs\WeDocs\REST\FaqGroupsController;
+use WeDevs\WeDocs\REST\FaqsController;
 use WeDevs\WeDocs\REST\FeedbackController;
 use WeDevs\WeDocs\REST\Manager;
+use WeDevs\WeDocs\REST\MigrationController;
 use WeDevs\WeDocs\REST\PromotionController;
 use WeDevs\WeDocs\REST\SearchController;
 use WeDevs\WeDocs\REST\SettingsController;
@@ -21,7 +24,9 @@ use WeDevs\WeDocs\Services\Analytics;
 use WeDevs\WeDocs\Services\DocTrash;
 use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Services\DocVisibility;
+use WeDevs\WeDocs\Services\Faqs;
 use WeDevs\WeDocs\Services\FeedbackMail;
+use WeDevs\WeDocs\Services\Migration;
 use WeDevs\WeDocs\Services\Promotion;
 use WeDevs\WeDocs\Services\Search;
 use WeDevs\WeDocs\Services\Settings;
@@ -56,6 +61,9 @@ class RestServiceProvider extends BaseServiceProvider {
         AnalyticsController::class,
         AiController::class,
         AiSummaryController::class,
+        FaqGroupsController::class,
+        FaqsController::class,
+        MigrationController::class,
     ];
 
     /**
@@ -76,5 +84,8 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( AnalyticsController::class )->addArgument( Analytics::class );
         $this->share_with_implements_tags( AiController::class )->addArguments( [ DocWriter::class, Models::class, Images::class ] );
         $this->share_with_implements_tags( AiSummaryController::class )->addArgument( Summary::class );
+        $this->share_with_implements_tags( FaqGroupsController::class )->addArgument( Faqs::class );
+        $this->share_with_implements_tags( FaqsController::class )->addArgument( Faqs::class );
+        $this->share_with_implements_tags( MigrationController::class )->addArgument( Migration::class );
     }
 }

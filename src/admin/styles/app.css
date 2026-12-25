@@ -160,10 +160,93 @@
 	cursor: pointer;
 }
 
-/* The page behind an open sheet is dimmed, not blurred. */
-.pui-root [data-slot='sheet-overlay'] {
+/* The page behind an open sheet or dialog is dimmed, not blurred. */
+.pui-root
+	:is(
+		[data-slot='sheet-overlay'],
+		[data-slot='dialog-overlay'],
+		[data-slot='alert-dialog-overlay']
+	) {
 	background: rgb(0 0 0 / 0.55) !important;
 	backdrop-filter: none !important;
+}
+
+/* ─── The answer of a question ───
+ * What the editor writes has no classes to style it with. */
+.pui-root .wedocs-answer .tiptap {
+	min-height: 11rem;
+	padding: 0.75rem 0.875rem;
+	font-size: 15px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	outline: none;
+}
+
+.pui-root .wedocs-answer .tiptap > * + * {
+	margin-block-start: 0.6em;
+}
+
+.pui-root .wedocs-answer :is(h2, h3, h4) {
+	font-size: 1em;
+	font-weight: 600;
+}
+
+.pui-root .wedocs-answer h2 {
+	font-size: 1.3em;
+}
+
+.pui-root .wedocs-answer h3 {
+	font-size: 1.15em;
+}
+
+.pui-root .wedocs-answer :is(ul, ol) {
+	padding-inline-start: 1.5em;
+	list-style: disc;
+}
+
+.pui-root .wedocs-answer ol {
+	list-style: decimal;
+}
+
+.pui-root .wedocs-answer blockquote {
+	padding-inline-start: 1em;
+	border-inline-start: 3px solid var(--border);
+	color: var(--muted-foreground);
+}
+
+.pui-root .wedocs-answer :is(code, pre) {
+	padding: 0.15em 0.35em;
+	border-radius: 6px;
+	background: var(--muted);
+	font-size: 0.9em;
+}
+
+.pui-root .wedocs-answer pre {
+	padding: 0.75em 1em;
+	white-space: pre-wrap;
+}
+
+.pui-root .wedocs-answer pre code {
+	padding: 0;
+	font-size: 1em;
+}
+
+.pui-root .wedocs-answer a {
+	color: var(--primary);
+	text-decoration: underline;
+}
+
+.pui-root .wedocs-answer mark {
+	background: #fef08a;
+	color: inherit;
+}
+
+.pui-root .wedocs-answer .is-editor-empty:first-child::before {
+	content: attr(data-placeholder);
+	float: inline-start;
+	height: 0;
+	color: var(--muted-foreground);
+	pointer-events: none;
 }
 
 /* ─── Screen entrance ───

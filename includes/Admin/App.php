@@ -92,6 +92,9 @@ class App implements Hookable {
             return;
         }
 
+        // For the picture of a FAQ group.
+        wp_enqueue_media();
+
         $app    = require $dist . 'app.asset.php';
         $vendor = require $dist . 'vendor.asset.php';
 

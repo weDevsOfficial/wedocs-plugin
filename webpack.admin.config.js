@@ -59,6 +59,16 @@ module.exports = {
       ...defaultConfig.optimization.splitChunks,
       chunks: 'all',
       name: 'vendor',
+      cacheGroups: {
+        ...defaultConfig.optimization.splitChunks.cacheGroups,
+        // Only the FAQ screen has a text editor; the others do not load it.
+        editor: {
+          test: /[\\/]node_modules[\\/](@tiptap|prosemirror-|linkifyjs|orderedmap|rope-sequence|w3c-keyname)/,
+          name: 'editor',
+          chunks: 'async',
+          priority: 20,
+        },
+      },
     },
   },
 };

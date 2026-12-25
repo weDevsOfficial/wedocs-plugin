@@ -3,41 +3,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@wedevs/plugin-ui';
 import { createInterpolateElement } from '@wordpress/element';
 import { _n, sprintf } from '@wordpress/i18n';
-import { Clock, Folder } from 'lucide-react';
+import { Folder } from 'lucide-react';
 import type { JSX } from 'react';
 
-import { timeSince } from '@/shared/utils/dates';
-
-import { STATUS_LABELS } from './model';
-import type { DocStatus, Section } from './types';
-
-const DOT: Readonly< Record< DocStatus, string > > = {
-  publish: 'bg-status-publish',
-  draft: 'bg-status-draft',
-  private: 'bg-status-private',
-  pending: 'bg-status-pending',
-  future: 'bg-status-pending',
-};
-
-/**
- * The coloured dot of a status. Its name is there for screen readers and on hover.
- * @param root0
- * @param root0.status
- */
-export function StatusDot( {
-  status,
-}: {
-  readonly status: DocStatus;
-} ): JSX.Element {
-  return (
-    <span
-      title={ STATUS_LABELS[ status ] }
-      className={ `size-2.5 shrink-0 rounded-full ${ DOT[ status ] }` }
-    >
-      <span className="sr-only">{ STATUS_LABELS[ status ] }</span>
-    </span>
-  );
-}
+import type { Section } from './types';
 
 const FOLDER = [
   'fill-violet-500 text-violet-500',
@@ -118,24 +87,6 @@ export function LastEditor( {
         </AvatarFallback>
       </Avatar>
       <span className="truncate">{ editor.name }</span>
-    </span>
-  );
-}
-
-export function LastChange( {
-  date,
-}: {
-  readonly date: string;
-} ): JSX.Element | null {
-  // A doc that was imported without a date.
-  if ( ! date ) {
-    return null;
-  }
-
-  return (
-    <span className="flex items-center gap-1.5 whitespace-nowrap">
-      <Clock aria-hidden="true" className="size-4" />
-      <time dateTime={ date }>{ timeSince( date ) }</time>
     </span>
   );
 }

@@ -165,6 +165,8 @@ class Analytics {
                 'status'   => get_post_status( $doc_id ),
                 'modified' => get_the_modified_date( 'M j, Y', $doc_id ),
                 'views'    => $this->store->views( $doc_id ),
+                // For a client that writes the date in its own language.
+                'changed'  => get_post_modified_time( 'c', false, $doc_id ),
             ] + $row;
         }
 
