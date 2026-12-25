@@ -91,6 +91,67 @@ final class Colors {
     }
 
     /**
+     * Get the colour the theme gives its buttons, else the main one of its palette.
+     *
+     * shortcut: reads only what WordPress knows about the theme, as hex. For a
+     * theme that keeps its colours elsewhere there is the filter.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string As `#rrggbb`, '' when the theme has none that can be read.
+     */
+    public static function of_theme(): string {
+        $styles  = wp_get_global_styles( [ 'elements', 'button', 'color' ], [ 'transforms' => [ 'resolve-variables' ] ] );
+        $button  = is_array( $styles ) ? ( $styles['background'] ?? '' ) : '';
+        $palette = wp_get_global_settings( [ 'color', 'palette', 'theme' ] );
+        $palette = is_array( $palette ) ? array_column( $palette, 'color', 'slug' ) : [];
+        $found   = '';
+
+        // WordPress gives the buttons of a theme without a colour this one.
+        $colors = '#32373c' === $button ? [] : [ $button ];
+
+        foreach ( [ 'primary', 'accent', 'accent-1', 'brand' ] as $slug ) {
+            $colors[] = $palette[ $slug ] ?? '';
+        }
+
+        foreach ( $colors as $color ) {
+            $solid = self::solid( $color );
+
+            // A white button cannot be seen on a white page.
+            if ( $solid && self::contrast( $solid, [ 255, 255, 255 ] ) >= 1.25 ) {
+                $found = self::hex( $solid );
+                break;
+            }
+        }
+
+        /**
+         * Filters the colour the docs take from the theme.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param string $color Colour as hex, '' when the theme has none that can be read.
+         */
+        $solid = self::solid( apply_filters( 'wedocs_theme_color', $found ) );
+
+        return $solid ? self::hex( $solid ) : '';
+    }
+
+    /**
+     * Read a colour as it looks on a white page.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param mixed $color Hex colour.
+     *
+     * @return int[]|null Null when it is no hex colour.
+     */
+    private static function solid( $color ): ?array {
+        $parsed = self::parse( $color );
+
+        return $parsed ? self::mix( [ 255, 255, 255 ], $parsed, self::opacity( $color ) ) : null;
+    }
+
+    /**
      * Get the tokens that follow from one colour.
      *
      * @since WEDOCS_SINCE
@@ -136,6 +197,19 @@ final class Colors {
         }
 
         return $css ? ".wedocs-frontend{{$css}}" : '';
+    }
+
+    /**
+     * Get the colour for text on another one.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $color Hex colour.
+     *
+     * @return string White or black, whichever can be read.
+     */
+    public static function readable_on( string $color ): string {
+        return self::hex( self::text_on( self::parse( $color ) ?? [ 255, 255, 255 ] ) );
     }
 
     /**

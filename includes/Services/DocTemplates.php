@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\Services;
 
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Frontend\Colors;
 use WeDevs\WeDocs\Frontend\Templates\ArticleTemplate;
 use WeDevs\WeDocs\Frontend\Templates\Cards;
 use WeDevs\WeDocs\Frontend\Templates\Classic;
@@ -70,6 +71,13 @@ class DocTemplates implements Hookable {
     private $tried = null;
 
     /**
+     * Colour of the theme, once it is read.
+     *
+     * @var string|null
+     */
+    private $theme_color = null;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -89,6 +97,48 @@ class DocTemplates implements Hookable {
      */
     public function register_hooks(): void {
         add_filter( 'show_admin_bar', [ $this, 'hide_admin_bar' ] );
+        // After the colours that are picked for the docs.
+        add_filter( 'wedocs_search_modal_active_colors', [ $this, 'use_theme_color' ], 20 );
+    }
+
+    /**
+     * Give the docs the colour of the theme, where the settings say so.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $colors Colours, see wedocs_get_search_modal_active_colors().
+     *
+     * @return array
+     */
+    public function use_theme_color( $colors ) {
+        $color = $this->theme_color();
+
+        if ( '' === $color ) {
+            return $colors;
+        }
+
+        return [
+            'active_primary_color' => $color,
+            'active_shade_color'   => $color . '33',
+            'active_font_color'    => Colors::readable_on( $color ),
+        ] + (array) $colors;
+    }
+
+    /**
+     * Get the colour the docs take from the theme.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string As `#rrggbb`, '' while the docs have their own.
+     */
+    public function theme_color(): string {
+        if ( 'on' !== $this->value( 'theme_color', 'off' ) ) {
+            return '';
+        }
+
+        $this->theme_color ??= Colors::of_theme();
+
+        return $this->theme_color;
     }
 
     /**

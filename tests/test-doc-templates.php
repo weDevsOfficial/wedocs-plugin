@@ -367,6 +367,67 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		$this->assertNotSame( $drawn[0], $drawn[1] );
 	}
 
+	/**
+	 * @dataProvider themes
+	 */
+	public function test_the_docs_take_the_colour_of_the_theme_when_told_to( $button, array $palette, $color, $text = '#ffffff' ) {
+		$theme = static function ( $data ) use ( $button, $palette ) {
+			$json = [ 'version' => 2 ];
+
+			if ( $button ) {
+				$json['styles']['elements']['button']['color']['background'] = $button;
+			}
+
+			foreach ( $palette as $slug => $value ) {
+				$json['settings']['color']['palette'][] = [ 'slug' => $slug, 'name' => $slug, 'color' => $value ];
+			}
+
+			return $data->update_with( $json );
+		};
+		add_filter( 'wp_theme_json_data_theme', $theme );
+		wp_clean_theme_json_cache();
+
+		$this->store( [] );
+		$this->assertSame( '#3B82F6', wedocs_get_search_modal_active_colors()['active_primary_color'], 'Off until someone chooses it.' );
+
+		$this->store( [ 'theme_color' => 'on' ] );
+		// The service reads the theme once for each page.
+		remove_all_filters( 'wedocs_search_modal_active_colors' );
+		$this->templates()->register_hooks();
+		$picked = wedocs_get_search_modal_active_colors();
+		$css    = \WeDevs\WeDocs\Frontend\Colors::css();
+
+		remove_filter( 'wp_theme_json_data_theme', $theme );
+		wp_clean_theme_json_cache();
+
+		$this->assertSame( $color ? $color : '#3B82F6', $picked['active_primary_color'] );
+		$this->assertStringContainsString( $color ? "--wedocs-fe-primary:$color;--wedocs-fe-primary-text:$text;" : '', $css );
+		$this->assertSame( ! $color, '' === $css );
+	}
+
+	public function themes() {
+		return [
+			'colour of its buttons'       => [ '#7A00DF', [ 'primary' => '#111111' ], '#7a00df' ],
+			'by the name in its palette'  => [ 'var(--wp--preset--color--mine)', [ 'mine' => '#0a7d33' ], '#0a7d33' ],
+			'a light one has black on it' => [ '#ffd700', [], '#ffd700', '#000000' ],
+			'see-through, as it looks'    => [ '#000000bf', [], '#404040' ],
+			'white buttons'               => [ '#ffffff', [ 'accent' => '#b3261e' ], '#b3261e' ],
+			'no colour for its buttons'   => [ '', [ 'other' => '#123456', 'primary' => '#b3261e' ], '#b3261e' ],
+			'none that can be read'       => [ 'color-mix(in srgb, red, blue)', [ 'primary' => 'var(--x)' ], '' ],
+		];
+	}
+
+	public function test_a_colour_for_the_theme_from_a_filter_must_be_a_colour() {
+		$this->store( [ 'theme_color' => 'on' ] );
+
+		foreach ( [ '#0a7d33' => '#0a7d33', '#000;}body{display:none' => '', 'red' => '' ] as $given => $taken ) {
+			$give = static fn() => $given;
+			add_filter( 'wedocs_theme_color', $give );
+			$this->assertSame( $taken, $this->templates()->theme_color() );
+			remove_filter( 'wedocs_theme_color', $give );
+		}
+	}
+
 	public function test_an_icon_that_is_not_ours_draws_nothing() {
 		[ $doc ] = $this->tree();
 		update_post_meta( $doc, '_wedocs_icon', '"><script>alert(1)</script>' );

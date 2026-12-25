@@ -36,6 +36,7 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		'templates.text'                        => 'on',
 		'templates.count'                       => 'on',
 		'templates.article'                     => 'classic',
+		'templates.theme_color'                 => 'off',
 		'ai.default_provider'                   => 'openai',
 		'ai.providers.openai.selected_model'    => 'gpt-4o',
 		'ai.providers.anthropic.selected_model' => 'claude-opus-4-5-20251101',

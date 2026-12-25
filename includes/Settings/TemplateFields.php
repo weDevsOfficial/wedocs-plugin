@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Settings;
 
+use WeDevs\WeDocs\Frontend\Colors;
 use WeDevs\WeDocs\Services\DocTemplates;
 use WeDevs\WeDocs\Stores\DocListStore;
 
@@ -61,6 +62,16 @@ class TemplateFields {
             ],
             [ self::class, 'article_preview' ]
         ) + [ 'section' => __( 'Single doc page', 'wedocs' ) ];
+
+        $fields['templates.theme_color'] = self::on_off(
+            __( 'Use the colour of your theme', 'wedocs' ),
+            '' === Colors::of_theme()
+                ? __( 'weDocs cannot read a colour from your theme, so the docs keep their own for now.', 'wedocs' )
+                : __( 'Buttons and links of your docs take the colour of the buttons of your theme, instead of one that is picked for the docs. It gets darker where it would be hard to read.', 'wedocs' )
+        ) + [
+            'section' => __( 'Colours', 'wedocs' ),
+            'default' => 'off',
+        ];
 
         return $fields;
     }
