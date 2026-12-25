@@ -274,6 +274,8 @@
       if ( weDocs_Vars.searchModal ) {
         const mountDiv = document.createElement( 'div' );
         mountDiv.setAttribute( 'id', 'wedocs-single-doc-search-modal' );
+        // For the colours, and for the look the single doc page gives it.
+        mountDiv.setAttribute( 'class', 'wedocs-frontend' );
         mountDiv.innerHTML = weDocs_Vars.searchModal;
         document.body.appendChild( mountDiv );
       }

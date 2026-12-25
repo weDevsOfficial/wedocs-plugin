@@ -30,6 +30,14 @@ wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->enqueue_
 
 // For block themes, we need to output the minimal HTML structure
 if (function_exists('wp_is_block_theme') && wp_is_block_theme()) {
+    // Drawn before the head, which holds their styles and script modules. WordPress does the same in template-canvas.php.
+    ob_start();
+    block_header_area();
+    $wedocs_header = ob_get_clean();
+
+    ob_start();
+    block_footer_area();
+    $wedocs_footer = ob_get_clean();
     ?>
     <!DOCTYPE html>
     <html <?php language_attributes(); ?>>
@@ -41,7 +49,7 @@ if (function_exists('wp_is_block_theme') && wp_is_block_theme()) {
     <body <?php body_class(); ?>>
     <?php wp_body_open(); ?>
     <div class="wp-site-blocks">
-        <?php block_header_area(); ?>
+        <?php echo $wedocs_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- blocks of the theme. ?>
 <?php
 } else {
     get_header();
@@ -74,21 +82,12 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
             <?php } ?>
 
             <div class="wedocs-single-content">
-                <?php wedocs_breadcrumbs(); ?>
+                <?php wedocs_get_template_part( 'doc', 'top' ); ?>
 
                 <article id="post-<?php the_ID(); ?>" <?php post_class(); ?> itemscope itemtype="http://schema.org/Article">
                     <header class="entry-header">
+                        <?php wedocs_get_template_part( 'doc', 'label' ); ?>
                         <?php the_title( '<h1 class="entry-title" itemprop="headline">', '</h1>' ); ?>
-
-                        <?php if ( wedocs_get_general_settings( 'print', 'on' ) === 'on' ) { ?>
-                            <a
-                                href="#"
-                                class="wedocs-print-article wedocs-hide-print wedocs-hide-mobile"
-                                title="<?php echo esc_attr( __( 'Print this article', 'wedocs' ) ); ?>"
-                            >
-                                <i class="wedocs-icon wedocs-icon-print"></i>
-                            </a>
-                        <?php } ?>
                     </header><!-- .entry-header -->
 
                     <div class="entry-content" itemprop="articleBody">
@@ -196,7 +195,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
     // Close out based on theme type
     if (function_exists('wp_is_block_theme') && wp_is_block_theme()) {
         ?>
-            <?php block_footer_area(); ?>
+            <?php echo $wedocs_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- blocks of the theme. ?>
         </div><!-- .wp-site-blocks -->
         <?php wp_footer(); ?>
         </body>

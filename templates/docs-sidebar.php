@@ -40,7 +40,11 @@ if ( $wedocs_drawer ) {
     ] );
     ?>
 
-    <h3 class="widget-title"><?php echo get_post_field( 'post_title', $parent, 'display' ); ?></h3>
+    <?php if ( $wedocs_drawer ) { ?>
+        <?php wedocs_get_template_part( 'doc', 'picker', [ 'doc_id' => (int) $parent ] ); ?>
+    <?php } else { ?>
+        <h3 class="widget-title"><?php echo wp_kses_post( get_post_field( 'post_title', $parent, 'display' ) ); ?></h3>
+    <?php } ?>
 
     <div class='wedocs-single-search-input'>
         <input

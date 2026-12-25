@@ -217,9 +217,11 @@ class Renderer {
      *
      * @since WEDOCS_SINCE
      *
+     * @param string[] $colors Colours picked for this page, see Colors::single_doc_css().
+     *
      * @return void
      */
-    public function enqueue_single_doc(): void {
+    public function enqueue_single_doc( array $colors = [] ): void {
         if ( ! is_readable( WEDOCS_PATH . '/assets/dist/single-doc.asset.php' ) ) {
             return;
         }
@@ -228,7 +230,7 @@ class Renderer {
 
         wp_enqueue_style( 'wedocs-single-doc', WEDOCS_ASSETS . '/dist/single-doc.css', [ 'wedocs-styles' ], $asset['version'] );
         wp_style_add_data( 'wedocs-single-doc', 'rtl', 'replace' );
-        wp_add_inline_style( 'wedocs-single-doc', Colors::css() );
+        wp_add_inline_style( 'wedocs-single-doc', $colors ? Colors::single_doc_css( $colors ) : Colors::css() );
         wp_enqueue_script(
             'wedocs-single-doc',
             WEDOCS_ASSETS . '/dist/single-doc.js',

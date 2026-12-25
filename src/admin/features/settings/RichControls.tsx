@@ -74,8 +74,10 @@ function Swatch( {
         /* translators: %s: name of an option or a category, such as "Banner shade". */
         sprintf( __( 'Pick a colour: %s', 'wedocs' ), name )
       }
-      // It knows the long form without transparency only.
-      value={ /^#[0-9a-f]{6}/i.test( color ) ? color.slice( 0, 7 ) : '#000000' }
+      // It knows the long form without transparency only. See-through looks like the page behind it.
+      value={
+        /^#[0-9a-f]{6}(?!00$)/i.test( color ) ? color.slice( 0, 7 ) : '#ffffff'
+      }
       // How see-through the colour is stays, unless nobody would see the new one.
       onChange={ ( { target } ) =>
         onChange( target.value + ( alpha === '00' ? '' : alpha ) )

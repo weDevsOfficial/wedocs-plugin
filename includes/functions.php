@@ -519,12 +519,13 @@ function wedocs_doc_nav() {
         echo '<nav class="wedocs-doc-nav wedocs-hide-print">';
         echo '<h3 class="assistive-text screen-reader-text">' . __( 'Doc navigation', 'wedocs' ) . '</h3>';
 
+        // The stylesheet of the single doc page shows the label, and hides the arrow.
         if ( $prev_post ) {
-            echo '<span class="nav-prev"><a href="' . get_permalink( $prev_post->ID ) . '">&larr; ' . apply_filters( 'wedocs_translate_text', $prev_post->post_title ) . '</a></span>';
+            echo '<span class="nav-prev" data-label="' . esc_attr__( 'Previous', 'wedocs' ) . '"><a href="' . esc_url( get_permalink( $prev_post->ID ) ) . '"><span class="wedocs-doc-nav__arrow">&larr; </span>' . wp_kses_post( apply_filters( 'wedocs_translate_text', $prev_post->post_title ) ) . '</a></span>';
         }
 
         if ( $next_post ) {
-            echo '<span class="nav-next"><a href="' . get_permalink( $next_post->ID ) . '">' . apply_filters( 'wedocs_translate_text', $next_post->post_title ) . ' &rarr;</a></span>';
+            echo '<span class="nav-next" data-label="' . esc_attr__( 'Next', 'wedocs' ) . '"><a href="' . esc_url( get_permalink( $next_post->ID ) ) . '">' . wp_kses_post( apply_filters( 'wedocs_translate_text', $next_post->post_title ) ) . '<span class="wedocs-doc-nav__arrow"> &rarr;</span></a></span>';
         }
 
         echo '</nav>';

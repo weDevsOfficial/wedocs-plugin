@@ -29,6 +29,13 @@ final class Colors {
     const DEFAULT_COLOR = '#3b82f6';
 
     /**
+     * What stands in for that colour where text is on it, or where it is text.
+     *
+     * @var string
+     */
+    const READABLE_DEFAULT = '#2563eb';
+
+    /**
      * Get the CSS that sets the tokens.
      *
      * @since WEDOCS_SINCE
@@ -37,31 +44,143 @@ final class Colors {
      */
     public static function css(): string {
         $picked = wedocs_get_search_modal_active_colors();
-        $fill   = self::parse( $picked['active_primary_color'] ?? '' );
+
+        return self::rule( self::tokens( $picked['active_primary_color'] ?? '', $picked['active_font_color'] ?? '' ) );
+    }
+
+    /**
+     * Get the CSS that sets the tokens of the single doc page.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $picked {
+     *     Colours as hex, with or without transparency.
+     *
+     *     @type string $active_text     Links, buttons and the other active parts.
+     *     @type string $active_nav_bg   Behind the open article in the list of docs.
+     *     @type string $active_nav_text Text of that article.
+     * }
+     *
+     * @return string '' for the colours of the stylesheet.
+     */
+    public static function single_doc_css( array $picked ): string {
+        $tokens = self::tokens( $picked['active_text'] ?? '' );
+        $white  = [ 255, 255, 255 ];
+        $fill   = self::parse( $picked['active_nav_bg'] ?? '' );
+        $behind = $white;
+
+        if ( $fill && self::opacity( $picked['active_nav_bg'] ) > 0 ) {
+            $behind           = self::mix( $white, self::readable_default( $fill ), self::opacity( $picked['active_nav_bg'] ) );
+            $tokens['nav-bg'] = $behind;
+        }
+
+        $text = self::parse( $picked['active_nav_text'] ?? '' );
+
+        // Without a background, the same pick as for the links is the same colour as the links.
+        if ( $text && ( $behind !== $white || self::parse( $picked['active_text'] ?? '' ) !== $text ) ) {
+            $text = self::readable_default( $text );
+
+            if ( self::contrast( $text, $behind ) < self::READABLE ) {
+                $text = $behind === $white ? self::darken( $text, $white ) : self::text_on( $behind );
+            }
+
+            $tokens['nav-text'] = $text;
+        }
+
+        return self::rule( $tokens );
+    }
+
+    /**
+     * Get the tokens that follow from one colour.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param mixed $picked Colour.
+     * @param mixed $on_it  Colour picked for text on it, '' for none.
+     *
+     * @return array<string, int[]> Empty for the colours of the stylesheet.
+     */
+    private static function tokens( $picked, $on_it = '' ): array {
+        $fill = self::parse( $picked );
 
         if ( ! $fill || self::hex( $fill ) === self::DEFAULT_COLOR ) {
-            return '';
+            return [];
         }
 
-        $white = [ 255, 255, 255 ];
-        $text  = self::parse( $picked['active_font_color'] ?? '' );
+        $text = self::parse( $on_it );
 
         if ( ! $text || self::contrast( $text, $fill ) < self::READABLE ) {
-            $text = self::contrast( $white, $fill ) >= self::READABLE ? $white : [ 0, 0, 0 ];
+            $text = self::text_on( $fill );
         }
 
-        $tokens = [
-            'primary'      => self::hex( $fill ),
-            'primary-text' => self::hex( $text ),
-        ] + self::tint( self::hex( $fill ) );
+        return [
+            'primary'      => $fill,
+            'primary-text' => $text,
+        ] + self::shades( $fill );
+    }
 
+    /**
+     * Write tokens as CSS.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array<string, int[]> $tokens Colours by the name of their token.
+     *
+     * @return string
+     */
+    private static function rule( array $tokens ): string {
         $css = '';
 
         foreach ( $tokens as $name => $color ) {
-            $css .= "--wedocs-fe-$name:$color;";
+            $css .= "--wedocs-fe-$name:" . self::hex( $color ) . ';';
         }
 
-        return ".wedocs-frontend{{$css}}";
+        return $css ? ".wedocs-frontend{{$css}}" : '';
+    }
+
+    /**
+     * Get white or black, whichever can be read on a colour.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int[] $color Colour.
+     *
+     * @return int[]
+     */
+    private static function text_on( array $color ): array {
+        return self::contrast( [ 255, 255, 255 ], $color ) >= self::READABLE ? [ 255, 255, 255 ] : [ 0, 0, 0 ];
+    }
+
+    /**
+     * Take the darker partner of the default colour, and any other colour as it is.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int[] $color Colour.
+     *
+     * @return int[]
+     */
+    private static function readable_default( array $color ): array {
+        return self::hex( $color ) === self::DEFAULT_COLOR ? self::parse( self::READABLE_DEFAULT ) : $color;
+    }
+
+    /**
+     * Get how solid a hex colour is.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $hex Colour that parse() can read.
+     *
+     * @return float 0 for see-through, 1 for solid.
+     */
+    private static function opacity( string $hex ): float {
+        $hex = trim( $hex );
+
+        if ( 5 === strlen( $hex ) ) {
+            return hexdec( $hex[4] ) / 15;
+        }
+
+        return 9 === strlen( $hex ) ? hexdec( substr( $hex, 7 ) ) / 255 : 1.0;
     }
 
     /**
@@ -77,15 +196,24 @@ final class Colors {
     public static function tint( $color ): ?array {
         $color = self::parse( $color );
 
-        if ( ! $color ) {
-            return null;
-        }
+        return $color ? array_map( [ self::class, 'hex' ], self::shades( $color ) ) : null;
+    }
 
+    /**
+     * The same as tint(), as colours.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int[] $color Colour.
+     *
+     * @return array<string, int[]>
+     */
+    private static function shades( array $color ): array {
         $soft = self::mix( [ 255, 255, 255 ], $color, 0.1 );
 
         return [
-            'soft'   => self::hex( $soft ),
-            'accent' => self::hex( self::darken( $color, $soft ) ),
+            'soft'   => $soft,
+            'accent' => self::darken( $color, $soft ),
         ];
     }
 

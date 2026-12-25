@@ -52,12 +52,13 @@ const DEFAULT_SETTINGS_STATE = {
     },
     layout: {
       column: '2',
-      nav_icon: 'on',
+      // The defaults of weDocs Pro, see its includes/Settings/Layout.php.
+      nav_icon: 'off',
       right_bar: 'on',
       template: 'default',
       active_text: { r: 59, g: 130, b: 246, a: 1 },
-      active_nav_bg: { r: 59, g: 130, b: 246, a: 1 },
-      active_nav_text: { r: 255, g: 255, b: 255, a: 1 },
+      active_nav_bg: { r: 0, g: 0, b: 0, a: 0 },
+      active_nav_text: { r: 59, g: 130, b: 246, a: 1 },
     },
     ai: {
       default_provider: 'openai',

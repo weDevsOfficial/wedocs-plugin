@@ -1,32 +1,42 @@
 /**
- * The look of the single doc page (templates/single-docs.php) in the tokens of
- * the parts. Its elements are old and stay as they are, so this goes on top of
- * assets/dist/frontend.css.
+ * The look of the single doc page: templates/single-docs.php here and the two
+ * of weDocs Pro. Its elements are old and stay as they are, so this goes on top
+ * of assets/dist/frontend.css. What only Pro's page has is in Pro.
  *
- * The text of a doc stands on the page and keeps the theme's colours. What
- * weDocs puts around it stands on cards, which bring their own.
+ * Flat and white, with one line between the list of docs and the text. The font
+ * is the theme's.
  */
 @import './tokens.css';
 
 .wedocs-frontend.wedocs-docpage {
+  --doc-title: #16181d;
+  --doc-heading: #23272f;
+  --doc-text: #3f4653;
+  --doc-quiet: #4b5563;
+  --doc-line: #e5e7eb;
+  --doc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
+  /* A theme can give the page less room than the window has. */
+  grid-template-columns: clamp(230px, 22.4%, 300px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1440px;
   margin-inline: auto;
-  padding: 24px;
+  padding: 0 clamp(20px, 3.5vw, 50px);
+  background: var(--wedocs-fe-surface);
+  color: var(--doc-text);
+  font-family: inherit;
+  font-size: 16px;
+  /* Some themes set 300, too thin to read. */
+  font-weight: 400;
+  line-height: 1.7;
 
   &::before,
   &::after {
     content: none;
-  }
-
-  &:not(:has(> .wedocs-sidebar)) {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 860px;
   }
 
   *,
@@ -35,7 +45,12 @@
     box-sizing: border-box;
   }
 
-  :is(a, button, input, textarea, summary):focus-visible {
+  :is(button, input, textarea, select) {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+
+  :is(a, button, input, textarea, summary, .wedocs-caret):focus-visible {
     outline: 2px solid var(--wedocs-fe-accent);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--wedocs-fe-surface);
@@ -45,60 +60,189 @@
 /* ─── List of docs ─── */
 
 .wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
-  @apply sticky block w-full rounded-md bg-surface p-5 text-sm text-text;
+  position: sticky;
   /* A popover brings a frame and a place of its own. */
   inset: auto;
-  top: calc(24px + var(--wp-admin--admin-bar--height, 0px));
+  top: var(--wp-admin--admin-bar--height, 0px);
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  grid-column: 1;
+  width: 100%;
   height: auto;
-  max-height: calc(100vh - 48px - var(--wp-admin--admin-bar--height, 0px));
+  max-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
   margin: 0;
-  border: 1px solid transparent;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  box-shadow: var(--wedocs-fe-shadow);
-  line-height: 1.5;
+  padding: 32px 0;
+  padding-inline-end: 28px;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--doc-quiet);
+  font-size: 15px;
+  line-height: 1.45;
 }
 
-.wedocs-frontend.wedocs-docpage .wedocs-docpage__open,
-.wedocs-frontend.wedocs-docpage .wedocs-docpage__close {
+.wedocs-frontend.wedocs-docpage :is(.wedocs-docpage__open, .wedocs-docpage__close) {
   display: none;
 }
 
 .wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
   h3.widget-title {
-    @apply mb-4 mt-0 p-0 text-lg font-semibold text-text;
+    flex: none;
+    margin: 0 0 12px;
+    padding: 0;
     border: 0;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    color: var(--doc-title);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: inherit;
+    text-align: start;
     text-transform: none;
-    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* The way to the other docs: looks like a select, and is a list of links. */
+  .wedocs-docpage__picker {
+    position: relative;
+    flex: none;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin: 0;
+      padding: 9px 12px;
+      border: 1px solid #d5d9e0;
+      border-radius: 8px;
+      background: var(--wedocs-fe-surface);
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: '';
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin-inline-start: auto;
+        background: var(--doc-quiet);
+        mask: var(--doc-chevron) center / contain no-repeat;
+      }
+
+      &:hover {
+        border-color: var(--wedocs-fe-control-border);
+      }
+    }
+
+    &[open] summary::after {
+      rotate: 180deg;
+    }
+
+    h3.widget-title {
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    ul {
+      position: absolute;
+      z-index: 20;
+      inset-inline: 0;
+      top: calc(100% + 6px);
+      max-height: min(360px, 60vh);
+      margin: 0;
+      padding: 6px;
+      border: 1px solid var(--doc-line);
+      border-radius: 10px;
+      overflow-y: auto;
+      background: var(--wedocs-fe-surface);
+      box-shadow: 0 12px 32px rgb(17 24 39 / 0.12);
+      list-style: none;
+    }
+
+    li {
+      margin: 0;
+      padding: 0;
+    }
+
+    li a {
+      display: block;
+      padding: 9px 10px;
+      border-radius: 6px;
+      color: var(--doc-quiet);
+      font-size: 15px;
+      line-height: 22px;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      &:hover {
+        background: var(--wedocs-fe-hover);
+        color: var(--doc-title);
+      }
+    }
   }
 
   .wedocs-single-search-input {
-    @apply relative mb-4 mt-0 p-0;
+    position: relative;
+    flex: none;
+    margin: 0 0 20px;
+    padding: 0;
     border: 0;
 
     .search-field {
-      @apply m-0 h-10 w-full min-w-0 cursor-pointer rounded-sm border border-line bg-hover text-sm text-text;
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      margin: 0;
       padding: 0;
-      padding-inline: 36px 44px;
-      font-family: inherit;
+      padding-inline: 38px 52px;
+      border: 1px solid #d5d9e0;
+      border-radius: 8px;
+      background: var(--wedocs-fe-surface);
+      color: var(--doc-title);
+      font-size: 15px;
       box-shadow: none;
       appearance: none;
+      cursor: pointer;
 
       &::placeholder {
-        @apply text-muted;
+        color: var(--wedocs-fe-muted);
         opacity: 1;
+      }
+
+      &:hover {
+        border-color: var(--wedocs-fe-control-border);
       }
     }
 
     .search-submit {
-      @apply absolute inset-y-0 m-0 flex w-9 min-w-0 cursor-pointer items-center justify-center rounded-sm bg-transparent p-0;
-      inset-inline: 0 auto !important;
-      height: 40px;
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      min-width: 0;
+      height: 44px;
+      margin: 0;
+      padding: 0;
       border: 0;
+      background: none;
       box-shadow: none;
+      cursor: pointer;
 
       path {
         fill: var(--wedocs-fe-muted);
@@ -106,96 +250,168 @@
     }
 
     .short-key {
-      @apply absolute flex items-center rounded-sm border border-line bg-surface px-2 text-xs text-muted;
-      inset-block: 8px;
-      inset-inline: auto 8px;
+      position: absolute;
+      inset-block: 10px;
+      inset-inline: auto 10px;
+      display: flex;
+      align-items: center;
       width: auto;
       height: 24px;
       margin: 0;
+      padding: 0 7px;
+      border: 1px solid var(--doc-line);
+      border-radius: 6px;
+      background: var(--wedocs-fe-surface);
+      color: var(--wedocs-fe-muted);
+      font-size: 12px;
+      font-weight: 500;
     }
   }
 
   ul.doc-nav-list {
-    @apply m-0 p-0;
+    flex: 0 1 auto;
+    min-height: 0;
+    /* Room for the focus ring, which the scrolling would cut. */
+    margin: 0 -4px;
+    padding: 0 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     list-style: none;
 
     li {
-      @apply m-0 p-0;
+      margin: 0;
+      padding: 0;
       list-style: none;
 
       > a {
-        @apply m-0 flex items-start gap-2 rounded-sm px-2 text-sm text-text;
-        padding-block: 6px;
+        display: flex;
+        align-items: flex-start;
+        margin: 0;
+        padding: 6px 8px;
+        padding-inline-start: 32px;
         border: 0;
+        border-radius: 8px;
         background: none;
-        font-weight: 500;
-        line-height: 20px;
+        color: var(--doc-quiet);
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 22px;
         text-decoration: none;
         overflow-wrap: anywhere;
-        transition: background-color 0.15s, color 0.15s;
+        transition: color 0.15s;
 
         &::before {
-          @apply m-0 flex-none text-muted;
-          width: 18px;
+          content: none;
         }
 
         &:hover {
-          @apply bg-hover text-accent;
+          background: none;
+          color: var(--doc-title);
         }
       }
 
+      /* The arrow is the last thing in the link and stands first, in the room before the title. */
       > a > .wedocs-caret {
-        @apply ms-auto flex size-5 flex-none items-center justify-center self-start rounded-sm p-0 text-sm text-muted;
+        display: flex;
+        order: -1;
+        flex: none;
+        align-items: center;
+        justify-content: center;
         float: none;
-        margin-block: 0;
-        margin-inline-end: 0;
+        align-self: flex-start;
+        width: 28px;
+        height: 28px;
+        margin-block: -3px;
+        margin-inline: -30px 2px;
+        padding: 0;
         border: 0;
-        line-height: 20px;
+        border-radius: 6px;
+        background: none;
+        color: inherit;
+
+        &::before {
+          content: '';
+          width: 16px;
+          height: 16px;
+          background: currentcolor;
+          mask: var(--doc-chevron) center / contain no-repeat;
+        }
 
         &:hover {
-          @apply bg-soft text-accent;
+          background: var(--wedocs-fe-hover);
+          color: var(--doc-title);
         }
+      }
+
+      &.wd-state-open > a > .wedocs-caret::before {
+        rotate: 180deg;
+      }
+
+      &.wd-state-closed > ul.children {
+        display: none;
+      }
+
+      /* Folder and page, while the settings of weDocs Pro ask for icons. */
+      > a.on::before {
+        content: '\f0f6';
+        flex: none;
+        width: 24px;
+        margin: 0;
+        color: inherit;
+        font-family: wedocs;
+        font-weight: 400;
+        opacity: 0.75;
+      }
+
+      &.page_item_has_children > a.on::before {
+        content: '\f07c';
+      }
+
+      > a.on > .wedocs-caret {
+        order: -2;
       }
     }
 
+    > li + li {
+      margin-top: 6px;
+    }
+
+    > li > a {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    > li.wd-state-open > a,
+    li:is(.current_page_parent, .current_page_ancestor) > a {
+      color: var(--doc-title);
+    }
+
     ul.children {
-      @apply mb-1 mt-0 p-0;
-      margin-inline: 16px 0;
-      padding-inline-start: 8px;
+      margin: 2px 0 6px;
+      margin-inline: 24px 0;
+      padding: 0;
       border: 0;
-      border-inline-start: 1px solid var(--wedocs-fe-border);
+      list-style: none;
 
       li > a {
-        @apply text-muted;
-        font-weight: 400;
-
-        &:hover {
-          @apply bg-hover text-accent;
-        }
+        padding-inline-start: 8px;
       }
 
-      ul.children {
-        margin-inline-start: 8px;
+      li.page_item_has_children > a {
+        padding-inline-start: 32px;
       }
     }
 
     li.current_page_item > a,
     li.current_page_item > a:hover {
-      @apply bg-soft text-accent;
+      background: var(--wedocs-fe-nav-bg, none);
+      color: var(--wedocs-fe-nav-text, var(--wedocs-fe-accent));
       font-weight: 600;
 
-      &::before,
-      > .wedocs-caret {
-        @apply text-accent;
-      }
-    }
-
-    /* The section around the open article, which has the mark. */
-    > li:is(.current_page_parent, .current_page_ancestor):not(.current_page_item) > a {
-      @apply text-accent;
-
-      &::before {
-        @apply text-accent;
+      > .wedocs-caret:hover {
+        background: none;
+        color: inherit;
       }
     }
   }
@@ -204,190 +420,770 @@
 /* ─── Text of the doc ─── */
 
 .wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+  grid-column: 2;
   width: 100%;
   min-width: 0;
-  padding: 0;
-  border: 0;
+  max-width: none;
+  margin: 0;
+  padding: 32px 0 64px;
+  padding-inline-start: 44px;
+  border: 0 solid var(--doc-line);
+  border-inline-start-width: 1px;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
 
+  .wedocs-docpage__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+    min-height: 44px;
+    margin: 0 0 32px;
+  }
+
+  /* The last two places and the arrow between them; the picker has the doc. */
   ol.wedocs-breadcrumb {
-    @apply m-0 mb-4 flex flex-wrap items-center gap-x-1 p-0 text-sm;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    line-height: 24px;
     list-style: none;
-    line-height: 1.6;
 
     li {
-      @apply m-0 p-0;
-      display: inline;
-      overflow-wrap: anywhere;
+      display: block;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:not(:nth-last-child(-n + 3)) {
+        display: none;
+      }
+
+      a:focus-visible {
+        outline-offset: -2px;
+      }
+
+      /* A long title gives way before the section does. */
+      &:nth-last-child(3) {
+        flex-shrink: 0;
+        max-width: 45%;
+      }
 
       &.delimiter {
-        margin: 0 2px;
-        color: inherit;
-        opacity: 0.6;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        background: var(--wedocs-fe-muted);
+        mask: var(--doc-chevron) center / contain no-repeat;
+        rotate: -90deg;
+
+        [dir='rtl'] & {
+          rotate: 90deg;
+        }
       }
     }
 
-    [dir='rtl'] & .wedocs-icon-angle-right {
-      display: inline-block;
-      transform: scaleX(-1);
+    a {
+      color: var(--doc-quiet);
+      font-weight: 400;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--wedocs-fe-accent);
+      }
     }
 
-    a:not(:hover) {
-      text-decoration: none;
+    .current {
+      color: var(--doc-title);
+    }
+  }
+
+  .wedocs-docpage__meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    color: var(--wedocs-fe-muted);
+    font-size: 14px;
+    line-height: 20px;
+
+    > * + time {
+      margin-inline-start: 10px;
+      padding-inline-start: 10px;
+      border-inline-start: 1px solid #b3bac5;
+    }
+  }
+
+  .wedocs-docpage__minutes {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    /* An open book. */
+    &::before {
+      content: '';
+      width: 18px;
+      height: 18px;
+      background: currentcolor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M9 4.6C8 3.6 6.600 3.200 4.900 3.200H1.700v10.600h3.500c1.700 0 2.900.300 3.800 1.300.900-1 2.100-1.300 3.800-1.300h3.500V3.200h-3.200C11.400 3.200 10 3.600 9 4.600Zm0 0v10.500'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+  }
+
+  .wedocs-print-article {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    margin-inline: 4px -12px;
+    border-radius: 8px;
+    color: var(--wedocs-fe-muted);
+    font-size: 16px;
+    text-decoration: none;
+    translate: none;
+
+    &:hover {
+      background: var(--wedocs-fe-hover);
+      color: var(--wedocs-fe-accent);
     }
   }
 
   /* No card for the text, also where the theme gives one to every article. */
   > article {
-    max-width: 820px;
+    max-width: none;
     margin: 0;
     padding: 0;
+    border: 0;
     background: none;
     box-shadow: none;
   }
 
   > article > .entry-header {
-    @apply m-0 mb-6 flex items-start justify-between gap-4 p-0;
+    display: block;
     max-width: none;
+    margin: 0 0 36px;
+    padding: 0;
     border: 0;
     text-align: start;
 
-    .entry-title {
-      @apply m-0 p-0;
-      flex: 1;
-      min-width: 0;
-      max-width: none;
-      font-size: clamp(28px, 3.2vw, 38px);
-      font-weight: 600;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-      overflow-wrap: anywhere;
-      text-align: start;
+    .wedocs-docpage__label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      color: var(--doc-quiet);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 24px;
+
+      &::before {
+        content: '';
+        flex: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--wedocs-fe-primary);
+      }
     }
 
-    .wedocs-print-article {
-      @apply static m-0 flex size-10 flex-none items-center justify-center rounded-sm border border-line bg-surface text-muted;
-      box-shadow: none;
-      text-decoration: none;
-
-      &:hover {
-        @apply border-accent bg-soft text-accent;
-      }
+    .entry-title {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      color: var(--doc-title);
+      font-family: inherit;
+      font-size: clamp(30px, 2.9vw, 40px);
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-align: start;
+      overflow-wrap: anywhere;
     }
   }
 
   .entry-content {
     margin: 0;
     padding: 0;
-    font-size: 16px;
-    line-height: 1.7;
 
     /* Themes center the blocks of a post. Here they line up with the title. */
-    > :not(.alignleft, .alignright, .aligncenter, .alignwide, .alignfull) {
+    > :not(.alignleft, .alignright, .aligncenter) {
       max-width: 100%;
       margin-inline: 0;
     }
 
-    > :first-child {
-      margin-block-start: 0;
+    /* About 80 characters on a line. Pictures and tables take the whole column. */
+    > :is(p, ul, ol, dl, blockquote):not(.has-background) {
+      max-width: 704px;
     }
 
-    > :is(h2, h3, h4, h5, h6) {
-      margin-block: 1.8em 0.6em;
+    :is(h1, h2, h3, h4, h5, h6) {
+      margin: 32px 0 14px;
+      padding: 0;
+      border: 0;
+      color: var(--doc-heading);
+      font-family: inherit;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
       overflow-wrap: anywhere;
+      scroll-margin-top: calc(32px + var(--wp-admin--admin-bar--height, 0px));
     }
 
-    > h2:not([class*='-font-size']) {
+    :is(h1, h2):not([class*='-font-size']) {
       font-size: 24px;
     }
 
-    > h3:not([class*='-font-size']) {
+    h3:not([class*='-font-size']) {
       font-size: 19px;
     }
 
-    > :is(h4, h5, h6):not([class*='-font-size']) {
+    :is(h4, h5, h6):not([class*='-font-size']) {
       font-size: 16px;
     }
 
-    > :is(p, ul, ol, dl, figure, blockquote, table, pre) {
-      margin-block: 0 1.2em;
+    > h2 ~ h2 {
+      margin-top: 44px;
+      padding-top: 44px;
+      border-top: 1px solid var(--doc-line);
     }
 
-    > :is(ul, ol) {
-      padding-inline-start: 1.6em;
+    > :first-child {
+      margin-top: 0;
     }
 
-    :is(h2, h3) {
-      scroll-margin-top: 96px;
+    > :is(p, ul, ol, dl, figure, blockquote, table, pre, div, details) {
+      margin-block: 0 24px;
+    }
+
+    :is(p:not([class*='-font-size']), li, dd, .wp-block-file) {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    :is(strong, b) {
+      color: var(--doc-heading);
+      font-weight: 600;
+    }
+
+    :is(ul, ol) {
+      padding-inline-start: 28px;
+
+      :is(ul, ol) {
+        margin-block: 8px 0;
+      }
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    li {
+      margin: 0 0 8px;
+      padding: 0;
+      padding-inline-start: 6px;
+    }
+
+    ol > li {
+      margin-bottom: 18px;
+
+      &::marker {
+        color: var(--doc-quiet);
+        font-weight: 600;
+      }
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul > li::marker {
+      color: #9aa2b0;
+    }
+
+    dl :is(dt, dd) {
+      float: none;
+      top: auto;
+      display: block;
+      margin: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-size: 16px;
+      line-height: 1.7;
+      text-align: start;
+      white-space: normal;
+    }
+
+    dl dt {
+      color: var(--doc-heading);
+      font-weight: 600;
+    }
+
+    dl dd {
+      margin-bottom: 12px;
+    }
+
+    a:not(.wp-block-button__link, .anchorjs-link, .wp-element-button, .wedocs-glossary *) {
+      color: var(--wedocs-fe-accent);
+      font-weight: inherit;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    a :is(strong, b),
+    :is(strong, b) a {
+      color: inherit;
+    }
+
+    a.anchorjs-link {
+      color: var(--wedocs-fe-muted);
+      font-weight: 400;
+    }
+
+    /* ─ Pictures ─ */
+
+    :is(figure, img, table) {
+      box-shadow: none;
+    }
+
+    img {
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--doc-line);
+      border-radius: 12px;
+      background: none;
+    }
+
+    :is(.is-style-rounded img, img.emoji, img.avatar) {
+      border: 0;
+    }
+
+    img.is-style-rounded,
+    .is-style-rounded img {
+      border-radius: 9999px;
+    }
+
+    figcaption {
+      margin: 10px 0 0;
+      color: var(--wedocs-fe-muted);
+      font-size: 14px;
+      line-height: 20px;
+      text-align: start;
+    }
+
+    .wp-block-gallery {
+      --wp--style--unstable-gallery-gap: 20px;
+
+      gap: 20px;
+
+      figcaption {
+        color: inherit;
+      }
+
+      .blocks-gallery-caption,
+      > figcaption {
+        color: var(--wedocs-fe-muted);
+      }
+    }
+
+    /* On the picture, in white. */
+    .wp-block-gallery .wp-block-image figcaption {
+      margin: 0;
+      border-radius: 0 0 12px 12px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .wp-block-columns {
+      gap: 20px;
+      margin-block: 0 24px;
+
+      &:not(.has-background) {
+        padding: 0;
+      }
+    }
+
+    .wp-block-column > :last-child {
+      margin-bottom: 0;
+    }
+
+    .wp-block-embed iframe,
+    video {
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    /* ─ Quote, code, table, line ─ */
+
+    blockquote {
+      margin-inline: 0;
+      padding: 2px 0;
+      padding-inline-start: 20px;
+      border: 0;
+      border-inline-start: 3px solid var(--doc-line);
+      background: none;
+      color: var(--doc-quiet);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+
+      &::before,
+      &::after {
+        content: none;
+      }
+
+      p {
+        margin: 0 0 8px;
+      }
+
+      :is(p, cite):last-child {
+        margin-bottom: 0;
+      }
+
+      cite {
+        color: var(--wedocs-fe-muted);
+        font-size: 14px;
+        font-style: normal;
+      }
+    }
+
+    :is(code, kbd, pre, samp) {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+
+    :is(code, kbd, samp) {
+      padding: 2px 6px;
+      border: 0;
+      border-radius: 5px;
+      background: #f1f3f5;
+      color: var(--doc-heading);
+      font-size: 0.88em;
+      font-weight: 400;
+      overflow-wrap: anywhere;
     }
 
     pre {
-      @apply rounded-md border border-line bg-hover p-4 text-sm text-text;
-      line-height: 1.6;
+      padding: 16px 18px;
+      border: 1px solid var(--doc-line);
+      border-radius: 12px;
+      background: #f8f9fa;
+      color: var(--doc-heading);
+      font-size: 14px;
+      line-height: 1.65;
       overflow-x: auto;
       white-space: pre;
       word-break: normal;
       /* Code reads from the left in every language. */
       unicode-bidi: plaintext;
+
+      code {
+        display: block;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        white-space: inherit;
+        overflow-wrap: normal;
+      }
     }
 
-    img {
-      @apply rounded-md border border-line p-0;
-      margin-block: 8px;
+    .wp-block-table {
+      overflow-x: auto;
+    }
+
+    /* Without the block around it, the table scrolls by itself. */
+    > table {
+      display: block;
+      overflow-x: auto;
+    }
+
+    table.has-fixed-layout {
+      min-width: 480px;
+    }
+
+    table {
+      width: 100%;
+      border: 0;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.55;
+
+      :is(th, td) {
+        min-width: 90px;
+        padding: 12px 14px;
+        border: 0;
+        border-bottom: 1px solid var(--doc-line);
+        text-align: start;
+        vertical-align: top;
+        overflow-wrap: break-word;
+        word-break: normal;
+      }
+
+      thead {
+        border: 0;
+      }
+
+      th {
+        background: #f8f9fa;
+        color: var(--doc-heading);
+        font-weight: 600;
+      }
+    }
+
+    hr {
+      width: auto;
+      max-width: 100%;
+      height: 0;
+      margin: 40px 0;
+      border: 0;
+      border-top: 1px solid var(--doc-line);
       background: none;
+      opacity: 1;
+    }
+
+    /* A line already stands above each part. */
+    > hr + h2 {
+      margin-top: 0;
+      padding-top: 0;
+      border: 0;
+    }
+
+    /* ─ Buttons ─ */
+
+    .wp-block-buttons {
+      gap: 12px;
+    }
+
+    :is(.wp-block-button__link, .wp-block-file__button) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 9px 18px;
+      border: 1px solid var(--wedocs-fe-accent);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 24px;
+      text-decoration: none;
+
+      &:not(.has-background) {
+        background: var(--wedocs-fe-surface);
+      }
+
+      &:not(.has-text-color) {
+        color: var(--wedocs-fe-accent);
+      }
+
+      &:not(.has-background):hover {
+        background: var(--wedocs-fe-soft);
+      }
+    }
+  }
+
+  /* The pages of a doc that is split. */
+  .page-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+
+    .post-page-numbers {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--doc-line);
+      border-radius: 8px;
+      text-decoration: none;
+
+      &.current {
+        border-color: var(--wedocs-fe-accent);
+        color: var(--wedocs-fe-accent);
+        font-weight: 600;
+      }
     }
   }
 
   /* What is below this doc. */
   .entry-content > .article-child {
-    @apply mt-8 rounded-md bg-surface p-6 text-text;
-    border: 1px solid transparent;
-    box-shadow: var(--wedocs-fe-shadow);
+    margin: 44px 0 0;
+    padding: 32px 0 0;
+    border: 0;
+    border-top: 1px solid var(--doc-line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
 
     h3 {
-      @apply m-0 mb-3 text-lg font-semibold text-text;
-      line-height: 1.3;
+      margin: 0 0 12px;
+      font-size: 19px;
     }
 
     ul {
-      @apply m-0 p-0;
+      margin: 0;
+      padding: 0;
       list-style: none;
     }
 
     ul ul {
-      margin-inline-start: 12px;
-      padding-inline-start: 8px;
-      border-inline-start: 1px solid var(--wedocs-fe-border);
+      padding-inline-start: 20px;
     }
 
     li {
-      @apply m-0 p-0;
+      margin: 0;
+      padding: 0;
     }
 
     a {
-      @apply block rounded-sm px-2 py-1 text-base text-accent;
-      line-height: 1.5;
-      text-decoration: none;
-
-      &:hover {
-        @apply bg-hover;
-      }
+      display: block;
+      padding: 6px 0;
+      font-size: 16px;
+      line-height: 28px;
     }
   }
 
-  .tags-links {
-    @apply mt-6 block text-sm;
+  .entry-content > .tags-links {
+    display: flex;
+    flex-wrap: wrap;
+    /* The commas between the tags are text of their own. */
+    font-size: 0;
+    gap: 8px 4px;
+    margin: 36px 0 0;
+
+    a {
+      padding: 5px 12px;
+      border: 1px solid var(--doc-line);
+      border-radius: 9999px;
+      color: var(--doc-quiet);
+      font-size: 14px;
+      line-height: 20px;
+
+      &:hover {
+        border-color: var(--wedocs-fe-accent);
+        color: var(--wedocs-fe-accent);
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+/* ─── Password of a protected doc ─── */
+
+.wedocs-frontend.wedocs-docpage .post-password-form {
+  max-width: 480px;
+
+  label {
+    display: block;
+    color: var(--doc-heading);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  p:has(input) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  input[type='password'] {
+    margin-top: 6px;
+  }
+}
+
+/* ─── Fields and buttons of the forms ─── */
+
+.wedocs-frontend.wedocs-docpage :is(.post-password-form, .wedocs-comments-wrap, .wedocs-contact-modal) {
+  :is(input[type='text'], input[type='email'], input[type='url'], input[type='password'], textarea) {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-inline: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--wedocs-fe-control-border);
+    border-radius: 8px;
+    background: var(--wedocs-fe-surface);
+    color: var(--doc-title);
+    font-size: 16px;
+    line-height: 24px;
+    box-shadow: none;
+
+    &:disabled {
+      background: var(--wedocs-fe-hover);
+      color: var(--wedocs-fe-muted);
+      opacity: 1;
+    }
+  }
+
+  textarea {
+    height: 120px;
+  }
+
+  :is(input, button)[type='submit'] {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--wedocs-fe-primary);
+    color: var(--wedocs-fe-primary-text);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+    text-transform: none;
+    box-shadow: none;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: inset 0 0 0 2px var(--wedocs-fe-accent);
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.7;
+    }
   }
 }
 
 /* ─── Around the text ─── */
 
 .wedocs-frontend.wedocs-docpage .wedocs-doc-nav {
-  @apply my-8 grid gap-4 p-0;
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   width: auto;
+  margin: 44px 0 0;
+  padding: 28px 0;
   border: 0;
+  border-block: 1px solid var(--doc-line);
 
   &::before,
   &::after {
@@ -397,34 +1193,51 @@
   > span {
     float: none;
     width: auto;
+
+    &::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--wedocs-fe-muted);
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
 
   .nav-next {
     grid-column: 2;
+    text-align: end;
   }
 
   a {
-    @apply flex h-full items-center rounded-md bg-surface px-5 py-4 text-base font-medium text-accent;
-    border: 1px solid transparent;
-    box-shadow: var(--wedocs-fe-shadow);
-    line-height: 1.4;
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--doc-heading);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
     text-decoration: none;
     overflow-wrap: anywhere;
 
     &:hover {
-      @apply border-accent;
+      color: var(--wedocs-fe-accent);
     }
   }
 
-  .nav-next a {
-    justify-content: flex-end;
-    text-align: end;
+  .wedocs-doc-nav__arrow {
+    display: none;
   }
 }
 
-.wedocs-frontend.wedocs-docpage footer.wedocs-entry-footer {
-  @apply m-0 mb-8 flex flex-wrap items-stretch gap-4 p-0;
+.wedocs-frontend.wedocs-docpage footer.entry-footer.wedocs-entry-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  width: 100%;
   max-width: none;
+  margin: 0;
+  padding: 24px 0 0;
   border: 0;
   text-align: start;
 
@@ -435,41 +1248,57 @@
 
   .help-content,
   .feedback-content {
-    @apply m-0 flex items-center rounded-md bg-surface p-5 text-base text-text;
-    flex: 1 1 300px;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
     width: auto;
     min-width: 0;
-    border: 1px solid transparent;
-    box-shadow: var(--wedocs-fe-shadow);
-  }
-
-  .help-panel,
-  .wedocs-feedback-wrap,
-  .wedocs-help-link {
-    /* The form fits on a phone now, so the way to it is there too. */
-    display: block;
-    width: 100%;
-    font-size: inherit;
-    line-height: 1.5;
-  }
-
-  .wedocs-help-link a {
-    @apply font-medium text-accent;
+    margin: 0;
+    padding: 0;
     border: 0;
-
-    &:hover {
-      text-decoration: underline;
-    }
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--doc-quiet);
+    font-size: 15px;
   }
 
-  time {
-    @apply mt-1 block text-sm text-muted;
-    font-style: normal;
+  .help-button {
+    display: block;
+    margin: 0;
+  }
+
+  .help-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: inherit;
+    line-height: 24px;
+  }
+
+  /* The date stands above the text. */
+  :is(.help-icon, time, .wedocs-article-author) {
+    display: none;
+  }
+
+  .wedocs-help-link {
+    display: block;
+    font-size: inherit;
   }
 
   .wedocs-feedback-wrap {
-    @apply flex flex-wrap items-center justify-between gap-3 bg-transparent p-0 text-base text-text;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
     border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    line-height: 24px;
     text-align: start;
 
     &::before,
@@ -479,18 +1308,33 @@
   }
 
   .vote-link-wrap {
-    @apply m-0 flex gap-2;
+    display: flex;
+    gap: 8px;
+    margin: 0;
   }
 
   .vote-link-wrap a.wedocs-tip {
-    @apply m-0 inline-flex min-h-10 items-center rounded-sm border border-line bg-surface px-4 py-2 text-sm font-medium;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    min-height: 40px;
+    margin: 0;
+    padding: 7px 16px;
+    border: 1px solid #d5d9e0;
+    border-radius: 8px;
+    background: var(--wedocs-fe-surface);
     /* The old rules for the two colours are `!important`. */
-    color: var(--wedocs-fe-accent) !important;
-    line-height: 20px;
+    color: var(--doc-heading) !important;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
     text-decoration: none;
 
     &:hover {
-      @apply border-accent bg-soft;
+      border-color: var(--wedocs-fe-accent);
+      background: var(--wedocs-fe-surface);
+      color: var(--wedocs-fe-accent) !important;
     }
 
     &:empty {
@@ -498,112 +1342,483 @@
     }
 
     .count {
-      @apply ms-2 rounded-sm bg-soft px-2 text-xs text-accent;
       width: auto;
       height: auto;
-      line-height: 20px;
+      margin-inline: 8px 0;
+      border-radius: 0;
+      background: none;
+      color: var(--wedocs-fe-muted);
+      font-size: 13px;
+      line-height: 24px;
     }
   }
 
   .wedocs-alert {
-    @apply m-0 w-full rounded-sm p-3 text-base;
-    line-height: 1.5;
+    width: auto;
+    margin: 0;
+    padding: 8px 14px;
     border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 24px;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage > .wedocs-single-content footer.entry-footer.wedocs-entry-footer .help-content .help-panel #wedocs-stuck-modal {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  /* As above. */
+  color: var(--wedocs-fe-accent) !important;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage :is(.wedocs-alert-success, .wedocs-alert-danger) {
+  border: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 24px;
+
+  &.wedocs-alert-success {
+    background: #ecf8f0;
+    color: #1c6b3c;
+  }
+
+  &.wedocs-alert-danger {
+    background: #fdeeec;
+    color: var(--wedocs-fe-error);
+  }
+}
+
+/* ─── Comments ─── */
+
+.wedocs-frontend.wedocs-docpage .wedocs-comments-wrap {
+  margin: 44px 0 0;
+  padding: 36px 0 0;
+  border-top: 1px solid var(--doc-line);
+  /* A focus ring reaches over the edge. */
+  overflow: visible;
+  font-size: 16px;
+
+  :is(h2, h3) {
+    margin: 0 0 20px;
+    color: var(--doc-heading);
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  :is(.comment-list, .commentlist, .children, .wp-block-comment-template) {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  :is(.comments-area, .comment-respond),
+  :is(.comments-area, .comment-respond) > * {
+    width: auto;
+    max-width: 704px;
+    margin-inline: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .children,
+  .wp-block-comment-template ol {
+    padding-inline-start: 24px;
+  }
+
+  :is(.commentlist, .wp-block-comment-template) {
+    margin: 0;
+
+    li {
+      margin: 0 0 28px;
+    }
+
+    li > :is(ol, ul) {
+      margin: 28px 0 0;
+    }
+  }
+
+  :is(.comment-metadata, .comment-reply-link, .wp-block-comment-date, .wp-block-comment-reply-link) {
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  img.avatar {
+    margin-bottom: 8px;
+    border-radius: 50%;
+  }
+
+  a {
+    color: var(--wedocs-fe-accent);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  label {
+    color: var(--doc-heading);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .comment-form {
+    max-width: 704px;
+
+    p {
+      margin: 0 0 16px;
+    }
+  }
+
+  .comment-form-cookies-consent {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    label {
+      font-weight: 400;
+    }
   }
 }
 
 /* ─── Help form ─── */
 
 .wedocs-frontend.wedocs-docpage .wedocs-contact-modal {
-  @apply rounded-md bg-surface p-6 text-base text-text;
   top: 50%;
   left: 50%;
   width: min(560px, 100vw - 32px);
   max-height: calc(100dvh - 32px);
   margin: 0;
+  padding: 28px;
+  border-radius: 12px;
   overflow-y: auto;
+  background: var(--wedocs-fe-surface);
+  color: var(--doc-text);
+  font-size: 16px;
   transform: translate(-50%, -50%);
   box-shadow: 0 24px 60px rgb(17 24 39 / 0.25);
 
   .wedocs-modal-header {
-    @apply mb-5 p-0;
+    margin: 0 0 20px;
+    padding: 0;
     padding-inline-end: 48px;
     text-align: start;
 
     h3 {
-      @apply m-0 text-xl font-semibold text-text;
-      line-height: 1.3;
+      margin: 0;
+      color: var(--doc-title);
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.35;
     }
   }
 
   .wedocs-modal-body {
-    @apply p-0;
+    padding: 0;
+
+    #wedocs-modal-errors .wedocs-alert,
+    .wedocs-alert {
+      padding: 12px 14px;
+      text-align: start;
+    }
   }
 
   .wedocs-modal-close {
-    @apply flex size-10 items-center justify-center rounded-sm bg-transparent p-0 text-muted;
-    inset: 16px 16px auto auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 20px 20px auto auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--wedocs-fe-muted);
+    text-decoration: none;
 
     &:hover {
-      @apply bg-hover text-text;
+      background: var(--wedocs-fe-hover);
+      color: var(--doc-title);
     }
   }
 
   .wedocs-form-row {
-    @apply mb-4;
+    margin: 0 0 16px;
 
     label {
-      @apply m-0 mb-1 block p-0 text-sm font-medium text-text;
+      display: block;
+      margin: 0 0 6px;
+      padding: 0;
+      color: var(--doc-heading);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 22px;
+    }
+  }
+}
+
+/* ─── Search window, which stands at the end of the page ─── */
+
+.wedocs-frontend#wedocs-single-doc-search-modal {
+  z-index: 100000;
+  background: rgb(17 24 39 / 0.45);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+
+  .doc-search-container {
+    display: block;
+    height: auto;
+    padding: 12vh 16px 16px;
+    cursor: default;
+
+    .doc-search-modal {
+      max-width: 640px;
+      max-height: 76vh;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--wedocs-fe-surface);
+      box-shadow: 0 24px 60px rgb(17 24 39 / 0.25);
+
+      .modal-header {
+        padding: 0 16px;
+        border-bottom: 1px solid #e5e7eb;
+
+        .doc-search-form .doc-search-field {
+          #doc-search-input {
+            height: 60px;
+            margin: 0;
+            padding: 0 12px;
+            color: #16181d;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 400;
+          }
+
+          .search-clean {
+            color: var(--wedocs-fe-muted);
+          }
+        }
+
+        .doc-search-cancel {
+          width: auto;
+          height: 28px;
+          padding: 0 8px;
+          border: 1px solid #d5d9e0;
+          border-radius: 6px;
+          background: var(--wedocs-fe-surface);
+          color: var(--wedocs-fe-muted);
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+      }
+
+      .modal-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+
+        .doc-search-dropdown-container .doc-search-hits {
+          max-height: none;
+          padding: 8px;
+          overflow: visible;
+          color: var(--wedocs-fe-muted);
+          font-size: 15px;
+
+          .doc-empty-search {
+            padding: 40px 16px;
+          }
+
+          #doc-search-list {
+            gap: 2px;
+
+            .doc-search-hit .doc-search-hit-result {
+              padding: 12px;
+              border-radius: 8px;
+              box-shadow: none;
+              font-size: 15px;
+
+              /* The script of the window paints a result under the pointer in the picked colour. */
+              &:is(:hover, :focus-visible) {
+                background: var(--wedocs-fe-hover) !important;
+
+                .doc-search-hit-title {
+                  color: var(--wedocs-fe-accent) !important;
+                }
+
+                :is(.parent-doc-nav, .section-doc-nav, .doc-search-hit-path) {
+                  color: var(--wedocs-fe-muted) !important;
+                }
+
+                :is(.doc-search-hit-icon, .doc-search-hit-path) {
+                  background: none !important;
+                }
+              }
+
+              .doc-search-hit-container .doc-search-hit-icon {
+                align-self: start;
+                width: 20px;
+                height: 22px;
+                margin: 0;
+                margin-inline-end: 12px;
+                border-radius: 0;
+                background: none !important;
+                box-shadow: none;
+
+                path {
+                  stroke: var(--wedocs-fe-muted) !important;
+                  stroke-width: 1.5;
+                }
+              }
+
+              .doc-search-hit-container .doc-search-hit-content-wrapper {
+                hr {
+                  display: none;
+                }
+
+                .doc-search-hit-title {
+                  color: #23272f;
+                  font-weight: 500;
+                  line-height: 22px;
+                  text-align: start;
+                }
+
+                .wd-docs-navigation {
+                  flex-wrap: wrap;
+                  gap: 0 16px;
+
+                  :is(.parent-doc-nav, .section-doc-nav) {
+                    gap: 4px;
+                    color: var(--wedocs-fe-muted);
+                    font-size: 13px;
+                    font-weight: 400;
+
+                    .doc-search-hit-path {
+                      padding: 0;
+                      background: none !important;
+                      font-size: 13px;
+                      font-weight: 400;
+                      line-height: 20px;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 
-  :is(input[type='text'], input[type='email'], textarea) {
-    @apply m-0 block min-h-10 w-full rounded-sm border border-control bg-surface px-3 py-2 text-base text-text;
-    font-family: inherit;
-    line-height: 1.5;
-    box-shadow: none;
-
-    &:disabled {
-      @apply bg-hover text-muted;
-      opacity: 1;
-    }
+  :is(a, button):focus-visible {
+    outline: 2px solid var(--wedocs-fe-accent);
+    outline-offset: -2px;
   }
+}
 
-  textarea {
-    min-height: 120px;
-  }
+/* ─── Without the list ─── */
 
-  input[type='submit'] {
-    @apply m-0 inline-flex min-h-10 cursor-pointer items-center rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-text;
-    border: 1px solid transparent;
-    font-family: inherit;
-    line-height: 20px;
-    text-transform: none;
-    box-shadow: none;
+.wedocs-frontend.wedocs-docpage:not(:has(> .wedocs-sidebar)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1040px;
 
-    &:hover {
-      box-shadow: inset 0 0 0 2px var(--wedocs-fe-accent);
-    }
+  > .wedocs-single-content {
+    grid-column: 1;
+    padding-inline-start: 0;
+    border: 0;
   }
 }
 
 /* ─── Phone ─── */
 
+@media (max-width: 1023px) {
+  .wedocs-frontend.wedocs-docpage {
+    grid-template-columns: 260px minmax(0, 1fr);
+
+    > .wedocs-single-content {
+      padding-inline-start: 32px;
+
+      .wedocs-docpage__top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      ol.wedocs-breadcrumb {
+        max-width: 100%;
+      }
+
+      ol.wedocs-breadcrumb a {
+        display: block;
+        padding-block: 8px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .wedocs-docpage__meta {
+        min-height: 40px;
+      }
+    }
+  }
+}
+
 @media (max-width: 860px) {
   .wedocs-frontend.wedocs-docpage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding: 16px 20px;
+    padding: 16px 20px 0;
+
+    > .wedocs-single-content {
+      grid-column: 1;
+      padding: 16px 0 40px;
+      border: 0;
+
+      .wedocs-docpage__top {
+        margin-bottom: 20px;
+      }
+
+      > article > .entry-header {
+        margin-bottom: 24px;
+
+        .wedocs-docpage__label {
+          margin-bottom: 8px;
+        }
+      }
+    }
   }
 
   .wedocs-frontend.wedocs-docpage .wedocs-docpage__open {
-    @apply m-0 inline-flex min-h-10 cursor-pointer items-center gap-2 justify-self-start rounded-sm border border-line bg-surface px-4 py-2 text-sm font-medium text-accent;
-    font-family: inherit;
-    line-height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 16px;
+    border: 1px solid #d5d9e0;
+    border-radius: 8px;
+    background: var(--wedocs-fe-surface);
+    color: var(--doc-heading);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: normal;
     text-decoration: none;
     text-transform: none;
-    letter-spacing: normal;
     box-shadow: none;
+    cursor: pointer;
 
     /* Three lines. */
     &::before {
@@ -621,24 +1836,28 @@
     width: min(340px, 100vw - 48px);
     height: 100dvh;
     max-height: none;
-    border-radius: 0;
+    padding: 64px 20px 24px;
+    background: var(--wedocs-fe-surface);
     box-shadow: 0 0 60px rgb(17 24 39 / 0.3);
 
     &::backdrop {
       background: rgb(17 24 39 / 0.5);
     }
 
-    h3.widget-title {
-      padding-inline-end: 44px;
-    }
-
-    .short-key {
+    .wedocs-single-search-input .short-key {
       display: none;
     }
-  }
 
-  .wedocs-frontend.wedocs-docpage > .wedocs-single-content > article > .entry-header .wedocs-print-article {
-    display: none;
+    ul.doc-nav-list li > a {
+      padding-block: 9px;
+    }
+
+    ul.doc-nav-list li > a > .wedocs-caret {
+      width: 40px;
+      height: 40px;
+      margin-block: -9px;
+      margin-inline: -36px -4px;
+    }
   }
 
   .wedocs-frontend.wedocs-docpage > .wedocs-sidebar:not(:popover-open) {
@@ -646,27 +1865,54 @@
   }
 
   .wedocs-frontend.wedocs-docpage .wedocs-docpage__close {
-    @apply absolute flex size-10 cursor-pointer items-center justify-center rounded-sm bg-transparent p-0 text-muted;
+    position: absolute;
     inset: 12px 12px auto auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
     border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--doc-quiet);
     box-shadow: none;
+    cursor: pointer;
 
     /* A cross. */
-    &::before {
+    &:empty::before {
       content: '\2715';
       font-size: 16px;
       line-height: 1;
     }
   }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content .wedocs-print-article {
+    display: none;
+  }
+
+  /* Large enough for a finger. */
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content .entry-content > .tags-links a {
+    padding-block: 9px;
+  }
+
+  .wedocs-frontend.wedocs-docpage .wedocs-doc-nav a,
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content footer.entry-footer.wedocs-entry-footer .help-content .help-panel #wedocs-stuck-modal {
+    display: inline-block;
+    padding-block: 8px;
+  }
 }
 
 @media (max-width: 480px) {
   .wedocs-frontend.wedocs-docpage .wedocs-doc-nav {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 
-    .nav-next {
-      grid-column: 1;
-    }
+  .wedocs-frontend.wedocs-docpage footer.entry-footer.wedocs-entry-footer {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 
@@ -674,6 +1920,13 @@
 @supports not selector(:popover-open) {
   .wedocs-frontend.wedocs-docpage .wedocs-docpage__open {
     display: none;
+  }
+}
+
+/* The script opens the section around the open article. */
+@media (scripting: none) {
+  .wedocs-frontend.wedocs-docpage > .wedocs-sidebar ul.doc-nav-list li.current_page_ancestor > ul.children {
+    display: block;
   }
 }
 
@@ -686,9 +1939,15 @@
 @media print {
   .wedocs-frontend.wedocs-docpage {
     display: block;
+    padding: 0;
   }
 
-  .wedocs-frontend.wedocs-docpage :is(.wedocs-sidebar, .wedocs-docpage__open, .wedocs-doc-nav, .wedocs-entry-footer, .wedocs-print-article) {
-    display: none;
+  .wedocs-frontend.wedocs-docpage :is(.wedocs-sidebar, .wedocs-docpage__open, .wedocs-doc-nav, .wedocs-entry-footer, .wedocs-print-article, .post-password-form, .wedocs-comments-wrap) {
+    display: none !important;
+  }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+    padding: 0;
+    border: 0;
   }
 }
