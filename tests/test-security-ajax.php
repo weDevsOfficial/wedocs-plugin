@@ -37,6 +37,20 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
+	 * Harness. The first admin request after activation, an admin-ajax one
+	 * included, redirects to the weDocs screen and ends PHP. The test gets the
+	 * redirect as an exception and the run goes on.
+	 */
+	public function test_redirect_after_activation_does_not_end_the_run() {
+		update_option( 'wedocs_activation_redirect', true );
+
+		$this->expectException( RuntimeException::class );
+		$this->expectExceptionMessage( 'redirected to ' . admin_url( 'admin.php?page=wedocs' ) );
+
+		$this->ajax( 'wedocs_get_docs', [ '_ajax_nonce' => $this->nonce() ] );
+	}
+
+	/**
 	 * Become a Dokan vendor: a user holding the dokandar capability.
 	 *
 	 * @return void
@@ -232,18 +246,22 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	 *
 	 * @param string $query  Search words.
 	 * @param string $format json or html.
+	 * @param array  $post   More fields of the request.
 	 *
 	 * @return array Result of ajax().
 	 */
-	private function quick_search( $query, $format = 'json' ) {
+	private function quick_search( $query, $format = 'json', $post = [] ) {
 		return $this->ajax(
 			'wedocs_quick_search',
-			[
-				'_ajax_nonce' => $this->nonce(),
-				'query'       => $query,
-				'format'      => $format,
-				'per_page'    => 50,
-			]
+			array_merge(
+				[
+					'_ajax_nonce' => $this->nonce(),
+					'query'       => $query,
+					'format'      => $format,
+					'per_page'    => 50,
+				],
+				$post
+			)
 		);
 	}
 
@@ -291,7 +309,7 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	 * Invariant 12.
 	 */
 	public function test_quick_search_html_lists_published_visible_docs_only() {
-		$this->skip_without_quick_search_build();
+		$this->require_quick_search_build();
 		$this->make_docs_in_every_state();
 
 		$result = $this->quick_search( 'Secret', 'html' );
@@ -359,22 +377,28 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * Skip a test that renders the Quick Search results template when the
-	 * plugin was not built: the handler reads the built copy.
+	 * Fail a test that renders the Quick Search results when the plugin was
+	 * not built, or was built from other sources.
+	 *
+	 * The handler reads the copy the build makes of the template, and the
+	 * build folder is not in the repository. Skipping would report escaping
+	 * that was never checked as fine, and so would checking an old copy.
 	 *
 	 * @return void
 	 */
-	private function skip_without_quick_search_build() {
-		if ( ! file_exists( dirname( __DIR__ ) . '/assets/build/blocks/QuickSearch/templates/search-results.php' ) ) {
-			$this->markTestSkipped( 'Needs the built blocks: run the plugin build first.' );
-		}
+	private function require_quick_search_build() {
+		$source = dirname( __DIR__ ) . '/src/blocks/QuickSearch/templates/search-results.php';
+		$built  = dirname( __DIR__ ) . '/assets/build/blocks/QuickSearch/templates/search-results.php';
+
+		$this->assertFileExists( $built, 'The Quick Search answers with a template from assets/build, which is missing. Build the plugin first (pnpm install && pnpm run build), then run the tests again.' );
+		$this->assertFileEquals( $source, $built, 'assets/build holds another copy of the Quick Search template than src. Build the plugin again (pnpm run build), then run the tests again.' );
 	}
 
 	/**
 	 * Invariant 43.
 	 */
 	public function test_quick_search_html_escapes_markup_in_a_doc_title() {
-		$this->skip_without_quick_search_build();
+		$this->require_quick_search_build();
 
 		// An administrator may save unfiltered HTML, so the title is stored as typed.
 		$this->act_as( 'administrator' );
@@ -394,7 +418,7 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	 * Invariant 43.
 	 */
 	public function test_quick_search_html_escapes_a_query_that_is_markup() {
-		$this->skip_without_quick_search_build();
+		$this->require_quick_search_build();
 
 		$this->act_as( 'administrator' );
 		$this->make_doc( 'XSS', 'publish', 0, [ 'post_title' => 'Setup <img src=x onerror=alert(1)>' ] );
@@ -407,6 +431,64 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 			$this->assertStringNotContainsString( '<img src=x', $html, $query );
 			$this->assertStringNotContainsString( 'onerror=alert(1)>', $html, $query );
 		}
+	}
+
+	/**
+	 * Invariant 43. With the featured image the title is also the image's
+	 * description, inside an attribute.
+	 */
+	public function test_quick_search_html_escapes_markup_in_a_doc_title_used_as_image_description() {
+		$this->require_quick_search_build();
+
+		$this->act_as( 'administrator' );
+		$this->make_doc( 'XSS', 'publish', 0, [ 'post_title' => 'Setup <img src=x onerror=alert(1)>' ] );
+		set_post_thumbnail(
+			$this->docs['XSS'],
+			self::factory()->attachment->create(
+				[
+					'file'           => 'picture.jpg',
+					'post_mime_type' => 'image/jpeg',
+				]
+			)
+		);
+		$this->act_as( 'guest' );
+
+		$html = $this->quick_search( 'Setup', 'html', [ 'result_image_type' => 'featured' ] )['json']['data']['html'];
+
+		$this->assertStringContainsString( 'alt="Setup &lt;img src=x onerror=alert(1)&gt;"', $html );
+		$this->assertStringNotContainsString( '<img src=x', $html );
+	}
+
+	/**
+	 * Invariant 43, the same template. The request brings the styles of the
+	 * result list; none of them gets out of the attribute it is printed in.
+	 */
+	public function test_quick_search_html_escapes_styles_sent_with_the_request() {
+		$this->require_quick_search_build();
+
+		$this->make_doc( 'ROOT', 'publish', 0, [ 'post_title' => 'Setup guide' ] );
+		$this->make_doc( 'SECTION', 'publish', $this->docs['ROOT'], [ 'post_title' => 'Setup section' ] );
+		$this->make_doc( 'ARTICLE', 'publish', $this->docs['SECTION'], [ 'post_title' => 'Setup article' ] );
+
+		$markup = 'red" onfocus="alert(1)"><script>alert(2)</script>';
+		$sides  = array_fill_keys( [ 'top', 'right', 'bottom', 'left' ], $markup );
+		$styles = array_fill_keys(
+			[ 'listItemBorderWidth', 'listItemBorderColor', 'listItemBorderRadius', 'listItemIconBackgroundColor', 'listItemIconColor', 'listItemTextColor', 'docLabelColor', 'sectionLabelColor', 'articleLabelColor' ],
+			$markup
+		);
+
+		$styles['listItemPadding'] = $sides;
+		$styles['listItemMargin']  = $sides;
+		// This one is printed in a style attribute and inside a script string.
+		$styles['listItemBackgroundColor'] = "x');alert(3);//" . $markup;
+
+		$html = $this->quick_search( 'Setup', 'html', [ 'modal_styles' => $styles ] )['json']['data']['html'];
+
+		// Per result: 8 sides, 6 list styles, the background twice, one label colour twice.
+		$this->assertSame( 3 * 18, substr_count( $html, 'red&quot; onfocus=&quot;alert(1)&quot;&gt;&lt;script&gt;alert(2)&lt;/script&gt;' ) );
+		$this->assertStringNotContainsString( 'onfocus="alert(1)"', $html );
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringNotContainsString( "x');alert(3)", $html );
 	}
 
 	/**
@@ -495,6 +577,128 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 
 		$this->assertSame( 429, $refused->get_status() );
 		$this->assertCount( 5, $this->sent_mails() );
+	}
+
+	/**
+	 * Invariant 35. The allowance belongs to the address of the connection:
+	 * a header the visitor writes does not buy a new one, another address has
+	 * its own, and each form counts for itself.
+	 */
+	public function test_allowance_is_counted_per_connection_address_and_per_form() {
+		$this->make_doc( 'PUB' );
+
+		for ( $i = 1; $i <= 5; $i++ ) {
+			$this->assertTrue( $this->contact_feedback( $this->docs['PUB'] )['json']['success'], "call $i" );
+		}
+
+		foreach ( [ 'HTTP_X_FORWARDED_FOR', 'HTTP_CLIENT_IP', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP' ] as $header ) {
+			$_SERVER[ $header ] = '198.51.100.9';
+
+			$refused = $this->contact_feedback( $this->docs['PUB'] );
+
+			unset( $_SERVER[ $header ] );
+
+			$this->assertFalse( $refused['json']['success'], $header );
+		}
+
+		$this->assertCount( 5, $this->sent_mails() );
+
+		// Another form, same address.
+		$this->assertTrue( $this->helpful_feedback( $this->docs['PUB'] )['json']['success'] );
+
+		// The same form, another address.
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.99';
+
+		$this->assertTrue( $this->contact_feedback( $this->docs['PUB'] )['json']['success'] );
+		$this->assertCount( 6, $this->sent_mails() );
+	}
+
+	/**
+	 * Invariant 35. The hour starts with the first request and does not start
+	 * again with every later one.
+	 *
+	 * Harness: nothing can move the clock, so the test moves the start of the
+	 * hour that the limiter stored. It takes the name of that record from the
+	 * limiter, and knows that the record holds its start under 'start'.
+	 */
+	public function test_allowance_comes_back_an_hour_after_the_first_request() {
+		$this->make_doc( 'PUB' );
+
+		$stored = [];
+
+		add_action(
+			'set_transient',
+			static function ( $name, $value, $expiration ) use ( &$stored ) {
+				$stored[] = [ $name, $value, $expiration ];
+			},
+			10,
+			3
+		);
+
+		$this->assertTrue( $this->contact_feedback( $this->docs['PUB'] )['json']['success'] );
+		$this->assertCount( 1, $stored );
+		$this->assertSame( HOUR_IN_SECONDS, $stored[0][2] );
+
+		list( $name, $record ) = $stored[0];
+
+		$this->assertArrayHasKey( 'start', $record );
+
+		// 59 minutes later.
+		$record['start'] -= 59 * MINUTE_IN_SECONDS;
+		set_transient( $name, $record, MINUTE_IN_SECONDS );
+
+		$stored = [];
+
+		$this->assertTrue( $this->contact_feedback( $this->docs['PUB'] )['json']['success'] );
+		$this->assertCount( 1, $stored );
+		$this->assertSame( $name, $stored[0][0] );
+		$this->assertSame( $record['start'], $stored[0][1]['start'] );
+		$this->assertLessThanOrEqual( MINUTE_IN_SECONDS, $stored[0][2] );
+		$this->assertGreaterThan( 0, $stored[0][2] );
+	}
+
+	/**
+	 * Invariant 29. The REST route mails about docs, not about any post.
+	 */
+	public function test_doc_feedback_rest_route_sends_mail_about_docs_only() {
+		$this->make_doc( 'PUB' );
+
+		$others = [
+			'page'       => self::factory()->post->create( [ 'post_type' => 'page' ] ),
+			'post'       => self::factory()->post->create(),
+			'attachment' => self::factory()->attachment->create(),
+			'nothing'    => $this->docs['PUB'] + 1000,
+		];
+		$fields = [
+			'name'    => 'Reader',
+			'email'   => 'reader@example.org',
+			'subject' => 'A question',
+			'message' => 'Hello',
+		];
+
+		$GLOBALS['wp_rest_server'] = null;
+
+		foreach ( $others as $type => $id ) {
+			foreach ( [ 'guest', 'subscriber', 'administrator' ] as $role ) {
+				$this->act_as( $role );
+
+				$result = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs/' . $id . '/feedback', $fields ) );
+
+				$this->assertSame( 404, $result['status'], "$role $type" );
+				$this->assertSame( 'rest_doc_invalid_id', $result['code'], "$role $type" );
+			}
+		}
+
+		$this->assertCount( 0, $this->sent_mails() );
+
+		$this->act_as( 'guest' );
+
+		$sent = $this->rest( 'POST', '/wp/v2/docs/' . $this->docs['PUB'] . '/feedback', $fields );
+
+		$GLOBALS['wp_rest_server'] = null;
+
+		$this->assertSame( 200, $sent->get_status() );
+		$this->assertCount( 1, $this->sent_mails() );
 	}
 
 	/**

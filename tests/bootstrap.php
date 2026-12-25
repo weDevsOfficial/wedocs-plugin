@@ -15,15 +15,27 @@
  * status codes (wp_send_json() checks headers_sent()) and setcookie() would
  * warn, neither of which happens in a real request. Passing the output
  * straight to STDOUT keeps the headers unsent.
+ *
+ * A test in a process of its own (@runInSeparateProcess) is the exception:
+ * PHPUnit loads this file there with $GLOBALS['__PHPUNIT_BOOTSTRAP'] set,
+ * prints nothing while the test runs and reads the result from the output. It
+ * sends a failure as a serialized exception; the arguments in its stack trace
+ * hold the test case and, through it, closures of the plugin, which cannot be
+ * serialized. With them the failure would arrive as "ended unexpectedly" in
+ * place of its own message, so the trace is kept without arguments.
  */
-ob_start(
-    static function ( $buffer ) {
-        fwrite( STDOUT, $buffer );
+if ( isset( $GLOBALS['__PHPUNIT_BOOTSTRAP'] ) ) {
+    ini_set( 'zend.exception_ignore_args', '1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+} else {
+    ob_start(
+        static function ( $buffer ) {
+            fwrite( STDOUT, $buffer );
 
-        return '';
-    },
-    1
-);
+            return '';
+        },
+        1
+    );
+}
 
 $_tests_dir = getenv( 'WP_TESTS_DIR' );
 
@@ -73,6 +85,11 @@ delete_option( 'wedocs_activation_redirect' );
 
 // The roles in memory predate activation; a later request reads them again.
 wp_roles()->for_site();
+
+require_once __DIR__ . '/support/class-wedocs-process-guard.php';
+
+// Code under test that ends the request must not end the run with it.
+WeDocs_Process_Guard::add_filters();
 
 require_once __DIR__ . '/support/trait-wedocs-security-fixtures.php';
 require_once __DIR__ . '/support/class-wedocs-security-testcase.php';
