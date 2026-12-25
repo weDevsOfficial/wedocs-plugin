@@ -10,7 +10,7 @@
   min-height: 44px;
   margin: 0;
   padding: 9px 16px;
-  border: 1px solid #d5d9e0;
+  border: 1px solid var(--wedocs-fe-field-border);
   border-radius: 8px;
   background: var(--wedocs-fe-surface);
   color: var(--doc-heading);

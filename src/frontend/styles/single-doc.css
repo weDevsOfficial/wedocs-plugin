@@ -131,7 +131,7 @@
       min-height: 44px;
       margin: 0;
       padding: 9px 12px;
-      border: 1px solid #d5d9e0;
+      border: 1px solid var(--wedocs-fe-field-border);
       border-radius: 8px;
       background: var(--wedocs-fe-surface);
       list-style: none;
@@ -221,7 +221,7 @@
       margin: 0;
       padding: 0;
       padding-inline: 38px 52px;
-      border: 1px solid #d5d9e0;
+      border: 1px solid var(--wedocs-fe-field-border);
       border-radius: 8px;
       background: var(--wedocs-fe-surface);
       color: var(--doc-title);
@@ -1274,7 +1274,7 @@
     min-height: 44px;
     margin-inline: 0;
     padding: 9px 12px;
-    border: 1px solid var(--wedocs-fe-control-border);
+    border: 1px solid var(--wedocs-fe-field-border);
     border-radius: 8px;
     background: var(--wedocs-fe-surface);
     color: var(--doc-title);
@@ -1470,7 +1470,7 @@
     min-height: 40px;
     margin: 0;
     padding: 7px 16px;
-    border: 1px solid #d5d9e0;
+    border: 1px solid var(--wedocs-fe-field-border);
     border-radius: 8px;
     background: var(--wedocs-fe-surface);
     /* The old rules for the two colours are `!important`. */
@@ -1764,7 +1764,7 @@
           width: auto;
           height: 28px;
           padding: 0 8px;
-          border: 1px solid #d5d9e0;
+          border: 1px solid var(--wedocs-fe-field-border);
           border-radius: 6px;
           background: var(--wedocs-fe-surface);
           color: var(--wedocs-fe-muted);

@@ -189,8 +189,13 @@
 }
 
 .wedocs-fe-input {
-  @apply block min-h-10 w-full rounded-sm border border-control bg-surface px-3 py-2 text-base text-text;
+  @apply block min-h-10 w-full rounded-sm border bg-surface px-3 py-2 text-base text-text;
+  border-color: var(--wedocs-fe-field-border);
   appearance: none;
+
+  &:hover:not(:disabled) {
+    @apply border-control;
+  }
 
   &:disabled {
     @apply bg-hover text-muted;
