@@ -24,6 +24,13 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 			update_post_meta( $id, 'positive', 3 );
 			update_post_meta( $id, 'wedocs_views', 5 );
 		}
+
+		$stats = wedocs_get_container()->get( \WeDevs\WeDocs\Stores\StatsStore::class );
+		$stats->create_tables();
+
+		foreach ( $this->docs as $id ) {
+			$stats->add( 'view', $id );
+		}
 	}
 
 	/**
@@ -379,6 +386,7 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 				'POST feedback/help send_help_permissions_check',
 				'GET search get_items_permissions_check',
 				'GET search/quick get_items_permissions_check',
+				'POST search/count get_items_permissions_check',
 				'GET search/modal get_items_permissions_check',
 				'GET search/vendor-modal get_vendor_modal_docs_permissions_check',
 				'GET search/grid get_items_permissions_check',

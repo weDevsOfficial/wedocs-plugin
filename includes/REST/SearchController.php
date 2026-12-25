@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\REST;
 
+use WeDevs\WeDocs\Services\Analytics;
 use WeDevs\WeDocs\Services\Search;
 
 /**
@@ -9,7 +10,8 @@ use WeDevs\WeDocs\Services\Search;
  *
  * Open to visitors, apart from the docs of Dokan vendors. Every answer holds
  * only docs the caller may read, and no content of a doc. They only read, so
- * they ask for no nonce; the ajax actions they replace did, for no gain.
+ * they ask for no nonce; the ajax actions they replace did, for no gain. The one
+ * that writes adds to a count, within the limits of Analytics.
  *
  * @since WEDOCS_SINCE
  */
@@ -30,14 +32,23 @@ class SearchController extends RestController {
     private $search;
 
     /**
+     * Analytics.
+     *
+     * @var Analytics
+     */
+    private $analytics;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
      *
-     * @param Search $search Search.
+     * @param Search    $search    Search.
+     * @param Analytics $analytics Analytics.
      */
-    public function __construct( Search $search ) {
-        $this->search = $search;
+    public function __construct( Search $search, Analytics $analytics ) {
+        $this->search    = $search;
+        $this->analytics = $analytics;
     }
 
     /**
@@ -72,6 +83,24 @@ class SearchController extends RestController {
                         'description' => __( 'Whether each result also has the titles of the docs above it.', 'wedocs' ),
                         'type'        => 'boolean',
                         'default'     => false,
+                    ],
+                ],
+            ],
+        ] );
+
+        register_rest_route( $this->namespace, $base . '/count', [
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [ $this, 'count_search' ],
+                'permission_callback' => [ $this, 'get_items_permissions_check' ],
+                'args'                => [
+                    'query'   => $args['query'],
+                    'results' => [
+                        'description' => __( 'Number of docs the reader was shown.', 'wedocs' ),
+                        'type'        => 'integer',
+                        'required'    => true,
+                        'minimum'     => 0,
+                        'maximum'     => 100000,
                     ],
                 ],
             ],
@@ -193,6 +222,22 @@ class SearchController extends RestController {
      */
     public function get_quick_results( $request ) {
         return rest_ensure_response( $this->search->quick( $request['query'], $request['per_page'], $request['path'] ) );
+    }
+
+    /**
+     * Count a search for the dashboard. The browser asks once the reader stops
+     * typing: only it knows that, and what it showed.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_REST_Request $request Request.
+     *
+     * @return \WP_REST_Response Empty, whether it was counted or not.
+     */
+    public function count_search( $request ) {
+        $this->analytics->count_search( $request['query'], $request['results'] );
+
+        return new \WP_REST_Response( null, 204 );
     }
 
     /**

@@ -2,6 +2,34 @@
   let pending_ajax = false;
   const anchestorItem = document.querySelector( 'ul.doc-nav-list > li.page_item.current_page_ancestor' ) || null;
 
+  let countTimer;
+
+  // Tell the server what was searched for once the reader has stopped typing.
+  // `getResults` gives the number of docs found, null when the search failed,
+  // and undefined while it is still going.
+  const countSearch = ( query, getResults, triesLeft = 10 ) => {
+    clearTimeout( countTimer );
+
+    if ( ! weDocs_Vars.countSearchUrl || ! query.trim() || ! triesLeft ) {
+      return;
+    }
+
+    countTimer = setTimeout( () => {
+      const results = getResults();
+
+      if ( results === undefined ) {
+        countSearch( query, getResults, triesLeft - 1 );
+      } else if ( results !== null ) {
+        fetch( weDocs_Vars.countSearchUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify( { query: query.trim(), results } ),
+          keepalive: true,
+        } ).catch( () => {} );
+      }
+    }, 1500 );
+  };
+
   const weDocs = {
     initialize() {
       $( '.wedocs-feedback-wrap' ).on( 'click', 'a', this.feedback );
@@ -313,6 +341,8 @@
       // Searched docs list.
       const $ulNode = this.getListTemplate( searchDocs );
 
+      countSearch( searchValue, () => this.docs ? this.getSearchDocs( searchValue ).length : undefined );
+
       // Render search cleaner icon.
       $( e.target ).next( '.search-clean' )[0].style.display = `${ searchValue ? 'block' : 'none' }`;
 
@@ -582,6 +612,21 @@
         // No additional initialization is needed here as each block handles its own functionality
         // Both search systems can coexist without conflicts
       }
+
+      // The block searches by itself. What it shows says how many docs it found.
+      $( document ).on( 'input', '.wedocs-quick-search-modal input[type="text"]', ( { target } ) => {
+        const results = target.closest( '.wedocs-quick-search-modal' ).querySelector( '#search-results' );
+
+        countSearch( target.value, () => {
+          if ( ! results || results.querySelector( '.animate-spin' ) ) {
+            return undefined;
+          }
+
+          // Only an answer has a list; the hint and the error do not.
+          const list = results.querySelector( '.space-y-2' );
+          return list ? list.children.length - ( list.querySelector( ':scope > p' ) ? 1 : 0 ) : null;
+        } );
+      } );
     },
   };
 

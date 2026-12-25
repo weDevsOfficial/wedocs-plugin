@@ -201,6 +201,7 @@ class Ajax {
         if ($type) {
             $count = (int) get_post_meta($post_id, $type, true);
             update_post_meta($post_id, $type, $count + 1);
+            wedocs_get_container()->get( \WeDevs\WeDocs\Services\Analytics::class )->count_vote( $post_id, 'positive' === $type ? 'yes' : 'no' );
 
             array_push($previous, $post_id);
             $cookie_val = implode(',', $previous);
@@ -638,6 +639,7 @@ class Ajax {
         $meta_key = $vote === 'yes' ? 'positive' : 'negative';
         $current = (int) get_post_meta($post_id, $meta_key, true);
         update_post_meta($post_id, $meta_key, $current + 1);
+        wedocs_get_container()->get( \WeDevs\WeDocs\Services\Analytics::class )->count_vote( $post_id, $vote );
 
         // Record the vote so it cannot be repeated.
         if ($user_id) {

@@ -49,6 +49,14 @@ class AnalyticsController extends RestController {
                 'methods'             => \WP_REST_Server::READABLE,
                 'callback'            => [ $this, 'get_items' ],
                 'permission_callback' => [ $this, 'get_items_permissions_check' ],
+                'args'                => [
+                    'days' => [
+                        'description' => __( 'Days to look at, today included.', 'wedocs' ),
+                        'type'        => 'integer',
+                        'enum'        => [ 7, 30, 90 ],
+                        'default'     => 30,
+                    ],
+                ],
             ],
         ] );
     }
@@ -76,6 +84,6 @@ class AnalyticsController extends RestController {
      * @return \WP_REST_Response
      */
     public function get_items( $request ) {
-        return rest_ensure_response( $this->analytics->stats() );
+        return rest_ensure_response( $this->analytics->stats( $request['days'] ) );
     }
 }

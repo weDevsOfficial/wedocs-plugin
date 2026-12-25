@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { text } from './config';
 import { request } from './request';
@@ -21,6 +21,9 @@ interface Row {
 // Most results shown.
 const LIMIT = 20;
 
+// Milliseconds without a key after which the reader has finished typing.
+const FINISHED = 1500;
+
 // WordPress sends titles as markup. This gives the text and runs nothing.
 const plain = ( html: string ) =>
   new DOMParser().parseFromString( html, 'text/html' ).body.textContent ?? '';
@@ -38,8 +41,23 @@ export function useSearch( query: string ): {
   const [ results, setResults ] = useState< SearchResult[] | null >( null );
   const [ error, setError ] = useState( '' );
   const words = query.trim();
+  // Counts the search whose results are on screen. Null when that is done, or while there are none.
+  const count = useRef< ( () => void ) | null >( null );
+
+  // A reader who closes the search or opens a result has finished typing too.
+  useEffect( () => {
+    const leave = () => count.current?.();
+
+    window.addEventListener( 'pagehide', leave );
+
+    return () => {
+      window.removeEventListener( 'pagehide', leave );
+      leave();
+    };
+  }, [] );
 
   useEffect( () => {
+    count.current = null;
     setError( '' );
 
     if ( ! isLongEnough( words ) ) {
@@ -48,6 +66,7 @@ export function useSearch( query: string ): {
     }
 
     const stop = new AbortController();
+    let finished: ReturnType< typeof setTimeout >;
     const timer = setTimeout( () => {
       request< Row[] >(
         `/search/quick?path=1&per_page=${ LIMIT }&query=${ encodeURIComponent(
@@ -55,7 +74,7 @@ export function useSearch( query: string ): {
         ) }`,
         { signal: stop.signal }
       )
-        .then( ( rows ) =>
+        .then( ( rows ) => {
           setResults(
             rows.map( ( { id, title, permalink, path } ) => ( {
               id,
@@ -63,8 +82,17 @@ export function useSearch( query: string ): {
               link: permalink,
               path: path.map( plain ).join( ' / ' ),
             } ) )
-          )
-        )
+          );
+
+          count.current = () => {
+            count.current = null;
+            request( '/search/count', {
+              data: { query: words, results: rows.length },
+              keepalive: true,
+            } ).catch( () => {} );
+          };
+          finished = setTimeout( () => count.current?.(), FINISHED );
+        } )
         .catch( ( reason: Error ) => {
           if ( ! stop.signal.aborted ) {
             setResults( null );
@@ -75,6 +103,7 @@ export function useSearch( query: string ): {
 
     return () => {
       clearTimeout( timer );
+      clearTimeout( finished );
       stop.abort();
     };
   }, [ words ] );

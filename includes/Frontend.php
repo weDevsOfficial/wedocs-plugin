@@ -158,6 +158,8 @@ class Frontend {
             'searchBlankMsg'     => __( 'Search field cannot be blank', 'wedocs' ),
             'searchEmptyMsg'     => __( 'Your search didn\'t match any documents', 'wedocs' ),
             'sectionNavLabel'    => __( 'Section: ', 'wedocs' ),
+            // Where to count a search. Empty for whoever is not counted: this script sends no REST nonce, so the route cannot tell.
+            'countSearchUrl'     => current_user_can( 'edit_docs' ) || $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/count' ) ),
             'sendErrorMsg'       => __( 'Your message could not be sent. Please try again.', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
             'nonce'             => wp_create_nonce( 'wedocs-ajax' ),

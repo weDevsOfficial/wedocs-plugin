@@ -36,6 +36,7 @@ use WeDevs\WeDocs\Stores\HousekeepingStore;
 use WeDevs\WeDocs\Stores\MigrationStore;
 use WeDevs\WeDocs\Stores\SearchStore;
 use WeDevs\WeDocs\Stores\SettingsStore;
+use WeDevs\WeDocs\Stores\StatsStore;
 use WeDevs\WeDocs\Stores\WidgetStore;
 
 /**
@@ -64,6 +65,7 @@ class StoreServiceProvider extends BaseServiceProvider {
         Promotion::class,
         FeedbackStore::class,
         AnalyticsStore::class,
+        StatsStore::class,
         SearchStore::class,
         WidgetStore::class,
         DocAccess::class,
@@ -109,13 +111,14 @@ class StoreServiceProvider extends BaseServiceProvider {
 
         $this->share_with_implements_tags( FeedbackStore::class );
         $this->share_with_implements_tags( AnalyticsStore::class );
+        $this->share_with_implements_tags( StatsStore::class );
         $this->share_with_implements_tags( SearchStore::class );
         $this->share_with_implements_tags( WidgetStore::class );
         $this->share_with_implements_tags( DocAccess::class )->addArgument( DocStore::class );
         $this->share_with_implements_tags( Voting::class )->addArguments( [ FeedbackStore::class, DocStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( FeedbackMail::class )->addArguments( [ FeedbackStore::class, WidgetStore::class, RateLimiter::class ] );
         $this->share_with_implements_tags( Search::class )->addArguments( [ SearchStore::class, DocStore::class, WidgetStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
-        $this->share_with_implements_tags( Analytics::class )->addArguments( [ AnalyticsStore::class, FeedbackStore::class, DocStore::class, SearchStore::class, DocAccess::class ] );
+        $this->share_with_implements_tags( Analytics::class )->addArguments( [ AnalyticsStore::class, StatsStore::class, FeedbackStore::class, DocStore::class, SearchStore::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( AiModelStore::class );
         $this->share_with_implements_tags( AiSummaryStore::class );
         $this->share_with_implements_tags( OpenAi::class );

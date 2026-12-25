@@ -4,6 +4,8 @@ interface Options {
   /** A form is sent as it is, with its files; anything else as JSON. */
   data?: Record< string, unknown > | FormData;
   signal?: AbortSignal;
+  /** Send it even when the reader leaves the page. */
+  keepalive?: boolean;
 }
 
 // Call `wedocs/v1`. Sends a POST when there is data, a GET otherwise.
@@ -13,7 +15,7 @@ interface Options {
 // runtime.
 export async function request< T >(
   path: string,
-  { data, signal }: Options = {}
+  { data, signal, keepalive }: Options = {}
 ): Promise< T > {
   // Without pretty permalinks the route is a query argument already.
   const url =
@@ -31,6 +33,7 @@ export async function request< T >(
       ...( config.nonce ? { 'X-WP-Nonce': config.nonce } : {} ),
     },
     signal,
+    keepalive,
   } ).catch( ( reason ) => {
     // The browser's own words for "no connection" are in English.
     throw signal?.aborted ? reason : new Error( text( 'error' ) );

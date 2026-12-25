@@ -5,7 +5,9 @@ namespace WeDevs\WeDocs\Stores;
 use WeDevs\WeDocs\Models\Doc;
 
 /**
- * Counts page views of docs and reads the numbers of the dashboard.
+ * Counts page views of docs and reads what the dashboard says about the docs as they are now.
+ *
+ * The numbers of each day are in StatsStore.
  *
  * @since WEDOCS_SINCE
  */
@@ -30,15 +32,15 @@ class AnalyticsStore {
      * @param int    $doc_id  Post ID.
      * @param string $visitor What tells this visitor from others, as a hash.
      *
-     * @return void
+     * @return bool Whether it was counted.
      */
-    public function add_view( int $doc_id, string $visitor ): void {
+    public function add_view( int $doc_id, string $visitor ): bool {
         global $wpdb;
 
         $key = 'wedocs_view_' . $doc_id . '_' . $visitor;
 
         if ( get_transient( $key ) ) {
-            return;
+            return false;
         }
 
         set_transient( $key, 1, 6 * HOUR_IN_SECONDS );
@@ -59,6 +61,8 @@ class AnalyticsStore {
         } else {
             add_post_meta( $doc_id, self::VIEWS_META, 1, true );
         }
+
+        return true;
     }
 
     /**
@@ -78,30 +82,27 @@ class AnalyticsStore {
      * Get the totals of the site.
      *
      * Docs are counted at the top of the tree, private ones as published.
-     * Articles are what sits below a section.
+     * Sections sit in a doc, and articles are what sits below a section.
      *
      * @since WEDOCS_SINCE
      *
-     * @return array{published: int, drafts: int, articles: int, views: int, contributors: int}
+     * @return array{published: int, drafts: int, sections: int, articles: int, unpublished: int, views: int, contributors: int}
+     *               `drafts` are the docs that are not published, `unpublished` counts sections and articles too.
      */
     public function totals(): array {
         global $wpdb;
 
         $docs = $wpdb->get_row(
             "SELECT
-                SUM( post_status IN ( 'publish', 'private' ) ) AS published,
-                SUM( post_status IN ( 'draft', 'pending', 'future' ) ) AS drafts
-             FROM {$wpdb->posts}
-             WHERE post_type = 'docs' AND post_parent = 0
-               AND post_status IN ( 'publish', 'private', 'draft', 'pending', 'future' )"
-        );
-
-        $articles = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$wpdb->posts} a
-             INNER JOIN {$wpdb->posts} s ON s.ID = a.post_parent
-             WHERE a.post_type = 'docs'
-               AND a.post_status IN ( 'publish', 'private', 'draft', 'pending', 'future' )
-               AND s.post_type = 'docs' AND s.post_parent <> 0"
+                SUM( d.post_parent = 0 AND d.post_status IN ( 'publish', 'private' ) ) AS published,
+                SUM( d.post_parent = 0 AND d.post_status IN ( 'draft', 'pending', 'future' ) ) AS drafts,
+                SUM( above.post_parent = 0 ) AS sections,
+                SUM( above.post_parent <> 0 ) AS articles,
+                SUM( d.post_status IN ( 'draft', 'pending', 'future' ) ) AS unpublished
+             FROM {$wpdb->posts} d
+             LEFT JOIN {$wpdb->posts} above ON above.ID = d.post_parent AND above.post_type = 'docs'
+             WHERE d.post_type = 'docs'
+               AND d.post_status IN ( 'publish', 'private', 'draft', 'pending', 'future' )"
         );
 
         $views = $wpdb->get_var(
@@ -122,39 +123,46 @@ class AnalyticsStore {
         return [
             'published'    => (int) $docs->published,
             'drafts'       => (int) $docs->drafts,
-            'articles'     => (int) $articles,
+            'sections'     => (int) $docs->sections,
+            'articles'     => (int) $docs->articles,
+            'unpublished'  => (int) $docs->unpublished,
             'views'        => (int) $views,
             'contributors' => (int) $contributors,
         ];
     }
 
     /**
-     * Get the published docs with the most views.
+     * Get the published docs with nothing below them that were not changed for the longest.
+     *
+     * A doc or a section that only holds others has no text that gets old.
      *
      * @since WEDOCS_SINCE
      *
-     * @param int $limit How many.
+     * @param string $before Changed for the last time before this moment, `Y-m-d H:i:s` in the time zone of the site.
+     * @param int    $limit  How many.
      *
-     * @return array<int, int> Views by post ID, the most viewed first.
+     * @return int[] Post IDs, the oldest change first.
      */
-    public function most_viewed( int $limit ): array {
+    public function unchanged_since( string $before, int $limit ): array {
         global $wpdb;
 
-        $rows = $wpdb->get_results(
+        $ids = $wpdb->get_col(
             $wpdb->prepare(
-                "SELECT p.ID, CAST( pm.meta_value AS UNSIGNED ) AS views
-                 FROM {$wpdb->posts} p
-                 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s
+                "SELECT p.ID FROM {$wpdb->posts} p
                  WHERE p.post_type = 'docs' AND p.post_status = 'publish'
-                 HAVING views > 0
-                 ORDER BY views DESC
+                   AND p.post_modified > '1970-01-01' AND p.post_modified < %s
+                   AND NOT EXISTS(
+                       SELECT 1 FROM {$wpdb->posts} c
+                       WHERE c.post_parent = p.ID AND c.post_type = 'docs' AND c.post_status <> 'trash'
+                   )
+                 ORDER BY p.post_modified, p.ID
                  LIMIT %d",
-                self::VIEWS_META,
+                $before,
                 $limit
             )
         );
 
-        return array_map( 'intval', array_column( $rows, 'views', 'ID' ) );
+        return array_map( 'intval', $ids );
     }
 
     /**
