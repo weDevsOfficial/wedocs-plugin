@@ -35,17 +35,6 @@ drawer?.addEventListener( 'toggle', ( event ) => {
   }
 } );
 
-// The search dialog lies under an open drawer. Before its own script gets the click.
-drawer?.querySelector( '.wedocs-single-search-input' )?.addEventListener(
-  'click',
-  () => {
-    if ( drawer.matches( ':popover-open' ) ) {
-      drawer.hidePopover();
-    }
-  },
-  true
-);
-
 const picker = drawer?.querySelector< HTMLDetailsElement >(
   '.wedocs-docpage__picker'
 );

@@ -2,8 +2,10 @@
 
 import { act, useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import type { RouteObject } from 'react-router-dom';
 
 import { Providers } from '@/app/Providers';
+import { createCountedRouter } from '@/app/router';
 import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
 
 import { render } from './render';
@@ -33,6 +35,8 @@ async function click( element: Element | null ): Promise< void > {
   await settle();
 }
 
+type Router = ReturnType< typeof createMemoryRouter >;
+
 const isAsked = () => find( 'wedocs-confirm' ) !== null;
 
 function Form(): JSX.Element {
@@ -57,9 +61,14 @@ function Form(): JSX.Element {
   );
 }
 
-/** The form at `/`, and another screen at `/faq`. */
-async function open() {
-  const router = createMemoryRouter( [
+/**
+ * The form at `/`, and another screen at `/faq`.
+ * @param create Makes the router.
+ */
+async function open(
+  create: ( routes: RouteObject[] ) => Router = createMemoryRouter
+) {
+  const router = create( [
     { path: '/', element: <Form /> },
     { path: '/faq', element: <p data-testid="faq" /> },
   ] );
@@ -134,12 +143,8 @@ test( 'another screen is stopped until the user says so', async () => {
   expect( find( 'faq' ) ).not.toBeNull();
 } );
 
-test( 'an entry of the WordPress menu and closing the tab are stopped too, only while there is text', async () => {
-  const router = await open();
-  const menu = document.createElement( 'div' );
-  menu.id = 'adminmenu';
-  menu.innerHTML = `<a href="${ window.location.pathname }${ window.location.search }#/faq">FAQ</a>`;
-  document.body.append( menu );
+test( 'closing the tab is stopped, only while there is text', async () => {
+  await open();
 
   const unload = () => {
     const event = new Event( 'beforeunload', { cancelable: true } );
@@ -151,11 +156,59 @@ test( 'an entry of the WordPress menu and closing the tab are stopped too, only 
   await type( 'Half a question' );
   expect( unload() ).toBe( true );
 
-  await click( menu.querySelector( 'a' ) );
-  expect( isAsked() ).toBe( true );
-  expect( window.location.hash ).toBe( '' );
-
+  await click( find( 'close' ) );
   await click( find( 'wedocs-confirm-yes' ) );
-  expect( router.state.location.pathname ).toBe( '/faq' );
   expect( unload() ).toBe( false );
+} );
+
+test( 'entries of the history the router did not make are stopped too: Back, a link of WordPress, an address typed by hand', async () => {
+  // As the WordPress menu and the address bar do it.
+  const go = async ( hash: string ) => {
+    await act( async () => {
+      window.location.hash = hash;
+    } );
+    await settle();
+  };
+  const back = async () => {
+    await act( async () => window.history.back() );
+    await settle();
+  };
+  const router = await open( createCountedRouter );
+
+  // Nothing typed: the way there and back is free.
+  await go( '#/faq' );
+  await go( '#/' );
+  await back();
+  expect( isAsked() ).toBe( false );
+  expect( find( 'faq' ) ).not.toBeNull();
+
+  await go( '#/' );
+  await type( 'Half a question' );
+
+  for ( const leave of [
+    back,
+    () => go( '#/faq' ),
+    // The menu entry of the open screen. jsdom does nothing there; a browser empties the state and tells.
+    async () => {
+      window.history.replaceState( null, '' );
+      await act( async () => {
+        window.dispatchEvent( new PopStateEvent( 'popstate' ) );
+      } );
+      await settle();
+    },
+  ] ) {
+    await leave();
+    expect( isAsked() ).toBe( true );
+
+    await click( find( 'wedocs-confirm-no' ) );
+    expect( isAsked() ).toBe( false );
+    expect( window.location.hash ).toBe( '#/' );
+    expect( typed() ).toBe( 'Half a question' );
+  }
+
+  await back();
+  await click( find( 'wedocs-confirm-yes' ) );
+  expect( window.location.hash ).toBe( '#/faq' );
+  expect( router.state.location.pathname ).toBe( '/faq' );
+  expect( find( 'faq' ) ).not.toBeNull();
 } );

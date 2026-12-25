@@ -53,7 +53,11 @@
       $( 'ul.wedocs-doc-sections > li svg' ).on( 'click', this.showSectionArticles );
 
       // Single documentation page search modal actions.
-      $( '#wedocs-single-doc-search-modal' ).on( 'click', this.handleDocSearchModalBackDrop );
+      $( '#wedocs-single-doc-search-modal' )
+        .on( 'click', this.handleDocSearchModalBackDrop )
+        .on( 'keydown', this.walkSearchResults )
+        // Enter in the field: the results are there already.
+        .on( 'submit', ( e ) => e.preventDefault() );
       $( '.doc-search-container #doc-search-input' ).on( 'input', this.detectDocSearchInput.bind( this ) );
       $( '.doc-search-container .doc-search-field .search-clean' ).on( 'click', this.cleanDocSearchInput );
       $( '#wedocs-single-doc-search-modal .doc-search-cancel' ).on( 'click', this.closeSinglePageSearchModal );
@@ -286,11 +290,13 @@
 
       // Mount doc single page search modal.
       if ( weDocs_Vars.searchModal ) {
-        const mountDiv = document.createElement( 'div' );
+        // The browser's own dialog closes on Escape, keeps the focus inside and gives it back.
+        const mountDiv = document.createElement( 'dialog' );
         mountDiv.setAttribute( 'id', 'wedocs-single-doc-search-modal' );
         // For the colours, and for the look the single doc page gives it.
         mountDiv.setAttribute( 'class', 'wedocs-frontend' );
         mountDiv.innerHTML = weDocs_Vars.searchModal;
+        mountDiv.setAttribute( 'aria-label', mountDiv.querySelector( '#doc-search-input' )?.getAttribute( 'aria-label' ) ?? '' );
         document.body.appendChild( mountDiv );
       }
 
@@ -307,11 +313,6 @@
           } else {
             this.showSinglePageSearchModal();
           }
-        }
-
-        // Bind single page search modal hiding option with escape button.
-        if ( event.keyCode === 27 && event.key === 'Escape' ) {
-          this.closeSinglePageSearchModal();
         }
       } );
     },
@@ -572,16 +573,31 @@
       const modal = $( '#wedocs-single-doc-search-modal' );
       if ( modal.length ) {
         weDocs.loadSearchDocs();
-        modal.addClass( 'active' );
+        if ( ! modal[0].open ) {
+          // First, so that the focus goes back to the button that opens the list on a phone.
+          document.querySelector( '.wedocs-sidebar[popover]' )?.hidePopover?.();
+          modal[0].showModal();
+        }
         modal.find( '#doc-search-input' ).focus();
       }
     },
 
     closeSinglePageSearchModal ( e ) {
-      const modal = $( '#wedocs-single-doc-search-modal' );
-      if ( modal.length ) {
-        modal.removeClass( 'active' );
+      document.getElementById( 'wedocs-single-doc-search-modal' )?.close();
+    },
+
+    // The arrow keys go from the field through the results.
+    walkSearchResults ( e ) {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[ e.key ];
+
+      if ( ! step ) {
+        return;
       }
+
+      const stops = [ ...this.querySelectorAll( '#doc-search-input, .doc-search-hit-result' ) ];
+
+      e.preventDefault();
+      stops[ stops.indexOf( e.target ) + step ]?.focus();
     },
 
     extractedTitle ( title, length = 190 ) {
@@ -594,7 +610,7 @@
 
     handleDocSearchModalBackDrop ( e ) {
       if ( !e.target.closest( '.doc-search-modal' ) ) {
-        $( this ).removeClass( 'active' );
+        weDocs.closeSinglePageSearchModal();
       }
     },
 

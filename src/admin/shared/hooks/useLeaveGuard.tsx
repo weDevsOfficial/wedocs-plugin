@@ -3,7 +3,7 @@
 import { __ } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { useBlocker, useNavigate } from 'react-router-dom';
+import { useBlocker } from 'react-router-dom';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 
@@ -19,36 +19,14 @@ function LeaveGuard( {
   readonly onLeave: () => void;
 } ): JSX.Element {
   const blocker = useBlocker( true );
-  const navigate = useNavigate();
 
   useEffect( () => {
     const ask = ( event: BeforeUnloadEvent ) => event.preventDefault();
-    // A screen in the WordPress menu is a plain link. The router hears of it
-    // when it has changed the address, and cannot stop it any more.
-    const follow = ( event: MouseEvent ) => {
-      const link = ( event.target as Element ).closest< HTMLAnchorElement >(
-        '#adminmenu a[href*="#/"]'
-      );
-      const { pathname, search } = window.location;
-
-      if (
-        link?.pathname === pathname &&
-        link.search === search &&
-        ! ( event.metaKey || event.ctrlKey || event.shiftKey )
-      ) {
-        event.preventDefault();
-        void navigate( link.hash.slice( 1 ) );
-      }
-    };
 
     window.addEventListener( 'beforeunload', ask );
-    document.addEventListener( 'click', follow, true );
 
-    return () => {
-      window.removeEventListener( 'beforeunload', ask );
-      document.removeEventListener( 'click', follow, true );
-    };
-  }, [ navigate ] );
+    return () => window.removeEventListener( 'beforeunload', ask );
+  }, [] );
 
   return (
     <ConfirmDialog

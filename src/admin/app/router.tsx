@@ -236,11 +236,56 @@ export function buildRoutes(): RouteObject[] {
   ];
 }
 
+/**
+ * A hash router that can stop every way out of a screen. It stops a step in the
+ * history by going back as many entries, and counts only the ones it made
+ * itself: a link of the WordPress menu or an address typed by hand makes one
+ * without a number. This gives it one, before the router looks.
+ * @param routes Routes of the app.
+ */
+export function createCountedRouter(
+  routes: RouteObject[]
+): ReturnType< typeof createHashRouter > {
+  let index = 0;
+  let address = '';
+  const remember = () => {
+    index = window.history.state?.idx ?? 0;
+    address = window.location.href;
+  };
+
+  window.addEventListener( 'popstate', ( event ) => {
+    if ( event.state?.idx === undefined ) {
+      // The browser adds no entry for the address that is open already.
+      const isSame = window.location.href === address;
+
+      window.history.replaceState(
+        { ...window.history.state, idx: isSame ? index : index + 1 },
+        ''
+      );
+
+      if ( isSame ) {
+        // No step to take back. As a link of the app to its own screen.
+        event.stopImmediatePropagation();
+        void counted.navigate( counted.state.location, { replace: true } );
+        return;
+      }
+    }
+
+    remember();
+  } );
+
+  const counted = createHashRouter( routes );
+  remember();
+  counted.subscribe( remember );
+
+  return counted;
+}
+
 let router: ReturnType< typeof createHashRouter > | undefined;
 
 /** The hash router, built once. */
 export function getRouter(): ReturnType< typeof createHashRouter > {
-  router ??= createHashRouter( buildRoutes() );
+  router ??= createCountedRouter( buildRoutes() );
 
   return router;
 }
