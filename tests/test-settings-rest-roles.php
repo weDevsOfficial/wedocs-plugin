@@ -97,8 +97,8 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 	}
 
 	/**
-	 * The gap of the old route: its check asks only whether Pro's function is
-	 * there, which it is when weDocs has stopped an outdated Pro.
+	 * Pro's function is there too when weDocs has stopped an outdated Pro, so
+	 * its presence alone must not open the settings, on either route.
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
@@ -110,8 +110,7 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 		update_option( 'wedocs_settings', $stored );
 		$this->act_as( 'author' );
 
-		$this->assertSame( 200, $this->rest( 'GET', '/wp/v2/docs/settings' )->get_status(), 'The old route still has the gap. Once it is closed, expect 403 here.' );
-
+		$this->assertSame( 403, $this->rest( 'GET', '/wp/v2/docs/settings' )->get_status() );
 		$this->assertRestRefused( $this->rest( 'GET', '/wedocs/v1/settings' ), 'rest_forbidden' );
 		$this->assertRestRefused( $this->rest( 'POST', '/wedocs/v1/settings', [ 'values' => [ 'general.print' => 'off' ] ] ), 'rest_forbidden' );
 		$this->assertSame( $stored, get_option( 'wedocs_settings' ) );

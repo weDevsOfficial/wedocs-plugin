@@ -74,7 +74,13 @@ class Settings {
             $can_manage = is_user_logged_in() && wedocs_current_user_can_access_settings();
         }
 
-        // This filter is documented in includes/API/SettingsApi.php.
+        /**
+         * Filters who may read and save the weDocs settings.
+         *
+         * @since 2.6.2
+         *
+         * @param bool $can_manage Whether the current user may.
+         */
         return (bool) apply_filters( 'wedocs_current_user_can_manage_settings', $can_manage );
     }
 

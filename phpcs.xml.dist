@@ -17,11 +17,11 @@
          global prefixes, WP_Filesystem and system calls do not apply to a CLI
          script. WPUF excludes this directory for the same reason. -->
     <exclude-pattern>*/bin/*</exclude-pattern>
-    <exclude-pattern>*.js</exclude-pattern>
-    <exclude-pattern>*.mo</exclude-pattern>
-    <exclude-pattern>*.po</exclude-pattern>
-    <exclude-pattern>*.css</exclude-pattern>
-    <exclude-pattern>*.scss</exclude-pattern>
+    <exclude-pattern>*\.js$</exclude-pattern>
+    <exclude-pattern>*\.mo$</exclude-pattern>
+    <exclude-pattern>*\.po$</exclude-pattern>
+    <exclude-pattern>*\.css$</exclude-pattern>
+    <exclude-pattern>*\.scss$</exclude-pattern>
     <exclude-pattern>languages/*</exclude-pattern>
 
 	<!-- How to scan -->

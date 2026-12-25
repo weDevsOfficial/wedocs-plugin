@@ -24,6 +24,6 @@ class Upgrades {
      * @return string
      */
     public function get_wedocs_installed_version() {
-        return get_option( 'wedocs_version', null );
+        return (string) get_option( 'wedocs_version', '' );
     }
 }

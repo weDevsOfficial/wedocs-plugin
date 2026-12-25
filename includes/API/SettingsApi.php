@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\API;
 
+use WeDevs\WeDocs\Services\Settings;
 use WP_Error;
 use WP_REST_Server;
 
@@ -115,13 +116,7 @@ class SettingsApi extends \WP_REST_Controller {
      * @return bool
      */
     public static function current_user_can_manage_settings() {
-        $can_manage = current_user_can( 'manage_options' );
-
-        if ( ! $can_manage && function_exists( 'wedocs_current_user_can_access_settings' ) ) {
-            $can_manage = is_user_logged_in() && wedocs_current_user_can_access_settings();
-        }
-
-        return (bool) apply_filters( 'wedocs_current_user_can_manage_settings', $can_manage );
+        return wedocs_get_container()->get( Settings::class )->current_user_can_manage();
     }
 
     /**

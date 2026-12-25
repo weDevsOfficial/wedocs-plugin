@@ -53,7 +53,7 @@ class Upgrader {
         return [
             'status'       => $this->store->upgrade_status(),
             // No stored version, as on a site of a network, counts as the oldest.
-            'need_upgrade' => version_compare( array_key_last( $upgrades->class_list ), (string) $upgrades->get_wedocs_installed_version(), '>' ),
+            'need_upgrade' => version_compare( array_key_last( $upgrades->class_list ), $upgrades->get_wedocs_installed_version(), '>' ),
         ];
     }
 
