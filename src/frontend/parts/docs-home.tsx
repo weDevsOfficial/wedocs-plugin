@@ -7,6 +7,7 @@ import type { PaginationData } from '../kit/Pagination';
 import type { PartProps } from '../mount';
 
 interface Entry {
+  id: number;
   title: string;
   url: string;
   children: Entry[];
@@ -39,11 +40,12 @@ function Articles( {
 } ) {
   return (
     <ul className="wedocs-fe-articles children">
-      { entries.map( ( { title, url, children }, index ) => (
+      { entries.map( ( { id, title, url, children }, index ) => (
         <li key={ index } className="wedocs-fe-articles__item">
           <a
             className="wedocs-fe-articles__link"
             href={ url }
+            data-testid={ `wedocs-home-article-${ id }` }
             { ...target( newTab ) }
           >
             { title }
@@ -59,19 +61,28 @@ function Articles( {
 
 function Section( { entry, data }: { entry: Entry; data: Data } ) {
   return (
-    <li className="wedocs-fe-section">
+    <li
+      className="wedocs-fe-section"
+      data-testid={ `wedocs-home-section-${ entry.id }` }
+    >
       <a
         className="wedocs-fe-section__link"
         href={ entry.url }
+        data-testid={ `wedocs-home-section-link-${ entry.id }` }
         { ...target( data.newTab ) }
       >
         { entry.title }
       </a>
       { entry.children.length > 0 && (
-        <details className="wedocs-fe-section__fold" open={ data.open }>
+        <details
+          className="wedocs-fe-section__fold"
+          open={ data.open }
+          data-testid={ `wedocs-home-articles-${ entry.id }` }
+        >
           <summary
             className="wedocs-fe-section__toggle"
             aria-label={ data.text.toggle.replace( '%s', () => entry.title ) }
+            data-testid={ `wedocs-home-section-toggle-${ entry.id }` }
           >
             <Icon name="chevron" />
           </summary>
@@ -84,7 +95,11 @@ function Section( { entry, data }: { entry: Entry; data: Data } ) {
 
 function Doc( { entry, data }: { entry: Entry; data: Data } ) {
   return (
-    <Card as="li" className="wedocs-docs-single">
+    <Card
+      as="li"
+      className="wedocs-docs-single"
+      data-testid={ `wedocs-home-doc-${ entry.id }` }
+    >
       <h3 className="wedocs-fe-card__title">
         <span className="wedocs-fe-card__icon">
           <Icon name="doc" />
@@ -92,6 +107,7 @@ function Doc( { entry, data }: { entry: Entry; data: Data } ) {
         <a
           className="wedocs-fe-card__link"
           href={ entry.url }
+          data-testid={ `wedocs-home-doc-link-${ entry.id }` }
           { ...target( data.newTab ) }
         >
           { entry.title }
@@ -104,7 +120,10 @@ function Doc( { entry, data }: { entry: Entry; data: Data } ) {
           ) ) }
         </ul>
       ) : (
-        <p className="wedocs-fe-empty">
+        <p
+          className="wedocs-fe-empty"
+          data-testid={ `wedocs-home-empty-${ entry.id }` }
+        >
           <Icon name="info" />
           <span className="wedocs-fe-empty__text">{ data.text.empty }</span>
         </p>
@@ -116,6 +135,7 @@ function Doc( { entry, data }: { entry: Entry; data: Data } ) {
             className="wedocs-view-details-btn"
             href={ entry.url }
             aria-label={ `${ data.text.more }: ${ entry.title }` }
+            data-testid={ `wedocs-home-more-${ entry.id }` }
             { ...target( data.newTab ) }
           >
             { data.text.more }
@@ -164,6 +184,7 @@ function SearchField( { data }: { data: Data } ) {
       role="search"
       method="get"
       action={ data.search?.action }
+      data-testid="wedocs-home-search"
       onSubmit={ ( event: FormEvent ) => {
         event.preventDefault();
         open();
@@ -178,10 +199,13 @@ function SearchField( { data }: { data: Data } ) {
         defaultValue={ data.search?.value }
         placeholder={ data.text.placeholder }
         aria-label={ data.text.searchLabel }
+        data-testid="wedocs-home-search-field"
         onClick={ open }
       />
       <input type="hidden" name="post_type" value="docs" />
-      <Button type="submit">{ data.text.search }</Button>
+      <Button type="submit" data-testid="wedocs-home-search-submit">
+        { data.text.search }
+      </Button>
     </form>
   );
 }
@@ -269,6 +293,7 @@ export default function DocsHome( { data: first, root }: PartProps< Data > ) {
           `col-${ data.col }`
         ) }
         tabIndex={ data === first ? undefined : -1 }
+        data-testid="wedocs-home-list"
       >
         { data.docs.map( ( entry ) => (
           <Doc key={ entry.url } entry={ entry } data={ data } />
@@ -277,6 +302,7 @@ export default function DocsHome( { data: first, root }: PartProps< Data > ) {
       { data.pagination && (
         <Pagination
           data={ data.pagination }
+          testId="wedocs-home-pagination"
           onOpen={ ( url ) => show( url, true ) }
         />
       ) }

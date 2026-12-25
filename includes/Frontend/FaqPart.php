@@ -27,10 +27,12 @@ final class FaqPart {
         foreach ( $faq_data as $entry ) {
             $icon_id  = (int) get_term_meta( $entry['group']->term_id, 'icon', true );
             $groups[] = [
+                'id'    => $entry['group']->term_id,
                 'name'  => Html::plain( $entry['group']->name ),
                 'icon'  => $icon_id ? esc_url_raw( (string) wp_get_attachment_image_url( $icon_id, 'thumbnail' ) ) : '',
                 'items' => array_map(
                     static fn( $faq ) => [
+                        'id'       => $faq->ID,
                         'question' => Html::plain( $faq->post_title ),
                         'open'     => (bool) get_post_meta( $faq->ID, '_faq_open_by_default', true ),
                     ],
@@ -70,12 +72,15 @@ final class FaqPart {
                  * write FAQs.
                  */
                 $answer  = Html::raw( apply_filters( 'the_content', $faq->post_content ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress.
-                $items[] = self::item( $group['items'][ $position ], $answer );
+                $items[] = self::item( $group['items'][ $position ], $group['id'], $answer );
             }
 
             $html[] = Html::el(
                 'section',
-                [ 'class' => 'wedocs-fe-faqs wedocs-faq-group' ],
+                [
+                    'class'       => 'wedocs-fe-faqs wedocs-faq-group',
+                    'data-testid' => "wedocs-faq-group-{$group['id']}",
+                ],
                 Html::el(
                     'h3',
                     [ 'class' => 'wedocs-fe-subtitle wedocs-faq-group__title' ],
@@ -102,27 +107,42 @@ final class FaqPart {
      * @since WEDOCS_SINCE
      *
      * @param array $item   Question and whether it is open.
+     * @param int   $group  ID of its group.
      * @param Html  $answer Answer.
      *
      * @return Html
      */
-    private static function item( array $item, Html $answer ): Html {
+    private static function item( array $item, int $group, Html $answer ): Html {
+        // A question can be in several groups.
+        $key = "$group-{$item['id']}";
+
         return Html::el(
             'details',
             [
-                'class' => 'wedocs-fe-accordion__item wedocs-faq-item',
-                'open'  => $item['open'],
+                'class'       => 'wedocs-fe-accordion__item wedocs-faq-item',
+                'open'        => $item['open'],
+                'data-testid' => "wedocs-faq-item-$key",
             ],
             Html::el(
                 'summary',
-                [ 'class' => 'wedocs-fe-accordion__head wedocs-faq-item__question' ],
+                [
+                    'class'       => 'wedocs-fe-accordion__head wedocs-faq-item__question',
+                    'data-testid' => "wedocs-faq-question-$key",
+                ],
                 Html::el( 'span', [ 'class' => 'wedocs-fe-accordion__label' ], $item['question'] ),
                 Kit::icon( 'chevron' )
             ),
             Html::el(
                 'div',
                 [ 'class' => 'wedocs-fe-accordion__panel wedocs-faq-item__answer' ],
-                Html::el( 'div', [ 'class' => 'wedocs-fe-accordion__body wedocs-faq-item__answer-inner' ], $answer )
+                Html::el(
+                    'div',
+                    [
+                        'class'       => 'wedocs-fe-accordion__body wedocs-faq-item__answer-inner',
+                        'data-testid' => "wedocs-faq-answer-$key",
+                    ],
+                    $answer
+                )
             )
         );
     }

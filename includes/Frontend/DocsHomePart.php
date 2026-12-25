@@ -33,6 +33,7 @@ final class DocsHomePart {
             }
 
             $docs[] = [
+                'id'       => $entry['doc']->ID,
                 'title'    => Html::plain( $entry['doc']->post_title ),
                 'url'      => esc_url_raw( (string) get_permalink( $entry['doc'] ) ),
                 'children' => $sections,
@@ -76,10 +77,11 @@ final class DocsHomePart {
      * @param array    $articles Articles by the ID of the doc above them.
      * @param int      $limit    Most characters of a title.
      *
-     * @return array{title: string, url: string, children: array[]}
+     * @return array{id: int, title: string, url: string, children: array[]}
      */
     private static function entry( \WP_Post $doc, array $articles, int $limit ): array {
         return [
+            'id'       => $doc->ID,
             'title'    => Html::plain( $doc->post_title, $limit ),
             'url'      => esc_url_raw( (string) get_permalink( $doc ) ),
             'children' => array_map( fn( $child ) => self::entry( $child, $articles, $limit ), array_values( $articles[ $doc->ID ] ?? [] ) ),
@@ -102,10 +104,13 @@ final class DocsHomePart {
                     $data['search'] ? self::search( $data ) : null,
                     Html::el(
                         'ul',
-                        [ 'class' => "wedocs-fe-grid wedocs-fe-grid--{$data['columns']} wedocs-docs-list col-{$data['col']}" ],
+                        [
+                            'class'       => "wedocs-fe-grid wedocs-fe-grid--{$data['columns']} wedocs-docs-list col-{$data['col']}",
+                            'data-testid' => 'wedocs-home-list',
+                        ],
                         array_map( fn( $doc ) => self::doc( $doc, $data ), $data['docs'] )
                     ),
-                    Kit::pagination( $data['pagination'] ),
+                    Kit::pagination( $data['pagination'], 'wedocs-home-pagination' ),
                 ]
             )
         );
@@ -124,10 +129,11 @@ final class DocsHomePart {
         return Html::el(
             'form',
             [
-                'class'  => 'wedocs-fe-search',
-                'role'   => 'search',
-                'method' => 'get',
-                'action' => $data['search']['action'],
+                'class'       => 'wedocs-fe-search',
+                'role'        => 'search',
+                'method'      => 'get',
+                'action'      => $data['search']['action'],
+                'data-testid' => 'wedocs-home-search',
             ],
             Kit::icon( 'search' ),
             Html::el(
@@ -139,6 +145,7 @@ final class DocsHomePart {
                     'value'       => $data['search']['value'],
                     'placeholder' => $data['text']['placeholder'],
                     'aria-label'  => $data['text']['searchLabel'],
+                    'data-testid' => 'wedocs-home-search-field',
                 ]
             ),
             Html::el(
@@ -152,8 +159,9 @@ final class DocsHomePart {
             Html::el(
                 'button',
                 [
-                    'class' => Kit::button_class( 'primary' ),
-                    'type'  => 'submit',
+                    'class'       => Kit::button_class( 'primary' ),
+                    'type'        => 'submit',
+                    'data-testid' => 'wedocs-home-search-submit',
                 ],
                 $data['text']['search']
             )
@@ -176,7 +184,10 @@ final class DocsHomePart {
 
         return Html::el(
             'li',
-            [ 'class' => 'wedocs-fe-card wedocs-docs-single' ],
+            [
+                'class'       => 'wedocs-fe-card wedocs-docs-single',
+                'data-testid' => "wedocs-home-doc-{$doc['id']}",
+            ],
             Html::el(
                 'h3',
                 [ 'class' => 'wedocs-fe-card__title' ],
@@ -184,24 +195,34 @@ final class DocsHomePart {
                 Html::el(
                     'a',
                     [
-                        'class' => 'wedocs-fe-card__link',
-                        'href'  => $doc['url'],
+                        'class'       => 'wedocs-fe-card__link',
+                        'href'        => $doc['url'],
+                        'data-testid' => "wedocs-home-doc-link-{$doc['id']}",
                     ] + $target,
                     $doc['title']
                 )
             ),
             $doc['children']
                 ? Html::el( 'ul', [ 'class' => 'wedocs-fe-sections wedocs-doc-sections' ], array_map( fn( $section ) => self::section( $section, $data ), $doc['children'] ) )
-                : Html::el( 'p', [ 'class' => 'wedocs-fe-empty' ], Kit::icon( 'info' ), Html::el( 'span', [ 'class' => 'wedocs-fe-empty__text' ], $data['text']['empty'] ) ),
+                : Html::el(
+                    'p',
+                    [
+                        'class'       => 'wedocs-fe-empty',
+                        'data-testid' => "wedocs-home-empty-{$doc['id']}",
+                    ],
+                    Kit::icon( 'info' ),
+                    Html::el( 'span', [ 'class' => 'wedocs-fe-empty__text' ], $data['text']['empty'] )
+                ),
             '' === $more ? null : Html::el(
                 'div',
                 [ 'class' => 'wedocs-fe-card__foot wedocs-doc-link' ],
                 Html::el(
                     'a',
                     [
-                        'class'      => Kit::button_class( 'secondary', 'wedocs-view-details-btn' ),
-                        'href'       => $doc['url'],
-                        'aria-label' => "$more: {$doc['title']}",
+                        'class'       => Kit::button_class( 'secondary', 'wedocs-view-details-btn' ),
+                        'href'        => $doc['url'],
+                        'aria-label'  => "$more: {$doc['title']}",
+                        'data-testid' => "wedocs-home-more-{$doc['id']}",
                     ] + $target,
                     $more
                 )
@@ -222,26 +243,32 @@ final class DocsHomePart {
     private static function section( array $section, array $data ): Html {
         return Html::el(
             'li',
-            [ 'class' => 'wedocs-fe-section' ],
+            [
+                'class'       => 'wedocs-fe-section',
+                'data-testid' => "wedocs-home-section-{$section['id']}",
+            ],
             Html::el(
                 'a',
                 [
-                    'class' => 'wedocs-fe-section__link',
-                    'href'  => $section['url'],
+                    'class'       => 'wedocs-fe-section__link',
+                    'href'        => $section['url'],
+                    'data-testid' => "wedocs-home-section-link-{$section['id']}",
                 ] + Kit::target( $data['newTab'] ),
                 $section['title']
             ),
             $section['children'] ? Html::el(
                 'details',
                 [
-                    'class' => 'wedocs-fe-section__fold',
-                    'open'  => $data['open'],
+                    'class'       => 'wedocs-fe-section__fold',
+                    'open'        => $data['open'],
+                    'data-testid' => "wedocs-home-articles-{$section['id']}",
                 ],
                 Html::el(
                     'summary',
                     [
-                        'class'      => 'wedocs-fe-section__toggle',
-                        'aria-label' => str_replace( '%s', $section['title'], $data['text']['toggle'] ),
+                        'class'       => 'wedocs-fe-section__toggle',
+                        'aria-label'  => str_replace( '%s', $section['title'], $data['text']['toggle'] ),
+                        'data-testid' => "wedocs-home-section-toggle-{$section['id']}",
                     ],
                     Kit::icon( 'chevron' )
                 ),
@@ -271,8 +298,9 @@ final class DocsHomePart {
                     Html::el(
                         'a',
                         [
-                            'class' => 'wedocs-fe-articles__link',
-                            'href'  => $article['url'],
+                            'class'       => 'wedocs-fe-articles__link',
+                            'href'        => $article['url'],
+                            'data-testid' => "wedocs-home-article-{$article['id']}",
                         ] + Kit::target( $data['newTab'] ),
                         $article['title']
                     ),

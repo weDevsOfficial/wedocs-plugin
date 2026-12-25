@@ -75,7 +75,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
     <?php while ( have_posts() ) {
         the_post(); ?>
 
-        <div class="wedocs-single-wrap wedocs-frontend wedocs-docpage">
+        <div class="wedocs-single-wrap wedocs-frontend wedocs-docpage" data-testid="wedocs-doc">
 
             <?php if ( ! $skip_sidebar ) { ?>
                 <?php wedocs_get_template_part( 'docs', 'sidebar', [ 'post' => $post ] ); ?>
@@ -84,13 +84,13 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
             <div class="wedocs-single-content">
                 <?php wedocs_get_template_part( 'doc', 'top' ); ?>
 
-                <article id="post-<?php the_ID(); ?>" <?php post_class(); ?> itemscope itemtype="http://schema.org/Article">
+                <article id="post-<?php the_ID(); ?>" <?php post_class(); ?> itemscope itemtype="http://schema.org/Article" data-testid="wedocs-doc-article">
                     <header class="entry-header">
                         <?php wedocs_get_template_part( 'doc', 'label' ); ?>
                         <?php the_title( '<h1 class="entry-title" itemprop="headline">', '</h1>' ); ?>
                     </header><!-- .entry-header -->
 
-                    <div class="entry-content" itemprop="articleBody">
+                    <div class="entry-content" itemprop="articleBody" data-testid="wedocs-doc-content">
                         <?php
                             the_content( sprintf(
                                 /* translators: %s: Name of current post. */
@@ -106,7 +106,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
                             $children = wp_list_pages( 'title_li=&order=menu_order&child_of=' . $post->ID . '&echo=0&post_type=' . $post->post_type );
 
                             if ( $children ) {
-                                echo '<div class="article-child well">';
+                                echo '<div class="article-child well" data-testid="wedocs-doc-children">';
                                 echo '<h3>' . esc_html__( 'Articles', 'wedocs' ) . '</h3>';
                                 echo '<ul>';
                                 echo $children;
@@ -117,7 +117,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
                             $tags_list = wedocs_get_the_doc_tags( $post->ID, '', ', ' );
 
                             if ( $tags_list ) {
-                                printf( '<span class="tags-links"><span class="screen-reader-text">%1$s </span>%2$s</span>',
+                                printf( '<span class="tags-links" data-testid="wedocs-doc-tags"><span class="screen-reader-text">%1$s </span>%2$s</span>',
                                     _x( 'Tags', 'Used before tag names.', 'wedocs' ),
                                     $tags_list
                                 );
@@ -143,7 +143,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
                                         </svg>
                                     </span>
                                     <span class="wedocs-help-link wedocs-hide-print wedocs-hide-mobile">
-                                        <?php printf( '%s <a id="wedocs-stuck-modal" href="%s">%s</a>', esc_html__( 'Still stuck? ', 'wedocs' ), '#', esc_html__( 'How can we help?', 'wedocs' ) ); ?>
+                                        <?php printf( '%s <a id="wedocs-stuck-modal" href="%s" data-testid="wedocs-doc-help">%s</a>', esc_html__( 'Still stuck? ', 'wedocs' ), '#', esc_html__( 'How can we help?', 'wedocs' ) ); ?>
 
                                         <div class="wedocs-article-author" itemprop="author" itemscope itemtype="https://schema.org/Person">
                                             <meta itemprop="name" content="<?php echo esc_attr( get_the_author() ); ?>" />
@@ -170,7 +170,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
 
                     <?php if ( wedocs_get_general_settings( 'comments', 'off' ) === 'on' ) { ?>
                         <?php if ( comments_open() || get_comments_number() ) { ?>
-                            <div class="wedocs-comments-wrap">
+                            <div class="wedocs-comments-wrap" data-testid="wedocs-doc-comments">
                                 <?php wedocs_comments_template(); ?>
                             </div>
                         <?php } ?>

@@ -8,6 +8,8 @@ interface Tab {
   /** Its text, with an icon if it has one. */
   label: ReactNode;
   content: ReactNode;
+  /** Test id, unique on the page. */
+  testId: string;
 }
 
 // Tabs with their panels. The arrow keys, Home and End move between them.
@@ -61,7 +63,7 @@ export function Tabs( {
         tabIndex={ -1 }
         onKeyDown={ onKeyDown }
       >
-        { tabs.map( ( { id, label: name } ) => (
+        { tabs.map( ( { id, label: name, testId } ) => (
           <button
             key={ id }
             id={ `${ base }-${ id }` }
@@ -71,6 +73,7 @@ export function Tabs( {
             aria-controls={ `${ base }-${ id }-panel` }
             tabIndex={ id === open ? 0 : -1 }
             data-autofocus={ id === open || undefined }
+            data-testid={ testId }
             className={ cx(
               'wedocs-fe-tabs__tab',
               id === open && 'wedocs-fe-tabs__tab--open'
@@ -81,7 +84,7 @@ export function Tabs( {
           </button>
         ) ) }
       </div>
-      { tabs.map( ( { id, content } ) => (
+      { tabs.map( ( { id, content, testId } ) => (
         <div
           key={ id }
           id={ `${ base }-${ id }-panel` }
@@ -89,6 +92,7 @@ export function Tabs( {
           aria-labelledby={ `${ base }-${ id }` }
           hidden={ id !== open }
           className="wedocs-fe-tabs__panel"
+          data-testid={ `${ testId }-panel` }
         >
           { seen.includes( id ) && content }
         </div>

@@ -64,9 +64,10 @@ final class FeedbackPart {
             static fn( $vote ) => Html::el(
                 'button',
                 [
-                    'class' => Kit::button_class( 'secondary' ),
-                    'type'  => 'button',
-                    'title' => $vote['title'],
+                    'class'       => Kit::button_class( 'secondary' ),
+                    'type'        => 'button',
+                    'title'       => $vote['title'],
+                    'data-testid' => "wedocs-feedback-vote-{$vote['vote']}",
                 ],
                 Html::el( 'span', [ 'class' => 'wedocs-fe-btn__label' ], $vote['label'] ),
                 $vote['count'] ? Html::el( 'span', [ 'class' => 'wedocs-fe-badge' ], $vote['count'] ) : null
@@ -77,11 +78,21 @@ final class FeedbackPart {
         return [
             Html::el(
                 'div',
-                [ 'class' => 'wedocs-fe-card wedocs-fe-feedback' ],
+                [
+                    'class'       => 'wedocs-fe-card wedocs-fe-feedback',
+                    'data-testid' => 'wedocs-feedback',
+                ],
                 $votes ? Html::el(
                     'div',
                     [ 'class' => 'wedocs-fe-feedback__row' ],
-                    Html::el( 'p', [ 'class' => 'wedocs-fe-feedback__text' ], $data['text']['question'] ),
+                    Html::el(
+                        'p',
+                        [
+                            'class'       => 'wedocs-fe-feedback__text',
+                            'data-testid' => 'wedocs-feedback-message',
+                        ],
+                        $data['text']['question']
+                    ),
                     Html::el( 'div', [ 'class' => 'wedocs-fe-feedback__votes' ], $votes )
                 ) : null,
                 $data['help'] ? Html::el(
@@ -91,8 +102,9 @@ final class FeedbackPart {
                     Html::el(
                         'button',
                         [
-                            'class' => Kit::button_class( 'ghost' ),
-                            'type'  => 'button',
+                            'class'       => Kit::button_class( 'ghost' ),
+                            'type'        => 'button',
+                            'data-testid' => 'wedocs-feedback-help',
                         ],
                         $data['text']['help']
                     )

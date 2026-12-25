@@ -18,9 +18,12 @@ export interface PaginationData {
 // loading the page. The PHP drawing is `Frontend\Kit::pagination()`.
 export function Pagination( {
   data,
+  testId,
   onOpen,
 }: {
   data: PaginationData;
+  /** Test id, unique on the page. */
+  testId: string;
   onOpen: ( url: string ) => void;
 } ) {
   const open = ( event: MouseEvent< HTMLAnchorElement > ) => {
@@ -54,11 +57,18 @@ export function Pagination( {
     } );
 
     return url ? (
-      <a className={ look } href={ url } onClick={ open }>
+      <a
+        className={ look }
+        href={ url }
+        data-testid={ `${ testId }-${ name }` }
+        onClick={ open }
+      >
         { content }
       </a>
     ) : (
-      <span className={ look }>{ content }</span>
+      <span className={ look } data-testid={ `${ testId }-${ name }` }>
+        { content }
+      </span>
     );
   };
 
@@ -66,6 +76,7 @@ export function Pagination( {
     <nav
       className="wedocs-fe-pagination wedocs-pagination"
       aria-label={ data.text.label }
+      data-testid={ testId }
     >
       { step( 'prev' ) }
       <ul className="wedocs-fe-pages">
@@ -82,6 +93,7 @@ export function Pagination( {
                 ) }
                 href={ url }
                 aria-current={ page === data.page ? 'page' : undefined }
+                data-testid={ `${ testId }-page-${ page }` }
                 onClick={ open }
               >
                 { page }
@@ -92,7 +104,10 @@ export function Pagination( {
           </li>
         ) ) }
       </ul>
-      <span className="wedocs-fe-pagination__info wedocs-pagination__info">
+      <span
+        className="wedocs-fe-pagination__info wedocs-pagination__info"
+        data-testid={ `${ testId }-info` }
+      >
         { data.text.info }
       </span>
       { step( 'next' ) }

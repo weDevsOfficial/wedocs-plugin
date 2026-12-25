@@ -44,6 +44,7 @@ export default function Search( {
       title={ text( 'searchTitle' ) }
       hideTitle
       className="wedocs-fe-dialog--search"
+      testId="wedocs-search"
       onClose={ onClose }
     >
       { /* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the arrow keys of the field and the links inside. */ }
@@ -62,20 +63,31 @@ export default function Search( {
             placeholder={ text( 'placeholder' ) }
             aria-label={ text( 'searchTitle' ) }
             data-autofocus
+            data-testid="wedocs-search-field"
             onChange={ ( event ) => setQuery( event.target.value ) }
           />
         </div>
-        <p className="wedocs-fe-finder__status" role="status">
+        <p
+          className="wedocs-fe-finder__status"
+          role="status"
+          data-testid="wedocs-search-status"
+        >
           { status }
         </p>
-        { ! status && <Skeleton lines={ 4 } /> }
+        { ! status && (
+          <Skeleton lines={ 4 } data-testid="wedocs-search-loading" />
+        ) }
         { results && results.length > 0 && (
-          <ul className="wedocs-fe-finder__results">
+          <ul
+            className="wedocs-fe-finder__results"
+            data-testid="wedocs-search-results"
+          >
             { results.map( ( { id, title, link, path } ) => (
               <li key={ id } className="wedocs-fe-finder__item">
                 <a
                   className="wedocs-fe-result"
                   href={ link }
+                  data-testid={ `wedocs-search-result-${ id }` }
                   { ...( newTab && {
                     target: '_blank',
                     rel: 'noopener noreferrer',

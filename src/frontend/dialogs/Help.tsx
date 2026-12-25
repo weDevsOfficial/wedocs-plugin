@@ -36,15 +36,31 @@ export default function Help( {
   };
 
   return (
-    <Dialog title={ text( 'helpTitle' ) } onClose={ onClose }>
+    <Dialog
+      title={ text( 'helpTitle' ) }
+      testId="wedocs-help"
+      onClose={ onClose }
+    >
       { state === 'sent' ? (
-        <p className="wedocs-fe-note" role="status">
+        <p
+          className="wedocs-fe-note"
+          role="status"
+          data-testid="wedocs-help-sent"
+        >
           { text( 'sent' ) }
         </p>
       ) : (
-        <form className="wedocs-fe-form" onSubmit={ send }>
+        <form
+          className="wedocs-fe-form"
+          data-testid="wedocs-help-form"
+          onSubmit={ send }
+        >
           { error && (
-            <p className="wedocs-fe-note wedocs-fe-note--error" role="alert">
+            <p
+              className="wedocs-fe-note wedocs-fe-note--error"
+              role="alert"
+              data-testid="wedocs-help-error"
+            >
               { error }
             </p>
           ) }
@@ -56,6 +72,7 @@ export default function Help( {
             maxLength={ 200 }
             required
             data-autofocus
+            data-testid="wedocs-help-name"
           />
           { /* The server takes the address of a user from the account. */ }
           <Input
@@ -66,15 +83,26 @@ export default function Help( {
             defaultValue={ config.user?.email }
             disabled={ !! config.user }
             required
+            data-testid="wedocs-help-email"
           />
           <Input
             label={ text( 'subject' ) }
             name="subject"
             maxLength={ 200 }
             required
+            data-testid="wedocs-help-subject"
           />
-          <Textarea label={ text( 'message' ) } name="message" required />
-          <Button type="submit" disabled={ state === 'sending' }>
+          <Textarea
+            label={ text( 'message' ) }
+            name="message"
+            required
+            data-testid="wedocs-help-message"
+          />
+          <Button
+            type="submit"
+            disabled={ state === 'sending' }
+            data-testid="wedocs-help-submit"
+          >
             { text( 'send' ) }
           </Button>
         </form>

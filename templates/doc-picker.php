@@ -17,13 +17,13 @@ if ( ! $wedocs_docs ) {
     return;
 }
 ?>
-<details class="wedocs-docpage__picker">
-    <summary title="<?php esc_attr_e( 'Choose another doc', 'wedocs' ); ?>">
+<details class="wedocs-docpage__picker" data-testid="wedocs-doc-picker">
+    <summary title="<?php esc_attr_e( 'Choose another doc', 'wedocs' ); ?>" data-testid="wedocs-doc-picker-toggle">
         <h3 class="widget-title"><?php echo esc_html( $wedocs_title ); ?></h3>
     </summary>
     <ul>
         <?php foreach ( $wedocs_docs as $wedocs_doc ) { ?>
-            <li><a href="<?php echo esc_url( get_permalink( $wedocs_doc ) ); ?>"><?php echo esc_html( wp_strip_all_tags( get_the_title( $wedocs_doc ) ) ); ?></a></li>
+            <li><a href="<?php echo esc_url( get_permalink( $wedocs_doc ) ); ?>" data-testid="wedocs-doc-picker-<?php echo esc_attr( $wedocs_doc->ID ); ?>"><?php echo esc_html( wp_strip_all_tags( get_the_title( $wedocs_doc ) ) ); ?></a></li>
         <?php } ?>
     </ul>
 </details>

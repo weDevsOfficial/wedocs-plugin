@@ -1,5 +1,6 @@
 import { Browser, BrowserContext, Page, test, chromium, expect } from '@playwright/test';
 import { FrontendPage } from '../../pages/frontend';
+import { Selectors } from '../../pages/selectors';
 import { FaqData } from '../../utils/testData';
 import { readBaseline, type Baseline } from '../../utils/baseline';
 import { createFaq } from '../../utils/apiHelper';
@@ -38,9 +39,9 @@ test.describe('FAQ frontend rendering', () => {
   test('FE0002 : Answers keep their markup', async () => {
     await front.openPath(baseline.pages.F01);
 
-    // The template runs the_content so embeds and shortcodes survive; running
+    // The answers go through the_content so embeds and shortcodes survive; running
     // wp_kses_post over the result would strip what those filters produced.
-    const html = await page.locator('.wedocs-faq-item__answer-inner').first().innerHTML();
+    const html = await page.getByTestId(Selectors.frontend.faqAnswer).first().innerHTML();
     expect(html).toContain('<p>');
   });
 
@@ -55,10 +56,10 @@ test.describe('FAQ frontend rendering', () => {
 
     await front.openPath(baseline.pages.F01);
 
-    const question = page.locator('.wedocs-faq-item__question', { hasText: marker }).first();
+    const question = page.getByTestId(Selectors.frontend.faqQuestion).filter({ hasText: marker }).first();
     await expect(question).toBeVisible();
 
-    // Stored title is echoed through esc_html, so the tags must be inert text.
+    // The stored title is printed as text, so the tags must be inert.
     expect(await question.locator('b').count(), 'markup must not be live').toBe(0);
     expect((await question.textContent())?.trim()).toContain('<b>bold</b>');
   });

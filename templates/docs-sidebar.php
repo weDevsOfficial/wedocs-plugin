@@ -4,15 +4,15 @@ $wedocs_drawer = wp_style_is( 'wedocs-single-doc' );
 
 if ( $wedocs_drawer ) {
     ?>
-    <button type="button" class="wedocs-docpage__open wedocs-hide-print" popovertarget="wedocs-docpage-menu">
+    <button type="button" class="wedocs-docpage__open wedocs-hide-print" popovertarget="wedocs-docpage-menu" data-testid="wedocs-doc-menu-open">
         <?php esc_html_e( 'Browse this doc', 'wedocs' ); ?>
     </button>
     <?php
 }
 ?>
-<div class="wedocs-sidebar wedocs-hide-mobile"<?php echo $wedocs_drawer ? ' id="wedocs-docpage-menu" popover' : ''; ?>>
+<div class="wedocs-sidebar wedocs-hide-mobile"<?php echo $wedocs_drawer ? ' id="wedocs-docpage-menu" popover' : ''; ?> data-testid="wedocs-doc-menu">
     <?php if ( $wedocs_drawer ) { ?>
-        <button type="button" class="wedocs-docpage__close" popovertarget="wedocs-docpage-menu" popovertargetaction="hide" aria-label="<?php esc_attr_e( 'Close', 'wedocs' ); ?>"></button>
+        <button type="button" class="wedocs-docpage__close" popovertarget="wedocs-docpage-menu" popovertargetaction="hide" data-testid="wedocs-doc-menu-close" aria-label="<?php esc_attr_e( 'Close', 'wedocs' ); ?>"></button>
     <?php } ?>
     <?php
     $ancestors = [];
@@ -55,8 +55,9 @@ if ( $wedocs_drawer ) {
             value='<?php get_search_query(); ?>'
             title='<?php echo esc_attr_x( 'Search for:', 'label', 'wedocs' ); ?>'
             placeholder='<?php echo esc_attr_x( 'Quick search...', 'placeholder', 'wedocs' ); ?>'
+            data-testid='wedocs-doc-search-field'
         />
-        <button type='button' class='search-submit'>
+        <button type='button' class='search-submit' data-testid='wedocs-doc-search-submit'>
             <svg width='15' height='16' fill='#95a4b9'>
                 <path
                     fill='#95a4b9'
@@ -69,7 +70,7 @@ if ( $wedocs_drawer ) {
     </div>
 
     <?php if ( $children ) { ?>
-        <ul class="doc-nav-list">
+        <ul class="doc-nav-list" data-testid="wedocs-doc-menu-list">
             <?php echo $children; ?>
         </ul>
     <?php } ?>

@@ -6,7 +6,7 @@
 
 $wedocs_minutes = wedocs_get_container()->get( \WeDevs\WeDocs\Services\SingleDoc::class )->minutes( get_post() );
 ?>
-<div class="wedocs-docpage__top">
+<div class="wedocs-docpage__top" data-testid="wedocs-doc-top">
     <?php wedocs_breadcrumbs(); ?>
 
     <div class="wedocs-docpage__meta">
@@ -32,6 +32,7 @@ $wedocs_minutes = wedocs_get_container()->get( \WeDevs\WeDocs\Services\SingleDoc
                 class="wedocs-print-article wedocs-hide-print wedocs-hide-mobile"
                 title="<?php esc_attr_e( 'Print this article', 'wedocs' ); ?>"
                 aria-label="<?php esc_attr_e( 'Print this article', 'wedocs' ); ?>"
+                data-testid="wedocs-doc-print"
             >
                 <i class="wedocs-icon wedocs-icon-print"></i>
             </a>

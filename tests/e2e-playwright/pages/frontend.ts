@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { Base } from './base';
 import { Selectors } from './selectors';
 
@@ -33,89 +33,91 @@ export class FrontendPage extends Base {
   }
 
   async readDocs(): Promise<DocsRender> {
-    return this.page.evaluate((S) => {
-      const wraps = [...document.querySelectorAll(S.docsWrap)];
-      const wrap = wraps[0];
+    const S = Selectors.frontend;
+    const parts = this.page.locator(S.docsPart);
+    const part = parts.first();
+    const cards = await part.getByTestId(S.docCard).all();
+    const list = part.getByTestId(S.docsList);
+    const info = part.getByTestId(S.paginationInfo);
+    const texts = async (from: Locator) => (await from.allTextContents()).map((text) => text.trim());
 
-      if (!wrap) {
-        return {
-          wraps: 0, col: null, docTitles: [], sectionCounts: [],
-          moreLabels: [], hasPager: false, pageInfo: null,
-          nextDisabled: false, prevDisabled: false,
-        };
-      }
+    // A step that leads nowhere is drawn without an address.
+    const isDisabled = async (step: string) => {
+      const link = part.getByTestId(step);
+      return (await link.count()) > 0 && (await link.getAttribute('href')) === null;
+    };
 
-      const list = wrap.querySelector(S.docsList);
-      const cards = [...wrap.querySelectorAll(S.docCard)];
-
-      return {
-        wraps: wraps.length,
-        col: list ? (list.className.match(/col-(\d+)/) || [])[1] || null : null,
-        docTitles: cards.map((c) => c.querySelector('h2, h3')?.textContent?.trim() || ''),
-        sectionCounts: cards.map((c) => c.querySelectorAll(S.docSections).length),
-        moreLabels: [...new Set(cards.map((c) => c.querySelector(S.docMoreLink)?.textContent?.trim() ?? ''))],
-        hasPager: !!wrap.querySelector(S.pagination),
-        pageInfo: wrap.querySelector(S.paginationInfo)?.textContent?.trim() || null,
-        nextDisabled: !!wrap.querySelector(`${S.paginationNext}${S.paginationDisabled}`),
-        prevDisabled: !!wrap.querySelector(`${S.paginationPrev}${S.paginationDisabled}`),
-      };
-    }, Selectors.frontend);
+    return {
+      wraps: await parts.count(),
+      col: (await list.count()) ? (await list.getAttribute('class'))?.match(/ col-(\d+)/)?.[1] ?? null : null,
+      docTitles: await texts(part.getByTestId(S.docTitle)),
+      sectionCounts: await Promise.all(cards.map((card) => card.getByTestId(S.docSection).count())),
+      moreLabels: [
+        ...new Set(await Promise.all(cards.map(async (card) => (await texts(card.getByTestId(S.docMoreLink)))[0] ?? ''))),
+      ],
+      hasPager: (await part.getByTestId(S.pagination).count()) > 0,
+      pageInfo: (await texts(info))[0] ?? null,
+      nextDisabled: await isDisabled(S.paginationNext),
+      prevDisabled: await isDisabled(S.paginationPrev),
+    };
   }
 
   async readFaq(): Promise<FaqRender> {
-    return this.page.evaluate((S) => {
-      const sections = [...document.querySelectorAll(S.faqSection)];
+    const S = Selectors.frontend;
+    const parts = this.page.locator(S.faqPart);
+    const groups = await parts.getByTestId(S.faqGroup).all();
 
-      return {
-        sections: sections.length,
-        groups: sections.flatMap((s) =>
-          [...s.querySelectorAll(S.faqGroup)].map((g) => {
-            const items = [...g.querySelectorAll(S.faqItem)];
-            return {
-              name: g.querySelector(S.faqGroupTitle)?.textContent?.trim() || '',
-              items: items.length,
-              questions: items.map((i) => i.querySelector(S.faqQuestion)?.textContent?.trim() || ''),
-              openItems: items.filter((i) => i.hasAttribute('open')).length,
-              hasIcon: !!g.querySelector(S.faqGroupIcon),
-            };
-          }),
-        ),
-      };
-    }, Selectors.frontend);
+    return {
+      sections: await parts.count(),
+      groups: await Promise.all(
+        groups.map(async (group) => ({
+          // The first heading is the group's own; an answer can have more of them.
+          name: ((await group.getByRole('heading').first().textContent()) ?? '').trim(),
+          items: await group.getByTestId(S.faqItem).count(),
+          questions: (await group.getByTestId(S.faqQuestion).allTextContents()).map((text) => text.trim()),
+          openItems: await group
+            .getByTestId(S.faqItem)
+            .evaluateAll((items) => items.filter((item) => item.hasAttribute('open')).length),
+          hasIcon: (await group.getByRole('heading').first().locator('img').count()) > 0,
+        })),
+      ),
+    };
   }
 
   /** Fetch a path and report only what the specs assert, without navigating. */
   async probe(path: string) {
-    return this.page.evaluate(async (url) => {
+    return this.page.evaluate(async ({ url, S }) => {
       const res = await fetch(url, { credentials: 'same-origin' });
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const wrap = doc.querySelector('.wedocs-shortcode-wrap');
+      const wrap = doc.querySelector(S.docsPart);
 
       return {
         status: res.status,
-        pageInfo: wrap?.querySelector('.wedocs-pagination__info')?.textContent?.trim() || null,
-        docTitles: wrap ? [...wrap.querySelectorAll('li.wedocs-docs-single h2, li.wedocs-docs-single h3')].map((t) => t.textContent?.trim() || '') : [],
+        pageInfo: wrap?.querySelector(`[data-testid="${S.paginationInfo}"]`)?.textContent?.trim() || null,
+        docTitles: wrap ? [...wrap.querySelectorAll('[data-testid^="wedocs-home-doc-link-"]')].map((t) => t.textContent?.trim() || '') : [],
         // A PHP warning or fatal printed into the response would show up here.
         phpError: /Fatal error|There has been a critical error|Warning<b>|Notice:/.test(html),
         // Proof the raw query value is never echoed back into the markup.
         reflected: html.includes('<script>alert(1)</script>'),
       };
-    }, this.pageUrl(path));
+    }, { url: this.pageUrl(path), S: { docsPart: Selectors.frontend.docsPart, paginationInfo: Selectors.frontend.paginationInfo } });
   }
 
-  /** Next is a plain link, so wait for the navigation rather than the load state. */
+  /** The next page comes into the same list, so wait for its number, not for a load. */
   async clickNextPage() {
-    await Promise.all([
-      this.page.waitForURL(/wedocs_page=/),
-      this.clickFirst(Selectors.frontend.paginationNext),
-    ]);
-    await this.waitForLoading();
+    const part = this.page.locator(Selectors.frontend.docsPart).first();
+    const info = part.getByTestId(Selectors.frontend.paginationInfo);
+    const before = (await info.textContent()) ?? '';
+
+    await part.getByTestId(Selectors.frontend.paginationNext).click();
+    await this.page.waitForURL(/wedocs_page=/);
+    await expect(info).not.toHaveText(before);
   }
 
   async toggleFaqItem(index = 0) {
-    const item = this.page.locator(Selectors.frontend.faqItem).nth(index);
-    await item.locator(Selectors.frontend.faqQuestion).click();
+    const item = this.page.getByTestId(Selectors.frontend.faqItem).nth(index);
+    await item.getByTestId(Selectors.frontend.faqQuestion).click();
     await this.page.waitForTimeout(400);
     return item.evaluate((el) => el.hasAttribute('open'));
   }

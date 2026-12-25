@@ -66,6 +66,7 @@ export function AccordionItem( {
   open,
   html,
   hooks = [],
+  testIds,
 }: {
   label: string;
   open: boolean;
@@ -73,15 +74,19 @@ export function AccordionItem( {
   html: string;
   /** More classes for the item, its head, its panel and its body. */
   hooks?: string[];
+  /** Test ids of the item, its head and its body, unique on the page. */
+  testIds: [ string, string, string ];
 } ) {
   return (
     <details
       className={ cx( 'wedocs-fe-accordion__item', hooks[ 0 ] ) }
       open={ open }
+      data-testid={ testIds[ 0 ] }
     >
       {  }
       <summary
         className={ cx( 'wedocs-fe-accordion__head', hooks[ 1 ] ) }
+        data-testid={ testIds[ 1 ] }
         onClick={ slide }
       >
         <span className="wedocs-fe-accordion__label">{ label }</span>
@@ -90,6 +95,7 @@ export function AccordionItem( {
       <div className={ cx( 'wedocs-fe-accordion__panel', hooks[ 2 ] ) }>
         <div
           className={ cx( 'wedocs-fe-accordion__body', hooks[ 3 ] ) }
+          data-testid={ testIds[ 2 ] }
           dangerouslySetInnerHTML={ { __html: html } }
         />
       </div>

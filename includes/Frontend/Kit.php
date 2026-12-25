@@ -127,11 +127,12 @@ final class Kit {
      *
      * @since WEDOCS_SINCE
      *
-     * @param array|null $data See pagination_data().
+     * @param array|null $data    See pagination_data().
+     * @param string     $test_id Test id, unique on the page.
      *
      * @return Html|null
      */
-    public static function pagination( ?array $data ): ?Html {
+    public static function pagination( ?array $data, string $test_id ): ?Html {
         if ( ! $data ) {
             return null;
         }
@@ -150,6 +151,7 @@ final class Kit {
                             'class'        => 'wedocs-fe-page' . ( $current ? ' wedocs-fe-page--current' : '' ),
                             'href'         => $item['url'],
                             'aria-current' => $current ? 'page' : null,
+                            'data-testid'  => "$test_id-page-{$item['page']}",
                         ],
                         $item['page']
                     )
@@ -160,13 +162,21 @@ final class Kit {
         return Html::el(
             'nav',
             [
-                'class'      => 'wedocs-fe-pagination wedocs-pagination',
-                'aria-label' => $data['text']['label'],
+                'class'       => 'wedocs-fe-pagination wedocs-pagination',
+                'aria-label'  => $data['text']['label'],
+                'data-testid' => $test_id,
             ],
-            self::pagination_step( 'prev', $data ),
+            self::pagination_step( 'prev', $data, $test_id ),
             Html::el( 'ul', [ 'class' => 'wedocs-fe-pages' ], $items ),
-            Html::el( 'span', [ 'class' => 'wedocs-fe-pagination__info wedocs-pagination__info' ], $data['text']['info'] ),
-            self::pagination_step( 'next', $data )
+            Html::el(
+                'span',
+                [
+                    'class'       => 'wedocs-fe-pagination__info wedocs-pagination__info',
+                    'data-testid' => "$test_id-info",
+                ],
+                $data['text']['info']
+            ),
+            self::pagination_step( 'next', $data, $test_id )
         );
     }
 
@@ -175,12 +185,13 @@ final class Kit {
      *
      * @since WEDOCS_SINCE
      *
-     * @param string $step prev or next.
-     * @param array  $data See pagination_data().
+     * @param string $step    prev or next.
+     * @param array  $data    See pagination_data().
+     * @param string $test_id Test id of the pagination.
      *
      * @return Html
      */
-    private static function pagination_step( string $step, array $data ): Html {
+    private static function pagination_step( string $step, array $data, string $test_id ): Html {
         $url   = $data[ $step ];
         $icon  = self::icon( $step );
         $label = Html::el( 'span', [ 'class' => 'wedocs-fe-btn__label' ], $data['text'][ $step ] );
@@ -188,8 +199,9 @@ final class Kit {
         return Html::el(
             $url ? 'a' : 'span',
             [
-                'class' => self::button_class( 'secondary', "wedocs-pagination__$step" . ( $url ? '' : ' wedocs-fe-btn--off wedocs-pagination__disabled' ) ),
-                'href'  => $url ? $url : null,
+                'class'       => self::button_class( 'secondary', "wedocs-pagination__$step" . ( $url ? '' : ' wedocs-fe-btn--off wedocs-pagination__disabled' ) ),
+                'href'        => $url ? $url : null,
+                'data-testid' => "$test_id-$step",
             ],
             'prev' === $step ? [ $icon, $label ] : [ $label, $icon ]
         );

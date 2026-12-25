@@ -15,6 +15,7 @@ export function Dialog( {
   hideTitle = false,
   keepScroll = false,
   className,
+  testId,
   onClose,
   children,
 }: {
@@ -24,6 +25,8 @@ export function Dialog( {
   /** Let the page behind scroll, for a dialog that leaves it in view. */
   keepScroll?: boolean;
   className?: string;
+  /** Test id, unique on the page. */
+  testId: string;
   onClose: () => void;
   children: ReactNode;
 } ) {
@@ -59,6 +62,7 @@ export function Dialog( {
       ref={ ref }
       className={ cx( 'wedocs-fe-dialog', className ) }
       aria-labelledby={ id }
+      data-testid={ testId }
       onClose={ onClose }
       onMouseDown={ ( event: MouseEvent ) =>
         // Not on the second half of the double click that has opened it.
@@ -80,6 +84,7 @@ export function Dialog( {
             type="button"
             className="wedocs-fe-dialog__close"
             aria-label={ text( 'close' ) }
+            data-testid={ `${ testId }-close` }
             onClick={ onClose }
           >
             <Icon name="close" />

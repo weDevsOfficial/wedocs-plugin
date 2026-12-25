@@ -7,6 +7,6 @@ $wedocs_label = wedocs_get_container()->get( \WeDevs\WeDocs\Services\SingleDoc::
 
 if ( '' !== $wedocs_label ) {
     ?>
-    <p class="wedocs-docpage__label"><?php echo esc_html( $wedocs_label ); ?></p>
+    <p class="wedocs-docpage__label" data-testid="wedocs-doc-label"><?php echo esc_html( $wedocs_label ); ?></p>
     <?php
 }

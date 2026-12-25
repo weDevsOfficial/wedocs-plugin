@@ -40,12 +40,13 @@ export default function Feedback( { data }: PartProps< Data > ) {
   };
 
   return (
-    <Card className="wedocs-fe-feedback">
+    <Card className="wedocs-fe-feedback" data-testid="wedocs-feedback">
       { data.votes.length > 0 && (
         <div className="wedocs-fe-feedback__row">
           <p
             className="wedocs-fe-feedback__text"
             role={ answer ? 'status' : undefined }
+            data-testid="wedocs-feedback-message"
           >
             { answer || data.text.question }
           </p>
@@ -56,6 +57,7 @@ export default function Feedback( { data }: PartProps< Data > ) {
                   key={ vote }
                   variant="secondary"
                   title={ title }
+                  data-testid={ `wedocs-feedback-vote-${ vote }` }
                   disabled={ sending }
                   onClick={ () => send( vote ) }
                 >
@@ -74,6 +76,7 @@ export default function Feedback( { data }: PartProps< Data > ) {
           <p className="wedocs-fe-feedback__text">{ data.text.stuck }</p>
           <Button
             variant="ghost"
+            data-testid="wedocs-feedback-help"
             onClick={ () =>
               openHelp( { doc: data.doc } ).catch( () =>
                 setAnswer( text( 'error' ) )

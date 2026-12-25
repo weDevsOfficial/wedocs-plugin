@@ -6,9 +6,10 @@ import type { PartProps } from '../mount';
 /** What `Frontend\FaqPart::data()` answers. */
 interface Data {
   groups: {
+    id: number;
     name: string;
     icon: string;
-    items: { question: string; open: boolean }[];
+    items: { id: number; question: string; open: boolean }[];
   }[];
   text: { title: string };
 }
@@ -29,8 +30,12 @@ export default function Faq( { data, root }: PartProps< Data > ) {
       <h2 className="wedocs-fe-title wedocs-faq-section__title">
         { data.text.title }
       </h2>
-      { data.groups.map( ( { name, icon, items }, group ) => (
-        <section key={ group } className="wedocs-fe-faqs wedocs-faq-group">
+      { data.groups.map( ( { id: groupId, name, icon, items }, group ) => (
+        <section
+          key={ group }
+          className="wedocs-fe-faqs wedocs-faq-group"
+          data-testid={ `wedocs-faq-group-${ groupId }` }
+        >
           <h3 className="wedocs-fe-subtitle wedocs-faq-group__title">
             { icon && (
               <img
@@ -42,7 +47,7 @@ export default function Faq( { data, root }: PartProps< Data > ) {
             { name }
           </h3>
           <Accordion className="wedocs-faq-group__items">
-            { items.map( ( { question, open }, item ) => (
+            { items.map( ( { id, question, open }, item ) => (
               <AccordionItem
                 key={ item }
                 label={ question }
@@ -53,6 +58,12 @@ export default function Faq( { data, root }: PartProps< Data > ) {
                   'wedocs-faq-item__question',
                   'wedocs-faq-item__answer',
                   'wedocs-faq-item__answer-inner',
+                ] }
+                // A question can be in several groups.
+                testIds={ [
+                  `wedocs-faq-item-${ groupId }-${ id }`,
+                  `wedocs-faq-question-${ groupId }-${ id }`,
+                  `wedocs-faq-answer-${ groupId }-${ id }`,
                 ] }
               />
             ) ) }
