@@ -5,6 +5,7 @@
  * @package WeDocs
  */
 
+use WeDevs\WeDocs\Admin\App;
 use WeDevs\WeDocs\Core\Blocks;
 use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Localization;
@@ -82,7 +83,7 @@ class WeDocs_Core_Boot_Test extends WP_UnitTestCase {
 		$services = wedocs_get_container()->get( Hookable::class );
 
 		$this->assertSame(
-			[ Localization::class, Blocks::class, Widgets::class, LegacyServices::class, ProGuard::class ],
+			[ Localization::class, Blocks::class, Widgets::class, LegacyServices::class, ProGuard::class, App::class ],
 			array_map( 'get_class', $services )
 		);
 

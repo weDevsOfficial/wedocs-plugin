@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
+use WeDevs\WeDocs\Admin\App;
 use WeDevs\WeDocs\Core\Blocks;
 use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Localization;
@@ -30,5 +31,6 @@ class CoreServiceProvider extends BaseServiceProvider {
         Widgets::class,
         LegacyServices::class,
         ProGuard::class,
+        App::class,
     ];
 }
