@@ -1,7 +1,6 @@
 /** The articles of a section, each with the ones inside it, in an order the user can change. */
 
 import { DndContext, DragOverlay } from '@dnd-kit/core';
-import type { CollisionDetection, DndContextProps } from '@dnd-kit/core';
 import {
   SortableContext,
   useSortable,
@@ -20,7 +19,12 @@ import {
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
-import { dropAnimation, useDragSensors } from '@/shared/board/drag';
+import {
+  dropAnimation,
+  passed,
+  spoken,
+  useDragSensors,
+} from '@/shared/board/drag';
 import { DashedPlace, LIFTED } from '@/shared/board/SortableCard';
 import { keepPanelOpen } from '@/shared/components/SidePanel';
 import { StatusDot } from '@/shared/components/StatusDot';
@@ -30,32 +34,6 @@ import { EntryItems, TrashItem, useEditing } from './editing';
 import { DocBadges, DocMenu } from './extras';
 import type { DocItem } from './extras';
 import type { Article } from './types';
-
-// The furthest row whose middle the edge of the dragged one has passed. An
-// article with others in it is much taller than its neighbour, and their
-// centres never come near each other.
-const passed: CollisionDetection = ( {
-  active,
-  collisionRect,
-  droppableContainers,
-  droppableRects,
-} ) => {
-  const from = droppableRects.get( active.id )?.top ?? collisionRect.top;
-  const over = droppableContainers.flatMap( ( { id } ) => {
-    const { top = from, height = 0 } = droppableRects.get( id ) ?? {};
-    const middle = top + height / 2;
-    const isPassed =
-      top > from ? collisionRect.bottom > middle : collisionRect.top < middle;
-
-    return id !== active.id && isPassed
-      ? [ { id, data: { value: Math.abs( top - from ) } } ]
-      : [];
-  } );
-
-  return over.length
-    ? over.sort( ( a, b ) => b.data.value - a.data.value )
-    : [ { id: active.id } ];
-};
 
 function Comments( { total }: { readonly total: number } ): JSX.Element {
   return (
@@ -247,52 +225,11 @@ export function ArticleTree( {
     void editing?.order( next ).then( () => setOrder( undefined ) );
   };
 
-  const at = ( id: unknown, over: unknown ) =>
-    [
-      rows.find( ( row ) => row.id === id )?.title ?? '',
-      rows.findIndex( ( row ) => row.id === over ) + 1,
-      rows.length,
-    ] as const;
-  const cancelled = __( 'Move cancelled.', 'wedocs' );
-  const accessibility: DndContextProps[ 'accessibility' ] = {
-    announcements: {
-      onDragStart: ( { active } ) =>
-        sprintf(
-          /* translators: 1: title of an article, 2: its place in the list, 3: number of articles. */
-          __( 'Picked up %1$s. Position %2$d of %3$d.', 'wedocs' ),
-          ...at( active.id, active.id )
-        ),
-      onDragOver: ( { active, over } ) =>
-        over
-          ? sprintf(
-              /* translators: 1: title of an article, 2: its place in the list, 3: number of articles. */
-              __( '%1$s is over position %2$d of %3$d.', 'wedocs' ),
-              ...at( active.id, over.id )
-            )
-          : undefined,
-      onDragEnd: ( { active, over } ) =>
-        over
-          ? sprintf(
-              /* translators: 1: title of an article, 2: its place in the list, 3: number of articles. */
-              __( '%1$s was moved to position %2$d of %3$d.', 'wedocs' ),
-              ...at( active.id, over.id )
-            )
-          : cancelled,
-      onDragCancel: () => cancelled,
-    },
-    screenReaderInstructions: {
-      draggable: __(
-        'Press Space to pick up the article, the arrow keys to move it, Space again to drop it and Escape to put it back.',
-        'wedocs'
-      ),
-    },
-  };
-
   return (
     <DndContext
       sensors={ sensors }
       collisionDetection={ passed }
-      accessibility={ accessibility }
+      accessibility={ spoken( rows ) }
       onDragStart={ ( { active } ) =>
         setHeld( rows.find( ( { id } ) => id === active.id ) )
       }

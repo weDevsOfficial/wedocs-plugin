@@ -10,5 +10,6 @@ export { PageBody } from '@/shared/components/PageBody';
 export { Pager, usePages } from '@/shared/components/Pager';
 export { PageHeader } from '@/shared/components/PageHeader';
 export { ProBadge } from '@/shared/components/ProBadge';
+export { moved, SortableList } from '@/shared/board/SortableList';
 export { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 export { TableSkeleton } from '@/shared/components/TableSkeleton';

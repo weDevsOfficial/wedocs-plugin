@@ -34,8 +34,10 @@ test( 'window.wedocs keeps its key set', () => {
     'Pager',
     'ProBadge',
     'STATUS_LABELS',
+    'SortableList',
     'StatusDot',
     'TableSkeleton',
+    'moved',
     'usePages',
   ] );
   expect( keys( runtime.hooks ) ).toEqual( [
@@ -67,7 +69,6 @@ test( 'window.wedocs.ui is the design system', () => {
     'Button',
     'Dialog',
     'License',
-    'Sortable',
     'Tabs',
     'toast',
   ] ) {
