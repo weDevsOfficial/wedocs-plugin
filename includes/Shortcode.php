@@ -2,6 +2,9 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Frontend\Renderer;
+use WeDevs\WeDocs\Services\DocsHome;
+
 /**
  * Shortcode.
  */
@@ -24,8 +27,6 @@ class Shortcode {
      * @return string
      */
     public function shortcode( $atts, $content = '' ) {
-        Frontend::enqueue_assets();
-
         ob_start();
         self::wedocs( $atts );
         $content .= ob_get_clean();
@@ -52,73 +53,9 @@ class Shortcode {
         ];
 
         $args     = wp_parse_args( $args, $defaults );
-        $arranged = [];
-
-        $parent_args = [
-            'parent'      => 0,
-            'post_type'   => 'docs',
-            'sort_column' => 'menu_order',
-        ];
-
-        if ( 'any' != $args['include'] ) {
-            $parent_args['include'] = $args['include'];
-        }
-
-        if ( !empty( $args['exclude'] ) ) {
-            $parent_args['exclude'] = $args['exclude'];
-        }
-
-        $parent_args = apply_filters( 'wedocs_shortcode_page_parent_args', $parent_args );
-        $parent_docs = get_pages( $parent_args );
-
-        // Exclude docs marked as vendor-only docs so they don't appear in the public shortcode.
-        if ( $parent_docs ) {
-            $parent_docs = array_filter(
-                $parent_docs,
-                function ( $doc ) {
-                    return '1' !== get_post_meta( $doc->ID, '_is_vendor_doc', true );
-                }
-            );
-        }
-
-        // Pagination support.
-        $per_page     = ! empty( $args['paginate'] ) ? absint( $args['paginate'] ) : 0;
-        $total_docs   = is_array( $parent_docs ) ? count( $parent_docs ) : 0;
-        $total_pages  = 1;
-        $current_page = 1;
-
-        if ( $per_page > 0 && $total_docs > $per_page ) {
-            $raw_page     = isset( $_GET['wedocs_page'] ) && is_scalar( $_GET['wedocs_page'] )
-                                ? wp_unslash( $_GET['wedocs_page'] )
-                                : 1;
-            $current_page = max( 1, absint( $raw_page ) );
-            $total_pages  = (int) ceil( $total_docs / $per_page );
-            $current_page = min( $current_page, $total_pages );
-            $offset       = ( $current_page - 1 ) * $per_page;
-            $parent_docs  = array_slice( $parent_docs, $offset, $per_page );
-        }
-
-        // Arrange the section docs.
-        if ( $parent_docs ) {
-            foreach ( $parent_docs as $root ) {
-                $section_args = [
-                    'post_parent' => $root->ID,
-                    'post_type'   => 'docs',
-                    'post_status' => 'publish',
-                    'orderby'     => 'menu_order',
-                    'order'       => 'ASC',
-                    'numberposts' => (int) $args['items'],
-                ];
-
-                $section_args = apply_filters( 'wedocs_shortcode_page_section_args', $section_args );
-	            $section_docs = get_children( $section_args );
-
-                $arranged[] = [
-                    'doc'      => $root,
-                    'sections' => $section_docs,
-                ];
-            }
-        }
+        $raw_page = isset( $_GET['wedocs_page'] ) && is_scalar( $_GET['wedocs_page'] ) ? wp_unslash( $_GET['wedocs_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a page number, cast on the next line.
+        $page     = wedocs_get_container()->get( DocsHome::class )->page( $args, absint( $raw_page ) );
+        $arranged = $page['docs'];
 
         // Count documentation length.
         $docs_length = ! empty( $arranged ) ? count( $arranged ) : 0;
@@ -151,8 +88,8 @@ class Shortcode {
                 'col'           => (int) ( $docs_length === 1 ? $docs_length : $args['col'] ),
                 'enable_search' => wedocs_get_general_settings( 'enable_search', 'on' ),
                 'show_faq'      => wedocs_get_general_settings( 'show_faq', 'off' ),
-                'current_page'  => $current_page,
-                'total_pages'   => $total_pages,
+                'current_page'  => $page['page'],
+                'total_pages'   => $page['pages'],
                 /**
                  * Filters whether docs home links open in a new tab.
                  *
@@ -168,6 +105,26 @@ class Shortcode {
                 ),
             )
         );
+
+        $renderer  = wedocs_get_container()->get( Renderer::class );
+        $templates = [ 'shortcode.php' => wedocs_locate_template( $template_dir, $template_args ) ];
+
+        if ( 'on' === ( $template_args['enable_search'] ?? '' ) ) {
+            $templates['doc-search-form.php'] = wedocs_locate_template_part( 'doc-search', 'form', [ 'pro' => false ] );
+        }
+
+        // An address other than the docs' own is for the vendor dashboard, which has its own look.
+        if ( empty( $template_args['base_url'] ) && $renderer->replaces( $templates ) ) {
+            echo $renderer->docs_home( $template_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value.
+
+            if ( $arranged && 'on' === ( $template_args['show_faq'] ?? '' ) ) {
+                self::wedocs_faq();
+            }
+
+            return;
+        }
+
+        Frontend::enqueue_assets();
 
         // Render single documentation template.
         wedocs_get_template( $template_dir, $template_args );
@@ -312,13 +269,18 @@ class Shortcode {
             ]
         );
 
-        // Only load the assets once there is markup that needs them.
-        wp_enqueue_style( 'wedocs-faq' );
-        wp_enqueue_script( 'wedocs-faq' );
-
+        $renderer  = wedocs_get_container()->get( Renderer::class );
         $rendering = true;
 
-        wedocs_get_template( $template_dir, $template_args );
+        if ( $renderer->replaces( [ 'shortcode-faq.php' => wedocs_locate_template( $template_dir, $template_args ) ] ) ) {
+            echo empty( $template_args['faq_data'] ) ? '' : $renderer->faq( $template_args['faq_data'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value, and the answers are the_content.
+        } else {
+            // Only load the assets once there is markup that needs them.
+            wp_enqueue_style( 'wedocs-faq' );
+            wp_enqueue_script( 'wedocs-faq' );
+
+            wedocs_get_template( $template_dir, $template_args );
+        }
 
         $rendering = false;
     }

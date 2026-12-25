@@ -28,5 +28,10 @@
 
     "noEmit": true
   },
-  "include": ["src/admin/**/*.ts", "src/admin/**/*.tsx"]
+  "include": [
+    "src/admin/**/*.ts",
+    "src/admin/**/*.tsx",
+    "src/frontend/**/*.ts",
+    "src/frontend/**/*.tsx"
+  ]
 }

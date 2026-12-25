@@ -25,6 +25,9 @@ if (!function_exists('block_footer_area')) {
  * The template for displaying a single doc
  */
 
+// The look of this template. Another single-docs.php, in a theme or in weDocs Pro, does without it.
+wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->enqueue_single_doc();
+
 // For block themes, we need to output the minimal HTML structure
 if (function_exists('wp_is_block_theme') && wp_is_block_theme()) {
     ?>
@@ -64,7 +67,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
     <?php while ( have_posts() ) {
         the_post(); ?>
 
-        <div class="wedocs-single-wrap">
+        <div class="wedocs-single-wrap wedocs-frontend wedocs-docpage">
 
             <?php if ( ! $skip_sidebar ) { ?>
                 <?php wedocs_get_template_part( 'docs', 'sidebar', [ 'post' => $post ] ); ?>

@@ -29,6 +29,25 @@ function wedocs_get_template_part( $slug, $name = '', $args = array() ) {
         extract( $args ); // phpcs:ignore
     }
 
+    $template = wedocs_locate_template_part( $slug, $name, $args );
+
+    if ( $template ) {
+        include $template;
+    }
+}
+
+/**
+ * Find the file that wedocs_get_template_part() includes.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $slug
+ * @param string $name
+ * @param array  $args
+ *
+ * @return string Path, '' when there is none.
+ */
+function wedocs_locate_template_part( $slug, $name = '', $args = array() ) {
     $wedocs   = ! empty( $args['pro'] ) && true === $args['pro'] ? WeDocs_Pro::init() : WeDocs::init();
     $template = '';
 
@@ -50,9 +69,7 @@ function wedocs_get_template_part( $slug, $name = '', $args = array() ) {
     // Allow 3rd party plugin filter template file from their plugin
     $template = apply_filters( 'wedocs_get_template_part', $template, $slug, $name );
 
-    if ( $template ) {
-        include $template;
-    }
+    return (string) $template;
 }
 
 /**
@@ -66,24 +83,36 @@ function wedocs_get_template_part( $slug, $name = '', $args = array() ) {
  * @return void
  */
 function wedocs_get_template( $template_name, $args = [] ) {
-    $wedocs = ! empty( $args['pro'] ) && true === $args['pro'] ? WeDocs_Pro::init() :WeDocs::init();
+    $wedocs_template = wedocs_locate_template( $template_name, $args );
 
     if ( $args && is_array( $args ) ) {
         extract( $args );
     }
+
+    if ( file_exists( $wedocs_template ) ) {
+        include $wedocs_template;
+    }
+}
+
+/**
+ * Find the file that wedocs_get_template() includes.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $template_name
+ * @param array  $args
+ *
+ * @return string Path, which may not exist.
+ */
+function wedocs_locate_template( $template_name, $args = [] ) {
+    $wedocs = ! empty( $args['pro'] ) && true === $args['pro'] ? WeDocs_Pro::init() : WeDocs::init();
 
     $template = locate_template( [
         $wedocs->theme_dir_path . $template_name,
         $template_name,
     ] );
 
-    if ( !$template ) {
-        $template = $wedocs->template_path() . $template_name;
-    }
-
-    if ( file_exists( $template ) ) {
-        include $template;
-    }
+    return $template ? $template : $wedocs->template_path() . $template_name;
 }
 
 /**

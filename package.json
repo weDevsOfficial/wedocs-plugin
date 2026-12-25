@@ -11,10 +11,12 @@
     "npm": ">=10.0.0"
   },
   "scripts": {
-    "build": "pnpm run clean && pnpm run build:classic && pnpm run build:admin && node bin/sanitize-dist.mjs",
+    "build": "pnpm run clean && pnpm run build:classic && pnpm run build:admin && pnpm run build:frontend && node bin/sanitize-dist.mjs",
     "build:classic": "wp-scripts build",
     "build:admin": "wp-scripts build --config webpack.admin.config.js",
+    "build:frontend": "wp-scripts build --config webpack.frontend.config.js",
     "dev:admin": "wp-scripts start --config webpack.admin.config.js",
+    "dev:frontend": "wp-scripts start --config webpack.frontend.config.js",
     "typecheck": "tsc --noEmit",
     "test:admin": "wp-scripts test-unit-js --config tests/js/jest.config.js",
     "clean": "node -e \"fs.rmSync( 'assets/dist', { recursive: true, force: true } )\"",

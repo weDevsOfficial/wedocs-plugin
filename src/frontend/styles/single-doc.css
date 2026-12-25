@@ -1,0 +1,694 @@
+/**
+ * The look of the single doc page (templates/single-docs.php) in the tokens of
+ * the parts. Its elements are old and stay as they are, so this goes on top of
+ * assets/dist/frontend.css.
+ *
+ * The text of a doc stands on the page and keeps the theme's colours. What
+ * weDocs puts around it stands on cards, which bring their own.
+ */
+@import './tokens.css';
+
+.wedocs-frontend.wedocs-docpage {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 24px;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  &:not(:has(> .wedocs-sidebar)) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 860px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :is(a, button, input, textarea, summary):focus-visible {
+    outline: 2px solid var(--wedocs-fe-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--wedocs-fe-surface);
+  }
+}
+
+/* ─── List of docs ─── */
+
+.wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
+  @apply sticky block w-full rounded-md bg-surface p-5 text-sm text-text;
+  /* A popover brings a frame and a place of its own. */
+  inset: auto;
+  top: calc(24px + var(--wp-admin--admin-bar--height, 0px));
+  height: auto;
+  max-height: calc(100vh - 48px - var(--wp-admin--admin-bar--height, 0px));
+  margin: 0;
+  border: 1px solid transparent;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  box-shadow: var(--wedocs-fe-shadow);
+  line-height: 1.5;
+}
+
+.wedocs-frontend.wedocs-docpage .wedocs-docpage__open,
+.wedocs-frontend.wedocs-docpage .wedocs-docpage__close {
+  display: none;
+}
+
+.wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
+  h3.widget-title {
+    @apply mb-4 mt-0 p-0 text-lg font-semibold text-text;
+    border: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .wedocs-single-search-input {
+    @apply relative mb-4 mt-0 p-0;
+    border: 0;
+
+    .search-field {
+      @apply m-0 h-10 w-full min-w-0 cursor-pointer rounded-sm border border-line bg-hover text-sm text-text;
+      padding: 0;
+      padding-inline: 36px 44px;
+      font-family: inherit;
+      box-shadow: none;
+      appearance: none;
+
+      &::placeholder {
+        @apply text-muted;
+        opacity: 1;
+      }
+    }
+
+    .search-submit {
+      @apply absolute inset-y-0 m-0 flex w-9 min-w-0 cursor-pointer items-center justify-center rounded-sm bg-transparent p-0;
+      inset-inline: 0 auto !important;
+      height: 40px;
+      border: 0;
+      box-shadow: none;
+
+      path {
+        fill: var(--wedocs-fe-muted);
+      }
+    }
+
+    .short-key {
+      @apply absolute flex items-center rounded-sm border border-line bg-surface px-2 text-xs text-muted;
+      inset-block: 8px;
+      inset-inline: auto 8px;
+      width: auto;
+      height: 24px;
+      margin: 0;
+    }
+  }
+
+  ul.doc-nav-list {
+    @apply m-0 p-0;
+    list-style: none;
+
+    li {
+      @apply m-0 p-0;
+      list-style: none;
+
+      > a {
+        @apply m-0 flex items-start gap-2 rounded-sm px-2 text-sm text-text;
+        padding-block: 6px;
+        border: 0;
+        background: none;
+        font-weight: 500;
+        line-height: 20px;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: background-color 0.15s, color 0.15s;
+
+        &::before {
+          @apply m-0 flex-none text-muted;
+          width: 18px;
+        }
+
+        &:hover {
+          @apply bg-hover text-accent;
+        }
+      }
+
+      > a > .wedocs-caret {
+        @apply ms-auto flex size-5 flex-none items-center justify-center self-start rounded-sm p-0 text-sm text-muted;
+        float: none;
+        margin-block: 0;
+        margin-inline-end: 0;
+        border: 0;
+        line-height: 20px;
+
+        &:hover {
+          @apply bg-soft text-accent;
+        }
+      }
+    }
+
+    ul.children {
+      @apply mb-1 mt-0 p-0;
+      margin-inline: 16px 0;
+      padding-inline-start: 8px;
+      border: 0;
+      border-inline-start: 1px solid var(--wedocs-fe-border);
+
+      li > a {
+        @apply text-muted;
+        font-weight: 400;
+
+        &:hover {
+          @apply bg-hover text-accent;
+        }
+      }
+
+      ul.children {
+        margin-inline-start: 8px;
+      }
+    }
+
+    li.current_page_item > a,
+    li.current_page_item > a:hover {
+      @apply bg-soft text-accent;
+      font-weight: 600;
+
+      &::before,
+      > .wedocs-caret {
+        @apply text-accent;
+      }
+    }
+
+    /* The section around the open article, which has the mark. */
+    > li:is(.current_page_parent, .current_page_ancestor):not(.current_page_item) > a {
+      @apply text-accent;
+
+      &::before {
+        @apply text-accent;
+      }
+    }
+  }
+}
+
+/* ─── Text of the doc ─── */
+
+.wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  ol.wedocs-breadcrumb {
+    @apply m-0 mb-4 flex flex-wrap items-center gap-x-1 p-0 text-sm;
+    list-style: none;
+    line-height: 1.6;
+
+    li {
+      @apply m-0 p-0;
+      display: inline;
+      overflow-wrap: anywhere;
+
+      &.delimiter {
+        margin: 0 2px;
+        color: inherit;
+        opacity: 0.6;
+      }
+    }
+
+    [dir='rtl'] & .wedocs-icon-angle-right {
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+
+    a:not(:hover) {
+      text-decoration: none;
+    }
+  }
+
+  /* No card for the text, also where the theme gives one to every article. */
+  > article {
+    max-width: 820px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  > article > .entry-header {
+    @apply m-0 mb-6 flex items-start justify-between gap-4 p-0;
+    max-width: none;
+    border: 0;
+    text-align: start;
+
+    .entry-title {
+      @apply m-0 p-0;
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+      text-align: start;
+    }
+
+    .wedocs-print-article {
+      @apply static m-0 flex size-10 flex-none items-center justify-center rounded-sm border border-line bg-surface text-muted;
+      box-shadow: none;
+      text-decoration: none;
+
+      &:hover {
+        @apply border-accent bg-soft text-accent;
+      }
+    }
+  }
+
+  .entry-content {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.7;
+
+    /* Themes center the blocks of a post. Here they line up with the title. */
+    > :not(.alignleft, .alignright, .aligncenter, .alignwide, .alignfull) {
+      max-width: 100%;
+      margin-inline: 0;
+    }
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :is(h2, h3, h4, h5, h6) {
+      margin-block: 1.8em 0.6em;
+      font-weight: 600;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    > h2:not([class*='-font-size']) {
+      font-size: 24px;
+    }
+
+    > h3:not([class*='-font-size']) {
+      font-size: 19px;
+    }
+
+    > :is(h4, h5, h6):not([class*='-font-size']) {
+      font-size: 16px;
+    }
+
+    > :is(p, ul, ol, dl, figure, blockquote, table, pre) {
+      margin-block: 0 1.2em;
+    }
+
+    > :is(ul, ol) {
+      padding-inline-start: 1.6em;
+    }
+
+    :is(h2, h3) {
+      scroll-margin-top: 96px;
+    }
+
+    pre {
+      @apply rounded-md border border-line bg-hover p-4 text-sm text-text;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      word-break: normal;
+      /* Code reads from the left in every language. */
+      unicode-bidi: plaintext;
+    }
+
+    img {
+      @apply rounded-md border border-line p-0;
+      margin-block: 8px;
+      background: none;
+    }
+  }
+
+  /* What is below this doc. */
+  .entry-content > .article-child {
+    @apply mt-8 rounded-md bg-surface p-6 text-text;
+    border: 1px solid transparent;
+    box-shadow: var(--wedocs-fe-shadow);
+
+    h3 {
+      @apply m-0 mb-3 text-lg font-semibold text-text;
+      line-height: 1.3;
+    }
+
+    ul {
+      @apply m-0 p-0;
+      list-style: none;
+    }
+
+    ul ul {
+      margin-inline-start: 12px;
+      padding-inline-start: 8px;
+      border-inline-start: 1px solid var(--wedocs-fe-border);
+    }
+
+    li {
+      @apply m-0 p-0;
+    }
+
+    a {
+      @apply block rounded-sm px-2 py-1 text-base text-accent;
+      line-height: 1.5;
+      text-decoration: none;
+
+      &:hover {
+        @apply bg-hover;
+      }
+    }
+  }
+
+  .tags-links {
+    @apply mt-6 block text-sm;
+  }
+}
+
+/* ─── Around the text ─── */
+
+.wedocs-frontend.wedocs-docpage .wedocs-doc-nav {
+  @apply my-8 grid gap-4 p-0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: auto;
+  border: 0;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  > span {
+    float: none;
+    width: auto;
+  }
+
+  .nav-next {
+    grid-column: 2;
+  }
+
+  a {
+    @apply flex h-full items-center rounded-md bg-surface px-5 py-4 text-base font-medium text-accent;
+    border: 1px solid transparent;
+    box-shadow: var(--wedocs-fe-shadow);
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      @apply border-accent;
+    }
+  }
+
+  .nav-next a {
+    justify-content: flex-end;
+    text-align: end;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage footer.wedocs-entry-footer {
+  @apply m-0 mb-8 flex flex-wrap items-stretch gap-4 p-0;
+  max-width: none;
+  border: 0;
+  text-align: start;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  .help-content,
+  .feedback-content {
+    @apply m-0 flex items-center rounded-md bg-surface p-5 text-base text-text;
+    flex: 1 1 300px;
+    width: auto;
+    min-width: 0;
+    border: 1px solid transparent;
+    box-shadow: var(--wedocs-fe-shadow);
+  }
+
+  .help-panel,
+  .wedocs-feedback-wrap,
+  .wedocs-help-link {
+    /* The form fits on a phone now, so the way to it is there too. */
+    display: block;
+    width: 100%;
+    font-size: inherit;
+    line-height: 1.5;
+  }
+
+  .wedocs-help-link a {
+    @apply font-medium text-accent;
+    border: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  time {
+    @apply mt-1 block text-sm text-muted;
+    font-style: normal;
+  }
+
+  .wedocs-feedback-wrap {
+    @apply flex flex-wrap items-center justify-between gap-3 bg-transparent p-0 text-base text-text;
+    border: 0;
+    text-align: start;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  .vote-link-wrap {
+    @apply m-0 flex gap-2;
+  }
+
+  .vote-link-wrap a.wedocs-tip {
+    @apply m-0 inline-flex min-h-10 items-center rounded-sm border border-line bg-surface px-4 py-2 text-sm font-medium;
+    /* The old rules for the two colours are `!important`. */
+    color: var(--wedocs-fe-accent) !important;
+    line-height: 20px;
+    text-decoration: none;
+
+    &:hover {
+      @apply border-accent bg-soft;
+    }
+
+    &:empty {
+      display: none;
+    }
+
+    .count {
+      @apply ms-2 rounded-sm bg-soft px-2 text-xs text-accent;
+      width: auto;
+      height: auto;
+      line-height: 20px;
+    }
+  }
+
+  .wedocs-alert {
+    @apply m-0 w-full rounded-sm p-3 text-base;
+    line-height: 1.5;
+    border: 0;
+  }
+}
+
+/* ─── Help form ─── */
+
+.wedocs-frontend.wedocs-docpage .wedocs-contact-modal {
+  @apply rounded-md bg-surface p-6 text-base text-text;
+  top: 50%;
+  left: 50%;
+  width: min(560px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: 0;
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 24px 60px rgb(17 24 39 / 0.25);
+
+  .wedocs-modal-header {
+    @apply mb-5 p-0;
+    padding-inline-end: 48px;
+    text-align: start;
+
+    h3 {
+      @apply m-0 text-xl font-semibold text-text;
+      line-height: 1.3;
+    }
+  }
+
+  .wedocs-modal-body {
+    @apply p-0;
+  }
+
+  .wedocs-modal-close {
+    @apply flex size-10 items-center justify-center rounded-sm bg-transparent p-0 text-muted;
+    inset: 16px 16px auto auto;
+
+    &:hover {
+      @apply bg-hover text-text;
+    }
+  }
+
+  .wedocs-form-row {
+    @apply mb-4;
+
+    label {
+      @apply m-0 mb-1 block p-0 text-sm font-medium text-text;
+    }
+  }
+
+  :is(input[type='text'], input[type='email'], textarea) {
+    @apply m-0 block min-h-10 w-full rounded-sm border border-control bg-surface px-3 py-2 text-base text-text;
+    font-family: inherit;
+    line-height: 1.5;
+    box-shadow: none;
+
+    &:disabled {
+      @apply bg-hover text-muted;
+      opacity: 1;
+    }
+  }
+
+  textarea {
+    min-height: 120px;
+  }
+
+  input[type='submit'] {
+    @apply m-0 inline-flex min-h-10 cursor-pointer items-center rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-text;
+    border: 1px solid transparent;
+    font-family: inherit;
+    line-height: 20px;
+    text-transform: none;
+    box-shadow: none;
+
+    &:hover {
+      box-shadow: inset 0 0 0 2px var(--wedocs-fe-accent);
+    }
+  }
+}
+
+/* ─── Phone ─── */
+
+@media (max-width: 860px) {
+  .wedocs-frontend.wedocs-docpage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px 20px;
+  }
+
+  .wedocs-frontend.wedocs-docpage .wedocs-docpage__open {
+    @apply m-0 inline-flex min-h-10 cursor-pointer items-center gap-2 justify-self-start rounded-sm border border-line bg-surface px-4 py-2 text-sm font-medium text-accent;
+    font-family: inherit;
+    line-height: 20px;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: normal;
+    box-shadow: none;
+
+    /* Three lines. */
+    &::before {
+      content: '';
+      width: 14px;
+      height: 10px;
+      background: linear-gradient(currentcolor 0 2px, transparent 2px 4px, currentcolor 4px 6px, transparent 6px 8px, currentcolor 8px);
+    }
+  }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
+    position: fixed;
+    inset: 0;
+    inset-inline-end: auto;
+    width: min(340px, 100vw - 48px);
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: 0 0 60px rgb(17 24 39 / 0.3);
+
+    &::backdrop {
+      background: rgb(17 24 39 / 0.5);
+    }
+
+    h3.widget-title {
+      padding-inline-end: 44px;
+    }
+
+    .short-key {
+      display: none;
+    }
+  }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content > article > .entry-header .wedocs-print-article {
+    display: none;
+  }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-sidebar:not(:popover-open) {
+    display: none;
+  }
+
+  .wedocs-frontend.wedocs-docpage .wedocs-docpage__close {
+    @apply absolute flex size-10 cursor-pointer items-center justify-center rounded-sm bg-transparent p-0 text-muted;
+    inset: 12px 12px auto auto;
+    border: 0;
+    box-shadow: none;
+
+    /* A cross. */
+    &::before {
+      content: '\2715';
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .wedocs-frontend.wedocs-docpage .wedocs-doc-nav {
+    grid-template-columns: minmax(0, 1fr);
+
+    .nav-next {
+      grid-column: 1;
+    }
+  }
+}
+
+/* A browser that knows no popover ignores the button. The list was hidden on phones before, too. */
+@supports not selector(:popover-open) {
+  .wedocs-frontend.wedocs-docpage .wedocs-docpage__open {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedocs-frontend.wedocs-docpage * {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .wedocs-frontend.wedocs-docpage {
+    display: block;
+  }
+
+  .wedocs-frontend.wedocs-docpage :is(.wedocs-sidebar, .wedocs-docpage__open, .wedocs-doc-nav, .wedocs-entry-footer, .wedocs-print-article) {
+    display: none;
+  }
+}

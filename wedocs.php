@@ -45,6 +45,7 @@ use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\DependencyManagement\Providers\CoreServiceProvider;
+use WeDevs\WeDocs\DependencyManagement\Providers\FrontendServiceProvider;
 use WeDevs\WeDocs\DependencyManagement\Providers\LegacyServiceProvider;
 use WeDevs\WeDocs\DependencyManagement\Providers\RestServiceProvider;
 use WeDevs\WeDocs\DependencyManagement\Providers\StoreServiceProvider;
@@ -385,7 +386,7 @@ function wedocs_get_container() {
         // register() binds everything now. Left to the container, a provider binds
         // on the first request for one of its own names, and the services of a
         // later provider would be missing from the list Plugin::boot() asks for.
-        foreach ( [ new CoreServiceProvider(), new LegacyServiceProvider(), new StoreServiceProvider(), new RestServiceProvider() ] as $provider ) {
+        foreach ( [ new CoreServiceProvider(), new LegacyServiceProvider(), new StoreServiceProvider(), new RestServiceProvider(), new FrontendServiceProvider() ] as $provider ) {
             $container->addServiceProvider( $provider );
             $provider->register();
         }

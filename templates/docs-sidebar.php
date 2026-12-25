@@ -1,4 +1,19 @@
-<div class="wedocs-sidebar wedocs-hide-mobile">
+<?php
+// On a phone the list opens as a drawer. Only the stylesheet of single-docs.php can show a popover beside the text.
+$wedocs_drawer = wp_style_is( 'wedocs-single-doc' );
+
+if ( $wedocs_drawer ) {
+    ?>
+    <button type="button" class="wedocs-docpage__open wedocs-hide-print" popovertarget="wedocs-docpage-menu">
+        <?php esc_html_e( 'Browse this doc', 'wedocs' ); ?>
+    </button>
+    <?php
+}
+?>
+<div class="wedocs-sidebar wedocs-hide-mobile"<?php echo $wedocs_drawer ? ' id="wedocs-docpage-menu" popover' : ''; ?>>
+    <?php if ( $wedocs_drawer ) { ?>
+        <button type="button" class="wedocs-docpage__close" popovertarget="wedocs-docpage-menu" popovertargetaction="hide" aria-label="<?php esc_attr_e( 'Close', 'wedocs' ); ?>"></button>
+    <?php } ?>
     <?php
     $ancestors = [];
     $root      = $parent = false;

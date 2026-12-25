@@ -133,12 +133,13 @@ class Search {
      *
      * @since WEDOCS_SINCE
      *
-     * @param string $text  Words.
-     * @param int    $limit How many.
+     * @param string $text      Words.
+     * @param int    $limit     How many.
+     * @param bool   $with_path Whether each row also gets `path`, see rows().
      *
      * @return array[]|\WP_Error
      */
-    public function quick( string $text, int $limit ) {
+    public function quick( string $text, int $limit, bool $with_path = false ) {
         $text = sanitize_text_field( $text );
 
         // Bytes on purpose: one Chinese or Japanese letter can be a word.
@@ -158,7 +159,7 @@ class Search {
             'no_found_rows'  => true,
         ];
 
-        return $this->rows( $this->store->matches( $text, $this->visibility->restrict_query_args( $args ) )['ids'] );
+        return $this->rows( $this->store->matches( $text, $this->visibility->restrict_query_args( $args ) )['ids'], $with_path );
     }
 
     /**
@@ -278,20 +279,28 @@ class Search {
      *
      * @since WEDOCS_SINCE
      *
-     * @param int[] $ids Post IDs.
+     * @param int[] $ids       Post IDs.
+     * @param bool  $with_path Whether each row also gets `path`: the titles of the docs above it, the root first.
      *
      * @return array[]
      */
-    private function rows( array $ids ): array {
+    private function rows( array $ids, bool $with_path = false ): array {
         return array_map(
-            static function ( Doc $doc ) {
-                return [
+            function ( Doc $doc ) use ( $with_path ) {
+                $row = [
                     'id'        => $doc->get_id(),
                     'title'     => [ 'rendered' => get_the_title( $doc->get_id() ) ],
                     'permalink' => get_permalink( $doc->get_id() ),
                     'parent'    => $doc->get_parent(),
                     'order'     => $doc->get_menu_order(),
                 ];
+
+                if ( $with_path ) {
+                    $above       = array_filter( $this->docs->ancestor_ids( $doc->get_id() ), [ $this->access, 'can_read' ] );
+                    $row['path'] = array_map( 'get_the_title', array_reverse( $above ) );
+                }
+
+                return $row;
             },
             array_values( $this->docs->find_many( $ids ) )
         );

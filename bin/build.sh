@@ -88,6 +88,9 @@ for file in \
     assets/dist/vendor.js \
     assets/dist/index.js \
     assets/dist/frontend.css \
+    assets/dist/site.js \
+    assets/dist/site.css \
+    assets/dist/single-doc.css \
     assets/dist/blocks/helpers/block-styles.php; do
     [[ -s "$STAGE/$file" ]] || fail "$file is missing from the zip"
 done

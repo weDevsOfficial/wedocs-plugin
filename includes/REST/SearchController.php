@@ -68,6 +68,11 @@ class SearchController extends RestController {
                 'args'                => [
                     'query'    => $args['query'],
                     'per_page' => $args['per_page'],
+                    'path'     => [
+                        'description' => __( 'Whether each result also has the titles of the docs above it.', 'wedocs' ),
+                        'type'        => 'boolean',
+                        'default'     => false,
+                    ],
                 ],
             ],
         ] );
@@ -187,7 +192,7 @@ class SearchController extends RestController {
      * @return \WP_REST_Response|\WP_Error
      */
     public function get_quick_results( $request ) {
-        return rest_ensure_response( $this->search->quick( $request['query'], $request['per_page'] ) );
+        return rest_ensure_response( $this->search->quick( $request['query'], $request['per_page'], $request['path'] ) );
     }
 
     /**

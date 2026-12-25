@@ -116,6 +116,19 @@ class Voting {
     }
 
     /**
+     * Get the votes on a doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $doc_id Post ID. The caller has asked allowed().
+     *
+     * @return array{yes: int, no: int}
+     */
+    public function counts( int $doc_id ): array {
+        return $this->feedback->counts( $doc_id );
+    }
+
+    /**
      * Count the vote of the current reader, once per doc.
      *
      * Votes of different readers at the same moment are all counted. Two

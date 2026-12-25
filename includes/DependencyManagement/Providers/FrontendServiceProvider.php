@@ -1,0 +1,42 @@
+<?php
+
+namespace WeDevs\WeDocs\DependencyManagement\Providers;
+
+use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Frontend\Renderer;
+use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\DocsHome;
+use WeDevs\WeDocs\Services\Voting;
+use WeDevs\WeDocs\Stores\DocListStore;
+
+/**
+ * The site frontend: what its parts show, and the renderer that prints them.
+ *
+ * @since WEDOCS_SINCE
+ */
+class FrontendServiceProvider extends BaseServiceProvider {
+
+    /**
+     * Classes this provider binds.
+     *
+     * @var string[]
+     */
+    protected $services = [
+        DocListStore::class,
+        DocsHome::class,
+        Renderer::class,
+    ];
+
+    /**
+     * Bind the services and what each is built from.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register(): void {
+        $this->share_with_implements_tags( DocListStore::class );
+        $this->share_with_implements_tags( DocsHome::class )->addArguments( [ DocListStore::class, DocAccess::class ] );
+        $this->share_with_implements_tags( Renderer::class )->addArguments( [ DocsHome::class, Voting::class ] );
+    }
+}
