@@ -3,7 +3,7 @@
 import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { CircleAlert, Lock } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
@@ -149,6 +149,10 @@ export function SettingsForm( {
     />
   );
 
+  // Whether it has another value than on a new site.
+  const isChanged = ( field: Field ) =>
+    ! field.readonly &&
+    JSON.stringify( valueOf( field.key ) ) !== JSON.stringify( field.default );
   const preview = applyFilters(
     FILTERS.SETTINGS_PANEL_PREVIEW,
     null,
@@ -157,9 +161,32 @@ export function SettingsForm( {
   const parts = sections.map( ( section ) => (
     <Fragment key={ section[ 0 ]!.key }>
       { section[ 0 ]!.section ? (
-        <h3 className="pb-3 pt-8 text-base font-semibold leading-6 text-foreground">
-          { section[ 0 ]!.section }
-        </h3>
+        <div className="flex min-h-17 items-end justify-between gap-3 pb-3 pt-7">
+          <h3 className="text-base font-semibold leading-6 text-foreground">
+            { section[ 0 ]!.section }
+          </h3>
+          { preview && section.some( isChanged ) ? (
+            <Button
+              data-testid={ `wedocs-settings-reset-${ section[ 0 ]!.key }` }
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-6 px-0"
+              aria-label={ sprintf(
+                /* translators: %s: title of a group of options, such as "Fonts". */
+                __( 'Reset to the defaults: %s', 'wedocs' ),
+                section[ 0 ]!.section
+              ) }
+              onClick={ () =>
+                section.forEach(
+                  ( field ) => void change( field.key, field.default )
+                )
+              }
+            >
+              { __( 'Reset', 'wedocs' ) }
+            </Button>
+          ) : null }
+        </div>
       ) : null }
       { section[ 0 ]!.preview ? (
         <TemplateSection

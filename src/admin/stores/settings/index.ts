@@ -50,6 +50,8 @@ export interface Field {
     readonly maximum?: number;
     readonly maxLength?: number;
   };
+  /** The value while none is saved. */
+  readonly default: Value;
   readonly choices: readonly {
     readonly value: string;
     readonly label: string;
