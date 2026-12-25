@@ -65,13 +65,7 @@ test( 'window.wedocs keeps its key set', () => {
 test( 'window.wedocs.ui is the design system', () => {
   exposeRuntime();
 
-  for ( const part of [
-    'Button',
-    'Dialog',
-    'License',
-    'Tabs',
-    'toast',
-  ] ) {
+  for ( const part of [ 'Button', 'Dialog', 'License', 'Tabs', 'toast' ] ) {
     expect( window.wedocs!.ui ).toHaveProperty( part );
   }
 } );

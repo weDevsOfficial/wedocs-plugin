@@ -338,7 +338,7 @@ test( 'a search offers what the site has and adds the one picked', async () => {
   );
   await waitForText( document.body, 'Docs & help' );
   expect( send.mock.calls.pop()[ 0 ] ).toBe(
-    '/wp/v2/pages?search=docs&per_page=20&status=publish&_fields=id%2Ctitle'
+    '/wp/v2/pages?search=docs&per_page=20&orderby=relevance&status=publish&_fields=id%2Ctitle'
   );
 
   await act( async () =>
@@ -354,6 +354,73 @@ test( 'a search offers what the site has and adds the one picked', async () => {
       ],
     },
   ] );
+} );
+
+test( 'the page field finds any page of the site and keeps the name of the chosen one', async () => {
+  const pages = Array.from( { length: 150 }, ( _, index ) => ( {
+    id: index + 1,
+    title: { rendered: `Page no. ${ index + 1 }` },
+  } ) );
+  const app = await open( 'general' );
+  const others = send.getMockImplementation()!;
+  send.mockImplementation( async ( path: string, ...more ) => {
+    if ( ! path.startsWith( '/wp/v2/pages?' ) ) {
+      return others( path, ...more );
+    }
+
+    const query = new URLSearchParams( path.split( '?' )[ 1 ] );
+    return pages
+      .filter( ( { id, title } ) =>
+        query.has( 'include' )
+          ? String( id ) === query.get( 'include' )
+          : title.rendered.includes( query.get( 'search' )! )
+      )
+      .slice( 0, 20 );
+  } );
+
+  const trigger = app.querySelector< HTMLElement >(
+    '[data-slot="smart-select-trigger"]'
+  )!;
+  const labels = () =>
+    [ ...document.querySelectorAll( '[role="option"]' ) ].map(
+      ( { textContent } ) => textContent
+    );
+  const input = () =>
+    document.querySelector< HTMLInputElement >(
+      '[data-slot="command-input"]'
+    )!;
+
+  // A screen reader hears the label and what is chosen.
+  expect(
+    trigger
+      .getAttribute( 'aria-labelledby' )!
+      .split( ' ' )
+      .map( ( id ) => document.getElementById( id )!.textContent )
+  ).toEqual( [ 'Label general.docs_home', 'Docs & help' ] );
+
+  await act( async () => trigger.click() );
+  await waitForText( document.body, 'Page no. 20' );
+  expect( labels() ).toHaveLength( 20 );
+
+  await typeIn( input(), 'nowhere' );
+  await waitForText( document.body, 'No pages found.' );
+  expect( labels() ).toEqual( [] );
+  expect( trigger.textContent ).toBe( 'Docs & help' );
+
+  await typeIn( input(), 'no. 142' );
+  await waitForText( document.body, 'Page no. 142' );
+  await act( async () =>
+    document.querySelector< HTMLElement >( '[role="option"]' )!.click()
+  );
+  expect( trigger.textContent ).toBe( 'Page no. 142' );
+
+  // Opened again it starts from the beginning, not from the last search.
+  await act( async () => trigger.click() );
+  await waitForText( document.body, 'Page no. 20' );
+  expect( trigger.textContent ).toBe( 'Page no. 142' );
+
+  await click( app, 'Save changes' );
+  expect( writes() ).toEqual( [ { 'general.docs_home': 142 } ] );
 } );
 
 test( 'a panel the user may not see says so and has no form', async () => {

@@ -399,8 +399,27 @@ test( 'a section moves to a doc on another page', async () => {
   expect( docsShown( app ) ).not.toContain( 'Manual 25' );
 
   await click( button( 'Actions for Part 1' ) );
-  await click( menuItem( 'Move to' ) );
-  await click( menuItem( 'Manual 25' ) );
+  await click( menuItem( 'Move to…' ) );
+  expect( button( 'Move' ).disabled ).toBe( true );
+
+  // A menu of 24 docs would not fit the screen: they are searched.
+  await click(
+    document.querySelector< HTMLElement >(
+      '[data-testid="wedocs-form-column"]'
+    )!
+  );
+  const search = document.querySelector< HTMLInputElement >(
+    '[data-slot="command-input"]'
+  )!;
+  await act( async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!.set!.call( search, 'Manual 25' );
+    search.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+  } );
+  await click( document.querySelector< HTMLElement >( '[role="option"]' )! );
+  await click( button( 'Move' ) );
 
   const [ from, to ] = [ MANY[ 0 ]!, MANY[ 24 ]! ];
   expect( onMove.mock.calls ).toEqual( [

@@ -8,11 +8,6 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Switch,
   toast,
 } from '@wedevs/plugin-ui';
@@ -20,6 +15,7 @@ import { __ } from '@wordpress/i18n';
 import { useId, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
 
+import { SearchSelect } from '@/shared/components/SearchSelect';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
@@ -308,33 +304,19 @@ export function EntryDialog( {
                   : __( 'Section', 'wedocs' )
               }
             >
-              <Select
-                value={ String( place ) }
-                onValueChange={ ( value ) => setPlace( Number( value ) ) }
-                items={ places.map( ( { id, name } ) => ( {
+              <SearchSelect
+                aria={ {
+                  id: `${ field }-place`,
+                  'data-testid': 'wedocs-form-section',
+                } }
+                options={ places.map( ( { id, name, usable } ) => ( {
                   value: String( id ),
                   label: name,
+                  disabled: ! usable,
                 } ) ) }
-              >
-                <SelectTrigger
-                  data-testid="wedocs-form-section"
-                  id={ `${ field }-place` }
-                  className="h-11! w-full rounded-xl px-3.5 text-sm"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  { places.map( ( { id, name, usable } ) => (
-                    <SelectItem
-                      key={ id }
-                      value={ String( id ) }
-                      disabled={ ! usable }
-                    >
-                      { name }
-                    </SelectItem>
-                  ) ) }
-                </SelectContent>
-              </Select>
+                value={ String( place ) }
+                onChange={ ( value ) => setPlace( Number( value ) ) }
+              />
             </Field>
           ) : null }
           { type === 'doc' && ! entry && isDokan ? (

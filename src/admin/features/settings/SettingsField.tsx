@@ -11,12 +11,14 @@ import {
   Switch,
 } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
+import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
+import { SEARCH_FROM, SearchSelect } from '@/shared/components/SearchSelect';
 import { settingsStore } from '@/stores/settings';
-import type { Field, Value, Values } from '@/stores/settings';
+import type { Field, Post, Value, Values } from '@/stores/settings';
 
 import {
   ChoicesControl,
@@ -186,6 +188,17 @@ function ChoiceControl( {
   readonly value: string;
   readonly onChange: ( value: string ) => void;
 } ): JSX.Element {
+  if ( choices.length > SEARCH_FROM ) {
+    return (
+      <SearchSelect
+        aria={ aria }
+        options={ choices }
+        value={ value }
+        onChange={ onChange }
+      />
+    );
+  }
+
   return (
     <Select
       items={ choices }
@@ -331,36 +344,68 @@ function SelectControl( {
 }
 
 function PageControl( { value, aria, onChange }: ControlProps ): JSX.Element {
-  const pages = useSelect(
-    ( select ) => select( settingsStore ).getPages(),
-    []
-  );
-  const { loadPages } = useDispatch( settingsStore );
+  const current = Number( value ) || 0;
+  const [ found, setFound ] = useState< readonly Post[] >( [] );
+  // The chosen page keeps its name while a search shows others.
+  const [ chosen, setChosen ] = useState< Post >();
+  const [ nothing, setNothing ] = useState< string >( '' );
+  const last = useRef( '' );
+  const { findPosts, findPost } = useDispatch( settingsStore );
+
+  const search = ( words: string ) => {
+    const show = ( pages: readonly Post[], message: string ) => {
+      // An answer that comes after the next letter is an old one.
+      if ( last.current === words ) {
+        setFound( pages );
+        setNothing( message );
+      }
+    };
+
+    last.current = words;
+    setNothing( __( 'Searching…', 'wedocs' ) );
+    findPosts( 'pages', words.trim() ).then(
+      ( pages ) => show( pages, __( 'No pages found.', 'wedocs' ) ),
+      () => show( [], __( 'The search failed. Please try again.', 'wedocs' ) )
+    );
+  };
 
   useEffect( () => {
-    // Without the list the field still shows and keeps the stored page.
-    loadPages().catch( () => undefined );
-  }, [ loadPages ] );
+    if ( current ) {
+      findPost( 'pages', current ).then(
+        ( page ) => page && setChosen( page ),
+        // Without its name the field still shows and keeps the stored page.
+        () => undefined
+      );
+    }
+  }, [ findPost, current ] );
 
-  const current = String( value || 0 );
-  const choices = ( pages ?? [] ).map( ( { id, title } ) => ( {
-    value: String( id ),
-    label: title || __( '(no title)', 'wedocs' ),
-  } ) );
+  const nameOf = ( { title }: Post ) =>
+    decodeEntities( title ) || __( '(no title)', 'wedocs' );
+  const name =
+    chosen?.id === current
+      ? nameOf( chosen )
+      : sprintf(
+          /* translators: %s: id of a page. */
+          __( 'Page %s', 'wedocs' ),
+          String( current )
+        );
 
   return (
-    <ChoiceControl
+    <SearchSelect
       aria={ aria }
-      choices={ withCurrent(
-        choices,
-        current,
-        current === '0'
-          ? __( 'No page chosen', 'wedocs' )
-          : /* translators: %s: id of a page. */
-            sprintf( __( 'Page %s', 'wedocs' ), current )
-      ) }
-      value={ current }
-      onChange={ ( next ) => onChange( Number( next ) ) }
+      options={ found.map( ( page ) => ( {
+        value: String( page.id ),
+        label: nameOf( page ),
+      } ) ) }
+      value={ current ? String( current ) : '' }
+      chosen={ current ? name : undefined }
+      onChange={ ( next ) => {
+        setChosen( found.find( ( { id } ) => String( id ) === next ) );
+        onChange( Number( next ) );
+      } }
+      onSearch={ search }
+      nothing={ nothing }
+      placeholder={ __( 'No page chosen', 'wedocs' ) }
     />
   );
 }

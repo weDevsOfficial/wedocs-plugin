@@ -5,7 +5,6 @@
  */
 
 import { createReduxStore, register } from '@wordpress/data';
-import { decodeEntities } from '@wordpress/html-entities';
 
 import { request, restPath } from '@/shared/utils/request';
 
@@ -90,15 +89,9 @@ interface Settings {
   readonly secrets: Readonly< Record< string, boolean > >;
 }
 
-export interface Page {
-  readonly id: number;
-  readonly title: string;
-}
-
 interface State {
   readonly settings?: Settings;
   readonly draft: Values;
-  readonly pages?: readonly Page[];
   /** The models of an AI provider, by its id. */
   readonly models: Readonly< Record< string, Field[ 'choices' ] > >;
 }
@@ -110,7 +103,6 @@ type Action =
       /** What was saved. A field changed again meanwhile keeps its change. */
       readonly saved?: Values;
     }
-  | { readonly type: 'SET_PAGES'; readonly pages: readonly Page[] }
   | {
       readonly type: 'SET_MODELS';
       readonly provider: string;
@@ -149,8 +141,6 @@ function reducer(
         ),
       };
     }
-    case 'SET_PAGES':
-      return { ...state, pages: action.pages };
     case 'SET_MODELS':
       return {
         ...state,
@@ -177,6 +167,22 @@ function reducer(
 interface Thunk {
   readonly dispatch: ( action: Action ) => void;
 }
+
+// Published pages or docs, from the REST API of WordPress.
+const requestPosts = async (
+  source: string,
+  query: Readonly< Record< string, string > >
+): Promise< readonly Post[] > => {
+  const posts = await request< { id: number; title: { rendered: string } }[] >(
+    `/wp/v2/${ source }?${ new URLSearchParams( {
+      ...query,
+      status: 'publish',
+      _fields: 'id,title',
+    } ) }`
+  );
+
+  return posts.map( ( { id, title } ) => ( { id, title: title.rendered } ) );
+};
 
 export const settingsStore = createReduxStore( 'wedocs/settings', {
   reducer,
@@ -207,25 +213,6 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
         dispatch( { type: 'SET_SETTINGS', settings, saved: values } );
       };
     },
-    /** The pages a page field offers. */
-    loadPages() {
-      return async ( { dispatch }: Thunk ): Promise< void > => {
-        // shortcut: the first 100 pages by title, make it a search when a site needs more.
-        const pages = await request<
-          { id: number; title: { rendered: string } }[]
-        >(
-          '/wp/v2/pages?per_page=100&orderby=title&order=asc&_fields=id,title'
-        );
-
-        dispatch( {
-          type: 'SET_PAGES',
-          pages: pages.map( ( { id, title } ) => ( {
-            id,
-            title: decodeEntities( title.rendered ),
-          } ) ),
-        } );
-      };
-    },
     /**
      * The models an AI provider offers for the key of the site.
      * @param provider
@@ -254,27 +241,29 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
      */
     findPosts( source: string, search: string ) {
       return async (): Promise< readonly Post[] > => {
-        const query = new URLSearchParams( {
+        return requestPosts( source, {
           search,
           per_page: '20',
-          status: 'publish',
-          _fields: 'id,title',
+          // A word in the title counts more than one in the text.
+          ...( search
+            ? { orderby: 'relevance' }
+            : { orderby: 'title', order: 'asc' } ),
         } );
-        const posts = await request<
-          { id: number; title: { rendered: string } }[]
-        >( `/wp/v2/${ source }?${ query }` );
-
-        return posts.map( ( { id, title } ) => ( {
-          id,
-          title: title.rendered,
-        } ) );
       };
+    },
+    /**
+     * One of them by its id. Undefined when it is gone or not published.
+     * @param source
+     * @param id
+     */
+    findPost( source: string, id: number ) {
+      return async (): Promise< Post | undefined > =>
+        ( await requestPosts( source, { include: String( id ) } ) )[ 0 ];
     },
   },
   selectors: {
     getSettings: ( state: State ) => state.settings,
     getDraft: ( state: State ) => state.draft,
-    getPages: ( state: State ) => state.pages,
     getModels: ( state: State, provider: string ) => state.models[ provider ],
   },
 } );

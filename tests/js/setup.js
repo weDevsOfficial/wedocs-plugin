@@ -28,5 +28,12 @@ console.error = ( ...args ) => {
 };
 /* eslint-enable no-console */
 
+// jsdom lays nothing out, so no size ever changes.
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // jsdom does not scroll.
-Element.prototype.scrollIntoView = () => {};
+window.Element.prototype.scrollIntoView = () => {};

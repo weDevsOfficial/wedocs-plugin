@@ -2,6 +2,11 @@
 
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -18,8 +23,10 @@ import {
   EllipsisVertical,
   FolderInput,
 } from 'lucide-react';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
+
+import { SEARCH_FROM, SearchSelect } from '@/shared/components/SearchSelect';
 
 import type { BoardCard, BoardColumn, BoardId, Move } from './layout';
 
@@ -31,7 +38,104 @@ const MovesContext = createContext< {
   readonly columns: readonly BoardColumn[];
   /** Left out, the menus offer no Move. */
   readonly onMove?: Move;
+  /** Opens the dialog to choose the column in, where a menu would be too long. */
+  readonly ask?: ( card: BoardCard, column: BoardColumn ) => void;
 } >( { columns: [] } );
+
+const menuButtonId = ( cardId: BoardId ): string =>
+  `wedocs-card-${ cardId }-menu`;
+
+// To the end of another column. The focus goes back to the button of the menu,
+// which is a new one there: the card is a new element in the other column.
+function moveToColumn( card: BoardCard, column: BoardColumn, onMove: Move ) {
+  onMove( card, column.id, column.cards.length );
+  requestAnimationFrame(
+    () => document.getElementById( menuButtonId( card.id ) )?.focus()
+  );
+}
+
+function MoveDialog( {
+  open,
+  card,
+  columns,
+  onMove,
+  onClose,
+}: {
+  readonly open: boolean;
+  readonly card: BoardCard;
+  readonly columns: readonly BoardColumn[];
+  readonly onMove: Move;
+  readonly onClose: () => void;
+} ): JSX.Element {
+  const [ chosen, setChosen ] = useState( '' );
+  const id = useId();
+  const column = columns.find( ( one ) => String( one.id ) === chosen );
+
+  return (
+    <Dialog open={ open } onOpenChange={ ( next ) => next || onClose() }>
+      <DialogContent
+        showCloseButton={ false }
+        className="max-w-[calc(100%-2rem)] bg-card text-[15px] sm:max-w-md"
+      >
+        <DialogHeader>
+          <DialogTitle className="text-start text-xl leading-7 [overflow-wrap:anywhere]">
+            { sprintf(
+              /* translators: %s: title of a card. */
+              __( 'Move “%s”', 'wedocs' ),
+              card.title
+            ) }
+          </DialogTitle>
+        </DialogHeader>
+        <form
+          data-testid="wedocs-form"
+          onSubmit={ ( event ) => {
+            event.preventDefault();
+
+            if ( column ) {
+              onClose();
+              moveToColumn( card, column, onMove );
+            }
+          } }
+          className="flex flex-col gap-5"
+        >
+          <div>
+            <label htmlFor={ id } className="font-medium">
+              { __( 'Move to', 'wedocs' ) }
+            </label>
+            <div className="mt-2">
+              <SearchSelect
+                aria={ { id, 'data-testid': 'wedocs-form-column' } }
+                options={ columns.map( ( one ) => ( {
+                  value: String( one.id ),
+                  label: one.title,
+                } ) ) }
+                value={ chosen }
+                onChange={ setChosen }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              data-testid="wedocs-form-cancel"
+              type="button"
+              variant="outline"
+              onClick={ onClose }
+            >
+              { __( 'Cancel', 'wedocs' ) }
+            </Button>
+            <Button
+              data-testid="wedocs-form-save"
+              type="submit"
+              disabled={ ! column }
+            >
+              { __( 'Move', 'wedocs' ) }
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function MovesProvider< Card extends BoardCard >( {
   columns,
@@ -42,10 +146,35 @@ export function MovesProvider< Card extends BoardCard >( {
   readonly onMove?: Move< Card >;
   readonly children: ReactNode;
 } ): JSX.Element {
+  // The card stays while its dialog closes. The key makes each opening a new form.
+  const [ asked, setAsked ] = useState< {
+    readonly open: boolean;
+    readonly key: number;
+    readonly card?: BoardCard;
+    readonly from?: BoardId;
+  } >( { open: false, key: 0 } );
+
   return (
-    // A menu hands back the card it was given.
-    <MovesContext.Provider value={ { columns, onMove: onMove as Move } }>
+    <MovesContext.Provider
+      value={ {
+        columns,
+        // A menu hands back the card it was given.
+        onMove: onMove as Move,
+        ask: ( card, { id } ) =>
+          setAsked( { open: true, key: asked.key + 1, card, from: id } ),
+      } }
+    >
       { children }
+      { onMove && asked.card ? (
+        <MoveDialog
+          key={ `move-${ asked.key }` }
+          open={ asked.open }
+          card={ asked.card }
+          columns={ columns.filter( ( { id } ) => id !== asked.from ) }
+          onMove={ onMove as Move }
+          onClose={ () => setAsked( { ...asked, open: false } ) }
+        />
+      ) : null }
     </MovesContext.Provider>
   );
 }
@@ -62,14 +191,11 @@ interface CardMenuProps {
   readonly after?: ReactNode;
 }
 
-const menuButtonId = ( cardId: BoardId ): string =>
-  `wedocs-card-${ cardId }-menu`;
-
 function MoveItems( {
   card,
   column,
 }: Pick< CardMenuProps, 'card' | 'column' > ): JSX.Element | null {
-  const { columns, onMove } = useContext( MovesContext );
+  const { columns, onMove, ask } = useContext( MovesContext );
 
   if ( ! onMove ) {
     return null;
@@ -97,7 +223,16 @@ function MoveItems( {
         <ArrowDown aria-hidden="true" />
         { __( 'Move down', 'wedocs' ) }
       </DropdownMenuItem>
-      { others.length ? (
+      { others.length > SEARCH_FROM ? (
+        <DropdownMenuItem
+          data-testid="wedocs-action-move-to"
+          onClick={ () => ask?.( card, column ) }
+        >
+          <FolderInput aria-hidden="true" />
+          { __( 'Move to…', 'wedocs' ) }
+        </DropdownMenuItem>
+      ) : null }
+      { others.length && others.length <= SEARCH_FROM ? (
         <DropdownMenuSub>
           <DropdownMenuSubTrigger data-testid="wedocs-action-move-to">
             <FolderInput aria-hidden="true" />
@@ -108,17 +243,7 @@ function MoveItems( {
               <DropdownMenuItem
                 data-testid={ `wedocs-action-move-to-${ other.id }` }
                 key={ other.id }
-                onClick={ () => {
-                  onMove( card, other.id, other.cards.length );
-                  // The menu gives the focus back to its own button, and that
-                  // one is gone: the card is a new element in the other column.
-                  requestAnimationFrame(
-                    () =>
-                      document
-                        .getElementById( menuButtonId( card.id ) )
-                        ?.focus()
-                  );
-                } }
+                onClick={ () => moveToColumn( card, other, onMove ) }
               >
                 <span className="truncate">{ other.title }</span>
               </DropdownMenuItem>
