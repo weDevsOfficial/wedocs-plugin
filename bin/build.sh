@@ -75,9 +75,11 @@ fi
 wp i18n make-pot "$ROOT" "$STAGE/languages/$SLUG.pot"
 
 find "$STAGE" -name .DS_Store -delete
-find "$STAGE" -name README.md -delete
-# Packages bring their own dot-files and source maps.
-find "$STAGE/vendor" -depth \( -name '.*' -o -name '*.map' \) -exec rm -rf {} +
+# Packages bring their own dot-files, source maps and notes for developers. Licences stay.
+find "$STAGE/vendor" "$STAGE/lib" -depth \( -name '.*' -o -name '*.map' -o -name '*.d.ts' -o -name composer.json \) -exec rm -rf {} +
+find "$STAGE" -name '*.md' ! -name 'LICENSE*' -delete
+# The project file of the icon font, only for the tool that makes the font.
+rm -f "$STAGE/assets/fonts/fonts.json"
 
 # Without one of these the plugin stops with an error or shows an empty screen.
 for file in \
@@ -102,7 +104,7 @@ for block in src/blocks/*/block.json; do
 done
 
 UNWANTED="$(cd "$STAGE" && find . -mindepth 1 \( \
-    -name '.*' -o -name '*.map' -o -name '*.zip' -o -name '*.log' -o -name node_modules -o -name tests \
+    -name '.*' -o -name '*.map' -o -name composer.json -o -name composer.lock -o -name package.json -o -name '*.zip' -o -name '*.log' -o -name node_modules -o -name tests \
     -o -name '*.ts' -o -name '*.tsx' -o -name '*.test.*' -o -name 'phpunit*' -o -name 'phpcs*' \) -print)"
 [[ -z "$UNWANTED" ]] || fail "development files would ship:
 $UNWANTED"
