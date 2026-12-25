@@ -124,7 +124,19 @@
       }
 
       const mywindow = window.open( '', 'my div', 'height=600,width=800' );
-      mywindow.document.write( '<html><head><title>Print Article</title>' );
+
+      // The browser blocked the window: print the page itself.
+      if ( ! mywindow ) {
+        window.print();
+        return;
+      }
+
+      const { lang, dir } = document.documentElement;
+      const pageTitle = $( '.wp-block-post-title, .entry-title' ).first().text().trim();
+
+      // The title is the name of the file when somebody saves it as a PDF.
+      mywindow.document.write( $( '<html></html>' ).attr( { lang, dir } ).prop( 'outerHTML' ).replace( '</html>', '' ) );
+      mywindow.document.write( '<head>' + $( '<title></title>' ).text( pageTitle || document.title ).prop( 'outerHTML' ) );
       mywindow.document.write(
         '<link rel="stylesheet" href="' +
           weDocs_Vars.style +
@@ -136,14 +148,14 @@
       // into the sentence, and anything marked as not for print.
       const printable = article.first().clone();
       printable.find( '.wedocs-glossary__tooltip, [role="tooltip"], .wedocs-hide-print, script, style' ).remove();
+      // On paper nobody can open a box or scroll to a picture.
+      printable.find( 'details' ).attr( 'open', '' );
+      printable.find( 'img' ).removeAttr( 'loading' );
 
       // On a block theme the title is a separate Post Title block outside the
       // content, so the printout did not say which article it was.
-      if ( ! printable.find( 'h1' ).length ) {
-        const pageTitle = $( '.wp-block-post-title, .entry-title' ).first().text().trim();
-        if ( pageTitle ) {
-          mywindow.document.write( $( '<h1 class="entry-title"></h1>' ).text( pageTitle ).prop( 'outerHTML' ) );
-        }
+      if ( ! printable.find( 'h1' ).length && pageTitle ) {
+        mywindow.document.write( $( '<h1 class="entry-title"></h1>' ).text( pageTitle ).prop( 'outerHTML' ) );
       }
 
       mywindow.document.write( printable.html() );
@@ -203,15 +215,11 @@
         mywindow.print();
       };
       
-      // Wait for window to load before printing
-      if (mywindow.addEventListener) {
-        mywindow.addEventListener('load', initiatePrint, false);
-      } else if (mywindow.attachEvent) {
-        // IE8 and older support
-        mywindow.attachEvent('onload', initiatePrint);
+      // Print once the window has loaded. Without a picture to wait for it can be ready already.
+      if ( mywindow.document.readyState === 'complete' ) {
+        initiatePrint();
       } else {
-        // Fallback for very old browsers
-        mywindow.onload = initiatePrint;
+        mywindow.addEventListener( 'load', initiatePrint, false );
       }
 
       return true;

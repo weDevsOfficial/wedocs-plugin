@@ -5,15 +5,80 @@
   display: none;
 }
 
+body {
+  max-width: 720px;
+  margin: 24px auto;
+  color: #111827;
+  font: 15px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  break-after: avoid;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  margin-top: 1.6em;
+  font-size: 20px;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+figure {
+  margin: 1.5em 0;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+figcaption,
+.powered-by {
+  color: #4b5563;
+  font-size: 13px;
+}
+
+pre {
+  padding: 12px 14px;
+  border: 1px solid #d1d1d1;
+  border-radius: 6px;
+  /* A long line would be cut at the edge of the paper. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+code {
+  font-size: 13px;
+}
+
+img,
+pre,
+tr,
+blockquote {
+  break-inside: avoid;
+}
+
 .entry-header {
   border-bottom: 1px solid #ccc;
   padding-bottom: 20px;
   margin-bottom: 20px;
 }
 
-a:not(.anchorjs-link)::after,
-a:not(.anchorjs-link)::after {
+a:not(.anchorjs-link, [href^='#'])::after {
   content: ' (' attr(href) ')';
+  overflow-wrap: anywhere;
 }
 
 table,
@@ -34,7 +99,7 @@ table {
   th,
   td {
     font-weight: normal;
-    text-align: left;
+    text-align: start;
     padding: 0.4375em;
   }
 

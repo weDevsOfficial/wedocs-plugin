@@ -1848,7 +1848,7 @@
     padding: 0;
   }
 
-  .wedocs-frontend.wedocs-docpage :is(.wedocs-sidebar, .wedocs-docpage__open, .wedocs-doc-nav, .wedocs-entry-footer, .wedocs-print-article, .post-password-form, .wedocs-comments-wrap) {
+  .wedocs-frontend.wedocs-docpage :is(.wedocs-hide-print, .wedocs-sidebar, .wedocs-docpage__open, .wedocs-doc-nav, .wedocs-entry-footer, .wedocs-print-article, .post-password-form, .wedocs-comments-wrap) {
     display: none !important;
   }
 

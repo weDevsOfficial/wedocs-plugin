@@ -163,7 +163,7 @@ class Frontend {
             'sendErrorMsg'       => __( 'Your message could not be sent. Please try again.', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
             'nonce'             => wp_create_nonce( 'wedocs-ajax' ),
-            'style'             => WEDOCS_ASSETS . '/dist/print.css?v=10',
+            'style'             => WEDOCS_ASSETS . '/dist/print.css?v=11',
             'assetsUrl'         => WEDOCS_ASSETS,
             'ajaxurl'           => admin_url( 'admin-ajax.php' ),
             'powered'           => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),

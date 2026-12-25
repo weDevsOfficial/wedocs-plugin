@@ -128,6 +128,7 @@ export const Selectors = {
     // The link anchor.js puts beside a heading.
     headingLink: '.anchorjs-link',
     navPrev: 'wedocs-doc-nav-prev',
+    print: 'wedocs-doc-print',
     navNext: 'wedocs-doc-nav-next',
 
     menu: 'wedocs-doc-menu',

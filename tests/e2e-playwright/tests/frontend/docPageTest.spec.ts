@@ -126,4 +126,36 @@ test.describe('Page of a doc', () => {
     await expect(page.getByTestId(S.menuOpen)).toBeHidden();
     await expect(page.getByTestId(S.menuList).getByRole('link', { name: articles[0] })).toBeVisible();
   });
+
+  test('DP0006 : The print button prints the article alone, with its closed boxes open', async () => {
+    await context.addInitScript(() => {
+      window.close = () => {};
+      window.print = () => document.documentElement.setAttribute('data-printed', '');
+    });
+    await doc.openDoc(made[articles[2]].link);
+    await page.evaluate(() =>
+      document
+        .querySelector('.wedocs-single-content article .entry-content')!
+        .insertAdjacentHTML('afterbegin', '<details><summary>More</summary><p id="inside">Inside</p></details>'),
+    );
+
+    // The second time everything is in the browser's cache, and the window is ready at once.
+    for (let time = 0; time < 2; time++) {
+      const [paper] = await Promise.all([context.waitForEvent('page'), page.getByTestId(S.print).click()]);
+
+      await expect(paper.locator('html[data-printed]')).toBeAttached();
+      await expect(paper).toHaveTitle(articles[2]);
+      await expect(paper.getByRole('heading', { level: 1 })).toHaveText(articles[2]);
+      await expect(paper.locator('#inside')).toBeVisible();
+      await expect(paper.getByTestId(S.navPrev)).toHaveCount(0);
+      await paper.close();
+    }
+
+    // A browser that blocks the window prints the page.
+    await page.evaluate(() => {
+      window.open = () => null;
+    });
+    await page.getByTestId(S.print).click();
+    await expect(page.locator('html[data-printed]')).toBeAttached();
+  });
 });
