@@ -14,6 +14,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { LoadError } from '@/shared/components/LoadError';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { Pager, usePages } from '@/shared/components/Pager';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
 import { useAnnounce } from '@/shared/hooks/useAnnounce';
@@ -106,6 +107,7 @@ export function FaqScreen( {
 
   const shown = visibleGroups( groups ?? [], search );
   const columns = toColumns( shown );
+  const pages = usePages( columns, search );
 
   const newGroup = ( variant?: 'outline' ) => (
     <Button
@@ -235,8 +237,11 @@ export function FaqScreen( {
         </PageBody>
       ) : (
         <FaqBoard
+          // Another page starts at its first group, not where the last one was scrolled to.
+          key={ pages.page }
           view={ view }
-          columns={ columns }
+          columns={ pages.rows }
+          allColumns={ columns }
           onMove={ still ? undefined : move }
           onShiftGroup={ still ? undefined : shiftGroup }
           onSetActive={ onSetActive }
@@ -253,6 +258,11 @@ export function FaqScreen( {
           onAnnounce={ announce }
         />
       ) }
+      <Pager
+        { ...pages }
+        label={ __( 'Pages of FAQ groups', 'wedocs' ) }
+        className="shrink-0 border-t px-5 py-2.5 md:px-7.5"
+      />
       { subject?.kind === 'group' ? (
         <GroupDialog
           { ...opened }

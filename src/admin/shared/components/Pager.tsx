@@ -8,7 +8,7 @@
 import { Button } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
 import { count } from '@/shared/utils/numbers';
@@ -26,22 +26,42 @@ export interface Pages< Row > {
   readonly setPage: ( page: number ) => void;
 }
 
+const pageOf = ( index: number ) => Math.floor( index / PER_PAGE ) + 1;
+
 /**
  * @param list The whole list.
  * @param key  What it is filtered and sorted by: another one starts at page 1.
  */
-export function usePages< Row >(
+export function usePages< Row extends { readonly id: number | string } >(
   list: readonly Row[],
   key = ''
 ): Pages< Row > {
   const [ at, setAt ] = useState( { key, page: 1 } );
+  const ids = list.map( ( { id } ) => id ).join();
+  const [ seen, setSeen ] = useState( { key, ids } );
+
+  // One more than before was just created: open the page it is on.
+  if ( seen.key !== key || seen.ids !== ids ) {
+    const before = new Set( seen.ids ? seen.ids.split( ',' ) : [] );
+    const index = list.findIndex( ( { id } ) => ! before.has( String( id ) ) );
+
+    setSeen( { key, ids } );
+
+    if ( seen.key === key && index >= 0 && list.length === before.size + 1 ) {
+      setAt( { key, page: pageOf( index ) } );
+    }
+  }
+
   const pages = Math.max( 1, Math.ceil( list.length / PER_PAGE ) );
   // The last page can go away with its only row.
   const page = Math.min( at.key === key ? at.page : 1, pages );
   const start = ( page - 1 ) * PER_PAGE;
 
   return {
-    rows: list.slice( start, start + PER_PAGE ),
+    rows: useMemo(
+      () => list.slice( start, start + PER_PAGE ),
+      [ list, start ]
+    ),
     start,
     page,
     pages,

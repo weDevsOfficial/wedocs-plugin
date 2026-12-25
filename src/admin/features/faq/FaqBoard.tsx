@@ -19,7 +19,10 @@ import type { Group, GroupColumn, Question, QuestionCard } from './model';
 
 interface FaqBoardProps {
   readonly view: View;
+  /** The groups of this page. */
   readonly columns: readonly GroupColumn[];
+  /** The groups of every page: a question can move to any of them. */
+  readonly allColumns: readonly GroupColumn[];
   /** Left out, the questions and the groups stay where they are. */
   readonly onMove?: Move< QuestionCard >;
   readonly onShiftGroup?: ( group: Group, by: -1 | 1 ) => void;
@@ -37,6 +40,7 @@ interface FaqBoardProps {
 export function FaqBoard( {
   view,
   columns,
+  allColumns,
   onMove,
   onShiftGroup,
   onSetActive,
@@ -56,8 +60,8 @@ export function FaqBoard( {
     head: ( { group }: GroupColumn ) => (
       <GroupHead
         group={ group }
-        isFirst={ group === columns[ 0 ]?.group }
-        isLast={ group === columns[ columns.length - 1 ]?.group }
+        isFirst={ group === allColumns[ 0 ]?.group }
+        isLast={ group === allColumns[ allColumns.length - 1 ]?.group }
         onShift={ onShiftGroup && ( ( by ) => onShiftGroup( group, by ) ) }
         onSetActive={ ( active ) => onSetActive( group.id, active ) }
         onEdit={ () => onEditGroup( group ) }
@@ -152,7 +156,7 @@ export function FaqBoard( {
   };
 
   return (
-    <MovesProvider columns={ columns } onMove={ onMove }>
+    <MovesProvider columns={ allColumns } onMove={ onMove }>
       { views[ view ]() }
     </MovesProvider>
   );

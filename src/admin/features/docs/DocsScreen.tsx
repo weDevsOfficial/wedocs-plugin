@@ -13,7 +13,7 @@ import {
   SearchX,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
 import { MovesProvider } from '@/shared/board/CardMenu';
@@ -25,6 +25,7 @@ import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { Pager, usePages } from '@/shared/components/Pager';
 import { STATUS_LABELS } from '@/shared/components/StatusDot';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
@@ -149,6 +150,7 @@ function Screen( {
     () => toColumns( visibleDocs( docs ?? [], search, status, sort ) ),
     [ docs, search, status, sort ]
   );
+  const pages = usePages( shown, `${ status } ${ sort } ${ search }` );
 
   if ( ! docs && error ) {
     return (
@@ -315,19 +317,27 @@ function Screen( {
         </PageBody>
       ) : null }
       <MovesProvider columns={ shown } onMove={ onMove }>
-        { shown.length && view !== 'list' ? (
-          <DocsBoard
-            view={ view }
-            docs={ shown }
-            onOpen={ openPanel }
-            onMove={ onMove }
-            onAnnounce={ announce }
-          />
-        ) : null }
-        { shown.length && view === 'list' ? (
-          <DocsList docs={ shown } onOpen={ openPanel } />
-        ) : null }
+        { /* Another page starts at its first doc, not where the last one was scrolled to. */ }
+        <Fragment key={ pages.page }>
+          { shown.length && view !== 'list' ? (
+            <DocsBoard
+              view={ view }
+              docs={ pages.rows }
+              onOpen={ openPanel }
+              onMove={ onMove }
+              onAnnounce={ announce }
+            />
+          ) : null }
+          { shown.length && view === 'list' ? (
+            <DocsList docs={ pages.rows } onOpen={ openPanel } />
+          ) : null }
+        </Fragment>
       </MovesProvider>
+      <Pager
+        { ...pages }
+        label={ __( 'Pages of docs', 'wedocs' ) }
+        className="shrink-0 border-t px-5 py-2.5 md:px-7.5"
+      />
       <SectionPanel
         open={ panel.open }
         doc={ openDoc }
