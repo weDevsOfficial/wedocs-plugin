@@ -55,6 +55,9 @@ const FaqPage = lazy(
 const MigrationPage = lazy(
   () => import( /* webpackChunkName: "migration" */ '@/features/migration' )
 );
+const TrashPage = lazy(
+  () => import( /* webpackChunkName: "trash" */ '@/features/trash' )
+);
 const PremiumPage = lazy(
   () => import( /* webpackChunkName: "premium" */ '@/features/premium' )
 );
@@ -167,6 +170,7 @@ function HomePage(): JSX.Element {
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
     { path: '/', element: HomePage },
+    { path: '/trash', element: TrashPage, caps: [ CAPS.EDIT_DOCS ] },
     {
       path: '/dashboard',
       element: DashboardPage,

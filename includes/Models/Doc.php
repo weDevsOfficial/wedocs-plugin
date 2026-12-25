@@ -40,6 +40,17 @@ class Doc extends BaseModel {
     }
 
     /**
+     * Get the title as text, for a client that escapes it itself.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string
+     */
+    public function get_plain_title(): string {
+        return html_entity_decode( wp_strip_all_tags( $this->get_title() ), ENT_QUOTES, 'UTF-8' );
+    }
+
+    /**
      * Get the post status.
      *
      * @since WEDOCS_SINCE

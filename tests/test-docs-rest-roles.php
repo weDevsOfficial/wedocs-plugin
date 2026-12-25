@@ -36,6 +36,8 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 			'quick edit'         => [ 'POST', '/%d', [ 'title' => 'Changed' ] ],
 			'trash'              => [ 'DELETE', '/%d', [] ],
 			'delete permanently' => [ 'DELETE', '/%d', [ 'force' => true ] ],
+			'restore'            => [ 'POST', '/%d/restore', [] ],
+			'delete from Trash'  => [ 'DELETE', '/trash/%d', [] ],
 			'reorder'            => [ 'POST', '/order', [ 'ids' => [ '%d' ], 'offset' => 5 ] ],
 			'change status'      => [ 'POST', '/status', [ 'ids' => [ '%d' ], 'status' => 'private' ] ],
 			'create under it'    => [ 'POST', '', [ 'title' => 'New one', 'parent' => '%d' ] ],
@@ -81,6 +83,20 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 				'administrator' => '200 200 200 200 200 200 200 200 404',
 			],
 			// 409: it is not in Trash.
+			'restore' => [
+				'guest'         => '401 401 401 401 401 401 401 401 404',
+				'subscriber'    => '403 403 403 403 403 403 403 403 404',
+				'author'        => '403 403 403 403 403 403 403 403 404',
+				'editor'        => '409 409 409 409 409 200 409 409 404',
+				'administrator' => '409 409 409 409 409 200 409 409 404',
+			],
+			'delete from Trash' => [
+				'guest'         => '401 401 401 401 401 401 401 401 404',
+				'subscriber'    => '403 403 403 403 403 403 403 403 404',
+				'author'        => '403 403 403 403 403 403 403 403 404',
+				'editor'        => '409 409 409 409 409 200 409 409 404',
+				'administrator' => '409 409 409 409 409 200 409 409 404',
+			],
 			// 403 on another post type: the request names no doc the caller may edit.
 			'reorder' => [
 				'guest'         => '401 401 401 401 401 401 401 401 401',
@@ -256,6 +272,10 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 				"POST|PUT|PATCH $item update_item_permissions_check",
 				"DELETE $item delete_item_permissions_check",
 				"GET $item/tree get_item_permissions_check",
+				'GET /wedocs/v1/docs/trash get_items_permissions_check',
+				'DELETE /wedocs/v1/docs/trash get_items_permissions_check',
+				'DELETE /wedocs/v1/docs/trash/(?P<id>-?\d+) item_permissions_check',
+				"POST $item/restore item_permissions_check",
 			],
 			$found
 		);

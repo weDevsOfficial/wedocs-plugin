@@ -414,6 +414,44 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
+     * Get everything that is in Trash.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return Doc[] By post ID, the lowest first.
+     */
+    public function trashed(): array {
+        $ids = get_posts(
+            [
+                'post_type'                  => Doc::POST_TYPE,
+                'post_status'                => 'trash',
+                'posts_per_page'             => -1,
+                'fields'                     => 'ids',
+                'no_found_rows'              => true,
+                'orderby'                    => 'ID',
+                'order'                      => 'ASC',
+                // Who may see which doc is for the caller to check.
+                'wedocs_include_vendor_docs' => true,
+            ]
+        );
+
+        return $this->find_many( array_combine( $ids, $ids ) );
+    }
+
+    /**
+     * Get when a doc went to Trash.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return int Unix time, 0 when WordPress has not kept it. Then it does not delete the doc by itself either.
+     */
+    public function trashed_at( int $id ): int {
+        return (int) get_post_meta( $id, '_wp_trash_meta_time', true );
+    }
+
+    /**
      * Get the ID of the doc that took a doc to Trash, 0 for none.
      *
      * @since WEDOCS_SINCE

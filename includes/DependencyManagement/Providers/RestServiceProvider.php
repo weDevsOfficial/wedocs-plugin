@@ -7,6 +7,7 @@ use WeDevs\WeDocs\REST\AiController;
 use WeDevs\WeDocs\REST\AiSummaryController;
 use WeDevs\WeDocs\REST\AnalyticsController;
 use WeDevs\WeDocs\REST\DocsController;
+use WeDevs\WeDocs\REST\DocTrashController;
 use WeDevs\WeDocs\REST\FaqGroupsController;
 use WeDevs\WeDocs\REST\FaqsController;
 use WeDevs\WeDocs\REST\FeedbackController;
@@ -55,6 +56,7 @@ class RestServiceProvider extends BaseServiceProvider {
     protected $services = [
         Manager::class,
         DocsController::class,
+        DocTrashController::class,
         SettingsController::class,
         UpgraderController::class,
         PromotionController::class,
@@ -79,6 +81,7 @@ class RestServiceProvider extends BaseServiceProvider {
     public function register(): void {
         $this->share_with_implements_tags( Manager::class );
         $this->share_with_implements_tags( DocsController::class )->addArguments( [ DocTree::class, DocTrash::class, DocVisibility::class, DocAccess::class ] );
+        $this->share_with_implements_tags( DocTrashController::class )->addArgument( DocTrash::class );
         $this->share_with_implements_tags( SettingsController::class )->addArgument( Settings::class );
         $this->share_with_implements_tags( UpgraderController::class )->addArgument( Upgrader::class );
         $this->share_with_implements_tags( PromotionController::class )->addArgument( Promotion::class );

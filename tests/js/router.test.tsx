@@ -73,6 +73,21 @@ test( 'the migration screen shows to a user who holds its capability', async () 
   await waitForText( await open( '/migrate' ), 'No migration to run' );
 } );
 
+test( 'the Trash opens to who edits docs, with Docs lit in the menu', async () => {
+  signInWith( [ CAPS.MANAGE_DOCS, CAPS.EDIT_DOCS ] );
+  const app = await open( '/trash' );
+
+  await waitForText( app, 'Trash is empty' );
+  expect(
+    app.querySelector( 'nav[aria-label="weDocs"] a[aria-current="page"]' )
+      ?.textContent
+  ).toBe( 'Docs' );
+
+  unmountAll();
+  signInWith( [ CAPS.MANAGE_DOCS ] );
+  await waitForText( await open( '/trash' ), NO_ACCESS );
+} );
+
 test( 'an unknown address shows "Page not found"', async () => {
   const app = await open( '/no-such-screen' );
 

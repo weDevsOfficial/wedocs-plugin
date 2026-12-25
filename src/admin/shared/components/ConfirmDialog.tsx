@@ -10,7 +10,7 @@ import {
   Button,
 } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
-import type { JSX, ReactNode } from 'react';
+import type { ComponentProps, JSX, ReactNode } from 'react';
 
 interface ConfirmDialogProps {
   readonly open: boolean;
@@ -22,6 +22,10 @@ interface ConfirmDialogProps {
   readonly busy?: boolean;
   readonly onConfirm: () => void;
   readonly onClose: () => void;
+  /** Where the keyboard goes after it. Left out, back to the button that opened it. */
+  readonly finalFocus?: ComponentProps<
+    typeof AlertDialogContent
+  >[ 'finalFocus' ];
 }
 
 export function ConfirmDialog( {
@@ -33,13 +37,17 @@ export function ConfirmDialog( {
   busy = false,
   onConfirm,
   onClose,
+  finalFocus,
 }: ConfirmDialogProps ): JSX.Element {
   return (
     <AlertDialog
       open={ open }
       onOpenChange={ ( next ) => next || busy || onClose() }
     >
-      <AlertDialogContent data-testid="wedocs-confirm">
+      <AlertDialogContent
+        data-testid="wedocs-confirm"
+        finalFocus={ finalFocus }
+      >
         <AlertDialogHeader>
           <AlertDialogTitle className="[overflow-wrap:anywhere]">
             { title }

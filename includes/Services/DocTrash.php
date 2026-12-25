@@ -18,6 +18,13 @@ use WeDevs\WeDocs\Stores\DocStore;
 class DocTrash implements Hookable {
 
     /**
+     * Most docs that one request to empty the Trash deletes.
+     *
+     * @var int
+     */
+    const EMPTY_BATCH = 50;
+
+    /**
      * Doc store.
      *
      * @var DocStore
@@ -126,6 +133,149 @@ class DocTrash implements Hookable {
     }
 
     /**
+     * Get one page of what was trashed by itself, the latest first.
+     *
+     * Only what the current user may edit, with everything that went along.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $page     Page, from 1.
+     * @param int $per_page Rows on a page.
+     *
+     * @return array {
+     *     @type array[] $items `{ doc, type, parent, trashed_at, deleted_at, entries }`: a Doc, its place in
+     *                          the tree, the Doc above it or null, two Unix times (0 when there is none) and
+     *                          how many went along.
+     *     @type int     $total Rows on all pages.
+     * }
+     */
+    public function listing( int $page, int $per_page ): array {
+        $branches = $this->editable_branches();
+        $times    = [];
+
+        foreach ( array_keys( $branches ) as $id ) {
+            $times[ $id ] = $this->store->trashed_at( $id );
+        }
+
+        arsort( $times );
+
+        $items = [];
+
+        foreach ( array_slice( $times, ( $page - 1 ) * $per_page, $per_page, true ) as $id => $time ) {
+            $doc    = $this->store->find( $id );
+            $parent = $this->store->find( $doc->get_parent() );
+            $type   = $parent && $parent->get_parent() ? 'article' : 'section';
+
+            $items[] = [
+                'doc'        => $doc,
+                'type'       => $doc->get_parent() ? $type : 'doc',
+                'parent'     => $parent,
+                'trashed_at' => $time,
+                'deleted_at' => $time ? $time + EMPTY_TRASH_DAYS * DAY_IN_SECONDS : 0,
+                'entries'    => count( $branches[ $id ] ),
+            ];
+        }
+
+        return [
+            'items' => $items,
+            'total' => count( $times ),
+        ];
+    }
+
+    /**
+     * Get a doc with everything that went to Trash with it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return Doc[] Empty when there is no such doc.
+     */
+    public function with_entries( int $id ): array {
+        return $this->store->find( $id ) ? $this->store->find_many( array_merge( [ $id ], $this->store->trashed_with( $id ) ) ) : [];
+    }
+
+    /**
+     * Take a doc out of Trash, with everything that went there with it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return Doc|\WP_Error
+     */
+    public function restore( int $id ) {
+        if ( ! $this->is_trashed( $id ) ) {
+            return $this->not_in_trash();
+        }
+
+        // The highest one: a section can be in Trash because of its doc, and then only the doc is listed.
+        foreach ( array_reverse( $this->store->ancestor_ids( $id ) ) as $above_id ) {
+            if ( $this->is_trashed( $above_id ) ) {
+                return new \WP_Error( 'wedocs_parent_in_trash', $this->restore_first( $above_id ), [ 'status' => 409 ] );
+            }
+        }
+
+        if ( ! $this->store->untrash( $id ) ) {
+            return new \WP_Error( 'wedocs_doc_not_restored', __( 'The doc could not be restored.', 'wedocs' ), [ 'status' => 500 ] );
+        }
+
+        return $this->store->find( $id );
+    }
+
+    /**
+     * Delete a doc that is in Trash for good, with what went there with it.
+     *
+     * Unlike delete() it refuses a doc that somebody has restored meanwhile.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return true|\WP_Error
+     */
+    public function delete_trashed( int $id ) {
+        if ( ! $this->is_trashed( $id ) ) {
+            return $this->not_in_trash();
+        }
+
+        // delete_descendants() takes the others.
+        return $this->store->delete( $id ) ? true : new \WP_Error( 'wedocs_doc_not_deleted', __( 'The doc could not be deleted.', 'wedocs' ), [ 'status' => 500 ] );
+    }
+
+    /**
+     * Delete what is in Trash for good, as much of it as one request may.
+     *
+     * What the current user may not edit stays, with everything that belongs to it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array{deleted: int, left: int} Docs, sections and articles. `left` is what the next request can delete.
+     */
+    public function empty_trash(): array {
+        $ids     = [];
+        $deleted = 0;
+
+        foreach ( $this->editable_branches() as $id => $along ) {
+            // The doc last: deleting it deletes what is left of the others.
+            array_push( $ids, ...array_reverse( $along ), ...[ $id ] );
+        }
+
+        foreach ( $ids as $id ) {
+            if ( self::EMPTY_BATCH === $deleted ) {
+                break;
+            }
+
+            $deleted += (int) $this->store->delete( $id );
+        }
+
+        return [
+            'deleted' => $deleted,
+            'left'    => count( $ids ) - $deleted,
+        ];
+    }
+
+    /**
      * Trash every section and article below a doc that is being trashed.
      *
      * Content already in Trash keeps its own mark, so it stays with whatever
@@ -221,6 +371,97 @@ class DocTrash implements Hookable {
         foreach ( $this->store->trashed_with( (int) $post_id ) as $child_id ) {
             $this->store->delete( $child_id );
         }
+    }
+
+    /**
+     * What was trashed by itself, with the IDs of what went along.
+     *
+     * One that the current user may not edit is left out, and so is one that
+     * took something along which they may not edit.
+     *
+     * shortcut: reads all of the Trash, since only WordPress and the add-ons can say who may edit what. Upgrade when a Trash of many thousands gets slow.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<int, int[]> By post ID.
+     */
+    private function editable_branches(): array {
+        $docs     = $this->store->trashed();
+        $branches = [];
+        $closed   = [];
+
+        $this->load_above( $docs );
+
+        foreach ( $docs as $id => $doc ) {
+            $owner = $this->store->trashed_by( $id );
+
+            // The doc it went with can have left Trash without it.
+            if ( isset( $docs[ $owner ] ) ) {
+                $branches[ $owner ][] = $id;
+            } else {
+                $owner            = $id;
+                $branches[ $id ] ??= [];
+            }
+
+            if ( ! current_user_can( 'edit_post', $id ) ) {
+                $closed[ $owner ] = true;
+            }
+        }
+
+        return array_diff_key( $branches, $closed );
+    }
+
+    /**
+     * Load everything above some docs, one query per level: who may edit a doc
+     * can hang on the doc at the top.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param Doc[] $docs By post ID.
+     *
+     * @return void
+     */
+    private function load_above( array $docs ): void {
+        $level = $docs;
+
+        while ( $level ) {
+            $ids = [];
+
+            foreach ( $level as $doc ) {
+                $ids[ $doc->get_parent() ] = $doc->get_parent();
+            }
+
+            $level = $this->store->find_many( array_diff_key( $ids, $docs, [ 0 => 0 ] ) );
+            $docs += $level;
+        }
+    }
+
+    /**
+     * What to do first, when a doc above is in Trash too.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID of the one above.
+     *
+     * @return string
+     */
+    private function restore_first( int $id ): string {
+        // Its title is not for everybody.
+        return current_user_can( 'edit_post', $id )
+            /* translators: %s: title of a doc or a section. */
+            ? sprintf( __( 'Restore “%s” first: it is in Trash, too, and this belongs to it.', 'wedocs' ), $this->store->find( $id )->get_plain_title() )
+            : __( 'The doc this belongs to is in Trash, too, and has to be restored first. You are not allowed to do that.', 'wedocs' );
+    }
+
+    /**
+     * The error for a doc that is not in Trash, or not any more.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return \WP_Error
+     */
+    private function not_in_trash(): \WP_Error {
+        return new \WP_Error( 'wedocs_doc_not_in_trash', __( 'This doc is not in Trash any more.', 'wedocs' ), [ 'status' => 409 ] );
     }
 
     /**

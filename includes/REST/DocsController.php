@@ -782,7 +782,7 @@ class DocsController extends RestController {
 
         return [
             'id'       => $doc->get_id(),
-            'title'    => $this->plain_title( $doc ),
+            'title'    => $doc->get_plain_title(),
             'status'   => $doc->get_status(),
             'modified' => $modified ? $modified . 'Z' : null,
             'edit_url' => get_edit_post_link( $doc->get_id(), 'raw' ),
@@ -814,18 +814,5 @@ class DocsController extends RestController {
         }
 
         return $articles;
-    }
-
-    /**
-     * The title as text, for a client that escapes it itself.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param Doc $doc Doc.
-     *
-     * @return string
-     */
-    private function plain_title( Doc $doc ): string {
-        return html_entity_decode( wp_strip_all_tags( $doc->get_title() ), ENT_QUOTES, 'UTF-8' );
     }
 }

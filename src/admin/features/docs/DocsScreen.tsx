@@ -133,7 +133,6 @@ function Screen( {
   onRetry,
   onMoveSection,
 }: Omit< DocsScreenProps, 'actions' > ): JSX.Element {
-  const { admin } = useBoot().urls;
   const canCreate = useCan( CAPS.CREATE_DOCS );
   const canEdit = useCan( CAPS.EDIT_DOCS );
   const [ search, setSearch ] = useState( '' );
@@ -151,6 +150,18 @@ function Screen( {
     [ docs, search, status, sort ]
   );
   const pages = usePages( shown, `${ status } ${ sort } ${ search }` );
+
+  const trash = canEdit ? (
+    <LinkButton
+      data-testid="wedocs-docs-trash"
+      variant="ghost"
+      className={ HEADER_PILL }
+      to="/trash"
+    >
+      <Trash2 aria-hidden="true" />
+      { __( 'Trash', 'wedocs' ) }
+    </LinkButton>
+  ) : null;
 
   if ( ! docs && error ) {
     return (
@@ -178,7 +189,10 @@ function Screen( {
   if ( ! docs?.length ) {
     return (
       <>
-        <PageHeader title={ __( 'Docs', 'wedocs' ) } />
+        <PageHeader title={ __( 'Docs', 'wedocs' ) }>
+          { /* The only doc can be in there. */ }
+          { docs ? trash : null }
+        </PageHeader>
         <PageBody>
           <Card className="shadow-card ring-0">
             { docs ? (
@@ -270,17 +284,7 @@ function Screen( {
           onChange={ setStatus }
         />
         <span className="ms-auto" />
-        { canEdit ? (
-          <LinkButton
-            data-testid="wedocs-docs-trash"
-            variant="ghost"
-            className={ HEADER_PILL }
-            href={ `${ admin }edit.php?post_status=trash&post_type=docs` }
-          >
-            <Trash2 aria-hidden="true" />
-            { __( 'Trash', 'wedocs' ) }
-          </LinkButton>
-        ) : null }
+        { trash }
         <HeaderMenu
           testId="wedocs-docs-sort"
           label={ __( 'Sort', 'wedocs' ) }

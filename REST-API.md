@@ -17,6 +17,10 @@ A doc, a section and an article are the same kind of post at different depths.
 | `GET /docs/{id}/tree` | A doc with everything below it. | Who may edit it |
 | `POST /docs/{id}` | Change some values. The others stay. | Who may edit it, and the place it goes to |
 | `DELETE /docs/{id}` | Move it and what is below it to Trash. `force` deletes for good. | Who may edit it and everything below it |
+| `GET /docs/trash` | What was moved to Trash by itself, the latest first: `id`, `title` as plain text, `type`, `parent`, `trashed_at` and `deleted_at` in UTC, and `entries`, the number of sections and articles that went along. | `edit_docs`. A doc is left out when the user may not edit it and everything that went along. |
+| `DELETE /docs/trash` | Empty it, 50 entries with each request. Answers `deleted` and `left`: repeat it while something is left and something was deleted. | The same |
+| `DELETE /docs/trash/{id}` | Delete one for good, with what went along. 409 when it is not in Trash. | Who may edit it and everything that went along |
+| `POST /docs/{id}/restore` | Take it out of Trash, with what went along. 409 when it is not in Trash, or when a doc above it is. | The same |
 | `POST /docs/order` | Store an order. `ids`, first to last, and `offset`. | `edit_docs`. A doc the user may not edit is left out. |
 | `GET /icons` | The icons a doc can have: name, words that find it, shapes. | `edit_docs`, or the capability to publish |
 | `POST /docs/status` | Publish docs or make them private. `ids`, `status`. | The capability to publish. A doc the user may not edit is left out. |

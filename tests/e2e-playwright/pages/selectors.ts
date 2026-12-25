@@ -56,6 +56,15 @@ export const Selectors = {
     iconSearch: 'wedocs-form-search',
     icon: (name: string) => `wedocs-icon-${name}`,
     removeIcon: 'wedocs-form-remove',
+    trash: 'wedocs-docs-trash',
+  },
+
+  trash: {
+    back: 'wedocs-trash-back',
+    emptyTrash: 'wedocs-trash-empty',
+    row: (id: number) => `wedocs-trash-row-${id}`,
+    restore: (id: number) => `wedocs-trash-restore-${id}`,
+    remove: (id: number) => `wedocs-trash-delete-${id}`,
   },
 
   settings: {
