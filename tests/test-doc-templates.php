@@ -291,11 +291,87 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<svg class="wedocs-fe-icon" ', $page );
 	}
 
+	public function test_tiles_has_every_section_of_every_doc_and_nothing_closed() {
+		[ $doc, $section, $article ] = $this->tree();
+		$locked                      = $this->tree( [ 'post_title' => 'Locked', 'post_excerpt' => 'Locked excerpt', 'post_content' => 'Locked words', 'post_password' => 'x' ] );
+		$this->tree( [ 'post_title' => 'Hidden', 'post_status' => 'private' ] );
+		self::factory()->post->create( [ 'post_type' => 'docs', 'post_title' => 'Later', 'post_parent' => $doc, 'post_status' => 'draft' ] );
+		$bare = self::factory()->post->create( [ 'post_type' => 'docs', 'post_title' => 'Bare <b>', 'post_parent' => $doc ] );
+		update_post_meta( $section, '_wedocs_icon', 'credit-card' );
+
+		$page = do_shortcode( '[wedocs template="tiles"]' );
+
+		foreach ( [ "wedocs-home-doc-$doc", "wedocs-home-section-$section", "wedocs-home-section-$bare", "wedocs-home-doc-$locked[0]", '<rect width="20" height="14"', 'About money.', '>1 article<', 'Bare &lt;b&gt;' ] as $there ) {
+			$this->assertStringContainsString( $there, $page, $there );
+		}
+
+		foreach ( [ 'Hidden', 'Later', 'Locked excerpt', 'Locked words', 'Take a payment', '0 articles' ] as $kept ) {
+			$this->assertStringNotContainsString( $kept, $page, $kept );
+		}
+
+		$this->store( [ 'home' => 'tiles', 'icons' => 'off', 'text' => 'off', 'count' => 'off', 'columns' => 4, 'heading' => 'All of it' ] );
+		$page = do_shortcode( '[wedocs]' );
+
+		$this->assertStringContainsString( 'wedocs-fe-tiles__list--4', $page );
+		$this->assertStringContainsString( 'All of it</h2>', $page );
+
+		foreach ( [ 'wedocs-fe-tiles__icon', 'About money.', '1 article' ] as $gone ) {
+			$this->assertStringNotContainsString( $gone, $page );
+		}
+	}
+
+	/**
+	 * @dataProvider texts
+	 */
+	public function test_the_short_text_of_a_doc_reads_as_a_sentence( $content, $text ) {
+		$home = wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocsHome::class );
+
+		$this->assertSame( $text, $home->summary( self::factory()->post->create_and_get( [ 'post_type' => 'docs', 'post_excerpt' => '', 'post_content' => $content ] ) ) );
+	}
+
+	public function texts() {
+		return [
+			'headings are left out' => [ '<h2 class="x">Before</h2><p>You need a key.</p><h3>Steps</h3><ul><li>Open it.</li><li>Paste.</li></ul>', 'You need a key. Open it. Paste.' ],
+			'one word stays one'    => [ '<p>Un<b>do</b> it<br>now</p>', 'Undo it now' ],
+			'only a heading'        => [ '<h2>Before</h2>', '' ],
+		];
+	}
+
+	/**
+	 * A doc stores the name of its icon, and before it the set when it is not Lucide.
+	 */
+	public function test_every_icon_is_in_both_sets() {
+		$all  = \WeDevs\WeDocs\Frontend\Icons::all();
+		$huge = array_filter( $all, static fn( $name ) => str_starts_with( $name, 'hugeicons:' ), ARRAY_FILTER_USE_KEY );
+
+		$this->assertCount( count( $all ) / 2, $huge );
+
+		foreach ( $huge as $name => [ $words, $shapes ] ) {
+			$other = $all[ substr( $name, 10 ) ];
+
+			$this->assertSame( $other[0], $words, $name );
+			$this->assertNotEmpty( $shapes, $name );
+			$this->assertNotSame( $other[1], $shapes, $name );
+			$this->assertSame( [], array_diff( array_column( $shapes, 0 ), [ 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon' ] ), $name );
+		}
+
+		[ $doc ] = $this->tree();
+		$drawn   = [];
+
+		foreach ( [ 'credit-card', 'hugeicons:credit-card' ] as $name ) {
+			update_post_meta( $doc, '_wedocs_icon', $name );
+			preg_match( '#<h3 class="wedocs-fe-tiles__title">(<svg.+?</svg>)#s', do_shortcode( '[wedocs template="tiles"]' ), $found );
+			$drawn[] = $found[1];
+		}
+
+		$this->assertNotSame( $drawn[0], $drawn[1] );
+	}
+
 	public function test_an_icon_that_is_not_ours_draws_nothing() {
 		[ $doc ] = $this->tree();
 		update_post_meta( $doc, '_wedocs_icon', '"><script>alert(1)</script>' );
 
-		foreach ( [ 'cards', 'help-desk', 'directory' ] as $template ) {
+		foreach ( [ 'cards', 'help-desk', 'tiles', 'directory' ] as $template ) {
 			$this->assertStringNotContainsString( 'alert(1)', do_shortcode( "[wedocs template=\"$template\"]" ) );
 		}
 	}
@@ -318,5 +394,6 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		// Each doc's sections are a query of their own, as in Cards; nothing else is.
 		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'help-desk' ) );
 		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'directory' ) );
+		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'tiles' ) );
 	}
 }

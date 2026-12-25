@@ -117,6 +117,8 @@ export const Selectors = {
     helpDeskPart: '[data-wedocs-part="docs-home-help-desk"]',
     directoryPart: '[data-wedocs-part="docs-home-directory"]',
     letters: 'wedocs-home-letters',
+    tilesPart: '[data-wedocs-part="docs-home-tiles"]',
+    section: (id: number) => `wedocs-home-section-${id}`,
     band: 'wedocs-home-band',
     docOf: (id: number) => `wedocs-home-doc-${id}`,
 

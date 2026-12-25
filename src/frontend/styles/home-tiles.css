@@ -1,0 +1,171 @@
+/**
+ * Each doc with its sections as tiles: `Frontend\Templates\Tiles`. It loads
+ * after site.css, which has the kit and the reset.
+ *
+ * Sizes follow the width of the part, because a theme may keep it narrow.
+ */
+@import './tokens.css';
+
+.wedocs-frontend[data-wedocs-part='docs-home-tiles'] {
+  container: wedocs-tiles / inline-size;
+}
+
+.wedocs-fe-tiles__top {
+  @apply mb-10 grid gap-4;
+
+  .wedocs-fe-search {
+    @apply mb-0;
+  }
+}
+
+.wedocs-fe-tiles__heading {
+  @apply font-semibold text-text;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ─── Docs ─── */
+
+.wedocs-fe-tiles__list {
+  --columns: 1;
+
+  @apply grid;
+  gap: 44px;
+  transition: opacity 0.15s;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.wedocs-fe-tiles__head {
+  @apply flex items-baseline justify-between gap-4;
+}
+
+.wedocs-fe-tiles__title {
+  @apply flex items-start gap-3 font-semibold;
+  min-width: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+
+  > .wedocs-fe-icon {
+    @apply flex-none text-accent;
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+    stroke-width: 1.75;
+  }
+}
+
+.wedocs-fe-tiles__open:hover {
+  @apply text-accent;
+}
+
+.wedocs-fe-tiles__more {
+  @apply flex-none text-sm font-medium text-accent;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.wedocs-fe-tiles__text {
+  @apply mt-1 text-base text-muted;
+  max-width: 68ch;
+}
+
+.wedocs-fe-tiles__doc > .wedocs-fe-empty {
+  @apply mt-4;
+}
+
+/* ─── Sections ─── */
+
+.wedocs-fe-tiles__sections {
+  @apply mt-4 grid gap-3;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+.wedocs-fe-tiles__tile {
+  @apply flex h-full items-center gap-3 rounded-md border border-line;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-style: solid;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+
+  &:hover {
+    @apply border-accent bg-hover;
+  }
+}
+
+.wedocs-fe-tiles__icon {
+  @apply flex flex-none items-center justify-center rounded-sm bg-soft text-accent;
+  width: 40px;
+  height: 40px;
+
+  > .wedocs-fe-icon {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.75;
+  }
+}
+
+.wedocs-fe-tiles__about {
+  @apply grid;
+  min-width: 0;
+}
+
+.wedocs-fe-tiles__name {
+  @apply text-base font-medium text-text;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wedocs-fe-tiles__count {
+  @apply text-muted;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@container wedocs-tiles (min-width: 480px) {
+  .wedocs-fe-tiles__list {
+    --columns: 2;
+  }
+}
+
+@container wedocs-tiles (min-width: 760px) {
+  .wedocs-fe-tiles__top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
+  }
+
+  .wedocs-fe-tiles__heading {
+    font-size: 34px;
+  }
+
+  .wedocs-fe-tiles__title {
+    font-size: 22px;
+  }
+
+  .wedocs-fe-tiles__list--3,
+  .wedocs-fe-tiles__list--4 {
+    --columns: 3;
+  }
+}
+
+@container wedocs-tiles (min-width: 1000px) {
+  .wedocs-fe-tiles__list--4 {
+    --columns: 4;
+  }
+}

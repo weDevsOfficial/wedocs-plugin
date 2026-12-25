@@ -11,6 +11,7 @@ use WeDevs\WeDocs\Frontend\Templates\Directory;
 use WeDevs\WeDocs\Frontend\Templates\HelpDesk;
 use WeDevs\WeDocs\Frontend\Templates\HomeTemplate;
 use WeDevs\WeDocs\Frontend\Templates\Reader;
+use WeDevs\WeDocs\Frontend\Templates\Tiles;
 
 /**
  * Which templates there are for the docs home and the single doc page, and
@@ -118,7 +119,7 @@ class DocTemplates implements Hookable {
          *
          * @param HomeTemplate[] $templates Templates. Cards stays, whatever is returned.
          */
-        $templates = (array) apply_filters( 'wedocs_docs_home_templates', [ new HelpDesk(), new Directory() ] );
+        $templates = (array) apply_filters( 'wedocs_docs_home_templates', [ new HelpDesk(), new Tiles(), new Directory() ] );
 
         return self::by_id( new Cards(), $templates, HomeTemplate::class );
     }

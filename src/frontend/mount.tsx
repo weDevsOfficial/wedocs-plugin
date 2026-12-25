@@ -21,6 +21,8 @@ const loaders: Record< string, Loader > = {
     import(
       /* webpackChunkName: "docs-home-directory" */ './parts/home/directory'
     ),
+  'docs-home-tiles': () =>
+    import( /* webpackChunkName: "docs-home-tiles" */ './parts/home/tiles' ),
   faq: () => import( /* webpackChunkName: "faq" */ './parts/faq' ),
   feedback: () =>
     import( /* webpackChunkName: "feedback" */ './parts/feedback' ),

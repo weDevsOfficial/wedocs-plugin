@@ -32,6 +32,7 @@ test.beforeAll(async ({ browser }) => {
   await new BasicLoginPage(page).basicLogin(Users.adminUsername, Users.adminPassword);
   settings = new SettingsPage(page);
   await settings.open();
+  await createShortcodePage(page, 'e2e-tiles', 'E2E Tiles', '[wedocs template="tiles" new_tab="no"]');
   await createShortcodePage(page, 'e2e-directory', 'E2E Directory', '[wedocs template="directory"]');
   await createShortcodePage(page, 'e2e-help-desk', 'E2E Help Desk', `[wedocs template="help-desk" heading="${heading}"]`);
 
@@ -126,6 +127,18 @@ test.describe('Templates', () => {
     await page.getByTestId(D.removeIcon).click();
     await expect(page.getByTestId(Selectors.admin.form)).toHaveCount(0);
     expect(await drawing()).toBe(before);
+  });
+
+  test('TM0006 : Tiles shows each section below its doc, and a tile opens the section', async () => {
+    await front.openPath('/e2e-tiles/');
+
+    const { sectionId } = readBaseline();
+    const tile = visitor.locator(F.tilesPart).getByTestId(F.docOf(docId)).getByTestId(F.section(sectionId));
+    await expect(tile).toContainText(DocData.baseline.section);
+    await expect(tile).toContainText('1 article');
+
+    await tile.getByRole('link').click();
+    await expect(visitor.getByRole('heading', { name: DocData.baseline.section }).first()).toBeVisible();
   });
 
   test('TM0005 : Directory lists the docs by their first letter, and a letter jumps to its docs', async () => {

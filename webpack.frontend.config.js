@@ -27,6 +27,10 @@ module.exports = {
       __dirname,
       'src/frontend/styles/home-directory.css'
     ),
+    'home-tiles': path.resolve(
+      __dirname,
+      'src/frontend/styles/home-tiles.css'
+    ),
     'article-compact': path.resolve(
       __dirname,
       'src/frontend/styles/article-compact.css'
