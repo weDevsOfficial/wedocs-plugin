@@ -6,6 +6,7 @@
  * it once, before both.
  */
 
+const fs = require( 'fs' );
 const path = require( 'path' );
 const CopyWebpackPlugin = require( 'copy-webpack-plugin' );
 
@@ -14,6 +15,21 @@ const CopyWebpackPlugin = require( 'copy-webpack-plugin' );
 process.env.WP_SOURCE_PATH = 'src/admin';
 
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+
+// plugin-ui is published as one finished file of 3.7 MB, with everything it
+// can do inside. Built from the source it also ships, only the parts that are
+// used end up in the app.
+const pluginUi = fs.realpathSync(
+  path.resolve( __dirname, 'node_modules/@wedevs/plugin-ui/src' )
+);
+
+// The loader wp-scripts itself uses, for files its own rule leaves out.
+const fromScripts = ( name ) =>
+  require.resolve( name, {
+    paths: [
+      path.dirname( require.resolve( '@wordpress/scripts/package.json' ) ),
+    ],
+  } );
 
 module.exports = {
   ...defaultConfig,
@@ -44,23 +60,52 @@ module.exports = {
       ],
     } ),
   ],
+  module: {
+    ...defaultConfig.module,
+    rules: [
+      ...defaultConfig.module.rules,
+      {
+        test: /\.tsx?$/,
+        include: pluginUi,
+        // `@/` is its own source folder there.
+        resolve: { alias: { '@': pluginUi } },
+        use: {
+          loader: fromScripts( 'babel-loader' ),
+          options: {
+            babelrc: false,
+            configFile: false,
+            presets: [ fromScripts( '@wordpress/babel-preset-default' ) ],
+          },
+        },
+      },
+    ],
+  },
   resolve: {
     ...defaultConfig.resolve,
     alias: {
       ...defaultConfig.resolve.alias,
+      '@wedevs/plugin-ui$': path.join( pluginUi, 'index.ts' ),
+      // `src/admin/styles/app.css` has the styles.
+      [ path.join( pluginUi, 'styles.css' ) ]: false,
       '@': path.resolve( __dirname, 'src/admin' ),
     },
   },
   optimization: {
     ...defaultConfig.optimization,
-    // One shared chunk for the design system and the router, so app.js
-    // stays small and a screen chunk holds only that screen.
     splitChunks: {
       ...defaultConfig.optimization.splitChunks,
       chunks: 'all',
-      name: 'vendor',
       cacheGroups: {
         ...defaultConfig.optimization.splitChunks.cacheGroups,
+        // What the shell and Pro need of the packages. App.php loads it before
+        // app.js. What only a screen needs loads with that screen.
+        vendor: {
+          test: /[\\/]node_modules[\\/]/,
+          name: 'vendor',
+          chunks: 'initial',
+          enforce: true,
+          priority: 30,
+        },
         // Only the FAQ screen has a text editor; the others do not load it.
         editor: {
           test: /[\\/]node_modules[\\/](@tiptap|prosemirror-|linkifyjs|orderedmap|rope-sequence|w3c-keyname)/,

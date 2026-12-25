@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\Settings;
 
 /**
@@ -153,7 +154,7 @@ class Menu {
             ),
             array(
                 __( 'Docs', 'wedocs' ),
-                $this->capability,
+                wedocs_get_container()->get( DocAccess::class )->can_list() ? $this->capability : 'do_not_allow',
                 App::url(),
             ),
             array(

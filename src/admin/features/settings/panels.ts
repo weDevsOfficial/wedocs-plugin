@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import { CAPS } from '@/shared/hooks/useCan';
 import type { NavGroup, NavItem } from '@/shared/nav';
 
 export interface SettingsPanel extends NavItem {
@@ -90,6 +91,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         id: 'permission',
         label: __( 'Permission Management', 'wedocs' ),
         path: '/settings/permission',
+        caps: [ CAPS.ADMINISTER ],
         icon: UsersRound,
         pro: true,
         description: __(
@@ -112,6 +114,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         id: 'mcp',
         label: __( 'MCP', 'wedocs' ),
         path: '/settings/mcp',
+        caps: [ CAPS.ADMINISTER ],
         icon: Plug,
         pro: true,
         description: __(

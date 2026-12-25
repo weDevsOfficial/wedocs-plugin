@@ -14,6 +14,7 @@
       "wedocs_publish_docs",
       "wedocs_view_dashboard",
       "wedocs_manage_settings",
+      "wedocs_administer",
       "wedocs_manage_migration"
     ]
   },

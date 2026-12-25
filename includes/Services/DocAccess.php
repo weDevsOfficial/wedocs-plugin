@@ -46,6 +46,7 @@ class DocAccess implements Hookable {
     public function register_hooks(): void {
         add_filter( 'rest_pre_insert_docs', [ $this, 'check_place' ] );
         add_action( 'load-post-new.php', [ $this, 'refuse_new_doc' ] );
+        add_action( 'admin_bar_menu', [ $this, 'hide_new_doc' ], 100 );
     }
 
     /**
@@ -182,6 +183,23 @@ class DocAccess implements Hookable {
                     'back_link' => true,
                 ]
             );
+        }
+    }
+
+    /**
+     * Take "Doc" out of the "New" menu of the toolbar for who may not start one.
+     *
+     * For `admin_bar_menu`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Admin_Bar $bar Toolbar.
+     *
+     * @return void
+     */
+    public function hide_new_doc( $bar ) {
+        if ( ! $this->can_create() ) {
+            $bar->remove_node( 'new-docs' );
         }
     }
 

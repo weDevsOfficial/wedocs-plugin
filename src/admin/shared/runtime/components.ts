@@ -7,6 +7,7 @@ export { HEADER_PILL, HeaderMenu } from '@/shared/components/HeaderMenu';
 export { LinkButton } from '@/shared/components/LinkButton';
 export { LoadError } from '@/shared/components/LoadError';
 export { PageBody } from '@/shared/components/PageBody';
+export { Pager, usePages } from '@/shared/components/Pager';
 export { PageHeader } from '@/shared/components/PageHeader';
 export { ProBadge } from '@/shared/components/ProBadge';
 export { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';

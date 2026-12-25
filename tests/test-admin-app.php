@@ -55,7 +55,7 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 
 	public function roles() {
 		return [
-			[ 'administrator', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_publish_docs', 'wedocs_view_dashboard', 'wedocs_manage_settings', 'wedocs_manage_migration' ] ],
+			[ 'administrator', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_publish_docs', 'wedocs_view_dashboard', 'wedocs_manage_settings', 'wedocs_administer', 'wedocs_manage_migration' ] ],
 			[ 'editor', [ 'wedocs_manage_docs', 'wedocs_create_docs', 'wedocs_edit_docs', 'wedocs_publish_docs', 'wedocs_view_dashboard' ] ],
 			[ 'author', [] ],
 			[ 'subscriber', [] ],

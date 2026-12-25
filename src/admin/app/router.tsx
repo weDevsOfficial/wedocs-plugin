@@ -11,12 +11,13 @@
  */
 
 import { Card, Skeleton } from '@wedevs/plugin-ui';
+import { select } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { FileQuestion } from 'lucide-react';
 import { Suspense, lazy } from 'react';
 import type { ComponentType, JSX, ReactNode } from 'react';
-import { createHashRouter } from 'react-router-dom';
+import { createHashRouter, Navigate } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 
 import { DEFAULT_PANEL, SETTINGS_PANELS } from '@/features/settings/panels';
@@ -26,8 +27,9 @@ import { PageBody } from '@/shared/components/PageBody';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { FILTERS } from '@/shared/filters';
 import { readBoot } from '@/shared/hooks/useBoot';
-import { CAPS } from '@/shared/hooks/useCan';
-import { PREMIUM, PRO_PREVIEWS, visibleGroups } from '@/shared/nav';
+import { CAPS, useCan } from '@/shared/hooks/useCan';
+import { PREMIUM, PRO_PREVIEWS, useNav, visibleGroups } from '@/shared/nav';
+import { meStore } from '@/stores/me';
 
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -132,7 +134,15 @@ function settingsRoute(): AppRoute {
   return {
     path: '/settings',
     caps: [ CAPS.MANAGE_SETTINGS ],
-    element: () => <SettingsPage groups={ panels } />,
+    element: () => (
+      <SettingsPage
+        groups={ visibleGroups(
+          FILTERS.SETTINGS_PANELS,
+          SETTINGS_PANELS,
+          select( meStore ).hasCap
+        ) }
+      />
+    ),
     // `/settings` itself shows the first panel.
     children: first
       ? [ { element: first.element, caps: first.caps }, ...children ]
@@ -140,9 +150,23 @@ function settingsRoute(): AppRoute {
   };
 }
 
+/** Docs, or the first screen of the menu for who has no docs to work on. */
+function HomePage(): JSX.Element {
+  const hasDocs = useCan( CAPS.MANAGE_DOCS );
+  const first = useNav()[ 0 ]?.items[ 0 ];
+
+  return ! hasDocs && first ? (
+    <Navigate to={ first.path } replace />
+  ) : (
+    <CapabilityGate caps={ [ CAPS.MANAGE_DOCS ] }>
+      <DocsPage />
+    </CapabilityGate>
+  );
+}
+
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
-    { path: '/', element: DocsPage, caps: [ CAPS.MANAGE_DOCS ] },
+    { path: '/', element: HomePage },
     {
       path: '/dashboard',
       element: DashboardPage,

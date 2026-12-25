@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Core\Localization;
 use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Models\Doc;
@@ -143,6 +144,7 @@ class App implements Hookable {
 
         wp_enqueue_script( self::HANDLE . '-vendor', WEDOCS_ASSETS . '/dist/vendor.js', $vendor['dependencies'], $vendor['version'], true );
         wp_enqueue_script( self::HANDLE, WEDOCS_ASSETS . '/dist/app.js', array_merge( $app['dependencies'], [ self::HANDLE . '-vendor' ] ), $app['version'], true );
+        wedocs_get_container()->get( Localization::class )->cover( self::HANDLE, WEDOCS_PATH, 'assets/dist/app*.js' );
         wp_set_script_translations( self::HANDLE, 'wedocs', WEDOCS_PATH . '/languages' );
         wp_add_inline_script( self::HANDLE, 'window.wedocsBoot = ' . wp_json_encode( $this->boot_data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 
@@ -207,6 +209,8 @@ class App implements Hookable {
             // wedocs_get_publish_cap() lets more users into the page than into the numbers.
             'wedocs_view_dashboard'   => $edit_docs || current_user_can( 'manage_categories' ),
             'wedocs_manage_settings'  => wedocs_get_container()->get( Settings::class )->current_user_can_manage(),
+            // What the settings give to administrators only.
+            'wedocs_administer'       => current_user_can( 'manage_options' ),
             'wedocs_manage_migration' => current_user_can( apply_filters( 'wedocs_migration_management_capabilities', 'manage_options' ) ),
         ];
 

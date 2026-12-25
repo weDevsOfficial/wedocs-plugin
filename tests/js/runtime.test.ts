@@ -31,10 +31,12 @@ test( 'window.wedocs keeps its key set', () => {
     'LoadError',
     'PageBody',
     'PageHeader',
+    'Pager',
     'ProBadge',
     'STATUS_LABELS',
     'StatusDot',
     'TableSkeleton',
+    'usePages',
   ] );
   expect( keys( runtime.hooks ) ).toEqual( [ 'useBoot', 'useCan' ] );
   expect( keys( runtime.utils ) ).toEqual( [
@@ -59,11 +61,10 @@ test( 'window.wedocs.ui is the design system', () => {
 
   for ( const part of [
     'Button',
-    'DataViews',
     'Dialog',
-    'Settings',
+    'License',
     'Sortable',
-    'ThemeProvider',
+    'Tabs',
     'toast',
   ] ) {
     expect( window.wedocs!.ui ).toHaveProperty( part );

@@ -13,8 +13,6 @@
  * to it is free; renaming or removing a key breaks installed add-ons.
  */
 
-import * as ui from '@wedevs/plugin-ui';
-
 // An add-on reads the docs by the name of their store, also on a screen that
 // opens before the one of the docs has loaded.
 import '@/stores/docs';
@@ -24,6 +22,7 @@ import * as filters from './filters';
 import * as hooks from './hooks';
 import * as icons from './icons';
 import * as router from './router';
+import * as ui from './ui';
 import * as utils from './utils';
 
 /**

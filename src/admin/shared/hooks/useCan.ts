@@ -20,6 +20,8 @@ export const CAPS = {
   VIEW_DASHBOARD: 'wedocs_view_dashboard',
   MANAGE_SETTINGS: 'wedocs_manage_settings',
   MANAGE_MIGRATION: 'wedocs_manage_migration',
+  /** Who works on the docs, and how other programs get in. */
+  ADMINISTER: 'wedocs_administer',
 } as const;
 
 export function useCan( caps: string | readonly string[] ): boolean {
