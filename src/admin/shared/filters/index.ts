@@ -2,7 +2,7 @@
  * Every JS filter and slot name of the admin app.
  *
  * A name used with `applyFilters` or `addFilter` anywhere in `src/admin`
- * comes from here; `tests/js/filters.test.ts` fails on a string literal.
+ * comes from here; `tests/js/source-rules.test.ts` fails on a string literal.
  * These names are a published contract with the Pro add-on: adding one is
  * free, renaming or removing one breaks installed add-ons.
  */
@@ -12,7 +12,7 @@ export const FILTERS = {
   ROUTES: 'wedocs.routes',
   /** `NavGroup[]`: the sidebar navigation. */
   NAV_GROUPS: 'wedocs.nav.groups',
-  /** `SettingsPanel[]`: the panels of the Settings screen. */
+  /** `SettingsGroup[]`: the panels of the Settings screen. */
   SETTINGS_PANELS: 'wedocs.settings.panels',
   /** `ReactNode[]`, with the id of a settings panel: what goes under its form. */
   SETTINGS_PANEL_AFTER: 'wedocs.settings.panel_after',

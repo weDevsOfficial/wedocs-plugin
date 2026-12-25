@@ -2,6 +2,65 @@
 
 This document describes the available filters in weDocs that developers can use to customize the plugin's behavior.
 
+- [What changed in 3.0](#what-changed-in-30)
+- [Actions and filters added in 3.0](#actions-and-filters-added-in-30)
+- [Adding to the admin app](#adding-to-the-admin-app)
+- [`wedocs_upgrade_popup_content`](#wedocs_upgrade_popup_content)
+
+The REST routes are in [REST-API.md](REST-API.md).
+
+## What changed in 3.0
+
+- Every PHP action and filter of 2.6 is still there, with the same name and arguments.
+- The admin is a new app, so the JavaScript hooks of the old one are gone: `wedocs_register_menu_routes`, `wedocs_settings_menu`, `wedocs_settings_page_templates`, `wedocs_settings_page_footer`, `wedocs_dashboard_pro_section` and the other names that were used with `wp.hooks` on the weDocs admin page. The app has [filters of its own](#adding-to-the-admin-app). The hooks of the block editor (`wedocs_ai_doc_writer_modal_fields`, `wedocs_ai_service_providers`, `wedocs_pro_loaded`) did not change.
+- The script handles `wedocs-app-script`, `wedocs-faq-script`, `wedocs-shared-script`, `wedocs-store-js` and `wedocs-upsell-script`, and the style handles `wedocs-app-style` and `wedocs-faq-style`, no longer exist.
+- The routes under `wp/v2/docs/` that weDocs added are now under `wedocs/v1`. The routes of WordPress itself for docs (`wp/v2/docs`, `wp/v2/docs/{id}`) did not change. See [REST-API.md](REST-API.md#where-the-old-routes-went).
+- weDocs needs PHP 8.0 and WordPress 6.6.
+
+## Actions and filters added in 3.0
+
+| Name | Arguments | What it does |
+|------|-----------|--------------|
+| `wedocs_loaded` (action) | none | weDocs has added its hooks. |
+| `wedocs_doc_created` (action) | `int $id`, `int $parent` | A doc, section or article was created in the admin app. `$parent` is 0 for a doc. |
+| `wedocs_user_can_create_docs` | `bool $can_create` | Who may start a new doc. The user also needs `edit_docs`. |
+| `wedocs_user_can_list_docs` | `bool $can_list` | Who may open the list of docs. |
+| `wedocs_unlisted_doc_ids` | `int[] $ids`, `string[] $statuses` | Docs that are left out of the list for the current user. |
+| `wedocs_rest_controllers` | `RestRoute[] $controllers` | The REST controllers of `wedocs/v1`. |
+| `wedocs_settings_groups` | `array[] $groups` | The groups and fields of the settings. Only a field that is described here can be read or saved through `wedocs/v1/settings`. |
+| `wedocs_replaced_admin_pages` | `array $pages` | The screen of the app by the slug of the admin page it replaced. |
+| `wedocs_is_pro_exists` | `bool $exists` | Whether weDocs Pro has booted. |
+
+Two filters decide only what is offered, not what is allowed. Who may open one doc is still decided by the capabilities of WordPress (`edit_post`, `read_post`):
+
+```php
+// Writers do not start new docs, and do not see the doc with the ID 42.
+add_filter( 'wedocs_user_can_create_docs', fn( $can ) => $can && current_user_can( 'manage_options' ) );
+
+add_filter( 'wedocs_unlisted_doc_ids', function ( $ids ) {
+    return current_user_can( 'manage_options' ) ? $ids : array_merge( $ids, [ 42 ] );
+} );
+```
+
+## Adding to the admin app
+
+The names are in `src/admin/shared/filters/index.ts`. Add your filters in a script that depends on the handle of the app, before `DOMContentLoaded`. weDocs Pro is built this way.
+
+| Filter | Value | Second argument |
+|--------|-------|-----------------|
+| `wedocs.routes` | `AppRoute[]`: `path`, `element`, `caps` | none |
+| `wedocs.nav.groups` | `NavGroup[]`: the menu | none |
+| `wedocs.settings.panels` | `SettingsGroup[]`: the menu of the settings | none |
+| `wedocs.settings.panel_after` | `ReactNode[]` under the form of a panel | ID of the panel |
+| `wedocs.settings.shortcodes` | `Shortcode[]` that the Shortcodes panel explains | none |
+| `wedocs.docs.row_actions` | `DocAction[]` in the menu of a doc or an article | `DocItem` |
+| `wedocs.docs.tree_badges` | `ReactNode[]` beside its title | `DocItem` |
+| `wedocs.dashboard.sections` | `DashboardSection[]` | none |
+
+`window.wedocs` has what a screen is made of: `components`, `filters`, `hooks`, `icons`, `router`, `ui` and `utils`. Use these and do not bundle your own copy: a second router or toaster does not know the first one. Names are added to it, never changed or removed.
+
+`caps` only hides a screen. Check the capability again in the `permission_callback` of your REST route.
+
 ## `wedocs_upgrade_popup_content`
 
 Filters the content displayed in the "Free to Pro" upgrade popup.
