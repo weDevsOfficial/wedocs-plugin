@@ -169,7 +169,8 @@ class TemplateManager {
 	 * @return bool True if block templates are supported.
 	 */
 	private function supports_block_templates() {
-		return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
+		// WordPress 6.6 has block themes but not register_block_template().
+		return function_exists( 'register_block_template' ) && wp_is_block_theme();
 	}
 
 	/**

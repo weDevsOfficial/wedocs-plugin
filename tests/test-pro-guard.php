@@ -14,7 +14,9 @@ use WeDevs\WeDocs\Core\ProGuard;
  * A class cannot be taken out of a PHP process again, so every test that calls
  * this runs in a process of its own.
  */
-function wedocs_tests_load_outdated_pro() {
+function wedocs_tests_load_outdated_pro( $boot_priority = 10 ) {
+	define( 'WEDOCS_TESTS_PRO_BOOT_PRIORITY', $boot_priority );
+
 	final class WeDocs_Pro {
 
 		private $container = [];
@@ -26,7 +28,7 @@ function wedocs_tests_load_outdated_pro() {
 			define( 'WEDOCS_PRO_FILE', WP_PLUGIN_DIR . '/wedocs-pro/wedocs-pro.php' );
 
 			add_action( 'init', [ $this, 'check_license' ] );
-			add_action( 'plugins_loaded', [ $this, 'init_plugin' ] );
+			add_action( 'plugins_loaded', [ $this, 'init_plugin' ], WEDOCS_TESTS_PRO_BOOT_PRIORITY );
 
 			$this->container['abilities'] = new class() {
 				public function __construct() {
@@ -195,6 +197,24 @@ class WeDocs_Pro_Guard_Test extends WeDocs_Security_TestCase {
 
 		// Pro's updater and licence page start from here; without them the site cannot get the newer Pro.
 		$this->assertSame( 10, has_action( 'init', [ $pro, 'check_license' ] ) );
+	}
+
+	/**
+	 * Pro since the platform version boots at 20. The day MIN_PRO_PLATFORM is
+	 * raised, that Pro is the outdated one.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_an_outdated_pro_that_boots_later_is_not_started_either() {
+		define( 'WEDOCS_PRO_PLATFORM_VERSION', '0.9' );
+		$pro = wedocs_tests_load_outdated_pro( 20 );
+
+		$this->assertSame( 20, has_action( 'plugins_loaded', [ $pro, 'init_plugin' ] ) );
+
+		ProGuard::stop_outdated_pro();
+
+		$this->assertFalse( has_action( 'plugins_loaded', [ $pro, 'init_plugin' ] ) );
 	}
 
 	/**

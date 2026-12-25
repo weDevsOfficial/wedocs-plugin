@@ -60,6 +60,14 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 		];
 	}
 
+	public function test_the_page_needs_the_capability_of_the_wedocs_menu() {
+		global $submenu;
+
+		$this->open_as( 'administrator' );
+
+		$this->assertSame( [ wedocs_get_publish_cap() ], array_values( array_unique( wp_list_pluck( wp_list_filter( $submenu['wedocs'], [ 2 => App::SLUG ] ), 1 ) ) ) );
+	}
+
 	public function test_boot_data_holds_no_login_name_or_address() {
 		$boot = $this->open_as( 'administrator' );
 		$json = wp_json_encode( $boot );
