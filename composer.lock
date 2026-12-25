@@ -4,32 +4,31 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "faaeb4fc5c203fb52aba9760cfad6a9e",
+    "content-hash": "6f65d18d714084662993d6e6910eb7aa",
     "packages": [
         {
             "name": "woocommerce/action-scheduler",
-            "version": "dev-trunk",
+            "version": "3.9.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woocommerce/action-scheduler.git",
-                "reference": "65b0d7392accd4978c495e4eed4c0281a46eed4a"
+                "reference": "c58cdbab17651303d406cd3b22cf9d75c71c986c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woocommerce/action-scheduler/zipball/65b0d7392accd4978c495e4eed4c0281a46eed4a",
-                "reference": "65b0d7392accd4978c495e4eed4c0281a46eed4a",
+                "url": "https://api.github.com/repos/woocommerce/action-scheduler/zipball/c58cdbab17651303d406cd3b22cf9d75c71c986c",
+                "reference": "c58cdbab17651303d406cd3b22cf9d75c71c986c",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.6"
+                "php": ">=7.2"
             },
             "require-dev": {
-                "phpunit/phpunit": "^7.5",
+                "phpunit/phpunit": "^8.5",
                 "woocommerce/woocommerce-sniffs": "0.1.0",
                 "wp-cli/wp-cli": "~2.5.0",
                 "yoast/phpunit-polyfills": "^2.0"
             },
-            "default-branch": true,
             "type": "wordpress-plugin",
             "extra": {
                 "scripts-description": {
@@ -46,9 +45,10 @@
             "homepage": "https://actionscheduler.org/",
             "support": {
                 "issues": "https://github.com/woocommerce/action-scheduler/issues",
-                "source": "https://github.com/woocommerce/action-scheduler/tree/trunk"
+                "source": "https://github.com/woocommerce/action-scheduler/tree/3.9.3"
             },
-            "time": "2024-02-22T13:47:42+00:00"
+            "time": "2025-07-15T09:32:30+00:00",
+            "published-time": "2025-07-15T09:33:47+00:00"
         }
     ],
     "packages-dev": [
@@ -6493,8 +6493,7 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "tareq1988/wp-php-cs-fixer": 20,
-        "woocommerce/action-scheduler": 20
+        "tareq1988/wp-php-cs-fixer": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

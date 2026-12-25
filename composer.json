@@ -13,7 +13,7 @@
   "prefer-stable": true,
   "require": {
     "php": ">=8.0",
-    "woocommerce/action-scheduler": "dev-trunk"
+    "woocommerce/action-scheduler": "^3.9.3"
   },
   "autoload": {
     "psr-4": {
