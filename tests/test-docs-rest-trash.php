@@ -104,6 +104,42 @@ class WeDocs_Docs_Rest_Trash_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * Vendor docs are kept from who does not edit docs, also when a rule lets them edit this one.
+	 */
+	public function test_vendor_docs_come_back_with_their_doc_for_who_may_edit_only_these() {
+		$this->act_as( 'administrator' );
+		$ids = $this->make_branch( 'DOC' );
+
+		foreach ( $ids as $id ) {
+			update_post_meta( $id, '_is_vendor_doc', '1' );
+		}
+
+		$this->act_as( 'author' );
+		$closed = 0;
+		add_filter(
+			'map_meta_cap',
+			static function ( $caps, $cap, $user, $args ) use ( $ids, &$closed ) {
+				$id = (int) ( $args[0] ?? 0 );
+
+				return in_array( $cap, [ 'edit_post', 'delete_post' ], true ) && in_array( $id, $ids, true ) && $id !== $closed ? [ 'read' ] : $caps;
+			},
+			10,
+			4
+		);
+
+		$this->assertSame( 200, $this->rest( 'DELETE', "/wedocs/v1/docs/$ids[0]" )->get_status() );
+		$this->assertSame( [ 'trash' ], array_values( array_unique( array_map( 'get_post_status', $ids ) ) ) );
+
+		$closed = end( $ids );
+		$this->assertSame( 403, $this->restore( $ids[0] )['status'], 'One that went along is closed to them.' );
+		$this->assertSame( 403, $this->rest( 'DELETE', self::TRASH . "/$ids[0]" )->get_status() );
+
+		$closed = 0;
+		$this->assertSame( 200, $this->restore( $ids[0] )['status'] );
+		$this->assertNotContains( 'trash', array_map( 'get_post_status', $ids ) );
+	}
+
+	/**
 	 * Pages, and a doc that WordPress keeps no time for.
 	 */
 	public function test_the_list_comes_in_pages() {

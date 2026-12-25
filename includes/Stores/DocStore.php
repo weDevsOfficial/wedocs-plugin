@@ -407,6 +407,8 @@ class DocStore implements DataStoreInterface {
                 'meta_value'     => $id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
                 'orderby'        => 'ID',
                 'order'          => 'ASC',
+                // Left out, the vendor docs of somebody without `edit_docs` would stay behind.
+                'wedocs_include_vendor_docs' => true,
             ]
         );
 
