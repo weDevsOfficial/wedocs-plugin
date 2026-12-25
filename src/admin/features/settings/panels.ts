@@ -51,7 +51,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         path: '/settings/general',
         icon: Settings,
         description: __(
-          'The docs home page, the URL structure and what readers can do on an article.',
+          'The docs home page and what readers can do on an article.',
           'wedocs'
         ),
       },

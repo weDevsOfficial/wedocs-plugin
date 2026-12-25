@@ -17,11 +17,16 @@ import { meStore } from '@/stores/me';
 
 import { render, unmountAll, waitForText } from './render';
 
-// The Docs screen loads its docs; this site has none.
+// The screens load their data; this site has no docs and no settings.
 beforeEach( () => {
-  global.fetch = jest
-    .fn()
-    .mockResolvedValue( { status: 200, ok: true, json: async () => [] } );
+  global.fetch = jest.fn( async ( url ) => ( {
+    status: 200,
+    ok: true,
+    json: async () =>
+      String( url ).includes( '/settings' )
+        ? { groups: [], values: {}, secrets: {} }
+        : [],
+  } ) ) as jest.Mock;
 } );
 
 const NO_ACCESS = 'You do not have access to this page';
@@ -133,7 +138,7 @@ test( 'a route an add-on registers gets the same capability gate', async () => {
 
 test( 'a settings panel has its own address, and a Pro panel is locked while Pro is absent', async () => {
   const general = await open( '/settings/general' );
-  await waitForText( general, 'The docs home page, the URL structure' );
+  await waitForText( general, 'The docs home page and what readers can do' );
   expect(
     general.querySelector( 'nav[aria-label="Settings"] a[aria-current="page"]' )
       ?.textContent

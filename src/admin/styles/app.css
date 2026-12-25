@@ -135,7 +135,13 @@
 	font-family: inherit;
 }
 
-.pui-root :is(input[type='search'], input[type='text']) {
+.pui-root
+	:is(
+		input[type='search'],
+		input[type='text'],
+		input[type='password'],
+		input[type='number']
+	) {
 	min-height: 0;
 	line-height: inherit;
 	color: inherit;

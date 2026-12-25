@@ -160,4 +160,36 @@ class WeDocs_Rest_Base_Test extends WeDocs_Security_TestCase {
 			$this->assertStringStartsWith( "$expected includes/$file:2 ", $output );
 		}
 	}
+
+	/**
+	 * After every answer WordPress asks the permission callback of each method
+	 * of the route, for the Allow header, with the request as it came: a GET
+	 * reaches the callback of the POST without its arguments. rest_do_request()
+	 * leaves this out, a request over HTTP does not.
+	 */
+	public function test_every_permission_callback_stands_a_request_of_another_method() {
+		$this->act_as( 'administrator' );
+
+		$doc    = $this->make_doc( 'ALLOW' );
+		$server = rest_get_server();
+		$routes = array_keys( $server->get_routes( 'wedocs/v1' ) );
+
+		$this->assertGreaterThan( 5, count( $routes ) );
+
+		foreach ( $routes as $route ) {
+			$path = str_replace( '(?P<id>-?\d+)', (string) $doc, $route );
+
+			$this->assertStringNotContainsString( '(?P', $path, 'Give this part of the route a value here.' );
+
+			foreach ( [ 'GET', 'POST', 'DELETE' ] as $method ) {
+				$request  = new WP_REST_Request( $method, $path );
+				$response = new WP_REST_Response();
+
+				$response->set_matched_route( $route );
+				$request->set_url_params( $path === $route ? [] : [ 'id' => $doc ] );
+
+				$this->assertInstanceOf( WP_REST_Response::class, rest_send_allow_header( $response, $server, $request ), "$method $route" );
+			}
+		}
+	}
 }

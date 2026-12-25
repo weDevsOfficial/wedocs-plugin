@@ -74,7 +74,7 @@ export function Providers( {
       storageKey={ false }
     >
       { children }
-      <Toaster position="bottom-right" />
+      <Toaster position="top-center" />
     </ThemeProvider>
   );
 }

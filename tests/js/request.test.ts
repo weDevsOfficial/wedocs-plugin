@@ -155,3 +155,20 @@ test( 'a request that runs past 30 seconds rejects as a timeout', async () => {
 
   await settled;
 } );
+
+test( 'a crash on the server is told in words, not in the HTML WordPress sends', async () => {
+  global.fetch = jest.fn().mockResolvedValue(
+    response( 500, {
+      code: 'internal_server_error',
+      message: '<p>There has been a critical error on this website.</p>',
+      data: { status: 500 },
+    } )
+  );
+
+  await expect(
+    request( restPath( '/settings' ), { method: 'POST', data: {} } )
+  ).rejects.toMatchObject( {
+    message: 'Something went wrong. Please try again.',
+    status: 500,
+  } );
+} );

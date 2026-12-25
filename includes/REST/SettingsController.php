@@ -95,7 +95,8 @@ class SettingsController extends RestController {
             return $this->forbidden();
         }
 
-        foreach ( array_keys( $request['values'] ) as $path ) {
+        // WordPress also asks this after a read, for the Allow header, and then no values were sent.
+        foreach ( array_keys( (array) $request['values'] ) as $path ) {
             if ( ! $this->settings->current_user_can_change( $path ) ) {
                 return $this->forbidden();
             }

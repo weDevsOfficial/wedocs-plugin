@@ -12,7 +12,6 @@ import type { JSX } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { ProLocked } from '@/features/pro-preview/ProLocked';
-import { EmptyState } from '@/shared/components/EmptyState';
 import { HEADER_PILL } from '@/shared/components/HeaderMenu';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { PageBody } from '@/shared/components/PageBody';
@@ -23,6 +22,7 @@ import { NavMenu } from '@/shared/nav/NavMenu';
 
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
+import { SettingsForm } from './SettingsForm';
 
 // `NavMenu` is drawn for the dark frame. On a card its colours are the light ones.
 const ON_LIGHT =
@@ -105,14 +105,7 @@ export function SettingsPanelPage( {
       { locked ? (
         <ProLocked label={ panel.label } />
       ) : (
-        <EmptyState
-          icon={ panel.icon }
-          title={ __( 'No options to show yet', 'wedocs' ) }
-          description={ __(
-            'The options of this panel show here once they are loaded from your site.',
-            'wedocs'
-          ) }
-        />
+        <SettingsForm group={ panel.id } />
       ) }
     </Card>
   );

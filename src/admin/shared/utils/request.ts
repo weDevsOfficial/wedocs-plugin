@@ -147,11 +147,14 @@ function normalizeError( raw: unknown ): ApiError {
     data?: { status?: number };
   };
 
+  // A PHP error on the server: WordPress words it as a page, in HTML.
+  const message =
+    error.code === 'internal_server_error' ? undefined : error.message;
+
   return {
     code: error.code ?? 'wedocs_unknown_error',
     message:
-      error.message ??
-      __( 'Something went wrong. Please try again.', 'wedocs' ),
+      message ?? __( 'Something went wrong. Please try again.', 'wedocs' ),
     status: error.data?.status ?? error.status ?? 0,
     data: error.data,
   };
