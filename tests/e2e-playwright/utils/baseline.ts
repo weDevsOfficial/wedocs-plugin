@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import type { Page } from '@playwright/test';
-import { createDoc, createFaq, createFaqGroup, createShortcodePage, setFaqGroupStatus } from './apiHelper';
+import { createDoc, createFaq, createFaqGroup, createShortcodePage, rest, setFaqGroupStatus } from './apiHelper';
 import { DocData, FaqData, ShortcodePatterns } from './testData';
 
 export const BASELINE_FILE = join(process.cwd(), 'playwright', '.auth', 'baseline.json');
@@ -62,7 +62,7 @@ export async function saveBaseline(page: Page): Promise<Baseline> {
   // Pagination probes need a doc set larger than one page, so add siblings and a
   // dedicated page pinned to one doc per page.
   for (let i = 1; i <= 2; i++) {
-    await createDoc(page, `E2E Pagination Doc ${i}`, 0, 10 + i);
+    await createDoc(page, DocData.pagination(i), 0, 10 + i);
   }
 
   await createShortcodePage(page, 'e2e-sc-paginate', 'E2E Shortcode Paginate', '[wedocs paginate="1"]');
@@ -72,6 +72,10 @@ export async function saveBaseline(page: Page): Promise<Baseline> {
   // own assets on one request.
   await createShortcodePage(page, 'e2e-sc-combined', 'E2E Shortcode Combined', '[wedocs col="1"]\n[wedocs_faq limit="1"]');
   pages.COMBINED = '/e2e-sc-combined/';
+
+  // wp-env has a block theme, which would get the block template. The page of a
+  // doc with its drawer, its picker and its forms is the classic one.
+  await rest(page, '/wedocs/v1/settings', 'POST', { values: { 'general.single_doc_template': 'legacy' } });
 
   const baseline: Baseline = {
     docId: doc.id,

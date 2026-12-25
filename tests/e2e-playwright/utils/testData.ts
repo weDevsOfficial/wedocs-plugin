@@ -11,6 +11,9 @@ export const Users = {
   editorUsername: process.env.QA_EDITOR_USERNAME ? process.env.QA_EDITOR_USERNAME : 'wedocs_editor_user',
   editorPassword: process.env.QA_EDITOR_PASSWORD ? process.env.QA_EDITOR_PASSWORD : 'password',
 
+  authorUsername: process.env.QA_AUTHOR_USERNAME ? process.env.QA_AUTHOR_USERNAME : 'wedocs_author_user',
+  authorPassword: process.env.QA_AUTHOR_PASSWORD ? process.env.QA_AUTHOR_PASSWORD : 'password',
+
   subscriberUsername: process.env.QA_SUBSCRIBER_USERNAME ? process.env.QA_SUBSCRIBER_USERNAME : 'wedocs_subscriber_user',
   subscriberPassword: process.env.QA_SUBSCRIBER_PASSWORD ? process.env.QA_SUBSCRIBER_PASSWORD : 'password',
 };
@@ -31,8 +34,13 @@ export const DocData = {
     section: 'E2E Baseline Section',
     article: 'E2E Baseline Article',
   },
+  pagination: (number: number) => `E2E Pagination Doc ${number}`,
   random(): { title: string } {
     return { title: `E2E Doc ${faker.string.alphanumeric(6)}` };
+  },
+  // Letters only, and in no other title: a search for it finds what one spec made.
+  randomWord(): string {
+    return `zq${faker.string.alpha({ length: 8, casing: 'lower' })}`;
   },
 };
 

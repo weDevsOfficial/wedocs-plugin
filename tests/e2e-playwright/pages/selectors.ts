@@ -32,7 +32,21 @@ export const Selectors = {
     save: 'wedocs-form-save',
     confirm: 'wedocs-confirm',
     confirmYes: 'wedocs-confirm-yes',
+    confirmNo: 'wedocs-confirm-no',
     panelClose: 'wedocs-panel-close',
+    // The screen could not be shown, or may not be.
+    problem: 'wedocs-problem',
+    navEntry: /^wedocs-nav-/,
+    nav: (id: string) => `wedocs-nav-${id}`,
+    columnOf: (id: number) => `wedocs-column-${id}`,
+    cardMenuOf: (id: number) => `wedocs-card-menu-${id}`,
+    pager: 'wedocs-pager',
+    pagerPage: (page: number) => `wedocs-pager-${page}`,
+    pagerNext: 'wedocs-pager-next',
+    draft: 'wedocs-form-draft',
+    menuMode: (mode: 'wedocs' | 'wordpress') => `wedocs-admin-menu-${mode}`,
+    // An entry of the WordPress menu that opens a screen of the app.
+    wordPressMenu: (screen: string) => `#adminmenu .wp-submenu a[href$="page=wedocs#/${screen}"]`,
   },
 
   docs: {
@@ -74,5 +88,52 @@ export const Selectors = {
     faqItem: /^wedocs-faq-item-\d+-\d+$/,
     faqQuestion: /^wedocs-faq-question-\d+-\d+$/,
     faqAnswer: /^wedocs-faq-answer-\d+-\d+$/,
+
+    // The search dialog of the docs home.
+    homeSearchField: 'wedocs-home-search-field',
+    homeSearchSubmit: 'wedocs-home-search-submit',
+    search: 'wedocs-search',
+    searchField: 'wedocs-search-field',
+    searchStatus: 'wedocs-search-status',
+    searchResult: /^wedocs-search-result-/,
+  },
+
+  // The page of a doc, as the classic template draws it.
+  docPage: {
+    article: 'wedocs-doc-article',
+    content: 'wedocs-doc-content',
+    // The link anchor.js puts beside a heading.
+    headingLink: '.anchorjs-link',
+    navPrev: 'wedocs-doc-nav-prev',
+    navNext: 'wedocs-doc-nav-next',
+
+    menu: 'wedocs-doc-menu',
+    menuList: 'wedocs-doc-menu-list',
+    menuOpen: 'wedocs-doc-menu-open',
+    menuClose: 'wedocs-doc-menu-close',
+
+    picker: 'wedocs-doc-picker',
+    pickerToggle: 'wedocs-doc-picker-toggle',
+
+    // The search dialog of this page is of the blocks' script and has no test ids.
+    search: 'wedocs-doc-search-field',
+    searchSubmit: 'wedocs-doc-search-submit',
+    searchDialog: '#wedocs-single-doc-search-modal',
+    searchField: '#doc-search-input',
+    searchResult: '#wedocs-single-doc-search-modal .doc-search-hit-result',
+    searchEmpty: '#wedocs-single-doc-search-modal .doc-empty-search',
+
+    vote: 'wedocs-vote',
+    voteFor: (type: 'positive' | 'negative') => `wedocs-vote-${type}`,
+    voteCount: '.count',
+    // The answer to a vote takes the place of the question.
+    voteAnswer: '.feedback-content .wedocs-alert',
+
+    help: 'wedocs-doc-help',
+    contact: 'wedocs-contact',
+    contactForm: 'wedocs-contact-form',
+    contactField: (name: string) => `wedocs-contact-${name}`,
+    contactErrors: 'wedocs-contact-errors',
+    contactSubmit: 'wedocs-contact-submit',
   },
 };

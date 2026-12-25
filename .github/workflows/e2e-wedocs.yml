@@ -40,6 +40,8 @@ jobs:
             folders: tests/faq tests/frontend
           - group: admin
             folders: tests/docs tests/settings
+          - group: paging
+            folders: tests/paging --no-deps
 
     steps:
       - name: Checkout wedocs
