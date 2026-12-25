@@ -25,6 +25,7 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		'general.helpful'                       => 'on',
 		'general.comments'                      => 'off',
 		'general.print'                         => 'on',
+		'general.markdown'                      => 'on',
 		'general.show_faq'                      => 'off',
 		'general.single_doc_template'           => '',
 		'templates.home'                        => 'cards',

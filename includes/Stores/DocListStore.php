@@ -136,6 +136,40 @@ class DocListStore {
     }
 
     /**
+     * Get the published docs without a password, and without those of Dokan vendors.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args More arguments of WP_Query.
+     *
+     * @return array<int, \WP_Post[]> In their order, by the ID of the one above them.
+     */
+    public function open_docs( array $args ): array {
+        $children = [];
+        $docs     = ( new \WP_Query() )->query(
+            $args + [
+                'post_type'              => 'docs',
+                'post_status'            => 'publish',
+                'has_password'           => false,
+                'orderby'                => [
+                    'menu_order' => 'ASC',
+                    'title'      => 'ASC',
+                ],
+                'no_found_rows'          => true,
+                'update_post_term_cache' => false,
+            ]
+        );
+
+        foreach ( $docs as $doc ) {
+            if ( '1' !== get_post_meta( $doc->ID, DocStore::VENDOR_META, true ) ) {
+                $children[ (int) $doc->post_parent ][] = $doc;
+            }
+        }
+
+        return $children;
+    }
+
+    /**
      * Get the icons of many docs ready with one query, for icon().
      *
      * @since WEDOCS_SINCE

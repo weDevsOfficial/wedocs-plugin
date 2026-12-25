@@ -178,6 +178,7 @@ class SettingsFields {
             'general.helpful'             => $this->on_off( __( 'Helpful Feedback on Article', 'wedocs' ), __( 'Enabling helpful feedback on your article allows readers to provide opinions on your content', 'wedocs' ), 'on' ),
             'general.comments'            => $this->on_off( __( 'Allow Comments on Article', 'wedocs' ), __( 'Increase reader engagement by turning on comments', 'wedocs' ), 'off' ),
             'general.print'               => $this->on_off( __( 'Allow Article Printing', 'wedocs' ), __( 'Allow users to print articles directly from the website', 'wedocs' ), 'on' ),
+            'general.markdown'            => $this->on_off( __( 'Markdown for AI tools', 'wedocs' ), __( 'Each doc also answers as plain Markdown, at its address with .md at the end, and /llms.txt lists your docs. Nobody gets more than they can read on the site.', 'wedocs' ), 'on' ),
             'general.show_faq'            => $this->on_off( __( 'Show FAQ on Docs Home', 'wedocs' ), __( 'Display the FAQ section on the documentation home page where the [wedocs] shortcode is used', 'wedocs' ), 'off' ),
             'general.single_doc_template' => [
                 'type'        => 'select',
