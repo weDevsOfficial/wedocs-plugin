@@ -65,9 +65,7 @@ export function NavMenu( {
             <SidebarMenuItem key={ id }>
               <SidebarMenuButton
                 isActive={ id === activeId }
-                className={ `min-h-9.5 gap-2.5 rounded-sm text-[15px] data-active:bg-sidebar-accent data-active:font-normal data-active:text-sidebar-accent-foreground ${
-                  group.label ? 'py-1 ps-1' : 'px-3.5'
-                }` }
+                className="min-h-9.5 gap-2.5 rounded-sm px-3.5 text-[15px] data-active:bg-sidebar-accent data-active:font-normal data-active:text-sidebar-accent-foreground"
                 render={
                   <Link
                     to={ path }
@@ -78,15 +76,10 @@ export function NavMenu( {
                 }
               >
                 { Icon ? (
-                  // Under a label the icons sit in tiles, as a second level.
                   <span
                     aria-hidden="true"
-                    className={ `${
+                    className={ `shrink-0 ${
                       ICON_COLOURS[ index % ICON_COLOURS.length ]
-                    } ${
-                      group.label
-                        ? 'flex size-7.5 shrink-0 items-center justify-center rounded-sm bg-sidebar-accent'
-                        : 'shrink-0'
                     }` }
                   >
                     <Icon />
@@ -114,7 +107,7 @@ export function NavMenu( {
           { group.label ? (
             <details open className="group/fold">
               <SidebarGroupLabel
-                className="mb-1.5 h-9 cursor-pointer gap-2.5 text-[15px] font-normal tracking-wide text-sidebar-foreground uppercase"
+                className="mb-1.5 h-9 cursor-pointer gap-2.5 px-3.5 text-[15px] font-normal tracking-wide text-sidebar-foreground uppercase"
                 render={ <summary /> }
               >
                 <ChevronUp
