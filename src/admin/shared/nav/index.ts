@@ -52,6 +52,26 @@ export interface NavGroup {
   readonly items: readonly NavItem[];
 }
 
+/**
+ * First what is written, then what runs the site. An entry that is not here
+ * comes last. The menu of WordPress has the same order, in `Admin\Menu`.
+ */
+const ORDER: readonly string[] = [
+  'dashboard',
+  'docs',
+  'faq',
+  'glossaries',
+  'changelogs',
+  'permissions',
+  'migration',
+  'settings',
+  'premium',
+  'license',
+];
+
+const placeOf = ( { id }: NavItem ) =>
+  ORDER.includes( id ) ? ORDER.indexOf( id ) : ORDER.length;
+
 const MAIN: NavGroup = {
   id: 'main',
   items: [
@@ -199,7 +219,12 @@ export function useNav(): NavGroup[] {
             : { ...MAIN, items: [ ...MAIN.items, ...PRO_PREVIEWS, PREMIUM ] },
         ],
         select( meStore ).hasCap
-      ),
+      ).map( ( group ) => ( {
+        ...group,
+        items: [ ...group.items ].sort(
+          ( a, b ) => placeOf( a ) - placeOf( b )
+        ),
+      } ) ),
     // `me` is what `hasCap` reads: a new user object means new answers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ isPro, me ]

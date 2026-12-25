@@ -109,6 +109,22 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * The menu of WordPress goes from what is written to what runs the site, as the app does.
+	 */
+	public function test_the_menu_has_the_order_of_the_app() {
+		global $submenu;
+
+		$this->act_as( 'administrator' );
+		$submenu = [];
+		( new \WeDevs\WeDocs\Admin\Menu() )->add_admin_submenu();
+
+		$this->assertSame(
+			[ '/dashboard', '/', 'tags', '/faq', '/glossaries', '/changelogs', '/migrate', '/settings', '/premium' ],
+			array_map( fn( $row ) => str_contains( $row[2], 'doc_tag' ) ? 'tags' : ( explode( '#', $row[2] )[1] ?? '/' ), $submenu['wedocs'] )
+		);
+	}
+
+	/**
 	 * Who edits docs without the right to publish them is not offered to.
 	 */
 	public function test_boot_data_tells_who_may_publish() {

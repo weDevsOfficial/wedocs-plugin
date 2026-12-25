@@ -3,12 +3,17 @@
  * and what the app drops before anything is shown.
  */
 
+import { dispatch } from '@wordpress/data';
 import { addFilter, removeAllFilters } from '@wordpress/hooks';
+import { createElement } from 'react';
 
 import { FILTERS } from '@/shared/filters';
 import { CAPS } from '@/shared/hooks/useCan';
-import { isNavItemActive, visibleGroups } from '@/shared/nav';
+import { isNavItemActive, useNav, visibleGroups } from '@/shared/nav';
 import type { NavGroup } from '@/shared/nav';
+import { meStore } from '@/stores/me';
+
+import { render } from './render';
 
 const base: readonly NavGroup[] = [
   {
@@ -109,4 +114,24 @@ test( 'an entry is lit on its own route, on a screen below it and on its match r
     true
   );
   expect( isNavItemActive( settings!, '/settings-export' ) ).toBe( false );
+} );
+
+test( 'the menu goes from what is written to what runs the site, and an entry nobody knows comes last', async () => {
+  dispatch( meStore ).setMe( {
+    id: 1,
+    name: 'Admin',
+    caps: Object.values( CAPS ),
+  } );
+  addFilter( FILTERS.NAV_GROUPS, 'test', ( [ main ]: [ NavGroup ] ) => [
+    {
+      ...main,
+      items: [ { id: 'other', label: 'Other', path: '/other' }, ...main.items ],
+    },
+  ] );
+  const Order = () =>
+    createElement( 'i', null, ids( useNav() ).flat().join( ' ' ) );
+
+  expect( ( await render( createElement( Order ) ) ).textContent ).toBe(
+    'dashboard docs faq glossaries changelogs permissions migration settings premium other'
+  );
 } );

@@ -145,6 +145,7 @@ class Menu {
             $settings_cap = 'do_not_allow';
         }
 
+        // First what is written, then what runs the site: the order of the app, in src/admin/shared/nav.
         // The capability of the menu can let in more users than these screens do.
         $all_submenus = array(
             array(
@@ -168,14 +169,14 @@ class Menu {
                 App::url( '/faq' ),
             ),
             array(
-                __( 'Settings', 'wedocs' ),
-                $settings_cap,
-                App::url( '/settings' ),
-            ),
-            array(
                 __( 'Migration', 'wedocs' ),
                 apply_filters( 'wedocs_migration_management_capabilities', 'manage_options' ),
                 App::url( '/migrate' ),
+            ),
+            array(
+                __( 'Settings', 'wedocs' ),
+                $settings_cap,
+                App::url( '/settings' ),
             ),
         );
 
@@ -183,11 +184,11 @@ class Menu {
             // Where Pro has them, with a preview of each.
             array_splice(
                 $all_submenus,
-                2,
+                4,
                 0,
                 array(
-                    array( __( 'Changelogs', 'wedocs' ) . $this->get_pro_badge(), $this->capability, App::url( '/changelogs' ) ),
                     array( __( 'Glossaries', 'wedocs' ) . $this->get_pro_badge(), $this->capability, App::url( '/glossaries' ) ),
+                    array( __( 'Changelogs', 'wedocs' ) . $this->get_pro_badge(), $this->capability, App::url( '/changelogs' ) ),
                 )
             );
 
