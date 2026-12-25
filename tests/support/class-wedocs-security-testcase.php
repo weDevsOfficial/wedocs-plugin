@@ -89,6 +89,9 @@ abstract class WeDocs_Security_TestCase extends WP_UnitTestCase {
 
 		$this->go_to( $url );
 
+		// Templates run in the global scope on a site.
+		global $post;
+
 		ob_start();
 
 		try {

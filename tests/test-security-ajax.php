@@ -583,7 +583,8 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 		$stored = [];
 
 		add_action(
-			'set_transient',
+			// The name of this action before WordPress 6.8.
+			version_compare( get_bloginfo( 'version' ), '6.8', '<' ) ? 'setted_transient' : 'set_transient',
 			static function ( $name, $value, $expiration ) use ( &$stored ) {
 				$stored[] = [ $name, $value, $expiration ];
 			},

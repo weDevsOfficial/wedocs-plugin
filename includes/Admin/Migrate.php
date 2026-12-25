@@ -74,7 +74,8 @@ class Migrate {
         }
 
         $default_parent = get_option( 'wedocs_migrated_default_parent_doc', 0 );
-        if ( absint( $default_parent ) !== $doc_id ) {
+        // Before WordPress 6.9, Empty Trash hands over the ID as a string.
+        if ( absint( $default_parent ) !== (int) $doc_id ) {
             return;
         }
 
