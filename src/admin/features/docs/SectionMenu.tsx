@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 import { CardMenu } from '@/shared/board/CardMenu';
 
 import { EntryItems, TrashItem, useEditing } from './editing';
+import { sectionItem, useAddOns } from './extras';
 import type { DocColumn } from './model';
 import type { Section } from './types';
 
@@ -17,14 +18,22 @@ interface SectionMenuProps {
 
 export const SectionMenu = memo(
   ( { section, doc }: SectionMenuProps ): JSX.Element => {
+    const { entries, dialog } = useAddOns( sectionItem( section ) );
+
     return (
-      <CardMenu
-        card={ section }
-        column={ doc }
-        after={ useEditing() && <TrashItem type="section" entry={ section } /> }
-      >
-        <EntryItems type="section" entry={ section } />
-      </CardMenu>
+      <>
+        <CardMenu
+          card={ section }
+          column={ doc }
+          after={
+            useEditing() && <TrashItem type="section" entry={ section } />
+          }
+        >
+          <EntryItems type="section" entry={ section } />
+          { entries }
+        </CardMenu>
+        { dialog }
+      </>
     );
   }
 );

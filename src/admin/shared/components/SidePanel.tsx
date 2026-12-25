@@ -33,6 +33,11 @@ export function SidePanel( {
     <Sheet open={ open } onOpenChange={ ( next ) => next || onClose() }>
       <SheetContent
         data-testid="wedocs-panel"
+        // Base UI keeps the arrow keys inside a dialog, so a row that is dragged
+        // with the keyboard would never hear of them.
+        onKeyDown={ ( event ) =>
+          event.key.startsWith( 'Arrow' ) && event.preventBaseUIHandler()
+        }
         showCloseButton={ false }
         // Inset like the content panel, under the WordPress admin bar.
         // plugin-ui places a sheet with physical sides; the RTL sheet mirrors them.

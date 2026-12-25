@@ -1,5 +1,6 @@
 /** Which docs show, in what order, where a moved section ends up, and how long ago something was. */
 
+import { placesFor } from '@/features/docs/EntryDialog';
 import { visibleDocs } from '@/features/docs/model';
 import { moveTo } from '@/shared/board/layout';
 import { timeSince } from '@/shared/utils/dates';
@@ -95,4 +96,50 @@ test( 'a WordPress locale that is not a language tag still formats', () => {
     timeSince( new Date( Date.now() - 3 * 86400_000 ).toISOString() )
   ).toBe( '3 Tg.' );
   window.wedocsBoot = boot;
+} );
+
+test( 'an article can go into every section, and into the articles of its own doc but not itself or one inside it', () => {
+  const entry = ( id: number, parent: number ) => ( {
+    id,
+    parent,
+    title: `T${ id }`,
+    status: 'publish' as const,
+    editUrl: id === 13 ? null : '/',
+  } );
+  const section = ( id: number, parent: number, articles: number[][] ) => ( {
+    ...entry( id, parent ),
+    modified: '',
+    articles: articles.map( ( [ article, above ] ) =>
+      entry( article!, above! )
+    ),
+  } );
+  const docs = [
+    {
+      ...entry( 1, 0 ),
+      modified: '',
+      sections: [
+        // 11 has 12 inside it, and that one 14.
+        section( 10, 1, [
+          [ 11, 10 ],
+          [ 12, 11 ],
+          [ 14, 12 ],
+          [ 13, 10 ],
+        ] ),
+      ],
+    },
+    {
+      ...entry( 2, 0 ),
+      modified: '',
+      sections: [ section( 20, 2, [ [ 21, 20 ] ] ) ],
+    },
+  ];
+
+  expect( placesFor( docs ).map( ( { id } ) => id ) ).toEqual( [ 10, 20 ] );
+  expect( placesFor( docs, docs[ 0 ]!.sections[ 0 ]!.articles[ 0 ] ) ).toEqual(
+    [
+      { id: 10, name: 'T1 / T10', usable: true },
+      { id: 13, name: 'T1 / T10 / T13', usable: false },
+      { id: 20, name: 'T2 / T20', usable: true },
+    ]
+  );
 } );

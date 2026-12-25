@@ -94,6 +94,55 @@ function Field( {
 
 const FIELD = 'h-11 rounded-xl px-3.5 text-sm';
 
+interface Place {
+  readonly id: number;
+  /** With the ones above it: "Doc / Section / Article". */
+  readonly name: string;
+  readonly usable: boolean;
+}
+
+/**
+ * Where an article can go: every section, and the articles of its own doc when
+ * it is given. Not itself and not what is inside it.
+ * @param docs
+ * @param entry
+ */
+export function placesFor(
+  docs: readonly Doc[],
+  entry?: Entry
+): readonly Place[] {
+  return docs.flatMap( ( doc ) => {
+    const isOwn = doc.sections.some( ( { articles } ) =>
+      articles.some( ( { id } ) => id === entry?.id )
+    );
+
+    return doc.sections.flatMap( ( section ) => {
+      const inside: Place[] = [
+        {
+          id: section.id,
+          name: `${ doc.title } / ${ section.title }`,
+          usable: section.editUrl !== null,
+        },
+      ];
+
+      // An article comes after the one it is in, so what is left out leaves out its own.
+      for ( const article of isOwn ? section.articles : [] ) {
+        const above = inside.find( ( { id } ) => id === article.parent );
+
+        if ( above && article.id !== entry?.id ) {
+          inside.push( {
+            id: article.id,
+            name: `${ above.name } / ${ article.title }`,
+            usable: article.editUrl !== null,
+          } );
+        }
+      }
+
+      return inside;
+    } );
+  } );
+}
+
 export function EntryDialog( {
   open,
   type,
@@ -122,15 +171,9 @@ export function EntryDialog( {
     onClose
   );
 
-  const sections = docs.flatMap( ( doc ) =>
-    doc.sections.map( ( section ) => ( {
-      id: section.id,
-      name: `${ doc.title } / ${ section.title }`,
-      usable: section.editUrl !== null,
-    } ) )
-  );
-  // An article below another article keeps its place; there is no section to choose for it.
-  const inSection = sections.some( ( { id } ) => id === place );
+  const places = placesFor( docs, isPro ? entry : undefined );
+  // Without weDocs Pro an article inside another one keeps its place.
+  const hasPlace = places.some( ( { id } ) => id === place );
   const vendorDocs = docs.filter( ( doc ) => doc.isVendor ).length;
 
   const newLabel = canPublish
@@ -256,15 +299,19 @@ export function EntryDialog( {
               />
             </Field>
           ) : null }
-          { type === 'article' && inSection ? (
+          { type === 'article' && hasPlace ? (
             <Field
               id={ `${ field }-place` }
-              label={ __( 'Section', 'wedocs' ) }
+              label={
+                entry && isPro
+                  ? __( 'Section or article it is in', 'wedocs' )
+                  : __( 'Section', 'wedocs' )
+              }
             >
               <Select
                 value={ String( place ) }
                 onValueChange={ ( value ) => setPlace( Number( value ) ) }
-                items={ sections.map( ( { id, name } ) => ( {
+                items={ places.map( ( { id, name } ) => ( {
                   value: String( id ),
                   label: name,
                 } ) ) }
@@ -277,7 +324,7 @@ export function EntryDialog( {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  { sections.map( ( { id, name, usable } ) => (
+                  { places.map( ( { id, name, usable } ) => (
                     <SelectItem
                       key={ id }
                       value={ String( id ) }
@@ -332,7 +379,7 @@ export function EntryDialog( {
             <Button
               data-testid="wedocs-form-cancel"
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={ Boolean( saving ) }
               onClick={ onClose }
             >

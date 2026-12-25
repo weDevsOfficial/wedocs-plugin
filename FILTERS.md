@@ -53,7 +53,7 @@ The names are in `src/admin/shared/filters/index.ts`. Add your filters in a scri
 | `wedocs.settings.panels` | `SettingsGroup[]`: the menu of the settings | none |
 | `wedocs.settings.panel_after` | `ReactNode[]` under the form of a panel | ID of the panel |
 | `wedocs.settings.shortcodes` | `Shortcode[]` that the Shortcodes panel explains | none |
-| `wedocs.docs.row_actions` | `DocAction[]` in the menu of a doc or an article | `DocItem` |
+| `wedocs.docs.row_actions` | `DocAction[]` in the menu of a doc, a section or an article | `DocItem` |
 | `wedocs.docs.tree_badges` | `ReactNode[]` beside its title | `DocItem` |
 | `wedocs.dashboard.sections` | `DashboardSection[]` | none |
 

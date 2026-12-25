@@ -18,7 +18,7 @@ export const FILTERS = {
   SETTINGS_PANEL_AFTER: 'wedocs.settings.panel_after',
   /** `Shortcode[]`: what the Shortcodes panel explains. */
   SHORTCODES: 'wedocs.settings.shortcodes',
-  /** `DocAction[]`, with a `DocItem`: the menu of a doc or an article. Applied by the docs screen. */
+  /** `DocAction[]`, with a `DocItem`: the menu of a doc, a section or an article. Applied by the docs screen. */
   DOC_ROW_ACTIONS: 'wedocs.docs.row_actions',
   /** `ReactNode[]`, with a `DocItem`: marks beside its title. Applied by the docs screen. */
   DOC_TREE_BADGES: 'wedocs.docs.tree_badges',

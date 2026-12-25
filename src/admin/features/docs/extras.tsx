@@ -17,16 +17,16 @@ import type { ComponentType, JSX, ReactNode } from 'react';
 
 import { FILTERS } from '@/shared/filters';
 
-import type { Doc, DocStatus } from './types';
+import type { Doc, DocStatus, EntryType, Section } from './types';
 
 /** What the filters are told about a doc or an article. */
 export interface DocItem {
   readonly id: number;
   readonly title: string;
-  readonly type: 'doc' | 'article';
+  readonly type: EntryType;
   /** Left out for an article. */
   readonly status?: DocStatus;
-  /** Left out for a doc. False when the user may not edit the article. */
+  /** False when the user may not edit it. */
   readonly editable?: boolean;
 }
 
@@ -46,11 +46,25 @@ export interface DocAction {
   readonly dialog?: ComponentType< DocActionDialogProps >;
 }
 
-export const docItem = ( { id, title, status }: Doc ): DocItem => ( {
+export const docItem = ( { id, title, status, editUrl }: Doc ): DocItem => ( {
   id,
   title,
   status,
   type: 'doc',
+  editable: editUrl !== null,
+} );
+
+export const sectionItem = ( {
+  id,
+  title,
+  status,
+  editUrl,
+}: Section ): DocItem => ( {
+  id,
+  title,
+  status,
+  type: 'section',
+  editable: editUrl !== null,
 } );
 
 const actionsOf = ( item: DocItem ): readonly DocAction[] =>
@@ -72,10 +86,13 @@ function Entries( {
 }: {
   readonly item: DocItem;
   readonly onChoose: ( action: DocAction ) => void;
-} ): JSX.Element {
-  return (
+} ): JSX.Element | null {
+  const actions = actionsOf( item );
+
+  return actions.length ? (
     <>
-      { actionsOf( item ).map( ( action ) => (
+      <DropdownMenuSeparator className="first:hidden" />
+      { actions.map( ( action ) => (
         <DropdownMenuItem
           data-testid={ `wedocs-action-${ action.id }` }
           key={ action.id }
@@ -86,11 +103,41 @@ function Entries( {
         </DropdownMenuItem>
       ) ) }
     </>
-  );
+  ) : null;
 }
 
 /**
- * The menu of a doc or an article, with what add-ons put into it. Not there when it would be empty.
+ * What add-ons put into a menu: the entries for inside it, and the dialog one
+ * of them opens, which goes beside it and outlives it.
+ * @param item
+ */
+export function useAddOns( item: DocItem ): {
+  readonly entries: JSX.Element;
+  readonly dialog: JSX.Element | null;
+} {
+  const [ chosen, setChosen ] = useState< DocAction >();
+  const [ open, setOpen ] = useState( false );
+  const Dialog = chosen?.dialog;
+
+  return {
+    entries: (
+      <Entries
+        item={ item }
+        onChoose={ ( action ) => {
+          action.onSelect?.();
+          setChosen( action );
+          setOpen( Boolean( action.dialog ) );
+        } }
+      />
+    ),
+    dialog: Dialog ? (
+      <Dialog item={ item } open={ open } onClose={ () => setOpen( false ) } />
+    ) : null,
+  };
+}
+
+/**
+ * The menu of a doc, a section or an article, with what add-ons put into it. Not there when it would be empty.
  * @param root0
  * @param root0.item
  * @param root0.children The entries above those of the add-ons.
@@ -105,9 +152,7 @@ export function DocMenu( {
   readonly children?: ReactNode;
   readonly after?: ReactNode;
 } ): JSX.Element | null {
-  const [ chosen, setChosen ] = useState< DocAction >();
-  const [ open, setOpen ] = useState( false );
-  const Dialog = chosen?.dialog;
+  const { entries, dialog } = useAddOns( item );
 
   if ( ! children && ! hasActions( item ) ) {
     return null;
@@ -129,15 +174,7 @@ export function DocMenu( {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-44">
           { children }
-          { children && hasActions( item ) ? <DropdownMenuSeparator /> : null }
-          <Entries
-            item={ item }
-            onChoose={ ( action ) => {
-              action.onSelect?.();
-              setChosen( action );
-              setOpen( Boolean( action.dialog ) );
-            } }
-          />
+          { entries }
           { after ? (
             <>
               <DropdownMenuSeparator />
@@ -146,13 +183,7 @@ export function DocMenu( {
           ) : null }
         </DropdownMenuContent>
       </DropdownMenu>
-      { Dialog ? (
-        <Dialog
-          item={ item }
-          open={ open }
-          onClose={ () => setOpen( false ) }
-        />
-      ) : null }
+      { dialog }
     </>
   );
 }

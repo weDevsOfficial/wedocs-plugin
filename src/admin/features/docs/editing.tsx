@@ -16,8 +16,10 @@ import {
 } from 'lucide-react';
 import { createContext, memo, useContext, useMemo, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { ProBadge } from '@/shared/components/ProBadge';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 import type { ApiError } from '@/shared/utils/request';
@@ -33,7 +35,8 @@ interface Editing {
   /** Saves one value and says so. */
   readonly set: ( entry: Entry, values: EntryValues, done: string ) => void;
   readonly setPrivate: ( entry: Entry, isPrivate: boolean ) => void;
-  readonly order: ( ids: readonly number[] ) => void;
+  /** Resolves when it is saved, or could not be. */
+  readonly order: ( ids: readonly number[] ) => Promise< void >;
   /** Number of docs only vendors see. Without weDocs Pro there can be one. */
   readonly vendorDocs: number;
 }
@@ -164,11 +167,10 @@ export function EditingProvider( {
 
     const show = ( subject: Subject ) =>
       setDialog( ( { key } ) => ( { key: key + 1, open: true, subject } ) );
-    const report = ( saved: Promise< unknown >, done?: string ) => {
+    const report = ( saved: Promise< unknown >, done?: string ) =>
       saved
-        .then( () => done && toast.success( done ) )
-        .catch( ( { message }: ApiError ) => toast.error( message ) );
-    };
+        .then( () => void ( done && toast.success( done ) ) )
+        .catch( ( { message }: ApiError ) => void toast.error( message ) );
 
     return {
       create: ( type, parent ) => show( { kind: 'form', type, parent } ),
@@ -176,9 +178,9 @@ export function EditingProvider( {
         show( { kind: 'form', type, entry, parent: entry.parent ?? 0 } ),
       trash: ( type, entry ) => show( { kind: 'trash', type, entry } ),
       set: ( { id }, values, done ) =>
-        report( actions.save( id, values ), done ),
+        void report( actions.save( id, values ), done ),
       setPrivate: ( { id }, isPrivate ) =>
-        report(
+        void report(
           actions.setPrivate( id, isPrivate ),
           isPrivate
             ? __( 'Private now, with everything in it.', 'wedocs' )
@@ -305,6 +307,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
   const canEditDocs = useCan( CAPS.EDIT_DOCS );
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const { editUrl, isVendor, link, status } = entry;
+  const navigate = useNavigate();
   const isPublic = status === 'publish';
 
   return (
@@ -318,6 +321,16 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
         >
           <Plus aria-hidden="true" />
           { ADD_BELOW[ type ] }
+        </DropdownMenuItem>
+      ) : null }
+      { type === 'article' && ! isPro && editing && canEditDocs && editUrl ? (
+        <DropdownMenuItem
+          data-testid="wedocs-action-add-pro"
+          onClick={ () => void navigate( '/premium' ) }
+        >
+          <Plus aria-hidden="true" />
+          { ADD_BELOW.article }
+          <ProBadge />
         </DropdownMenuItem>
       ) : null }
       <DropdownMenuItem
