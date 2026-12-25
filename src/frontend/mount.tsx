@@ -13,6 +13,10 @@ type Loader = () => Promise< { default: ComponentType< PartProps< any > > } >;
 const loaders: Record< string, Loader > = {
   'docs-home': () =>
     import( /* webpackChunkName: "docs-home" */ './parts/docs-home' ),
+  'docs-home-help-desk': () =>
+    import(
+      /* webpackChunkName: "docs-home-help-desk" */ './parts/home/help-desk'
+    ),
   faq: () => import( /* webpackChunkName: "faq" */ './parts/faq' ),
   feedback: () =>
     import( /* webpackChunkName: "feedback" */ './parts/feedback' ),

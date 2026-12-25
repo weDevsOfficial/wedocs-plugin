@@ -137,4 +137,15 @@ class Doc extends BaseModel {
     public function get_vendor_flag(): string {
         return (string) $this->get_prop( 'vendor_flag', '' );
     }
+
+    /**
+     * Get the name of its icon, '' for none. See Frontend\Icons.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string
+     */
+    public function get_icon(): string {
+        return (string) $this->get_prop( 'icon', '' );
+    }
 }

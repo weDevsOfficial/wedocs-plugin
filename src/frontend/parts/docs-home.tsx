@@ -1,35 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-
-import { openSearch } from '../dialogs/open';
-import { Button, Card, Icon, Pagination, cx } from '../kit';
-import type { PaginationData } from '../kit/Pagination';
+import { Button, Card, Drawing, Icon, Pagination, cx } from '../kit';
 import type { PartProps } from '../mount';
 
-interface Entry {
-  id: number;
-  title: string;
-  url: string;
-  children: Entry[];
-}
-
-/** What `Frontend\DocsHomePart::data()` answers. */
-interface Data {
-  docs: Entry[];
-  columns: number;
-  col: number;
-  newTab: boolean;
-  open: boolean;
-  search: { action: string; value: string } | null;
-  pagination: PaginationData | null;
-  text: Record<
-    'more' | 'empty' | 'toggle' | 'search' | 'searchLabel' | 'placeholder',
-    string
-  >;
-}
-
-const target = ( newTab: boolean ) =>
-  newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+import { SearchField, target, useDocsHome } from './home/shared';
+import type { Entry, HomeData } from './home/shared';
 
 function Articles( {
   entries,
@@ -59,7 +32,7 @@ function Articles( {
   );
 }
 
-function Section( { entry, data }: { entry: Entry; data: Data } ) {
+function Section( { entry, data }: { entry: Entry; data: HomeData } ) {
   return (
     <li
       className="wedocs-fe-section"
@@ -93,7 +66,7 @@ function Section( { entry, data }: { entry: Entry; data: Data } ) {
   );
 }
 
-function Doc( { entry, data }: { entry: Entry; data: Data } ) {
+function Doc( { entry, data }: { entry: Entry; data: HomeData } ) {
   return (
     <Card
       as="li"
@@ -102,7 +75,11 @@ function Doc( { entry, data }: { entry: Entry; data: Data } ) {
     >
       <h3 className="wedocs-fe-card__title">
         <span className="wedocs-fe-card__icon">
-          <Icon name="doc" />
+          { entry.icon?.length ? (
+            <Drawing shapes={ entry.icon } />
+          ) : (
+            <Icon name="doc" />
+          ) }
         </span>
         <a
           className="wedocs-fe-card__link"
@@ -146,140 +123,12 @@ function Doc( { entry, data }: { entry: Entry; data: Data } ) {
   );
 }
 
-function SearchField( { data }: { data: Data } ) {
-  const field = useRef< HTMLInputElement >( null );
-  const { newTab } = data;
-
-  const open = useCallback( () => {
-    const query = field.current?.value ?? '';
-
-    // The form still searches the site when the dialog does not load.
-    openSearch( { query, newTab } ).catch(
-      () => field.current?.form?.submit()
-    );
-  }, [ newTab ] );
-
-  useEffect( () => {
-    const onKeyDown = ( event: KeyboardEvent ) => {
-      // The script of the blocks and of the single doc page has the shortcut on their pages.
-      if (
-        ( event.metaKey || event.ctrlKey ) &&
-        event.key === 'k' &&
-        ! ( 'weDocs_Vars' in window ) &&
-        ! event.defaultPrevented
-      ) {
-        event.preventDefault();
-        open();
-      }
-    };
-
-    document.addEventListener( 'keydown', onKeyDown );
-
-    return () => document.removeEventListener( 'keydown', onKeyDown );
-  }, [ open ] );
-
-  return (
-    <form
-      className="wedocs-fe-search"
-      role="search"
-      method="get"
-      action={ data.search?.action }
-      data-testid="wedocs-home-search"
-      onSubmit={ ( event: FormEvent ) => {
-        event.preventDefault();
-        open();
-      } }
-    >
-      <Icon name="search" />
-      <input
-        ref={ field }
-        className="wedocs-fe-search__field"
-        type="search"
-        name="s"
-        defaultValue={ data.search?.value }
-        placeholder={ data.text.placeholder }
-        aria-label={ data.text.searchLabel }
-        data-testid="wedocs-home-search-field"
-        onClick={ open }
-      />
-      <input type="hidden" name="post_type" value="docs" />
-      <Button type="submit" data-testid="wedocs-home-search-submit">
-        { data.text.search }
-      </Button>
-    </form>
-  );
-}
-
-// Address of the page without the place on it.
-const address = () => window.location.pathname + window.location.search;
-
 // The docs home, `[wedocs]`. The PHP drawing is `Frontend\DocsHomePart`.
-export default function DocsHome( { data: first, root }: PartProps< Data > ) {
-  const [ data, setData ] = useState( first );
-  const list = useRef< HTMLUListElement >( null );
-  // The address of the page shown, and the last one asked for.
-  const shown = useRef( address() );
-  const asked = useRef( '' );
-
-  // Show another page of the list. The page of the site is loaded and the data
-  // read from it, so filters, rights and attributes are the server's, as for a
-  // reader who follows the link.
-  const show = useCallback(
-    async ( url: string, isNew = false ) => {
-      list.current?.setAttribute( 'aria-busy', 'true' );
-      asked.current = url;
-
-      let next: Data;
-
-      try {
-        const response = await fetch( url, { credentials: 'same-origin' } );
-        const page = new DOMParser().parseFromString(
-          await response.text(),
-          'text/html'
-        );
-        const json = page.querySelector(
-          `[id="${ root.id }"] > script[type="application/json"]`
-        );
-
-        next = JSON.parse( json?.textContent ?? '' );
-      } catch {
-        window.location.assign( url );
-        return;
-      }
-
-      // Another page was asked for in the meantime.
-      if ( asked.current !== url ) {
-        return;
-      }
-
-      if ( isNew ) {
-        window.history.pushState( null, '', url );
-      }
-
-      shown.current = address();
-      list.current?.removeAttribute( 'aria-busy' );
-      setData( next );
-    },
-    [ root ]
-  );
-
-  // Reading goes on at the start of the page that was opened.
-  useEffect( () => {
-    if ( data !== first ) {
-      list.current?.focus( { preventScroll: true } );
-      root.scrollIntoView( { block: 'start' } );
-    }
-  }, [ data, first, root ] );
-
-  useEffect( () => {
-    // Also fires for a link to a place on this page.
-    const onPopState = () =>
-      shown.current !== address() && show( window.location.href );
-
-    window.addEventListener( 'popstate', onPopState );
-
-    return () => window.removeEventListener( 'popstate', onPopState );
-  }, [ show ] );
+export default function DocsHome( {
+  data: first,
+  root,
+}: PartProps< HomeData > ) {
+  const { data, list, show, moved } = useDocsHome( first, root );
 
   return (
     <>
@@ -292,7 +141,7 @@ export default function DocsHome( { data: first, root }: PartProps< Data > ) {
           'wedocs-docs-list',
           `col-${ data.col }`
         ) }
-        tabIndex={ data === first ? undefined : -1 }
+        tabIndex={ moved ? -1 : undefined }
         data-testid="wedocs-home-list"
       >
         { data.docs.map( ( entry ) => (
@@ -303,7 +152,7 @@ export default function DocsHome( { data: first, root }: PartProps< Data > ) {
         <Pagination
           data={ data.pagination }
           testId="wedocs-home-pagination"
-          onOpen={ ( url ) => show( url, true ) }
+          onOpen={ show }
         />
       ) }
     </>

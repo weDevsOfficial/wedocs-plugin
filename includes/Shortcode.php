@@ -4,6 +4,7 @@ namespace WeDevs\WeDocs;
 
 use WeDevs\WeDocs\Frontend\Renderer;
 use WeDevs\WeDocs\Services\DocsHome;
+use WeDevs\WeDocs\Services\DocTemplates;
 use WeDevs\WeDocs\Stores\FaqStore;
 
 /**
@@ -51,7 +52,14 @@ class Shortcode {
             'more'     => __( 'View Details', 'wedocs' ),
             'paginate' => '',
             'new_tab'  => 'yes',
+            'template' => '',
+            'heading'  => '',
         ];
+
+        // The other templates show every section, or how many articles there are in all.
+        if ( 'cards' !== wedocs_get_container()->get( DocTemplates::class )->home( (string) ( ( (array) $args )['template'] ?? '' ) )->id() ) {
+            $defaults['items'] = -1;
+        }
 
         $args     = wp_parse_args( $args, $defaults );
         $raw_page = isset( $_GET['wedocs_page'] ) && is_scalar( $_GET['wedocs_page'] ) ? wp_unslash( $_GET['wedocs_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a page number, cast on the next line.
@@ -91,6 +99,8 @@ class Shortcode {
                 'show_faq'      => wedocs_get_general_settings( 'show_faq', 'off' ),
                 'current_page'  => $page['page'],
                 'total_pages'   => $page['pages'],
+                'template'      => (string) $args['template'],
+                'heading'       => sanitize_text_field( $args['heading'] ),
                 /**
                  * Filters whether docs home links open in a new tab.
                  *

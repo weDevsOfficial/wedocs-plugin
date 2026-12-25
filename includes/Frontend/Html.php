@@ -21,7 +21,7 @@ final class Html {
      *
      * @var string[]
      */
-    const VOID_TAGS = [ 'img', 'input', 'path' ];
+    const VOID_TAGS = [ 'img', 'input', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse' ];
 
     /**
      * Attributes that hold an address.

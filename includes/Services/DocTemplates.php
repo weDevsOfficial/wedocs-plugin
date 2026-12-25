@@ -1,0 +1,248 @@
+<?php
+
+namespace WeDevs\WeDocs\Services;
+
+use WeDevs\WeDocs\Frontend\Templates\ArticleTemplate;
+use WeDevs\WeDocs\Frontend\Templates\Cards;
+use WeDevs\WeDocs\Frontend\Templates\Classic;
+use WeDevs\WeDocs\Frontend\Templates\HelpDesk;
+use WeDevs\WeDocs\Frontend\Templates\HomeTemplate;
+
+/**
+ * Which templates there are for the docs home and the single doc page, and
+ * what the settings, a shortcode or a preview choose.
+ *
+ * They are for the pages weDocs draws itself. Blocks, the block template and
+ * Elementor have a look of their own.
+ *
+ * @since WEDOCS_SINCE
+ */
+class DocTemplates {
+
+    /**
+     * Group in the option `wedocs_settings`.
+     *
+     * @var string
+     */
+    const GROUP = 'templates';
+
+    /**
+     * Options a template of the docs home can follow, with their defaults.
+     *
+     * @var array<string, string|int>
+     */
+    const OPTIONS = [
+        'heading'   => '',
+        'popular'   => 'on',
+        'pattern'   => 'on',
+        'columns'   => 3,
+        'articles'  => 3,
+        'icons'     => 'on',
+        'text'      => 'on',
+        'count'     => 'on',
+        'one_color' => 'off',
+    ];
+
+    /**
+     * Name of the parameter with the settings a preview tries out, and action of its nonce.
+     *
+     * @var string
+     */
+    const PREVIEW = 'wedocs_preview';
+
+    /**
+     * Settings.
+     *
+     * @var Settings
+     */
+    private $settings;
+
+    /**
+     * Values of a preview, once they are read.
+     *
+     * @var array<string, mixed>|null
+     */
+    private $preview = null;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param Settings $settings Settings.
+     */
+    public function __construct( Settings $settings ) {
+        $this->settings = $settings;
+    }
+
+    /**
+     * Get the templates of the docs home.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, HomeTemplate> By ID, the default first.
+     */
+    public static function homes(): array {
+        /**
+         * Filters the templates of the docs home.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param HomeTemplate[] $templates Templates. Cards stays, whatever is returned.
+         */
+        $templates = (array) apply_filters( 'wedocs_docs_home_templates', [ new HelpDesk() ] );
+
+        return self::by_id( new Cards(), $templates, HomeTemplate::class );
+    }
+
+    /**
+     * Get the templates of the single doc page.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, ArticleTemplate> By ID, the default first.
+     */
+    public static function articles(): array {
+        /**
+         * Filters the templates of the single doc page.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param ArticleTemplate[] $templates Templates. Classic stays, whatever is returned.
+         */
+        $templates = (array) apply_filters( 'wedocs_single_doc_templates', [] );
+
+        return self::by_id( new Classic(), $templates, ArticleTemplate::class );
+    }
+
+    /**
+     * Get the template of the docs home.
+     *
+     * One that is not there, because weDocs Pro is off, counts as no choice.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $chosen Choice of the shortcode, '' for none.
+     *
+     * @return HomeTemplate
+     */
+    public function home( string $chosen = '' ): HomeTemplate {
+        $templates = self::homes();
+        // A preview shows what is being chosen, also on a page with a choice of its own.
+        $setting = (string) $this->value( 'home', '' );
+
+        return $templates[ isset( $this->preview()['home'] ) ? $setting : $chosen ] ?? $templates[ $setting ] ?? reset( $templates );
+    }
+
+    /**
+     * Get the template of the single doc page.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return ArticleTemplate
+     */
+    public function article(): ArticleTemplate {
+        $templates = self::articles();
+
+        return $templates[ (string) $this->value( 'article', '' ) ] ?? reset( $templates );
+    }
+
+    /**
+     * Get the options of the docs home.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, string|int> Each of OPTIONS.
+     */
+    public function options(): array {
+        $options = [];
+
+        foreach ( self::OPTIONS as $name => $fallback ) {
+            $value            = $this->value( $name, $fallback );
+            $options[ $name ] = is_int( $fallback ) ? (int) $value : (string) $value;
+        }
+
+        // A value that was written past the settings must not break a class name or a layout.
+        $options['columns']  = min( 4, max( 2, $options['columns'] ) );
+        $options['articles'] = min( 8, max( 1, $options['articles'] ) );
+
+        return $options;
+    }
+
+    /**
+     * Get a value of the group: of the preview, else as it is saved.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $name     Name in the group.
+     * @param mixed  $fallback Value while none is stored.
+     *
+     * @return mixed
+     */
+    private function value( string $name, $fallback ) {
+        $saved = (array) wedocs_get_option( self::GROUP, 'wedocs_settings', [] );
+        $value = $this->preview()[ $name ] ?? $saved[ $name ] ?? $fallback;
+
+        return is_scalar( $value ) ? $value : $fallback;
+    }
+
+    /**
+     * Read what a preview tries out, for the picture beside the settings.
+     *
+     * Only for who may change these settings, and only from the settings
+     * screen, so that no link can show a site other than it is.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, mixed> Values by name in the group. None on every other page.
+     */
+    public function preview(): array {
+        if ( null !== $this->preview ) {
+            return $this->preview;
+        }
+
+        $this->preview = [];
+
+        if ( ! isset( $_GET[ self::PREVIEW ], $_GET['_wpnonce'] )
+            || ! is_string( $_GET[ self::PREVIEW ] )
+            || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), self::PREVIEW )
+            || ! $this->settings->current_user_can_manage()
+        ) {
+            return $this->preview;
+        }
+
+        // Each value is held against the schema of its field in clean().
+        $sent = json_decode( wp_unslash( $_GET[ self::PREVIEW ] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+        foreach ( $this->settings->clean( is_array( $sent ) ? $sent : [] ) as $path => $value ) {
+            if ( 0 === strpos( $path, self::GROUP . '.' ) ) {
+                $this->preview[ substr( $path, strlen( self::GROUP ) + 1 ) ] = $value;
+            }
+        }
+
+        return $this->preview;
+    }
+
+    /**
+     * Templates by ID, without what is none.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param object $first     The one that is always there.
+     * @param array  $templates More of them.
+     * @param string $type      Class they must be of.
+     *
+     * @return array
+     */
+    private static function by_id( object $first, array $templates, string $type ): array {
+        $list = [ $first->id() => $first ];
+
+        foreach ( $templates as $template ) {
+            if ( $template instanceof $type ) {
+                $list += [ $template->id() => $template ];
+            }
+        }
+
+        return $list;
+    }
+}

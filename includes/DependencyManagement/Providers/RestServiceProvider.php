@@ -10,6 +10,7 @@ use WeDevs\WeDocs\REST\DocsController;
 use WeDevs\WeDocs\REST\FaqGroupsController;
 use WeDevs\WeDocs\REST\FaqsController;
 use WeDevs\WeDocs\REST\FeedbackController;
+use WeDevs\WeDocs\REST\IconsController;
 use WeDevs\WeDocs\REST\Manager;
 use WeDevs\WeDocs\REST\MigrationController;
 use WeDevs\WeDocs\REST\PromotionController;
@@ -65,6 +66,7 @@ class RestServiceProvider extends BaseServiceProvider {
         FaqGroupsController::class,
         FaqsController::class,
         MigrationController::class,
+        IconsController::class,
     ];
 
     /**
@@ -87,6 +89,7 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( AiSummaryController::class )->addArgument( Summary::class );
         $this->share_with_implements_tags( FaqGroupsController::class )->addArgument( Faqs::class );
         $this->share_with_implements_tags( FaqsController::class )->addArgument( Faqs::class );
+        $this->share_with_implements_tags( IconsController::class );
         $this->share_with_implements_tags( MigrationController::class )->addArgument( Migration::class );
     }
 }

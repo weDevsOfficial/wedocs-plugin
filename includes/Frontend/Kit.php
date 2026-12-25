@@ -48,6 +48,28 @@ final class Kit {
     }
 
     /**
+     * The icon of a doc. It is decoration, too.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array[] $shapes See Icons::shapes().
+     *
+     * @return Html
+     */
+    public static function drawing( array $shapes ): Html {
+        return Html::el(
+            'svg',
+            [
+                'class'       => 'wedocs-fe-icon wedocs-fe-icon--doc',
+                'viewBox'     => '0 0 24 24',
+                'aria-hidden' => 'true',
+            ],
+            // The tag is from our own list, never from data.
+            array_map( static fn( $shape ) => Html::el( $shape[0], $shape[1] ), $shapes )
+        );
+    }
+
+    /**
      * Class list of a button.
      *
      * @since WEDOCS_SINCE

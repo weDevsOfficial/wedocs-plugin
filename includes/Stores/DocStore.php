@@ -28,6 +28,13 @@ class DocStore implements DataStoreInterface {
     const VENDOR_META = '_is_vendor_doc';
 
     /**
+     * Post meta key with the name of the icon of a doc or a section.
+     *
+     * @var string
+     */
+    const ICON_META = '_wedocs_icon';
+
+    /**
      * Post fields by the name a model carries them under.
      *
      * @var array<string, string>
@@ -72,6 +79,7 @@ class DocStore implements DataStoreInterface {
                 'editor_id'     => $editor_id ? $editor_id : (int) $post->post_author,
                 'comment_count' => $post->comment_count,
                 'vendor_flag'   => get_post_meta( $post->ID, self::VENDOR_META, true ),
+                'icon'          => get_post_meta( $post->ID, self::ICON_META, true ),
             ]
         );
     }
@@ -502,7 +510,7 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
-     * Get the post fields a doc carries, with its vendor flag when it has one.
+     * Get the post fields a doc carries, with its vendor flag and its icon when it has them.
      *
      * The flag is stored before WordPress says that the doc was saved, so an
      * add-on that sends saved docs somewhere knows who may see this one.
@@ -527,7 +535,13 @@ class DocStore implements DataStoreInterface {
         $flag = $model->get_prop( 'vendor_flag' );
 
         if ( null !== $flag ) {
-            $fields['meta_input'] = [ self::VENDOR_META => $flag ];
+            $fields['meta_input'][ self::VENDOR_META ] = $flag;
+        }
+
+        $icon = $model->get_prop( 'icon' );
+
+        if ( null !== $icon ) {
+            $fields['meta_input'][ self::ICON_META ] = $icon;
         }
 
         return $fields;

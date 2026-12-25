@@ -33,7 +33,7 @@ class Settings {
      *
      * @var string[]
      */
-    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'show_if', 'sets' ];
+    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'show_if', 'sets', 'locked' ];
 
     /**
      * Settings store.
@@ -167,6 +167,28 @@ class Settings {
         do_action( 'wedocs_settings_data_updated', $saved );
 
         return $this->present( is_array( $response ) ? $response : $saved );
+    }
+
+    /**
+     * Clean values that are only tried out, and leave out what does not fit.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $values Values by place in the option.
+     *
+     * @return array
+     */
+    public function clean( array $values ): array {
+        $clean = [];
+
+        foreach ( array_intersect_key( $values, $this->schemas() ) as $path => $value ) {
+            if ( true === rest_validate_value_from_schema( $value, $this->schemas()[ $path ] ) ) {
+                $result = $this->sanitize( [ $path => $value ] );
+                $clean += is_wp_error( $result ) ? [] : $result;
+            }
+        }
+
+        return $clean;
     }
 
     /**

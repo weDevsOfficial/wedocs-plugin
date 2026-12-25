@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\REST;
 
+use WeDevs\WeDocs\Frontend\Icons;
 use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocTrash;
@@ -225,6 +226,11 @@ class DocsController extends RestController {
                 'minimum' => 0,
                 'maximum' => 2147483647,
             ],
+            'icon'       => [
+                'description'       => __( 'Name of the icon of a doc or section, empty for none. See the route icons.', 'wedocs' ),
+                'type'              => 'string',
+                'validate_callback' => [ $this, 'validate_icon' ],
+            ],
             'meta'       => [
                 'type'                 => 'object',
                 'additionalProperties' => false,
@@ -243,6 +249,19 @@ class DocsController extends RestController {
         }
 
         return $args;
+    }
+
+    /**
+     * Whether the icon of a request is one of ours.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param mixed $icon Name.
+     *
+     * @return bool
+     */
+    public function validate_icon( $icon ): bool {
+        return '' === $icon || ( is_string( $icon ) && Icons::has( $icon ) );
     }
 
     /**
@@ -681,7 +700,7 @@ class DocsController extends RestController {
      * @return array
      */
     private function fields( $request ): array {
-        $fields = array_intersect_key( $request->get_params(), array_flip( [ 'title', 'status', 'slug', 'parent', 'menu_order' ] ) );
+        $fields = array_intersect_key( $request->get_params(), array_flip( [ 'title', 'status', 'slug', 'parent', 'menu_order', 'icon' ] ) );
 
         if ( isset( $request['meta']['_is_vendor_doc'] ) ) {
             $fields['vendor_flag'] = $request['meta']['_is_vendor_doc'];
@@ -771,6 +790,7 @@ class DocsController extends RestController {
             'slug'     => $doc->get_slug(),
             'link'     => (string) get_permalink( $doc->get_id() ),
             'comments' => $doc->get_comment_count(),
+            'icon'     => $doc->get_icon(),
         ];
     }
 

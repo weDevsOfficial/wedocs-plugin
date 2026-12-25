@@ -1,0 +1,189 @@
+/**
+ * The docs home as a help desk: `Frontend\Templates\HelpDesk`. It loads after
+ * site.css, which has the kit and the reset.
+ *
+ * Sizes follow the width of the part, because a theme may keep it narrow.
+ */
+@import './tokens.css';
+
+.wedocs-frontend[data-wedocs-part='docs-home-help-desk'] {
+  container: wedocs-desk / inline-size;
+}
+
+.wedocs-fe-desk__band {
+  @apply relative mb-10 bg-primary text-primary-text;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 36px 24px;
+
+  .wedocs-fe-search {
+    @apply relative mb-0;
+    max-width: 600px;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  /* The accent would not show on a band of nearly the same colour. */
+  .wedocs-fe-search:has(.wedocs-fe-search__field:focus-visible) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wedocs-fe-primary-text) 65%, transparent);
+  }
+}
+
+.wedocs-fe-desk__heading {
+  @apply relative mb-6 font-semibold;
+  max-width: 600px;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.wedocs-fe-desk__pattern {
+  position: absolute;
+  inset-block: -40px;
+  inset-inline-end: -40px;
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+  gap: 32px 68px;
+  width: 520px;
+  opacity: 0.12;
+  transform: rotate(-8deg);
+  mask-image: linear-gradient(to right, transparent, #000 70%);
+
+  > .wedocs-fe-icon {
+    width: 40px;
+    height: 40px;
+    stroke-width: 1.5;
+  }
+}
+
+.wedocs-fe-desk__popular {
+  @apply relative mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm;
+  max-width: 640px;
+}
+
+.wedocs-fe-desk__links {
+  @apply flex flex-wrap gap-x-5 gap-y-1;
+}
+
+.wedocs-fe-desk__link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-visible {
+    outline-color: currentcolor;
+    box-shadow: none;
+  }
+}
+
+.wedocs-fe-desk__topics {
+  --columns: 1;
+
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  transition: opacity 0.15s;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.wedocs-fe-desk__topic {
+  @apply relative flex items-start gap-4 rounded-md p-4;
+  transition: background-color 0.15s;
+
+  &:hover {
+    @apply bg-hover text-text;
+  }
+}
+
+.wedocs-fe-desk__icon {
+  @apply flex flex-none items-center justify-center bg-soft text-accent;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+
+  > .wedocs-fe-icon {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.75;
+  }
+}
+
+.wedocs-fe-desk__about {
+  flex: 1;
+}
+
+.wedocs-fe-desk__title {
+  @apply font-semibold;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.wedocs-fe-desk__open {
+  /* The whole topic opens the doc. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--wedocs-fe-radius);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+
+    &::after {
+      outline: 2px solid var(--wedocs-fe-accent);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.wedocs-fe-desk__text {
+  @apply mt-1 text-base;
+  opacity: 0.85;
+}
+
+.wedocs-fe-desk__count {
+  @apply mt-1 text-sm;
+  opacity: 0.75;
+}
+
+@container wedocs-desk (min-width: 560px) {
+  .wedocs-fe-desk__topics {
+    --columns: 2;
+  }
+}
+
+@container wedocs-desk (min-width: 820px) {
+  .wedocs-fe-desk__band {
+    padding: 64px 56px;
+  }
+
+  .wedocs-fe-desk__heading {
+    font-size: 44px;
+  }
+
+  .wedocs-fe-desk__topics--3,
+  .wedocs-fe-desk__topics--4 {
+    --columns: 3;
+  }
+}
+
+@container wedocs-desk (min-width: 1040px) {
+  .wedocs-fe-desk__topics--4 {
+    --columns: 4;
+  }
+}

@@ -89,6 +89,21 @@ final class DocsHomePart {
     }
 
     /**
+     * Count the articles below sections, at any depth.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array[] $sections Sections, see data().
+     *
+     * @return int
+     */
+    public static function count( array $sections ): int {
+        $below = array_merge( [], ...array_column( $sections, 'children' ) );
+
+        return $below ? count( $below ) + self::count( $below ) : 0;
+    }
+
+    /**
      * Draw the part.
      *
      * @since WEDOCS_SINCE
@@ -125,7 +140,7 @@ final class DocsHomePart {
      *
      * @return Html
      */
-    private static function search( array $data ): Html {
+    public static function search( array $data ): Html {
         return Html::el(
             'form',
             [
@@ -191,7 +206,7 @@ final class DocsHomePart {
             Html::el(
                 'h3',
                 [ 'class' => 'wedocs-fe-card__title' ],
-                Html::el( 'span', [ 'class' => 'wedocs-fe-card__icon' ], Kit::icon( 'doc' ) ),
+                Html::el( 'span', [ 'class' => 'wedocs-fe-card__icon' ], empty( $doc['icon'] ) ? Kit::icon( 'doc' ) : Kit::drawing( $doc['icon'] ) ),
                 Html::el(
                     'a',
                     [

@@ -18,6 +18,15 @@ module.exports = {
   entry: {
     site: path.resolve( __dirname, 'src/frontend/index.ts' ),
     'single-doc': path.resolve( __dirname, 'src/frontend/single-doc.ts' ),
+    // Stylesheets of the templates, each only on a page that uses it.
+    'home-help-desk': path.resolve(
+      __dirname,
+      'src/frontend/styles/home-help-desk.css'
+    ),
+    'article-reader': path.resolve(
+      __dirname,
+      'src/frontend/styles/article-reader.css'
+    ),
   },
   output: {
     ...defaultConfig.output,

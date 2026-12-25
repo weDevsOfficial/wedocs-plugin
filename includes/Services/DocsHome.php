@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Frontend\Icons;
 use WeDevs\WeDocs\Stores\DocListStore;
 
 /**
@@ -181,6 +182,53 @@ class DocsHome {
         }
 
         return $articles;
+    }
+
+    /**
+     * Get the icon of a doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Post $doc Doc.
+     *
+     * @return array[] See Icons::shapes(), none when it has no icon.
+     */
+    public function icon( \WP_Post $doc ): array {
+        return Icons::shapes( $this->store->icon( $doc->ID ) );
+    }
+
+    /**
+     * Get what a doc is about in a few words: its excerpt, else the start of its text.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Post $doc Doc the reader may read.
+     *
+     * @return string Plain text, '' for a doc with a password or without a text.
+     */
+    public function summary( \WP_Post $doc ): string {
+        if ( '' !== $doc->post_password ) {
+            return '';
+        }
+
+        // Not get_the_excerpt(): it runs the blocks and shortcodes of every doc of the list.
+        $text = '' === trim( $doc->post_excerpt ) ? strip_shortcodes( excerpt_remove_blocks( $doc->post_content ) ) : $doc->post_excerpt;
+
+        return wp_trim_words( $text, 16, '…' );
+    }
+
+    /**
+     * Get the articles with the most views the current reader may read.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $limit Most articles.
+     *
+     * @return \WP_Post[]
+     */
+    public function popular( int $limit ): array {
+        // Some more, because the reader may not be allowed to read each.
+        return array_slice( array_values( $this->readable( $this->store->most_viewed( $limit * 5 ) ) ), 0, $limit );
     }
 
     /**

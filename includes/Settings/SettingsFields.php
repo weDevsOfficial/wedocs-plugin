@@ -25,6 +25,8 @@ use WeDevs\WeDocs\Core\Plugin;
  *   - `choices`: a list with some of the `choices`.
  *   - `order`: a list with all of the `choices`, in the order picked.
  *   - `posts`: a list of posts, each `id` and `title`.
+ *   - `template`: a `select` with a picture of each choice, and a live one beside
+ *     the options that belong to it.
  * - `label` and `description`.
  * - `schema`: the JSON schema a value must fit.
  * - `default`: the value while none is stored.
@@ -43,6 +45,7 @@ use WeDevs\WeDocs\Core\Plugin;
  *   takes the place of the choices.
  * - `show_if`: optional, lists of values by key: the app shows the field only
  *   while each of those fields has one of its values.
+ * - `locked`: for a `template`: labels by value of those only weDocs Pro has.
  * - `sets`: optional, for a `select`: by choice, the values of other fields that
  *   the app fills in when the choice is made.
  *
@@ -63,6 +66,11 @@ class SettingsFields {
                 'label'       => __( 'General', 'wedocs' ),
                 'description' => __( 'The docs home page and what readers can do on an article.', 'wedocs' ),
                 'fields'      => $this->general_fields(),
+            ],
+            'templates' => [
+                'label'       => __( 'Templates', 'wedocs' ),
+                'description' => __( 'How the docs home and the single doc page look. Pages built with blocks or Elementor keep their own look.', 'wedocs' ),
+                'fields'      => TemplateFields::all(),
             ],
             'ai'      => [
                 'label'       => __( 'AI Control', 'wedocs' ),

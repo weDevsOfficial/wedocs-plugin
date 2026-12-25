@@ -45,6 +45,50 @@ class DocListStore {
     }
 
     /**
+     * Get the published articles and sections with the most views, without
+     * those of Dokan vendors.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $limit Most of them.
+     *
+     * @return \WP_Post[]
+     */
+    public function most_viewed( int $limit ): array {
+        $docs = ( new \WP_Query() )->query(
+            [
+                'post_type'              => 'docs',
+                'post_status'            => 'publish',
+                'post_parent__not_in'    => [ 0 ],
+                'has_password'           => false,
+                'posts_per_page'         => $limit,
+                'meta_key'               => AnalyticsStore::VIEWS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- only docs that were viewed have it.
+                'orderby'                => [
+                    'meta_value_num' => 'DESC',
+                    'ID'             => 'ASC',
+                ],
+                'no_found_rows'          => true,
+                'update_post_term_cache' => false,
+            ]
+        );
+
+        return array_filter( $docs, static fn( $doc ) => '1' !== get_post_meta( $doc->ID, DocStore::VENDOR_META, true ) );
+    }
+
+    /**
+     * Get the name of the icon of a doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return string '' for none.
+     */
+    public function icon( int $id ): string {
+        return (string) get_post_meta( $id, DocStore::ICON_META, true );
+    }
+
+    /**
      * Get the sections of a doc.
      *
      * @since WEDOCS_SINCE

@@ -11,6 +11,7 @@ import './styles/site.css';
 
 import { openHelp, openSearch } from './dialogs/open';
 import * as kit from './kit';
+import { SearchField, target, useDocsHome } from './parts/home/shared';
 import { mount, register } from './mount';
 import { request } from './request';
 import { useSearch } from './search';
@@ -23,6 +24,8 @@ const frontend = {
   useSearch,
   openSearch,
   openHelp,
+  /** For a template of the docs home. */
+  home: { SearchField, target, useDocsHome },
 };
 
 export type WedocsFrontend = typeof frontend;

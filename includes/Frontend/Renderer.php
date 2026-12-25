@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\Frontend;
 
 use WeDevs\WeDocs\Services\DocsHome;
+use WeDevs\WeDocs\Services\DocTemplates;
 use WeDevs\WeDocs\Services\Voting;
 
 /**
@@ -42,6 +43,13 @@ class Renderer {
     private $voting;
 
     /**
+     * Templates of the docs home and the single doc page.
+     *
+     * @var DocTemplates
+     */
+    private $templates;
+
+    /**
      * Parts printed so far, by name.
      *
      * @var array<string, int>
@@ -60,12 +68,14 @@ class Renderer {
      *
      * @since WEDOCS_SINCE
      *
-     * @param DocsHome $docs_home Docs home.
-     * @param Voting   $voting    Voting.
+     * @param DocsHome     $docs_home Docs home.
+     * @param Voting       $voting    Voting.
+     * @param DocTemplates $templates Templates.
      */
-    public function __construct( DocsHome $docs_home, Voting $voting ) {
+    public function __construct( DocsHome $docs_home, Voting $voting, DocTemplates $templates ) {
         $this->docs_home = $docs_home;
         $this->voting    = $voting;
+        $this->templates = $templates;
     }
 
     /**
@@ -105,9 +115,17 @@ class Renderer {
             return '';
         }
 
-        $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );
+        $template = $this->templates->home( (string) ( $args['template'] ?? '' ) );
+        $options  = $this->templates->options();
 
-        return $this->part( 'docs-home', $data, DocsHomePart::html( $data ), 'wedocs-shortcode-wrap' );
+        if ( '' !== ( $args['heading'] ?? '' ) ) {
+            $options['heading'] = $args['heading'];
+        }
+
+        $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );
+        $data = $template->data( $data, $args['docs'], $options, $this->docs_home );
+
+        return $this->part( $template->part(), $data, $template->html( $data ), 'wedocs-shortcode-wrap ' . $template->css_class(), $template->style() );
     }
 
     /**
@@ -163,15 +181,20 @@ class Renderer {
      * @param array  $data      Data of the first screen. The reader can see all of it in the page's source.
      * @param Html[] $html      First screen.
      * @param string $css_class More classes for the element.
+     * @param string $style     Handle of a stylesheet of its own, which depends on HANDLE.
      *
      * @return string
      */
-    public function part( string $name, array $data, array $html, string $css_class = '' ): string {
+    public function part( string $name, array $data, array $html, string $css_class = '', string $style = '' ): string {
         $this->enqueue();
+
+        if ( '' !== $style ) {
+            wp_enqueue_style( $style );
+        }
 
         $this->printed[ $name ] = ( $this->printed[ $name ] ?? 0 ) + 1;
 
-        return $this->late_style() . Html::el(
+        return $this->late_style( '' === $style ? self::HANDLE : $style ) . Html::el(
             'div',
             [
                 // The same on every page of a list, so React finds the part in the page it loads.
@@ -196,6 +219,36 @@ class Renderer {
 
         wp_enqueue_style( self::HANDLE );
         wp_enqueue_script( self::HANDLE );
+    }
+
+    /**
+     * Register the stylesheet of a template.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $handle Handle.
+     * @param string $path   Folder of the build, with a slash at the end.
+     * @param string $url    Address of that folder.
+     * @param string $file   Name of the stylesheet there, without `.css`.
+     * @param string $after  Handle of the stylesheet it adds to.
+     *
+     * @return string The handle, '' when the build is missing.
+     */
+    public static function template_style( string $handle, string $path, string $url, string $file, string $after = self::HANDLE ): string {
+        if ( wp_style_is( $handle, 'registered' ) ) {
+            return $handle;
+        }
+
+        if ( ! is_readable( "$path$file.asset.php" ) ) {
+            return '';
+        }
+
+        $asset = require "$path$file.asset.php";
+
+        wp_register_style( $handle, "$url$file.css", [ $after ], $asset['version'] );
+        wp_style_add_data( $handle, 'rtl', 'replace' );
+
+        return $handle;
     }
 
     /**
@@ -312,6 +365,28 @@ class Renderer {
                 'in_footer' => true,
                 'strategy'  => 'defer',
             ]
+        );
+
+        $template = $this->templates->article();
+        $style    = $template->style();
+
+        if ( '' !== $style ) {
+            wp_enqueue_style( $style );
+        }
+
+        add_filter( 'body_class', static fn( $classes ) => array_merge( $classes, [ 'wedocs-article--' . $template->id() ] ) );
+
+        // Inside the wrapper of the page, which opens at 10.
+        add_action(
+            'wedocs_before_main_content',
+            static function () use ( $template ) {
+                $doc = get_queried_object();
+
+                if ( $doc instanceof \WP_Post ) {
+                    echo $template->top( $doc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value.
+                }
+            },
+            11
         );
     }
 
