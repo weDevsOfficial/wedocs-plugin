@@ -282,7 +282,11 @@ export function FaqScreen( {
       { subject?.kind === 'delete' ? (
         <DeleteDialog
           { ...opened }
-          group={ subject.group }
+          // A search leaves out questions that go with the group all the same.
+          group={
+            groups?.find( ( { id } ) => id === subject.group.id ) ??
+            subject.group
+          }
           question={ subject.question }
           usedIn={
             groups?.filter( ( { questions } ) =>

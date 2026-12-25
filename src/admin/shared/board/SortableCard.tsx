@@ -76,13 +76,17 @@ export function CardSurface( {
  * @param root0
  * @param root0.children
  * @param root0.label
+ * @param root0.quiet
  */
 export function DashedPlace( {
   children,
   label,
+  quiet = false,
 }: {
   readonly children?: ReactNode;
   readonly label?: string;
+  /** A small label, where nothing is on its way. */
+  readonly quiet?: boolean;
 } ): JSX.Element {
   return (
     <div className="relative">
@@ -101,7 +105,11 @@ export function DashedPlace( {
         />
       </svg>
       { label ? (
-        <span className="absolute inset-0 flex items-center justify-center p-4 text-center text-2xl font-semibold text-muted-foreground">
+        <span
+          className={ `absolute inset-0 flex items-center justify-center p-4 text-center text-muted-foreground ${
+            quiet ? 'text-sm font-medium' : 'text-2xl font-semibold'
+          }` }
+        >
           { label }
         </span>
       ) : null }

@@ -1,5 +1,6 @@
 import { Browser, BrowserContext, Page, test, chromium, expect } from '@playwright/test';
 import { BasicLoginPage } from '../../pages/basicLogin';
+import { Selectors } from '../../pages/selectors';
 import { FaqPage } from '../../pages/faq';
 import { FaqData, Users } from '../../utils/testData';
 import { wedocsContextOptions } from '../../utils/auth';
@@ -68,6 +69,18 @@ test.describe('FAQ group CRUD', () => {
     await faq.assertGroupVisible(`${renamed} (Copy)`);
     await faq.reloadAndWait();
     await faq.assertGroupVisible(`${renamed} (Copy)`);
+  });
+
+  test('FG0007 : During a search the question before a delete counts every question of the group', async () => {
+    await faq.addFaq(renamed, 'Findable question?', 'Yes.');
+    await faq.addFaq(renamed, 'Another one?', 'Yes.');
+    await page.getByTestId(Selectors.admin.search).fill('Findable question');
+    await expect(faq.question('Another one?')).toHaveCount(0);
+
+    await faq.groupAction(renamed, 'delete');
+    await expect(page.getByTestId(Selectors.admin.confirm)).toContainText('2 questions');
+    await page.getByTestId(Selectors.admin.confirmNo).click();
+    await page.getByTestId(Selectors.admin.search).fill('');
   });
 
   test('FG0006 : Admin deletes a group and it reports through a toast', async () => {

@@ -335,8 +335,8 @@ export function Board<
                   { items.length ? (
                     <ul className="flex flex-col gap-3">{ items }</ul>
                   ) : (
-                    <DashedPlace label={ emptyLabel }>
-                      <div className="h-48" />
+                    <DashedPlace label={ emptyLabel } quiet>
+                      <div className="h-20" />
                     </DashedPlace>
                   ) }
                 </SortableContext>
