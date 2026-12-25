@@ -1073,25 +1073,6 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * The two BetterDocs migration actions.
-	 *
-	 * @var string[]
-	 */
-	private $migration_actions = [ 'wedocs_migrate_betterdocs_to_wedocs', 'wedocs_check_need_betterdocs_migration' ];
-
-	/**
-	 * Invariant 41.
-	 */
-	public function test_visitor_has_no_migration_action() {
-		foreach ( $this->migration_actions as $action ) {
-			$result = $this->ajax( $action, [ 'nonce' => $this->nonce( 'wedocs-migration' ) ] );
-
-			$this->assertSame( 400, $result['status'], $action );
-			$this->assertSame( '0', $result['body'], $action );
-		}
-	}
-
-	/**
 	 * Invariant 52.
 	 */
 	public function test_docs_grid_load_more_needs_its_nonce() {

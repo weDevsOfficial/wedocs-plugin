@@ -81,21 +81,13 @@ class DocsHome {
             $docs = array_slice( $docs, ( $page - 1 ) * $per_page, $per_page );
         }
 
-        $list = [];
+        $sections = $this->sections( $docs, (int) $args['items'] );
+        $list     = [];
 
         foreach ( $docs as $doc ) {
-            $section_args = [
-                'post_parent' => $doc->ID,
-                'post_type'   => 'docs',
-                'post_status' => 'publish',
-                'orderby'     => 'menu_order',
-                'order'       => 'ASC',
-                'numberposts' => (int) $args['items'],
-            ];
-
             $list[] = [
                 'doc'      => $doc,
-                'sections' => $this->readable( $this->store->sections( apply_filters( 'wedocs_shortcode_page_section_args', $section_args ) ) ),
+                'sections' => $this->readable( $sections[ $doc->ID ] ?? [] ),
             ];
         }
 
@@ -107,13 +99,67 @@ class DocsHome {
     }
 
     /**
-     * Get every article the reader may see, by the ID of the doc above it.
+     * Get the sections of each doc.
+     *
+     * With one query for all docs. Only a doc whose arguments a filter has
+     * changed gets a query of its own.
      *
      * @since WEDOCS_SINCE
      *
+     * @param \WP_Post[] $docs  Docs.
+     * @param int        $limit Most sections of a doc, -1 for all.
+     *
+     * @return array<int, \WP_Post[]> By the ID of the doc.
+     */
+    private function sections( array $docs, int $limit ): array {
+        $sections = [];
+        $together = [];
+        $shared   = [
+            'post_type'   => 'docs',
+            'post_status' => 'publish',
+            'orderby'     => 'menu_order',
+            'order'       => 'ASC',
+        ];
+
+        foreach ( $docs as $doc ) {
+            $args     = [ 'post_parent' => $doc->ID ] + $shared + [ 'numberposts' => $limit ];
+            $filtered = apply_filters( 'wedocs_shortcode_page_section_args', $args );
+
+            // WordPress reads 0 and numbers below -1 in its own way.
+            if ( $filtered === $args && ( $limit > 0 || -1 === $limit ) ) {
+                $together[] = $doc->ID;
+            } else {
+                $sections[ $doc->ID ] = $this->store->sections( $filtered );
+            }
+        }
+
+        if ( $together ) {
+            $found = $this->store->by_parent(
+                $shared + [
+                    'post_parent__in' => $together,
+                    'posts_per_page'  => -1,
+                ]
+            );
+
+            $sections += array_map( static fn( $posts ) => array_slice( $posts, 0, $limit > 0 ? $limit : null ), $found );
+        }
+
+        return $sections;
+    }
+
+    /**
+     * Get the articles below the sections that are shown, as far as the reader
+     * may see them, by the ID of the doc above them.
+     *
+     * One query for each level, whatever the number of sections.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array[] $docs See page().
+     *
      * @return array<int, \WP_Post[]>
      */
-    public function articles(): array {
+    public function articles( array $docs ): array {
         $args = [
             'post_type'      => 'docs',
             'posts_per_page' => '-1',
@@ -122,7 +168,19 @@ class DocsHome {
         ];
 
         // The same filter with the same arguments as for the sections of a doc, as in templates/shortcode.php.
-        return array_map( [ $this, 'readable' ], $this->store->by_parent( apply_filters( 'wedocs_shortcode_page_section_args', $args ) ) );
+        $args     = apply_filters( 'wedocs_shortcode_page_section_args', $args );
+        $parents  = array_merge( [], ...array_map( static fn( $entry ) => wp_list_pluck( array_values( $entry['sections'] ), 'ID' ), array_values( $docs ) ) );
+        $articles = [];
+
+        while ( $parents ) {
+            $level = array_map( [ $this, 'readable' ], $this->store->by_parent( [ 'post_parent__in' => $parents ] + $args ) );
+            // Docs in a circle would never end.
+            $level     = array_diff_key( $level, $articles );
+            $articles += $level;
+            $parents   = $level ? wp_list_pluck( array_merge( ...array_values( $level ) ), 'ID' ) : [];
+        }
+
+        return $articles;
     }
 
     /**

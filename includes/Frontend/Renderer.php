@@ -98,7 +98,7 @@ class Renderer {
             return '';
         }
 
-        $data = DocsHomePart::data( $args, $this->docs_home->articles() );
+        $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );
 
         return $this->part( 'docs-home', $data, DocsHomePart::html( $data ), 'wedocs-shortcode-wrap' );
     }

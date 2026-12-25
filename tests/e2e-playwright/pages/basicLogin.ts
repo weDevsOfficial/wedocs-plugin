@@ -27,13 +27,13 @@ export class BasicLoginPage extends Base {
   async loginAndVisitDocs(username: string, password: string) {
     await this.basicLogin(username, password);
     await this.navigateToURL(this.docsPage);
-    await this.waitForSpa();
+    await this.waitForApp();
   }
 
   async loginAndVisitFaq(username: string, password: string) {
     await this.basicLogin(username, password);
     await this.navigateToURL(this.faqPage);
-    await this.waitForFaqApp();
+    await this.waitForApp();
   }
 
   async validateBasicLogin() {

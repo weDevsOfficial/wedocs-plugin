@@ -4,6 +4,7 @@ namespace WeDevs\WeDocs;
 
 use WeDevs\WeDocs\Frontend\Renderer;
 use WeDevs\WeDocs\Services\DocsHome;
+use WeDevs\WeDocs\Stores\FaqStore;
 
 /**
  * Shortcode.
@@ -190,8 +191,10 @@ class Shortcode {
             return;
         }
 
-        // Build FAQ data keyed by group.
-        $faq_data = [];
+        $limit    = (int) $args['limit'];
+        $shown    = [];
+        $found    = [];
+        $together = [];
 
         foreach ( $faq_groups as $group ) {
             // WP deletes the meta row when storing boolean false, so an empty
@@ -205,9 +208,10 @@ class Shortcode {
                 continue;
             }
 
+            $shown[]        = $group;
             $faq_query_args = [
                 'post_type'      => 'wedocs_faq',
-                'posts_per_page' => (int) $args['limit'],
+                'posts_per_page' => $limit,
                 'orderby'        => $args['orderby'],
                 'order'          => $args['order'],
                 'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
@@ -228,18 +232,34 @@ class Shortcode {
              * @param \WP_Term $group          The FAQ group term.
              * @param array    $args           Shortcode attributes.
              */
-            $faq_query_args = apply_filters( 'wedocs_faq_shortcode_query_args', $faq_query_args, $group, $args );
+            $filtered = apply_filters( 'wedocs_faq_shortcode_query_args', $faq_query_args, $group, $args );
 
-            $faqs = get_posts( $faq_query_args );
-
-            if ( empty( $faqs ) ) {
-                continue;
+            // One query for all groups. Only a group whose arguments a filter has changed
+            // gets its own. WordPress reads 0 and numbers below -1 in its own way.
+            if ( $filtered === $faq_query_args && ( $limit > 0 || -1 === $limit ) ) {
+                $together[] = $group->term_id;
+            } else {
+                $found[ $group->term_id ] = get_posts( $filtered );
             }
+        }
 
-            $faq_data[] = [
-                'group' => $group,
-                'faqs'  => $faqs,
+        if ( $together ) {
+            $order  = [
+                'orderby' => $args['orderby'],
+                'order'   => $args['order'],
             ];
+            $found += wedocs_get_container()->get( FaqStore::class )->by_group( $together, $order, $limit );
+        }
+
+        $faq_data = [];
+
+        foreach ( $shown as $group ) {
+            if ( ! empty( $found[ $group->term_id ] ) ) {
+                $faq_data[] = [
+                    'group' => $group,
+                    'faqs'  => $found[ $group->term_id ],
+                ];
+            }
         }
 
         if ( empty( $faq_data ) ) {

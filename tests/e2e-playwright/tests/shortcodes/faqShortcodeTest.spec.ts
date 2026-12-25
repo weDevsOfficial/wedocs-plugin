@@ -71,7 +71,7 @@ test.describe('[wedocs_faq] shortcode attribute patterns', () => {
     // Created with no FAQs, so it must never reach the frontend.
     const emptyName = `E2E Empty Group ${Date.now()}`;
     await page.goto(`${front.docsPage}`);
-    await page.waitForSelector('#wedocs-app');
+    await front.waitForApp();
 
     const { createFaqGroup } = await import('../../utils/apiHelper');
     await createFaqGroup(page, emptyName);

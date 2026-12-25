@@ -58,9 +58,9 @@ class DocListStore {
     }
 
     /**
-     * Get every doc below a section, by the ID of the one above it.
+     * Get the docs of a list, by the ID of the one above them.
      *
-     * One query for the whole site, however many sections are shown.
+     * One query, however many docs are above them.
      *
      * @since WEDOCS_SINCE
      *

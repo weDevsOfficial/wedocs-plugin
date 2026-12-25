@@ -94,48 +94,44 @@ const MAIN: NavGroup = {
 };
 
 /** The screens weDocs Pro adds, previewed while Pro is absent. */
-export const PRO_PREVIEWS: NavGroup = {
-  id: 'pro',
-  label: __( 'weDocs Pro', 'wedocs' ),
-  items: [
-    {
-      id: 'changelogs',
-      label: __( 'Changelogs', 'wedocs' ),
-      path: '/changelogs',
-      icon: History,
-      caps: [ CAPS.MANAGE_DOCS ],
-      pro: true,
-      description: __(
-        'Publish release notes with versions and labels, on a changelog page of their own.',
-        'wedocs'
-      ),
-    },
-    {
-      id: 'glossaries',
-      label: __( 'Glossaries', 'wedocs' ),
-      path: '/glossaries',
-      icon: LibraryBig,
-      caps: [ CAPS.MANAGE_DOCS ],
-      pro: true,
-      description: __(
-        'Define the terms your docs use once, and explain them wherever they appear.',
-        'wedocs'
-      ),
-    },
-    {
-      id: 'permissions',
-      label: __( 'Permissions', 'wedocs' ),
-      path: '/permissions',
-      icon: ShieldCheck,
-      caps: [ CAPS.MANAGE_SETTINGS ],
-      pro: true,
-      description: __(
-        'Decide which roles can read, write and manage each doc.',
-        'wedocs'
-      ),
-    },
-  ],
-};
+export const PRO_PREVIEWS: readonly NavItem[] = [
+  {
+    id: 'changelogs',
+    label: __( 'Changelogs', 'wedocs' ),
+    path: '/changelogs',
+    icon: History,
+    caps: [ CAPS.MANAGE_DOCS ],
+    pro: true,
+    description: __(
+      'Publish release notes with versions and labels, on a changelog page of their own.',
+      'wedocs'
+    ),
+  },
+  {
+    id: 'glossaries',
+    label: __( 'Glossaries', 'wedocs' ),
+    path: '/glossaries',
+    icon: LibraryBig,
+    caps: [ CAPS.MANAGE_DOCS ],
+    pro: true,
+    description: __(
+      'Define the terms your docs use once, and explain them wherever they appear.',
+      'wedocs'
+    ),
+  },
+  {
+    id: 'permissions',
+    label: __( 'Permissions', 'wedocs' ),
+    path: '/permissions',
+    icon: ShieldCheck,
+    caps: [ CAPS.MANAGE_SETTINGS ],
+    pro: true,
+    description: __(
+      'Decide which roles can read, write and manage each doc.',
+      'wedocs'
+    ),
+  },
+];
 
 /** What weDocs Pro has and what it costs. */
 export const PREMIUM: NavItem = {
@@ -196,12 +192,11 @@ export function useNav(): NavGroup[] {
     () =>
       visibleGroups(
         FILTERS.NAV_GROUPS,
-        isPro
-          ? [ MAIN ]
-          : [
-              MAIN,
-              { ...PRO_PREVIEWS, items: [ ...PRO_PREVIEWS.items, PREMIUM ] },
-            ],
+        [
+          isPro
+            ? MAIN
+            : { ...MAIN, items: [ ...MAIN.items, ...PRO_PREVIEWS, PREMIUM ] },
+        ],
         select( meStore ).hasCap
       ),
     // `me` is what `hasCap` reads: a new user object means new answers.

@@ -9,28 +9,30 @@ export class DocsPage extends Base {
 
   async open() {
     await this.navigateToURL(this.docsPage);
-    await this.waitForSpa();
+    await this.waitForApp();
   }
 
   async openDashboard() {
     await this.navigateToURL(this.dashboardPage);
-    await this.waitForSpa();
+    await this.waitForApp();
   }
 
+  /** On a screen of WordPress: the weDocs app has a menu of its own and hides this one. */
   async assertMenuVisible() {
+    await this.navigateToURL(this.wpAdminPage);
     await this.assertVisible(Selectors.wpAdmin.menuRoot);
   }
 
-  async assertAppMounted() {
-    await this.assertVisible(Selectors.spaRoot);
+  async assertScreen(title: string) {
+    await expect(this.page.getByTestId(Selectors.admin.title)).toHaveText(title);
   }
 
   async assertNewDocButton() {
-    await this.assertVisible(Selectors.docs.newDocButton);
+    await expect(this.page.getByTestId(Selectors.docs.newDoc)).toBeVisible();
   }
 
   async assertDocListed(title: string) {
-    await expect(this.page.locator(Selectors.docs.docByTitle(title)).first()).toBeVisible();
+    await expect(this.page.getByTestId(Selectors.admin.column).filter({ hasText: title }).first()).toBeVisible();
   }
 
   /** The admin menu icon is the weDocs mark served as a data URI, not a dashicon. */

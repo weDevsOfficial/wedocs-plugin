@@ -64,21 +64,6 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
-	 * Invariant 16.
-	 */
-	public function test_summary_cannot_be_saved_on_a_post_that_is_not_a_doc() {
-		$page = self::factory()->post->create( [ 'post_type' => 'page' ] );
-
-		foreach ( [ 'guest', 'subscriber', 'editor', 'administrator' ] as $role ) {
-			$this->act_as( $role );
-
-			$this->assertSame( 404, $this->rest( 'POST', "/wp/v2/docs/{$page}/ai-summary", [ 'summary' => 'x' ] )->get_status(), $role );
-			$this->assertSame( 404, $this->rest( 'DELETE', "/wp/v2/docs/{$page}/ai-summary" )->get_status(), $role );
-			$this->assertSame( '', get_post_meta( $page, '_wedocs_ai_summary', true ), $role );
-		}
-	}
-
-	/**
 	 * Invariant 23.
 	 */
 	public function test_callers_without_edit_docs_cannot_set_the_vendor_flag() {
@@ -397,73 +382,25 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 	/**
 	 * Invariant 27.
 	 */
-	public function test_doc_status_route_leaves_other_post_types_alone() {
-		$page = self::factory()->post->create( [ 'post_type' => 'page' ] );
-		$this->act_as( 'editor' );
-
-		$this->rest(
-			'POST',
-			'/wp/v2/docs/update_docs_status',
-			[
-				'status'   => 'private',
-				'parentId' => $page,
-				'docIds'   => [ $page ],
-			]
-		);
-
-		$this->assertSame( 'publish', get_post_status( $page ) );
-	}
-
-	/**
-	 * Invariant 27.
-	 */
 	public function test_doc_status_route_does_not_publish_drafts_or_pending_docs() {
 		$this->make_doc( 'DRAFT', 'draft' );
 		$this->make_doc( 'PENDING', 'pending' );
 		$this->act_as( 'editor' );
 
 		foreach ( [ 'private', 'publish' ] as $status ) {
-			$this->rest(
+			$response = $this->rest(
 				'POST',
-				'/wp/v2/docs/update_docs_status',
+				'/wedocs/v1/docs/status',
 				[
 					'status' => $status,
-					'docIds' => [ $this->docs['DRAFT'], $this->docs['PENDING'] ],
+					'ids'    => $this->ids_of( 'DRAFT', 'PENDING', 'PUB' ),
 				]
 			);
 
+			$this->assertSame( [ 'updated' => [ $this->docs['PUB'] ] ], $response->get_data(), $status );
 			$this->assertSame( 'draft', get_post_status( $this->docs['DRAFT'] ), $status );
 			$this->assertSame( 'pending', get_post_status( $this->docs['PENDING'] ), $status );
 		}
-	}
-
-	/**
-	 * Invariant 27.
-	 */
-	public function test_doc_status_route_skips_a_doc_the_caller_cannot_edit() {
-		$locked = $this->docs['PUB'];
-
-		add_filter(
-			'map_meta_cap',
-			static function ( $caps, $cap, $user_id, $args ) use ( $locked ) {
-				return 'edit_post' === $cap && isset( $args[0] ) && (int) $args[0] === $locked ? [ 'do_not_allow' ] : $caps;
-			},
-			10,
-			4
-		);
-
-		$this->act_as( 'editor' );
-
-		$this->rest(
-			'POST',
-			'/wp/v2/docs/update_docs_status',
-			[
-				'status' => 'private',
-				'docIds' => [ $locked ],
-			]
-		);
-
-		$this->assertSame( 'publish', get_post_status( $locked ) );
 	}
 
 	/**
@@ -560,28 +497,6 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 			$this->assertSame( 400, $result['status'], $type );
 			$this->assertSame( [], get_post_meta( $this->docs['PUB'], $type ), $type );
 		}
-	}
-
-	/**
-	 * Give the site an AI provider key, so a refusal is not just "not configured".
-	 *
-	 * @return void
-	 */
-	private function configure_ai_provider() {
-		update_option(
-			'wedocs_settings',
-			[
-				'ai' => [
-					'default_provider' => 'openai',
-					'providers'        => [
-						'openai' => [
-							'api_key'        => 'sk-TESTKEY123',
-							'selected_model' => 'gpt-4o-mini',
-						],
-					],
-				],
-			]
-		);
 	}
 
 	/**

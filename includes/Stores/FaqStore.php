@@ -179,6 +179,44 @@ class FaqStore implements DataStoreInterface {
     }
 
     /**
+     * Get the questions of several groups with one query.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int[] $group_ids Term IDs.
+     * @param array $args      Arguments of WP_Query: their order.
+     * @param int   $limit     Most questions of a group, -1 for all.
+     *
+     * @return array<int, \WP_Post[]> By term ID. A question in two groups is in both.
+     */
+    public function by_group( array $group_ids, array $args, int $limit ): array {
+        $groups = [];
+
+        $faqs = get_posts(
+            [
+                'post_type'      => Faq::POST_TYPE,
+                'posts_per_page' => -1,
+                'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+                    [
+                        'taxonomy' => FaqGroup::TAXONOMY,
+                        'field'    => 'term_id',
+                        'terms'    => $group_ids,
+                    ],
+                ],
+            ] + $args
+        );
+
+        foreach ( $faqs as $faq ) {
+            // Found in memory: the query has read them.
+            foreach ( array_intersect( wp_list_pluck( (array) get_the_terms( $faq, FaqGroup::TAXONOMY ), 'term_id' ), $group_ids ) as $group_id ) {
+                $groups[ $group_id ][] = $faq;
+            }
+        }
+
+        return $limit > 0 ? array_map( static fn( $posts ) => array_slice( $posts, 0, $limit ), $groups ) : $groups;
+    }
+
+    /**
      * Get one group.
      *
      * @since WEDOCS_SINCE

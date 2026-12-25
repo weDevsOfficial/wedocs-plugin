@@ -170,15 +170,11 @@ test( 'the full-screen class is on <body> while the app is mounted, and only the
   expect( document.body.className ).toBe( 'wp-admin' );
 } );
 
-test( 'a group with a label folds, and the main one does not', async () => {
+test( 'the menu is one list, the Pro screens included', async () => {
   const nav = ( await open( '/' ) ).querySelector(
     'nav[aria-label="weDocs"]'
   )!;
-  const folds = [ ...nav.querySelectorAll( 'details' ) ];
 
-  expect( folds ).toHaveLength( 1 );
-  expect( folds[ 0 ]!.open ).toBe( true );
-  expect( folds[ 0 ]!.querySelector( 'summary' )!.textContent ).toBe(
-    'weDocs Pro'
-  );
+  expect( nav.querySelectorAll( 'ul' ) ).toHaveLength( 1 );
+  expect( nav.querySelector( 'a[href$="/changelogs"]' ) ).not.toBeNull();
 } );

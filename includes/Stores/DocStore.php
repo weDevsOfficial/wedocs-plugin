@@ -495,7 +495,14 @@ class DocStore implements DataStoreInterface {
             ]
         );
 
-        return array_map( 'intval', $parents );
+        $by_child = [];
+
+        // WordPress before 7.2 answers with keys like `post_parent:12` once the query is cached.
+        foreach ( $parents as $child => $parent ) {
+            $by_child[ (int) str_replace( 'post_parent:', '', (string) $child ) ] = (int) $parent;
+        }
+
+        return $by_child;
     }
 
     /**

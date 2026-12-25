@@ -548,4 +548,79 @@ class WeDocs_Ai_Rest_Routes_Test extends WeDocs_Ai_TestCase {
 
 		return $data + [ 'no_such_column' => 1 ];
 	}
+
+	/**
+	 * Invariant 16: what an editor saves is printed on the doc page.
+	 */
+	public function test_a_saved_summary_is_stored_without_script() {
+		$result = $this->ask( 'POST', '/wedocs/v1/ai/summaries/' . $this->docs['PUB'], [ 'summary' => '<p>ok</p><script>alert(1)</script><img src=x onerror=alert(2)>' ] );
+		$stored = get_post_meta( $this->docs['PUB'], '_wedocs_ai_summary', true );
+
+		$this->assertSame( 200, $result['status'] );
+		$this->assertStringContainsString( '<p>ok</p>', $stored );
+
+		foreach ( [ $stored, $result['data']['summary'] ] as $summary ) {
+			$this->assertStringNotContainsString( '<script', $summary );
+			$this->assertStringNotContainsString( 'onerror', $summary );
+		}
+	}
+
+	/**
+	 * The editor puts the text of the provider into the doc.
+	 */
+	public function test_a_written_text_has_no_script() {
+		$this->provider_answers( $this->text_from( 'openai', '<h2 onclick="x()">Title</h2><script>x</script><img src="a.png" onerror="x"><a href="javascript:x()">l</a>' ) );
+
+		$result = $this->ask( 'POST', self::GENERATE, [ 'prompt' => 'x' ] );
+
+		$this->assertSame( 200, $result['status'] );
+		$this->assertStringContainsString( '<h2>Title</h2>', $result['data']['content'] );
+		$this->assertDoesNotMatchRegularExpression( '/<script|onclick|onerror|javascript:/', $result['data']['content'] );
+	}
+
+	/**
+	 * An upload is judged by its content and by its name, never by the type the browser sent.
+	 */
+	public function test_an_upload_that_is_no_picture_is_refused() {
+		add_filter( 'wedocs_is_pro_exists', '__return_true' );
+
+		$svg   = '<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>';
+		$cases = [
+			'PHP named as a picture'  => [ $this->temp_file( '<?php echo 1;' ), 'x.png', 'wedocs_invalid_file_type' ],
+			'a picture named as PHP'  => [ $this->picture(), 'x.php', 'wedocs_invalid_file_type' ],
+			'SVG'                     => [ $this->temp_file( $svg ), 'x.svg', 'wedocs_invalid_file_type' ],
+			'SVG named as a picture'  => [ $this->temp_file( $svg ), 'x.png', 'wedocs_invalid_file_type' ],
+			'GIF'                     => [ $this->picture( 'gif' ), 'x.gif', 'wedocs_invalid_file_type' ],
+			'a side of 10,001 pixels' => [ $this->picture( 'png', 10001, 1 ), 'x.png', 'wedocs_image_too_large' ],
+		];
+
+		foreach ( $cases as $name => list( $path, $file, $code ) ) {
+			$result = $this->upload( '/wedocs/v1/ai/images', $path, $file );
+
+			$this->assertSame( [ 400, $code ], [ $result['status'], $result['code'] ], $name );
+			$this->assertSame( [], $this->uploaded_files(), $name );
+		}
+	}
+
+	/**
+	 * A picture that is uploaded belongs to the user who sent it, which decides
+	 * who may send it to a provider later, and gets a name of ours.
+	 *
+	 * In a process of its own, as the stand-in for wp_handle_upload() stays.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_an_uploaded_picture_belongs_to_its_sender() {
+		require_once __DIR__ . '/support/ai-mock-uploads.php';
+
+		add_filter( 'wedocs_is_pro_exists', '__return_true' );
+
+		$result = $this->upload( '/wedocs/v1/ai/images', $this->picture(), 'My shot.png' );
+
+		$this->assertSame( 200, $result['status'], $result['text'] );
+		$this->assertSame( get_current_user_id(), (int) get_post( $result['data']['id'] )->post_author );
+		$this->assertMatchesRegularExpression( '#/wedocs-ai-[0-9a-f]+\.\d+-My-shot\.png$#', $result['data']['url'] );
+		$this->assertContains( get_attached_file( $result['data']['id'] ), $this->uploaded_files() );
+	}
 }

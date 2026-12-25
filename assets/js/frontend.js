@@ -256,23 +256,6 @@
         return;
       }
 
-      const data = {
-        action   : weDocs_Vars.isVendorDashboard ? 'wedocs_get_vendor_docs' : 'wedocs_get_docs',
-        _wpnonce : weDocs_Vars.nonce,
-      };
-
-      $.ajax({
-        data,
-        url      : weDocs_Vars.ajaxurl,
-        type     : 'POST',
-        error    : ( e ) => console.log( e ),
-        complete : ( response ) => {
-          if ( response?.responseJSON?.data ) {
-            this.docs = response?.responseJSON?.data;
-          }
-        },
-      });
-
       // Mount doc single page search modal.
       if ( weDocs_Vars.searchModal ) {
         const mountDiv = document.createElement( 'div' );
@@ -317,6 +300,11 @@
     },
 
     detectDocSearchInput ( e ) {
+      // It is done again when the list is there.
+      if ( ! this.docs && e.target.value ) {
+        return;
+      }
+
       const searchValue = e.target.value,
         searchDocs = this.getSearchDocs( searchValue ),
         searchEmpty = `<div class='doc-empty-search'>${ weDocs_Vars.searchEmptyMsg }</div>`,
@@ -530,9 +518,30 @@
       return searchDocs;
     },
 
+    // The list of all docs, which can be long: only for a reader who searches.
+    loadSearchDocs () {
+      if ( this.docsRequest ) {
+        return;
+      }
+
+      this.docsRequest = $.post( weDocs_Vars.ajaxurl, {
+        action   : weDocs_Vars.isVendorDashboard ? 'wedocs_get_vendor_docs' : 'wedocs_get_docs',
+        _wpnonce : weDocs_Vars.nonce,
+      } )
+        .done( ( response ) => {
+          this.docs = response?.data;
+          // What was typed while it was on its way.
+          $( '#wedocs-single-doc-search-modal #doc-search-input' ).filter( ( index, input ) => input.value ).trigger( 'input' );
+        } )
+        .fail( () => {
+          this.docsRequest = null;
+        } );
+    },
+
     showSinglePageSearchModal ( e ) {
       const modal = $( '#wedocs-single-doc-search-modal' );
       if ( modal.length ) {
+        weDocs.loadSearchDocs();
         modal.addClass( 'active' );
         modal.find( '#doc-search-input' ).focus();
       }

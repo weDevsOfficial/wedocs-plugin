@@ -498,6 +498,25 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * Invariants 26 and 27: a user who may edit these docs, and even publish,
+	 * still needs edit_docs. weDocs Pro lets a role into one doc that way.
+	 */
+	public function test_order_and_status_need_edit_docs() {
+		$this->act_with_caps( [ 'edit_others_docs', 'edit_published_docs', 'publish_docs' ] );
+		$this->assertTrue( current_user_can( 'edit_post', $this->docs['DOC'] ) );
+
+		$before = $this->stored();
+
+		foreach ( [ [ '/order', [ 'offset' => 5 ] ], [ '/status', [ 'status' => 'private' ] ] ] as list( $path, $params ) ) {
+			$result = $this->docs( 'POST', $path, $params + [ 'ids' => [ $this->docs['DOC'] ] ] );
+
+			$this->assertSame( [ 403, 'wedocs_permission_failure' ], [ $result['status'], $result['code'] ], $path );
+		}
+
+		$this->assertSame( $before, $this->stored() );
+	}
+
+	/**
 	 * Invariant 27: everything below follows; drafts and locked articles do not.
 	 */
 	public function test_a_status_change_reaches_everything_below() {

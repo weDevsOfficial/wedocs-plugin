@@ -13,13 +13,16 @@ let settings: SettingsPage;
 
 test.beforeAll(async () => {
   browser = await chromium.launch();
-  context = await browser.newContext(wedocsContextOptions());
+  context = await browser.newContext({
+    ...wedocsContextOptions(),
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
   page = await context.newPage();
   const login = new BasicLoginPage(page);
   await login.basicLogin(Users.adminUsername, Users.adminPassword);
   settings = new SettingsPage(page);
   await settings.open();
-  await settings.openTab('Shortcodes');
+  await settings.openPanel('shortcodes');
 });
 
 test.afterAll(async () => {
@@ -27,10 +30,10 @@ test.afterAll(async () => {
   await browser.close();
 });
 
-test.describe('Settings — Shortcodes tab', () => {
+test.describe('Settings: Shortcodes panel', () => {
   configureSpecFailFast();
 
-  test('ST0001 : The tab lists both free shortcodes', async () => {
+  test('ST0001 : The panel lists both free shortcodes', async () => {
     const cards = await settings.shortcodeCards();
     const titles = cards.map((c) => c.title);
 
@@ -42,17 +45,16 @@ test.describe('Settings — Shortcodes tab', () => {
     const cards = await settings.shortcodeCards();
 
     for (const card of cards) {
-      expect(card.badge, `${card.title} should carry a plan badge`).toMatch(/^(Free|Pro)$/);
+      expect(card.plan, `${card.title} should carry a plan badge`).toMatch(/^(Free|Pro)$/);
     }
   });
 
   test('ST0003 : With Pro inactive the Changelog card is not advertised', async () => {
-    // The tab lists what is actually registered, so a shortcode the site cannot
-    // render must not appear.
+    // A shortcode the site cannot render must not appear.
     const cards = await settings.shortcodeCards();
     expect(cards.map((c) => c.title)).not.toContain('Changelog');
 
-    const free = cards.filter((c) => c.badge === 'Free');
+    const free = cards.filter((c) => c.plan === 'Free');
     expect(free).toHaveLength(cards.length);
   });
 
@@ -60,7 +62,7 @@ test.describe('Settings — Shortcodes tab', () => {
     const cards = await settings.shortcodeCards();
 
     const docs = cards.find((c) => c.title === 'Documentation List')!;
-    expect(docs.attributes).toEqual(['col', 'items', 'include', 'exclude', 'more', 'paginate']);
+    expect(docs.attributes).toEqual(['col', 'items', 'include', 'exclude', 'more', 'paginate', 'new_tab']);
 
     const faq = cards.find((c) => c.title === 'FAQ Section')!;
     expect(faq.attributes).toEqual(['group', 'limit', 'orderby', 'order']);
@@ -74,21 +76,19 @@ test.describe('Settings — Shortcodes tab', () => {
     }
   });
 
-  test('ST0006 : Each card offers an icon-only copy control', async () => {
-    const copies = page.locator(Selectors.settings.shortcodeCopyButton);
-    const cards = await settings.shortcodeCards();
-
-    await expect(copies).toHaveCount(cards.length);
-    // Icon only: the control carries no visible label of its own.
-    expect((await copies.first().textContent())?.trim()).toBe('');
+  test('ST0006 : Copy puts the example on the clipboard', async () => {
+    for (const card of await settings.shortcodeCards()) {
+      await page.getByTestId(Selectors.settings.copy(card.tag)).click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(card.example);
+    }
   });
 
-  test('ST0007 : The tab renders without console errors', async () => {
+  test('ST0007 : The panel renders without console errors', async () => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
     await settings.open();
-    await settings.openTab('Shortcodes');
+    await settings.openPanel('shortcodes');
     await page.waitForTimeout(1000);
 
     expect(errors).toEqual([]);

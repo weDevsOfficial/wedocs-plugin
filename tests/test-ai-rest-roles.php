@@ -255,4 +255,21 @@ class WeDocs_Ai_Rest_Roles_Test extends WeDocs_Ai_TestCase {
 			$found
 		);
 	}
+
+	/**
+	 * Invariant 15: a doc that waits for its day is not published yet.
+	 */
+	public function test_a_reader_gets_no_summary_of_a_scheduled_doc() {
+		$id = $this->make_doc( 'FUTURE', 'future', 0, [ 'post_date' => gmdate( 'Y-m-d H:i:s', time() + WEEK_IN_SECONDS ) ] );
+		update_post_meta( $id, '_wedocs_ai_summary', 'SUMMARY_X' );
+
+		foreach ( [ 'guest' => 404, 'subscriber' => 404, 'editor' => 200 ] as $role => $status ) {
+			$this->act_as( $role );
+
+			$result = $this->ask( 'GET', "/wedocs/v1/ai/summaries/$id" );
+
+			$this->assertSame( $status, $result['status'], $role );
+			$this->assertSame( 200 === $status, false !== strpos( $result['text'], 'SUMMARY_X' ), $role );
+		}
+	}
 }

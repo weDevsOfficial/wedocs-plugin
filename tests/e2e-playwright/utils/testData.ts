@@ -19,7 +19,7 @@ export const AdminPaths = {
   docs: '/wp-admin/admin.php?page=wedocs#/',
   dashboard: '/wp-admin/admin.php?page=wedocs#/dashboard',
   settings: '/wp-admin/admin.php?page=wedocs#/settings',
-  faq: '/wp-admin/admin.php?page=wedocs-faq',
+  faq: '/wp-admin/admin.php?page=wedocs#/faq',
   tags: '/wp-admin/edit-tags.php?taxonomy=doc_tag&post_type=docs',
 };
 

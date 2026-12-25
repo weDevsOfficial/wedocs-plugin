@@ -51,7 +51,7 @@ test.describe('FAQ frontend rendering', () => {
     const marker = 'EscapeProbe';
     const tricky = `${marker} & <b>bold</b> "quoted"`;
     await page.goto(front.pageUrl('/wp-admin/admin.php?page=wedocs'));
-    await page.waitForSelector('#wedocs-app');
+    await front.waitForApp();
     await createFaq(page, tricky, '<p>Escaping probe.</p>', baseline.faqGroupId, 99);
 
     await front.openPath(baseline.pages.F01);
@@ -67,7 +67,7 @@ test.describe('FAQ frontend rendering', () => {
   test('FE0004 : An inactive group is dropped from the frontend', async () => {
     // Deactivate the baseline group over REST, then confirm the shortcode skips it.
     await page.goto(front.pageUrl('/wp-admin/admin.php?page=wedocs'));
-    await page.waitForSelector('#wedocs-app');
+    await front.waitForApp();
 
     const setStatus = async (status: boolean) =>
       page.evaluate(
@@ -88,7 +88,7 @@ test.describe('FAQ frontend rendering', () => {
     expect(render.groups.map((g) => g.name)).not.toContain(FaqData.baselineGroup);
 
     await page.goto(front.pageUrl('/wp-admin/admin.php?page=wedocs'));
-    await page.waitForSelector('#wedocs-app');
+    await front.waitForApp();
     await setStatus(true);
 
     await front.openPath(baseline.pages.F01);

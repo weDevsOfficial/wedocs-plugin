@@ -160,7 +160,7 @@ function baseRoutes(): AppRoute[] {
   // With Pro present, Pro registers these paths itself; two routes on one
   // path would leave Pro's unreachable.
   if ( ! readBoot().isPro ) {
-    for ( const item of PRO_PREVIEWS.items ) {
+    for ( const item of PRO_PREVIEWS ) {
       routes.push( {
         path: item.path,
         caps: item.caps,

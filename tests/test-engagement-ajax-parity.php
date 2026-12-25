@@ -226,6 +226,27 @@ class WeDocs_Engagement_Ajax_Parity_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
+	 * Invariant 29: the action and the route share one allowance of five mails.
+	 */
+	public function test_the_contact_form_and_the_route_share_one_allowance() {
+		$id   = $this->docs['PUB'];
+		$form = [ 'name' => 'Reader', 'email' => 'reader@example.org', 'subject' => 'A question', 'message' => 'Hello' ];
+		$ajax = function () use ( $id, $form ) {
+			return $this->ajax( 'wedocs_contact_feedback', $form + [ '_ajax_nonce' => $this->nonce(), 'doc_id' => $id ] )['json']['success'];
+		};
+
+		$this->assertTrue( $ajax() );
+		$this->assertTrue( $ajax() );
+
+		foreach ( [ 200, 200, 200, 429 ] as $status ) {
+			$this->assertSame( $status, $this->rest( 'POST', "/wedocs/v1/feedback/$id/mail", $form )->get_status() );
+		}
+
+		$this->assertFalse( $ajax() );
+		$this->assertCount( 5, $this->sent_mails() );
+	}
+
+	/**
 	 * The action wedocs_need_help_submit and POST feedback/help send the same mail.
 	 */
 	public function test_help() {
