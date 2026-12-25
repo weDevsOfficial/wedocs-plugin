@@ -251,15 +251,18 @@ class Renderer {
      *
      * @since WEDOCS_SINCE
      *
-     * @return string
+     * @param string $handle Handle of the stylesheet. An add-on names its own,
+     *                       which depends on this one.
+     *
+     * @return string '' when the page has it, or will have it in its head.
      */
-    private function late_style(): string {
-        if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) || wp_style_is( self::HANDLE, 'done' ) ) {
+    public function late_style( string $handle = self::HANDLE ): string {
+        if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) || wp_style_is( $handle, 'done' ) ) {
             return '';
         }
 
         ob_start();
-        wp_styles()->do_item( self::HANDLE );
+        wp_styles()->do_items( $handle );
 
         return (string) ob_get_clean();
     }

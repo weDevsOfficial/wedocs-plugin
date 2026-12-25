@@ -44,7 +44,6 @@ final class Colors {
         }
 
         $white = [ 255, 255, 255 ];
-        $soft  = self::mix( $white, $fill, 0.1 );
         $text  = self::parse( $picked['active_font_color'] ?? '' );
 
         if ( ! $text || self::contrast( $text, $fill ) < self::READABLE ) {
@@ -52,19 +51,42 @@ final class Colors {
         }
 
         $tokens = [
-            'primary'      => $fill,
-            'primary-text' => $text,
-            'soft'         => $soft,
-            'accent'       => self::darken( $fill, $soft ),
-        ];
+            'primary'      => self::hex( $fill ),
+            'primary-text' => self::hex( $text ),
+        ] + self::tint( self::hex( $fill ) );
 
         $css = '';
 
         foreach ( $tokens as $name => $color ) {
-            $css .= "--wedocs-fe-$name:" . self::hex( $color ) . ';';
+            $css .= "--wedocs-fe-$name:$color;";
         }
 
         return ".wedocs-frontend{{$css}}";
+    }
+
+    /**
+     * Get a light tint of a colour, and a shade of it that can be read on the
+     * tint and on white.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param mixed $color Hex colour.
+     *
+     * @return array{soft: string, accent: string}|null Null when it is no hex colour.
+     */
+    public static function tint( $color ): ?array {
+        $color = self::parse( $color );
+
+        if ( ! $color ) {
+            return null;
+        }
+
+        $soft = self::mix( [ 255, 255, 255 ], $color, 0.1 );
+
+        return [
+            'soft'   => self::hex( $soft ),
+            'accent' => self::hex( self::darken( $color, $soft ) ),
+        ];
     }
 
     /**
