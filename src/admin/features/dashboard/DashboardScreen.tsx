@@ -126,25 +126,17 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
 
   return (
     <div className="flex flex-col gap-4">
-      <p
-        data-testid="wedocs-dashboard-since"
-        className="text-[13px] text-muted-foreground"
-      >
-        { since
-          ? sprintf(
-              /* translators: %s: a date. */
-              __(
-                'Views, votes and searches are counted per day since %s. weDocs has no numbers per day from before.',
-                'wedocs'
-              ),
-              // Noon, so that no time zone makes it another day.
-              day( `${ since }T12:00:00` )
-            )
-          : __(
-              'Views, votes and searches are not counted per day: weDocs could not create its database tables. Ask your host whether the database user may create tables.',
-              'wedocs'
-            ) }
-      </p>
+      { since ? null : (
+        <p
+          data-testid="wedocs-dashboard-since"
+          className="text-[13px] text-muted-foreground"
+        >
+          { __(
+            'Views, votes and searches are not counted per day: weDocs could not create its database tables. Ask your host whether the database user may create tables.',
+            'wedocs'
+          ) }
+        </p>
+      ) }
       <StatCards stats={ stats } />
       <DocCards totals={ stats.totals } />
       <Suspense fallback={ <ChartsLoading /> }>
@@ -155,6 +147,22 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
       { added.map( ( { id, element: Section } ) => (
         <Section key={ id } stats={ stats } />
       ) ) }
+      { since ? (
+        <p
+          data-testid="wedocs-dashboard-since"
+          className="text-[13px] text-muted-foreground"
+        >
+          { sprintf(
+            /* translators: %s: a date. */
+            __(
+              'Views, votes and searches are counted per day since %s. weDocs has no numbers per day from before.',
+              'wedocs'
+            ),
+            // Noon, so that no time zone makes it another day.
+            day( `${ since }T12:00:00` )
+          ) }
+        </p>
+      ) : null }
       <p className="text-[13px] text-muted-foreground">
         { __(
           'Not counted: crawlers, views and searches of people who can edit docs, and searches of the whole site. Of a search, weDocs keeps the words and never who typed them. Email addresses and long numbers are not kept.',
