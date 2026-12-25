@@ -15,7 +15,14 @@ import { FILTERS } from '@/shared/filters';
 import { CAPS } from '@/shared/hooks/useCan';
 import { meStore } from '@/stores/me';
 
-import { render, waitForText } from './render';
+import { render, unmountAll, waitForText } from './render';
+
+// The Docs screen loads its docs; this site has none.
+beforeEach( () => {
+  global.fetch = jest
+    .fn()
+    .mockResolvedValue( { status: 200, ok: true, json: async () => [] } );
+} );
 
 const NO_ACCESS = 'You do not have access to this page';
 
@@ -56,6 +63,10 @@ test( 'a route opens its screen inside the shell', async () => {
   expect( app.querySelector( 'main' ) ).not.toBeNull();
 } );
 
+test( 'the migration screen shows to a user who holds its capability', async () => {
+  await waitForText( await open( '/migrate' ), 'No migration to run' );
+} );
+
 test( 'an unknown address shows "Page not found"', async () => {
   const app = await open( '/no-such-screen' );
 
@@ -67,7 +78,7 @@ test( 'a route the user has no capability for shows "no access", not the screen'
   const app = await open( '/migrate' );
 
   await waitForText( app, NO_ACCESS );
-  expect( app.textContent ).not.toContain( 'Start migration' );
+  expect( app.textContent ).not.toContain( 'No migration to run' );
   // The entry is gone from the navigation too.
   expect(
     app.querySelector( 'nav[aria-label="weDocs"]' )?.textContent
@@ -80,6 +91,10 @@ test( 'a user with no weDocs capability sees "no access" instead of a blank page
 
   await waitForText( app, NO_ACCESS );
   expect( app.querySelector( 'nav' ) ).toBeNull();
+  // The WordPress menu is hidden, so the way back has to be here for everybody.
+  expect(
+    app.querySelector( 'a[href="https://example.test/wp-admin/"]' )?.textContent
+  ).toBe( 'Back to WordPress' );
 } );
 
 test( 'an error thrown by a screen is caught and the shell stays', async () => {
@@ -138,4 +153,26 @@ test( 'a Pro screen is a locked preview while Pro is absent', async () => {
   expect(
     app.querySelector( 'a[href^="https://wedocs.co/pricing/"]' )
   ).not.toBeNull();
+} );
+
+test( 'the full-screen class is on <body> while the app is mounted, and only then', async () => {
+  document.body.className = 'wp-admin';
+  await open( '/' );
+  expect( document.body.className ).toBe( 'wp-admin wedocs-fullscreen' );
+
+  unmountAll();
+  expect( document.body.className ).toBe( 'wp-admin' );
+} );
+
+test( 'a group with a label folds, and the main one does not', async () => {
+  const nav = ( await open( '/' ) ).querySelector(
+    'nav[aria-label="weDocs"]'
+  )!;
+  const folds = [ ...nav.querySelectorAll( 'details' ) ];
+
+  expect( folds ).toHaveLength( 1 );
+  expect( folds[ 0 ]!.open ).toBe( true );
+  expect( folds[ 0 ]!.querySelector( 'summary' )!.textContent ).toBe(
+    'weDocs Pro'
+  );
 } );

@@ -59,6 +59,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 
 $guard_hooks       = [];
 $guard_can         = false;
+$guard_ajax        = false;
 $guard_deactivated = [];
 
 function add_action( $hook, $callback ) {
@@ -67,6 +68,10 @@ function add_action( $hook, $callback ) {
 
 function current_user_can( $capability ) {
 	return 'activate_plugins' === $capability && $GLOBALS['guard_can'];
+}
+
+function wp_doing_ajax() {
+	return $GLOBALS['guard_ajax'];
 }
 
 function __( $text ) {
@@ -125,6 +130,11 @@ guard_expect(
 	'hooks added: ' . implode( ', ', array_keys( $guard_hooks ) )
 );
 
+if ( $guard_environment ) {
+	guard_fire( 'admin_init' );
+	guard_expect( [] === $guard_deactivated, 'a user who gets no notice switches the plugin off' );
+}
+
 // The notice is for people who can act on it.
 guard_expect( '' === guard_fire( 'admin_notices' ), 'a user who cannot manage plugins sees the notice' );
 
@@ -141,6 +151,11 @@ guard_expect( false !== strpos( $guard_notice, $guard_needle[ $guard_scenario ] 
 guard_expect( 0 === strpos( $guard_notice, '<div class="notice notice-error"><p>' ), 'notice markup: ' . $guard_notice );
 
 if ( $guard_environment ) {
+	$guard_ajax = true;
+	guard_fire( 'admin_init' );
+	guard_expect( [] === $guard_deactivated, 'an admin-ajax request, which shows no notice, switches the plugin off' );
+
+	$guard_ajax = false;
 	guard_fire( 'admin_init' );
 	guard_expect( [ plugin_basename( $guard_plugin . '/wedocs.php' ) ] === $guard_deactivated, 'deactivated: ' . implode( ', ', $guard_deactivated ) );
 }

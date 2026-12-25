@@ -118,6 +118,12 @@ function wedocs_check_environment() {
     add_action(
         'admin_init',
         function () {
+            // Left on until somebody who gets the notice is here: admin-ajax runs
+            // this for visitors too, and a plugin that is off shows no notice.
+            if ( wp_doing_ajax() || ! current_user_can( 'activate_plugins' ) ) {
+                return;
+            }
+
             deactivate_plugins( plugin_basename( __FILE__ ) );
         }
     );

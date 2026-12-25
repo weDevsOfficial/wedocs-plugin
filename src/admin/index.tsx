@@ -8,6 +8,8 @@ import { createRoot } from '@wordpress/element';
 import App from '@/app/App';
 import { exposeRuntime } from '@/shared/runtime/expose';
 import { bootRequest } from '@/shared/utils/request';
+import '@/styles/fonts.css';
+import '@/styles/fullscreen.css';
 import '@/styles/app.css';
 
 // At module scope, not on DOM ready: the Pro script depends on this one and

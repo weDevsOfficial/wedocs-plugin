@@ -1354,7 +1354,7 @@ function wedocs_get_single_doc_renderer() {
     if ( wedocs_elementor_can_render_single_doc() && wedocs_has_elementor_single_doc_template() ) {
         $renderer = 'elementor';
     } elseif ( wp_is_block_theme() ) {
-        $renderer = 'block';
+        $renderer = wedocs_usable_single_doc_renderer( 'block' );
     } else {
         // Pre-2.1.19 classic installs default to legacy.
         $current_version = get_option( 'wedocs_version', '2.0.0' );
@@ -1377,7 +1377,8 @@ function wedocs_get_single_doc_renderer() {
  * @return string
  */
 function wedocs_usable_single_doc_renderer( $renderer ) {
-    if ( 'block' === $renderer && ! wp_is_block_theme() && ! current_theme_supports( 'block-templates' ) ) {
+    // WordPress 6.6 cannot register a plugin's block template.
+    if ( 'block' === $renderer && ( ! function_exists( 'register_block_template' ) || ( ! wp_is_block_theme() && ! current_theme_supports( 'block-templates' ) ) ) ) {
         return 'legacy';
     }
 

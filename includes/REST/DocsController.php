@@ -85,6 +85,15 @@ class DocsController extends RestController {
             ],
         ] );
 
+        register_rest_route( $this->namespace, $base . '/board', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ $this, 'get_board' ],
+                'permission_callback' => [ $this, 'get_items_permissions_check' ],
+                'args'                => array_intersect_key( $this->get_collection_params(), array_flip( [ 'page', 'per_page' ] ) ),
+            ],
+        ] );
+
         register_rest_route( $this->namespace, $base . '/order', [
             [
                 'methods'             => \WP_REST_Server::CREATABLE,
@@ -382,6 +391,42 @@ class DocsController extends RestController {
     }
 
     /**
+     * One page of the docs with their sections and articles, for the board.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_REST_Request $request Request.
+     *
+     * @return \WP_REST_Response
+     */
+    public function get_board( $request ) {
+        $board = $this->tree->board(
+            [
+                'statuses' => Doc::LISTED_STATUSES,
+                'search'   => '',
+                'page'     => $request['page'],
+                'per_page' => $request['per_page'],
+            ]
+        );
+        $rows  = [];
+
+        foreach ( $board['items'] as $doc ) {
+            $sections = [];
+
+            foreach ( $board['children'][ $doc->get_id() ] ?? [] as $section ) {
+                $sections[] = $this->board_row( $section ) + [
+                    'editor'   => $board['editors'][ $section->get_editor_id() ] ?? null,
+                    'articles' => $this->articles( $section->get_id(), $board['children'] ),
+                ];
+            }
+
+            $rows[] = $this->board_row( $doc ) + [ 'sections' => $sections ];
+        }
+
+        return $this->paginated( $rows, $board['total'], $request['per_page'] );
+    }
+
+    /**
      * Get one doc.
      *
      * @since WEDOCS_SINCE
@@ -655,5 +700,66 @@ class DocsController extends RestController {
             'link'          => get_permalink( $doc->get_id() ),
             'meta'          => [ '_is_vendor_doc' => $doc->get_vendor_flag() ],
         ];
+    }
+
+    /**
+     * A doc or section on the board.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param Doc $doc Doc.
+     *
+     * @return array The title is plain text; edit_url is null when the current
+     *               user may not edit the doc.
+     */
+    private function board_row( Doc $doc ): array {
+        $modified = $this->cast_date( $doc->get_modified_gmt() );
+
+        return [
+            'id'       => $doc->get_id(),
+            'title'    => $this->plain_title( $doc ),
+            'status'   => $doc->get_status(),
+            'modified' => $modified ? $modified . 'Z' : null,
+            'edit_url' => get_edit_post_link( $doc->get_id(), 'raw' ),
+        ];
+    }
+
+    /**
+     * Every article below a section, at any depth, in reading order.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int     $id       Post ID.
+     * @param array[] $children Parent ID => Docs.
+     *
+     * @return array[]
+     */
+    private function articles( int $id, array $children ): array {
+        $articles = [];
+
+        foreach ( $children[ $id ] ?? [] as $doc ) {
+            $articles[] = [
+                'id'       => $doc->get_id(),
+                'title'    => $this->plain_title( $doc ),
+                'edit_url' => get_edit_post_link( $doc->get_id(), 'raw' ),
+            ];
+
+            array_push( $articles, ...$this->articles( $doc->get_id(), $children ) );
+        }
+
+        return $articles;
+    }
+
+    /**
+     * The title as text, for a client that escapes it itself.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param Doc $doc Doc.
+     *
+     * @return string
+     */
+    private function plain_title( Doc $doc ): string {
+        return html_entity_decode( wp_strip_all_tags( $doc->get_title() ), ENT_QUOTES, 'UTF-8' );
     }
 }

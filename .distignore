@@ -37,6 +37,8 @@ tailwind.blocks.config.js
 tailwind.scoped-forms.js
 postcss.config.js
 webpack.config.js
+webpack.admin.config.js
+tsconfig.json
 package.json
 pnpm-lock.yaml
 .npmrc

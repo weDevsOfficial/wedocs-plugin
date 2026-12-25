@@ -89,11 +89,12 @@ jobs:
 
       # The Quick Search answers with a template from assets/build, which is
       # not in the repository. Its escaping tests fail, by design, when that
-      # folder is missing or older than src.
+      # folder is missing or older than src. The admin app page needs assets/dist.
       - name: Build assets
         run: |
           pnpm install --frozen-lockfile
           pnpm run build
+          pnpm run build:admin
 
       # svn fetches the WordPress test library; it is not on the runner image
       # by default.

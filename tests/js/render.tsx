@@ -7,8 +7,12 @@ import type { Root } from 'react-dom/client';
 
 const roots: Root[] = [];
 
-afterEach( () => {
+export function unmountAll(): void {
   act( () => roots.splice( 0 ).forEach( ( root ) => root.unmount() ) );
+}
+
+afterEach( () => {
+  unmountAll();
   document.body.innerHTML = '';
 } );
 

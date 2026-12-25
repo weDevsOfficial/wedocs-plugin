@@ -257,6 +257,7 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 			[
 				'GET /wedocs/v1/docs get_items_permissions_check',
 				'POST /wedocs/v1/docs create_item_permissions_check',
+				'GET /wedocs/v1/docs/board get_items_permissions_check',
 				'POST /wedocs/v1/docs/order reorder_items_permissions_check',
 				'POST /wedocs/v1/docs/status update_status_permissions_check',
 				"GET $item get_item_permissions_check",

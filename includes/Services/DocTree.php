@@ -81,6 +81,46 @@ class DocTree {
     }
 
     /**
+     * One page of the docs with everything in them, for the board.
+     *
+     * A doc the current user may not edit comes without its sections: its tree
+     * is closed to them too.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args See DocStore::query().
+     *
+     * @return array {
+     *     @type Doc[]   $items    The docs.
+     *     @type int     $total    Docs on all pages.
+     *     @type array[] $children Parent ID => the Docs right below it, in order.
+     *     @type array[] $editors  See DocStore::editors().
+     * }
+     */
+    public function board( array $args ): array {
+        $page     = $this->store->query( $args );
+        $open     = [];
+        $children = [];
+
+        foreach ( $page['items'] as $doc ) {
+            if ( current_user_can( 'edit_post', $doc->get_id() ) ) {
+                $open[] = $doc->get_id();
+            }
+        }
+
+        $below = $this->store->find_many( $this->store->descendant_ids( $open, Doc::LISTED_STATUSES ) );
+
+        foreach ( $below as $doc ) {
+            $children[ $doc->get_parent() ][] = $doc;
+        }
+
+        return $page + [
+            'children' => $children,
+            'editors'  => $this->store->editors( $below ),
+        ];
+    }
+
+    /**
      * Create a doc, section or article.
      *
      * @since WEDOCS_SINCE

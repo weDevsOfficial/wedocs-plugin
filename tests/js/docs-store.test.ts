@@ -1,0 +1,159 @@
+/** The docs store: what a load makes of the board route, and how a move is shown, saved and undone. */
+
+import { dispatch, select } from '@wordpress/data';
+
+import { request } from '@/shared/utils/request';
+import { docsStore } from '@/stores/docs';
+
+jest.mock( '@/shared/utils/request', () => ( {
+  request: jest.fn(),
+  restPath: ( path: string, query = {} ) =>
+    [ path, ...Object.values( query ) ].join( ' ' ),
+} ) );
+
+const send = request as jest.Mock;
+
+const section = ( id: number, more = {} ) => ( {
+  id,
+  title: `Section ${ id }`,
+  status: 'publish',
+  modified: '2026-12-01T10:00:00Z',
+  edit_url: `https://example.test/${ id }`,
+  editor: { name: 'Mira', avatar_url: '' },
+  articles: [ { id: id * 10, title: '', edit_url: null } ],
+  ...more,
+} );
+
+const doc = ( id: number, ...sections: object[] ) => ( {
+  id,
+  title: `Doc ${ id }`,
+  status: 'publish',
+  modified: null,
+  edit_url: null,
+  sections,
+} );
+
+const board = [
+  doc( 1, section( 11 ), section( 12 ) ),
+  doc( 2, section( 21 ) ),
+];
+const layout = () =>
+  select( docsStore )
+    .getDocs()
+    ?.map( ( { id, sections } ) => [ id, ...sections.map( ( s ) => s.id ) ] );
+const writes = () =>
+  send.mock.calls
+    .filter( ( [ , options ] ) => options )
+    .map( ( [ path, { data } ] ) => [ path, data ] );
+const { load, moveSection } = dispatch( docsStore );
+
+beforeEach( async () => {
+  send.mockReset().mockResolvedValue( board );
+  await load();
+  send.mockReset();
+} );
+
+test( 'a load turns rows into docs and gives an untitled article a name', () => {
+  const first = select( docsStore ).getDocs()?.[ 0 ];
+
+  expect( first ).toMatchObject( { id: 1, title: 'Doc 1', modified: '' } );
+  expect( first?.sections[ 0 ] ).toEqual( {
+    id: 11,
+    title: 'Section 11',
+    status: 'publish',
+    modified: '2026-12-01T10:00:00Z',
+    editUrl: 'https://example.test/11',
+    editor: { name: 'Mira', avatarUrl: undefined },
+    articles: [ { id: 110, title: '(no title)', editUrl: null } ],
+  } );
+} );
+
+test( 'a load asks for the next page while a page is full', async () => {
+  send
+    .mockResolvedValueOnce(
+      Array.from( { length: 50 }, ( _, i ) => doc( i + 1 ) )
+    )
+    .mockResolvedValueOnce( [ doc( 51 ) ] );
+  await load();
+
+  expect( send.mock.calls ).toEqual( [
+    [ '/docs/board 1 50' ],
+    [ '/docs/board 2 50' ],
+  ] );
+  expect( layout() ).toHaveLength( 51 );
+} );
+
+test( 'a failed load rejects and keeps the docs on screen', async () => {
+  send.mockRejectedValue( { message: 'Down' } );
+
+  await expect( load() ).rejects.toEqual( { message: 'Down' } );
+  expect( layout() ).toEqual( [
+    [ 1, 11, 12 ],
+    [ 2, 21 ],
+  ] );
+} );
+
+test( 'a move inside a doc shows at once and saves only the order', async () => {
+  send.mockResolvedValue( { updated: [ 12, 11 ] } );
+  const saved = moveSection( 12, 1, [ 12, 11 ] );
+
+  expect( layout() ).toEqual( [
+    [ 1, 12, 11 ],
+    [ 2, 21 ],
+  ] );
+  await saved;
+  expect( writes() ).toEqual( [ [ '/docs/order', { ids: [ 12, 11 ] } ] ] );
+} );
+
+test( 'a move to another doc saves the doc first, then the order', async () => {
+  send.mockResolvedValue( { updated: [ 21, 11 ] } );
+  await moveSection( 11, 2, [ 21, 11 ] );
+
+  expect( layout() ).toEqual( [
+    [ 1, 12 ],
+    [ 2, 21, 11 ],
+  ] );
+  expect( writes() ).toEqual( [
+    [ '/docs/11', { parent: 2 } ],
+    [ '/docs/order', { ids: [ 21, 11 ] } ],
+  ] );
+} );
+
+test( 'two quick moves are saved one after the other', async () => {
+  let answer: ( value: object ) => void = () => undefined;
+  send.mockImplementationOnce(
+    () => new Promise( ( resolve ) => ( answer = resolve ) )
+  );
+  const first = moveSection( 12, 1, [ 12, 11 ] );
+  const second = moveSection( 12, 1, [ 11, 12 ] );
+  await new Promise( ( resolve ) => setTimeout( resolve ) );
+  expect( writes() ).toHaveLength( 1 );
+
+  send.mockResolvedValue( { updated: [ 11, 12 ] } );
+  answer( { updated: [ 12, 11 ] } );
+  await Promise.all( [ first, second ] );
+
+  expect( writes().map( ( [ , data ] ) => data ) ).toEqual( [
+    { ids: [ 12, 11 ] },
+    { ids: [ 11, 12 ] },
+  ] );
+} );
+
+test.each( [
+  [ 'refused', () => send.mockRejectedValueOnce( { message: 'No' } ) ],
+  [ 'saved in part', () => send.mockResolvedValueOnce( { updated: [ 11 ] } ) ],
+] )(
+  'a move that was %s rejects and shows what the server has',
+  async ( _, answer ) => {
+    answer();
+    send.mockResolvedValue( board );
+
+    await expect( moveSection( 12, 1, [ 12, 11 ] ) ).rejects.toHaveProperty(
+      'message'
+    );
+    expect( layout() ).toEqual( [
+      [ 1, 11, 12 ],
+      [ 2, 21 ],
+    ] );
+  }
+);

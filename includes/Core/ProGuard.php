@@ -68,8 +68,9 @@ class ProGuard implements Hookable {
      * Do not start an older Pro.
      *
      * Runs on plugins_loaded priority 1. Every Pro release builds its classes
-     * in WeDocs_Pro::init_plugin() on plugins_loaded priority 10, so removing
-     * that one callback leaves none of them running. Pro's licence check on
+     * in WeDocs_Pro::init_plugin() on plugins_loaded, up to 1.4.4 at priority
+     * 10 and later at 20, so removing that one callback wherever it is leaves
+     * none of them running. Pro's licence check on
      * init stays: it starts Pro's updater and licence page, which the site
      * needs to get the newer Pro.
      *
@@ -84,7 +85,7 @@ class ProGuard implements Hookable {
 
         $pro = \WeDocs_Pro::init();
 
-        remove_action( 'plugins_loaded', [ $pro, 'init_plugin' ] );
+        remove_action( 'plugins_loaded', [ $pro, 'init_plugin' ], (int) has_action( 'plugins_loaded', [ $pro, 'init_plugin' ] ) );
 
         // Since Pro 1.4.0 the abilities are hooked when the Pro file loads.
         // They would run without the access rules init_plugin() adds.

@@ -10,7 +10,7 @@
  * import here and one entry in `routes`.
  */
 
-import { Skeleton } from '@wedevs/plugin-ui';
+import { Card, Skeleton } from '@wedevs/plugin-ui';
 import { applyFilters } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { FileQuestion } from 'lucide-react';
@@ -22,6 +22,7 @@ import type { RouteObject } from 'react-router-dom';
 import { DEFAULT_PANEL, SETTINGS_PANELS } from '@/features/settings/panels';
 import { CapabilityGate } from '@/shared/components/CapabilityGate';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { PageBody } from '@/shared/components/PageBody';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { FILTERS } from '@/shared/filters';
 import { readBoot } from '@/shared/hooks/useBoot';
@@ -71,13 +72,14 @@ const SettingsPanelPage = lazy( () =>
 function ScreenSkeleton(): JSX.Element {
   return (
     <>
-      <div className="mb-6 space-y-2">
+      <div className="flex min-h-22 shrink-0 items-center border-b border-border bg-card px-5 md:px-7.5">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-4 w-72 max-w-full" />
       </div>
-      <div className="rounded-xl bg-card ring-1 ring-foreground/10">
-        <TableSkeleton />
-      </div>
+      <PageBody>
+        <Card className="shadow-card ring-0">
+          <TableSkeleton />
+        </Card>
+      </PageBody>
     </>
   );
 }

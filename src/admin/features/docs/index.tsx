@@ -1,43 +1,44 @@
-/** Docs: every documentation of the site. The list arrives with the `wedocs/v1` data layer. */
+/** The Docs route: the screen with the docs of the site. */
 
-import { Card } from '@wedevs/plugin-ui';
-import { __ } from '@wordpress/i18n';
-import { BookOpen, Plus } from 'lucide-react';
+import { toast } from '@wedevs/plugin-ui';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
-import { EmptyState } from '@/shared/components/EmptyState';
-import { LinkButton } from '@/shared/components/LinkButton';
-import { PageHeader } from '@/shared/components/PageHeader';
-import { useBoot } from '@/shared/hooks/useBoot';
+import type { ApiError } from '@/shared/utils/request';
+import { docsStore } from '@/stores/docs';
+
+import { DocsScreen } from './DocsScreen';
+import type { MoveSection } from './types';
+
+const messageOf = ( error: unknown ) => ( error as ApiError ).message;
 
 export default function DocsPage(): JSX.Element {
-  const { urls } = useBoot();
+  const docs = useSelect( ( select ) => select( docsStore ).getDocs(), [] );
+  const { load, moveSection } = useDispatch( docsStore );
+  const [ error, setError ] = useState< string >();
+
+  // On every visit: the docs may have been edited since. The ones the store
+  // still has stay on screen meanwhile.
+  const reload = useCallback( () => {
+    setError( undefined );
+    load().catch( ( reason ) => setError( messageOf( reason ) ) );
+  }, [ load ] );
+
+  useEffect( reload, [ reload ] );
+
+  const onMoveSection: MoveSection = ( ...move ) => {
+    moveSection( ...move ).catch( ( reason ) =>
+      toast.error( messageOf( reason ) )
+    );
+  };
 
   return (
-    <>
-      <PageHeader
-        title={ __( 'Docs', 'wedocs' ) }
-        description={ __(
-          'Every documentation of this site, with its sections and articles.',
-          'wedocs'
-        ) }
-      />
-      <Card>
-        <EmptyState
-          icon={ BookOpen }
-          title={ __( 'No docs yet', 'wedocs' ) }
-          description={ __(
-            'Start with your first doc. Its sections and articles go inside it.',
-            'wedocs'
-          ) }
-          action={
-            <LinkButton href={ `${ urls.admin }post-new.php?post_type=docs` }>
-              <Plus aria-hidden="true" />
-              { __( 'New doc', 'wedocs' ) }
-            </LinkButton>
-          }
-        />
-      </Card>
-    </>
+    <DocsScreen
+      docs={ docs }
+      error={ error }
+      onRetry={ reload }
+      onMoveSection={ onMoveSection }
+    />
   );
 }

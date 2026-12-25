@@ -1,0 +1,97 @@
+/** Which docs show, in what order, where a moved section ends up, and how long ago something was. */
+
+import { moveTo, visibleDocs } from '@/features/docs/model';
+import { timeSince } from '@/shared/utils/dates';
+
+import { DOCS, applyMove } from './fixtures/docs';
+
+const titles = ( docs: readonly { title: string }[] ) =>
+  docs.map( ( { title } ) => title );
+
+test( 'a section is taken out of its doc and put at the index asked for', () => {
+  const layout = { 1: [ 10, 11, 12 ], 2: [ 20 ], 3: [] };
+
+  expect( moveTo( layout, 10, 1, 2 ) ).toEqual( {
+    1: [ 11, 12, 10 ],
+    2: [ 20 ],
+    3: [],
+  } );
+  expect( moveTo( layout, 11, 2, 0 ) ).toEqual( {
+    1: [ 10, 12 ],
+    2: [ 11, 20 ],
+    3: [],
+  } );
+  expect( moveTo( layout, 11, 3, 0 ) ).toEqual( {
+    1: [ 10, 12 ],
+    2: [ 20 ],
+    3: [ 11 ],
+  } );
+  expect( layout[ 1 ] ).toEqual( [ 10, 11, 12 ] );
+} );
+
+test( 'a search looks at docs, sections and articles', () => {
+  // The doc itself matches: it stays whole.
+  const byDoc = visibleDocs( DOCS, ' BILLING ', 'any', 'site' );
+  expect( titles( byDoc ) ).toEqual( [ 'Billing' ] );
+  expect( byDoc[ 0 ]!.sections ).toHaveLength( 4 );
+
+  // An article matches: its section is what is left.
+  const byArticle = visibleDocs( DOCS, 'rotate a key', 'any', 'site' );
+  expect( titles( byArticle ) ).toEqual( [ 'Developer docs' ] );
+  expect( titles( byArticle[ 0 ]!.sections ) ).toEqual( [ 'Authentication' ] );
+
+  expect( visibleDocs( DOCS, 'nothing like it', 'any', 'site' ) ).toEqual( [] );
+} );
+
+test( 'the status filter and the sort work on the docs and leave the given list alone', () => {
+  const before = titles( DOCS );
+
+  expect( titles( visibleDocs( DOCS, '', 'draft', 'site' ) ) ).toEqual( [
+    'Billing',
+  ] );
+  expect( titles( visibleDocs( DOCS, '', 'any', 'title' ) ) ).toEqual(
+    [ ...before ].sort()
+  );
+  expect( titles( DOCS ) ).toEqual( before );
+
+  const [ first, second ] = DOCS;
+  const changed = [
+    { ...first!, modified: '2026-01-01T00:00:00Z' },
+    { ...second!, modified: '2026-02-01T00:00:00Z' },
+  ];
+  expect( titles( visibleDocs( changed, '', 'any', 'modified' ) ) ).toEqual( [
+    second!.title,
+    first!.title,
+  ] );
+} );
+
+test( 'a move in the fixtures keeps every section once', () => {
+  const [ from, to ] = DOCS;
+  const id = from!.sections[ 0 ]!.id;
+  const moved = applyMove( DOCS, id, to!.id, [
+    id,
+    ...to!.sections.map( ( section ) => section.id ),
+  ] );
+
+  expect( moved[ 0 ]!.sections ).toHaveLength( from!.sections.length - 1 );
+  expect( moved[ 1 ]!.sections[ 0 ]!.id ).toBe( id );
+} );
+
+test( 'time since is in its largest unit, and a clock ahead of ours is not negative', () => {
+  const ago = ( seconds: number ) =>
+    timeSince( new Date( Date.now() - seconds * 1000 ).toISOString() );
+
+  expect(
+    [ 5, 60 * 13 + 1, 3600 * 17 + 1, 86400 * 3 + 1, -500 ].map( ago )
+  ).toEqual( [ '5 sec', '13 min', '17 hr', '3 days', '1 sec' ] );
+} );
+
+test( 'a WordPress locale that is not a language tag still formats', () => {
+  const boot = window.wedocsBoot!;
+  window.wedocsBoot = { ...boot, locale: 'de_DE_formal' };
+
+  expect(
+    timeSince( new Date( Date.now() - 3 * 86400_000 ).toISOString() )
+  ).toBe( '3 Tg.' );
+  window.wedocsBoot = boot;
+} );

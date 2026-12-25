@@ -95,6 +95,28 @@ class Doc extends BaseModel {
     }
 
     /**
+     * When the doc was last changed, in GMT.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string MySQL date.
+     */
+    public function get_modified_gmt(): string {
+        return (string) $this->get_prop( 'modified_gmt', '' );
+    }
+
+    /**
+     * Who changed the doc last.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int User ID.
+     */
+    public function get_editor_id(): int {
+        return (int) $this->get_prop( 'editor_id', 0 );
+    }
+
+    /**
      * Get the number of approved comments.
      *
      * @since WEDOCS_SINCE

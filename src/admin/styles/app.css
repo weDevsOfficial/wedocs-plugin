@@ -8,7 +8,8 @@
  * Everything here is scoped to `.pui-root`, which is the app root and the
  * wrapper plugin-ui puts around what it renders at the end of <body> (sheets,
  * dialogs, tooltips). No rule reaches wp-admin outside it; `tests/js/css-scope.js`
- * checks the built file.
+ * checks the built file. The font faces and the full-screen rules, which cannot
+ * be scoped, are in files of their own beside this one.
  */
 
 @layer theme, base, components, utilities;
@@ -61,11 +62,22 @@
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-ring: var(--sidebar-ring);
 
+	--color-lifted: var(--lifted);
+	--color-dashes: var(--dashes);
+	--color-status-publish: var(--status-publish);
+	--color-status-draft: var(--status-draft);
+	--color-status-private: var(--status-private);
+	--color-status-pending: var(--status-pending);
+
+	/* One corner for controls, buttons, cards and menus; the entries inside
+	 * them are a step tighter, the content panel is twice as round. */
 	--radius-sm: calc(var(--radius) - 4px);
-	--radius-md: calc(var(--radius) - 2px);
+	--radius-md: var(--radius);
 	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 4px);
-	--radius-2xl: calc(var(--radius) + 8px);
+	--radius-xl: var(--radius);
+	--radius-3xl: calc(var(--radius) * 2);
+
+	--shadow-card: 0 6px 18px rgb(17 17 17 / 0.06);
 }
 
 .pui-root {
@@ -117,6 +129,18 @@
 	box-shadow: none;
 }
 
+/* wp-admin styles form controls by element and type, with its own font, size,
+ * height and frame, and a second set below 783px. */
+.pui-root :is(button, input, select, textarea, optgroup) {
+	font-family: inherit;
+}
+
+.pui-root :is(input[type='search'], input[type='text']) {
+	min-height: 0;
+	line-height: inherit;
+	color: inherit;
+}
+
 /* plugin-ui draws its hairlines with a bare `border` and counts on the border
  * token being the default colour. Tailwind 4's own default is the text colour. */
 .pui-root *,
@@ -130,18 +154,33 @@
 	cursor: pointer;
 }
 
+/* The page behind an open sheet is dimmed, not blurred. */
+.pui-root [data-slot='sheet-overlay'] {
+	background: rgb(0 0 0 / 0.55) !important;
+	backdrop-filter: none !important;
+}
+
 /* ─── Screen entrance ───
- * A screen fades up when its route opens. Only for people who have not asked
- * for reduced motion; without the animation the screen is simply there. */
-@media (prefers-reduced-motion: no-preference) {
-	.pui-root .wedocs-screen {
-		animation: wedocs-screen-in 180ms ease-out;
-	}
+ * A screen fades up when its route opens. */
+.pui-root .wedocs-screen {
+	animation: wedocs-screen-in 180ms ease-out;
 }
 
 @keyframes wedocs-screen-in {
 	from {
 		opacity: 0;
 		transform: translateY(6px);
+	}
+}
+
+/* Asked for reduced motion: nothing slides, fades or tilts, plugin-ui's parts
+ * included. `:not(#_)` matches everything and only lifts the specificity over
+ * their utilities, which are `!important` too. */
+@media (prefers-reduced-motion: reduce) {
+	.pui-root :not(#_),
+	.pui-root :not(#_)::before,
+	.pui-root :not(#_)::after {
+		animation: none !important;
+		transition: none !important;
 	}
 }
