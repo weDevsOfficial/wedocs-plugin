@@ -2,6 +2,7 @@ import { type BrowserContext, type Page, test, expect } from '@playwright/test';
 import { BasicLoginPage } from '../../pages/basicLogin';
 import { FaqPage } from '../../pages/faq';
 import { Pager } from '../../pages/pager';
+import { Selectors } from '../../pages/selectors';
 import { DocData, Users } from '../../utils/testData';
 import { wedocsContextOptions } from '../../utils/auth';
 import { wp } from '../../utils/wpCli';

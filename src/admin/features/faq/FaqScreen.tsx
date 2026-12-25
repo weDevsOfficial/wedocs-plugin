@@ -100,7 +100,6 @@ export function FaqScreen( {
     setDialog( { key: dialog.key + 1, open: true, subject } );
   const { subject } = dialog;
   const opened = {
-    key: dialog.key,
     open: dialog.open,
     onClose: () => setDialog( ( current ) => ( { ...current, open: false } ) ),
   };
@@ -266,6 +265,7 @@ export function FaqScreen( {
       />
       { subject?.kind === 'group' ? (
         <GroupDialog
+          key={ `dialog-${ dialog.key }` }
           { ...opened }
           group={ subject.group }
           onSave={ onSaveGroup }
@@ -273,6 +273,7 @@ export function FaqScreen( {
       ) : null }
       { subject?.kind === 'question' ? (
         <QuestionPanel
+          key={ `dialog-${ dialog.key }` }
           { ...opened }
           id={ subject.question?.id }
           group={ subject.group }
@@ -282,6 +283,7 @@ export function FaqScreen( {
       ) : null }
       { subject?.kind === 'delete' ? (
         <DeleteDialog
+          key={ `dialog-${ dialog.key }` }
           { ...opened }
           // A search leaves out questions that go with the group all the same.
           group={

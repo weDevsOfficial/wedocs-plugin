@@ -207,7 +207,7 @@ export function EditingProvider( {
       { children }
       { actions && subject?.kind === 'form' ? (
         <EntryDialog
-          key={ dialog.key }
+          key={ `dialog-${ dialog.key }` }
           { ...opened }
           type={ subject.type }
           entry={ subject.entry }
@@ -218,7 +218,7 @@ export function EditingProvider( {
       ) : null }
       { actions && subject?.kind === 'trash' ? (
         <TrashDialog
-          key={ dialog.key }
+          key={ `dialog-${ dialog.key }` }
           { ...opened }
           entry={ subject.entry }
           below={ countBelow( docs, subject.entry ) }
@@ -227,7 +227,7 @@ export function EditingProvider( {
       ) : null }
       { actions && subject?.kind === 'icon' ? (
         <IconDialog
-          key={ dialog.key }
+          key={ `dialog-${ dialog.key }` }
           { ...opened }
           entry={ subject.entry }
           onSave={ actions.save }

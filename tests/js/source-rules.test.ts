@@ -6,6 +6,7 @@
  *  2. No component calls REST. Only `shared/utils/request.ts` may touch
  *     `apiFetch` or `fetch`.
  *  3. The default colours of the site are in two stylesheets only.
+ *  4. Two counters beside each other are no keys for React.
  */
 
 import fs from 'fs';
@@ -84,4 +85,12 @@ test( 'only the two stylesheets with the picked colours after them have the defa
   expect(
     fs.readFileSync( path.join( styles, 'tokens.css' ), 'utf8' )
   ).not.toMatch( /--wedocs-fe-primary:/ );
+} );
+
+test( 'a key that is only a counter has a word with it', () => {
+  // The page of a list and the dialog beside it both count from 1. With the
+  // same key, React left the old page standing above the new one.
+  expect( matches( files, /key=\{ (?!field\.)\w+\.(?:key|page) \}/g ) ).toEqual(
+    []
+  );
 } );
