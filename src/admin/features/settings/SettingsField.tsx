@@ -13,6 +13,7 @@ import {
 import { useDispatch, useSelect } from '@wordpress/data';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
+import { ExternalLink } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
@@ -20,6 +21,7 @@ import { SEARCH_FROM, SearchSelect } from '@/shared/components/SearchSelect';
 import { settingsStore } from '@/stores/settings';
 import type { Field, Post, Value, Values } from '@/stores/settings';
 
+import { AskProvider, ProvidersControl } from './AiControls';
 import {
   ChoicesControl,
   ColorControl,
@@ -70,9 +72,16 @@ export function SettingsField( {
       className={
         stacked
           ? `grid items-start gap-x-4 gap-y-3 py-4 ${
-              field.type === 'switch' ? 'grid-cols-[minmax(0,1fr)_auto]' : ''
+              field.type === 'switch'
+                ? 'grid-cols-[minmax(0,1fr)_auto]'
+                : '@lg/options:grid-cols-[minmax(0,1fr)_17rem]'
             }`
-          : 'grid items-start gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_20rem]'
+          : `grid items-start gap-x-8 gap-y-3 py-5 ${
+              // Its cards need all the room.
+              field.type === 'providers'
+                ? ''
+                : 'md:grid-cols-[minmax(0,1fr)_20rem]'
+            }`
       }
     >
       <div className="min-w-0">
@@ -91,6 +100,17 @@ export function SettingsField( {
         >
           { field.description }
         </p>
+        { field.link ? (
+          <a
+            href={ field.link }
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1.5 inline-flex items-center gap-1.5 rounded-sm text-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            { __( 'Get your API key', 'wedocs' ) }
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        ) : null }
       </div>
       <div className="min-w-0 md:justify-self-stretch">
         <Control
@@ -455,6 +475,13 @@ function SecretControl( {
           { __( 'The key is removed when you save.', 'wedocs' ) }
         </p>
       ) : null }
+      { field.source && isSet && ! clearing ? (
+        <AskProvider
+          provider={ field.source }
+          testId={ `${ aria[ 'data-testid' ] }-test` }
+          disabled={ value ? __( 'Save the new key first.', 'wedocs' ) : '' }
+        />
+      ) : null }
     </>
   );
 }
@@ -467,6 +494,7 @@ const CONTROLS: Readonly<
   text: TextControl,
   number: NumberControl,
   page: PageControl,
+  providers: ProvidersControl,
   secret: SecretControl,
   color: ColorControl,
   colors: ColorsControl,
@@ -482,5 +510,6 @@ const GROUPS: readonly Field[ 'type' ][] = [
   'choices',
   'order',
   'posts',
+  'providers',
   'template',
 ];

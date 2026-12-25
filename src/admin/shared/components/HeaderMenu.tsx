@@ -10,7 +10,10 @@ import {
 } from '@wedevs/plugin-ui';
 import { ChevronDown } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useId } from 'react';
 import type { JSX } from 'react';
+
+import { SEARCH_FROM, SearchSelect } from './SearchSelect';
 
 /** The look of a pill, for a header control that is not a menu. */
 export const HEADER_PILL =
@@ -35,7 +38,37 @@ export function HeaderMenu< Value extends string >( {
   value,
   onChange,
 }: HeaderMenuProps< Value > ): JSX.Element {
+  const id = useId();
   const chosen = options.find( ( [ option ] ) => option === value );
+
+  // A list from the site, such as channels, can be too long for a menu.
+  if ( options.length > SEARCH_FROM ) {
+    const [ [ first = '' ] = [] ] = options;
+
+    return (
+      <div className="w-56 max-w-full">
+        <SearchSelect
+          aria={ {
+            id,
+            'data-testid': testId,
+            'aria-label':
+              chosen && value !== first
+                ? `${ label }: ${ chosen[ 1 ] }`
+                : label,
+          } }
+          options={ options.map( ( [ option, name ] ) => ( {
+            value: option,
+            label: name,
+          } ) ) }
+          // The default needs no words.
+          value={ value === first ? '' : value }
+          onChange={ ( next ) => onChange( next as Value ) }
+          placeholder={ label }
+          className={ HEADER_PILL }
+        />
+      </div>
+    );
+  }
 
   return (
     <DropdownMenu>

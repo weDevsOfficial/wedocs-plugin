@@ -25,6 +25,9 @@ export type Value =
   | Readonly< Record< string, string > >;
 export type Values = Readonly< Record< string, Value > >;
 
+/** Lists of values by the key of another field. */
+type Conditions = Readonly< Record< string, readonly string[] > >;
+
 export interface Field {
   /** Path in the option, for example `general.print`. */
   readonly key: string;
@@ -34,6 +37,7 @@ export interface Field {
     | 'text'
     | 'number'
     | 'page'
+    | 'providers'
     | 'secret'
     | 'color'
     | 'colors'
@@ -65,11 +69,16 @@ export interface Field {
   readonly fixed?: readonly string[];
   /**
    * For `posts`: the REST base they come from. For `select`: the AI provider
-   * whose own list of models takes the place of the choices.
+   * whose own list of models takes the place of the choices. For `secret`: the
+   * AI provider that can test the one that is saved.
    */
   readonly source?: string;
+  /** For `secret`: where to get one. */
+  readonly link?: string;
   /** Shown only while each of these fields has one of these values. */
-  readonly show_if?: Readonly< Record< string, readonly string[] > >;
+  readonly show_if?: Conditions;
+  /** For `order`: by choice, when it shows. It keeps its place meanwhile. */
+  readonly choices_if?: Readonly< Record< string, Conditions > >;
   /** By choice, the values other fields get when it is made. */
   readonly sets?: Readonly< Record< string, Values > >;
   /** For `template`: labels by value of those only weDocs Pro has. */
@@ -214,14 +223,22 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
       };
     },
     /**
-     * The models an AI provider offers for the key of the site.
+     * The models an AI provider offers for the key of the site. Gives back how
+     * many, 0 when they are only the ones that come with weDocs.
      * @param provider
+     * @param isNew    Whether to ask the provider although its list is kept.
      */
-    loadModels( provider: string ) {
-      return async ( { dispatch }: Thunk ): Promise< void > => {
-        const { models } = await request< {
+    loadModels( provider: string, isNew = false ) {
+      return async ( { dispatch }: Thunk ): Promise< number > => {
+        const { models, dynamic } = await request< {
           models: { id: string; name: string }[];
-        } >( restPath( `/ai/models/${ provider }` ) );
+          dynamic: boolean;
+        } >(
+          restPath(
+            `/ai/models/${ provider }`,
+            isNew ? { refresh: true } : undefined
+          )
+        );
 
         dispatch( {
           type: 'SET_MODELS',
@@ -231,6 +248,8 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
             label: name,
           } ) ),
         } );
+
+        return dynamic ? models.length : 0;
       };
     },
     /**

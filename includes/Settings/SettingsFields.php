@@ -18,6 +18,8 @@ use WeDevs\WeDocs\Core\Plugin;
  * - `type`: what the app draws, and the value it works with:
  *   - `switch`: `on` and `off`, or true and false.
  *   - `select`, `text`, `number`, and `page` for the ID of a page.
+ *   - `providers`: a `select` with a card for each AI provider, which says whether
+ *     it has a key.
  *   - `secret`: a value that never leaves the server.
  *   - `color`: `#rrggbb`, or `#rrggbbaa` for one that is see-through.
  *   - `colors`: colours by name.
@@ -42,9 +44,13 @@ use WeDevs\WeDocs\Core\Plugin;
  * - `fixed`: optional, for `choices`: the values that cannot be taken out.
  * - `source`: for `posts`: `pages` or `docs`, the REST base they come from. For
  *   a `select`, optional: the ID of the AI provider whose own list of models
- *   takes the place of the choices.
+ *   takes the place of the choices. For a `secret`, optional: the ID of the AI
+ *   provider it can be tested with.
+ * - `link`: optional, for a `secret`: where to get one.
  * - `show_if`: optional, lists of values by key: the app shows the field only
  *   while each of those fields has one of its values.
+ * - `choices_if`: optional, for an `order`: by choice, the same for the choice.
+ *   One that does not show keeps its place.
  * - `locked`: for a `template`: labels by value of those only weDocs Pro has.
  * - `preview`: for a `template`: callback that gives the `url` of a page to show it
  *   on, or '' and a `note` that says why there is none.
@@ -54,6 +60,17 @@ use WeDevs\WeDocs\Core\Plugin;
  * @since WEDOCS_SINCE
  */
 class SettingsFields {
+
+    /**
+     * Where each AI provider hands out keys.
+     *
+     * @var string[]
+     */
+    const KEY_LINKS = [
+        'openai'    => 'https://platform.openai.com/api-keys',
+        'anthropic' => 'https://console.anthropic.com/settings/keys',
+        'google'    => 'https://aistudio.google.com/app/apikey',
+    ];
 
     /**
      * Get every group, with the ones other plugins add.
@@ -200,9 +217,9 @@ class SettingsFields {
 
         $fields = [
             'ai.default_provider' => [
-                'type'        => 'select',
+                'type'        => 'providers',
                 'label'       => __( 'Default AI Provider', 'wedocs' ),
-                'description' => __( 'This provider will be used as the default for all AI features unless overridden.', 'wedocs' ),
+                'description' => __( 'Writes and answers in all AI features unless another one is chosen there. Each keeps its own key and model.', 'wedocs' ),
                 'schema'      => [
                     'type' => 'string',
                     'enum' => array_keys( $names ),
@@ -220,6 +237,12 @@ class SettingsFields {
                 $provider['models']
             );
 
+            // Only what belongs to the chosen one shows.
+            $chosen = [ 'show_if' => [ 'ai.default_provider' => [ $id ] ] ];
+            // Only with a key does the provider answer.
+            $source = empty( $stored['providers'][ $id ]['api_key'] ) ? [] : [ 'source' => $id ];
+            $link   = self::KEY_LINKS[ $id ] ?? '';
+
             $fields[ "ai.providers.$id.api_key" ] = [
                 'type'        => 'secret',
                 /* translators: %s: name of an AI provider. */
@@ -229,7 +252,7 @@ class SettingsFields {
                     'type'      => [ 'string', 'null' ],
                     'maxLength' => 500,
                 ],
-            ];
+            ] + $chosen + $source + ( $link ? [ 'link' => $link ] : [] );
 
             // No enum: the provider's own list has models this one does not know.
             $fields[ "ai.providers.$id.selected_model" ] = [
@@ -244,8 +267,7 @@ class SettingsFields {
                 ],
                 'default'     => (string) array_key_first( $models ),
                 'choices'     => $models,
-                // Only with a key does the provider tell.
-            ] + ( empty( $stored['providers'][ $id ]['api_key'] ) ? [] : [ 'source' => $id ] );
+            ] + $chosen + $source;
         }
 
         // weDocs reads and limits these two, for a feature that needs Pro.

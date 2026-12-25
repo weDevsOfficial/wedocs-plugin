@@ -19,7 +19,7 @@ export const SEARCH_FROM = 10;
 
 // As wide as its button, low enough to open below a dialog's field in a low
 // window, and the search without the box that WordPress draws around a field.
-const LIST = `min-w-(--anchor-width) rounded-xl
+export const LIST = `min-w-(--anchor-width) rounded-xl
   [&_[data-slot=command]]:rounded-xl
   [&_[data-slot=command-list]]:max-h-[min(300px,calc(50vh-6rem))]
   [&_[data-slot=command-input-wrapper]]:h-11
@@ -30,6 +30,8 @@ interface SearchSelectProps {
   readonly aria: {
     readonly id: string;
     readonly 'data-testid': string;
+    /** Where no label names it. */
+    readonly 'aria-label'?: string;
     readonly 'aria-describedby'?: string;
     readonly 'aria-invalid'?: true;
     readonly disabled?: boolean;
@@ -46,6 +48,8 @@ interface SearchSelectProps {
   readonly nothing?: string;
   /** Shown while none is chosen. */
   readonly placeholder?: string;
+  /** Its look, where it is not a field of a form. */
+  readonly className?: string;
 }
 
 export function SearchSelect( {
@@ -57,6 +61,7 @@ export function SearchSelect( {
   onSearch,
   nothing = __( 'Nothing found.', 'wedocs' ),
   placeholder = __( 'Choose one', 'wedocs' ),
+  className = 'h-11 rounded-xl px-3.5 text-sm',
 }: SearchSelectProps ): JSX.Element {
   const box = useRef< HTMLDivElement >( null );
   const { id } = attributes;
@@ -109,7 +114,7 @@ export function SearchSelect( {
         disabled={ disabled }
         invalid={ invalid }
         contentClassName={ LIST }
-        className={ `h-11 min-w-0 rounded-xl px-3.5 text-sm ${
+        className={ `min-w-0 ${ className } ${
           ! isOption && chosen ? '[&>span]:text-foreground' : ''
         }` }
       />

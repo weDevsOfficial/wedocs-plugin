@@ -556,6 +556,28 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 	}
 
 	/**
+	 * Only the key and the model of the chosen provider show, and only a stored key can be tested.
+	 */
+	public function test_ai_fields_belong_to_their_provider() {
+		update_option( 'wedocs_settings', [ 'ai' => [ 'providers' => [ 'google' => [ 'api_key' => 'sk-GOOGLE-1' ] ] ] ] );
+
+		$fields = array_column( array_merge( ...array_column( $this->read()['groups'], 'fields' ) ), null, 'key' );
+
+		foreach ( [ 'openai', 'anthropic', 'google' ] as $id ) {
+			foreach ( [ 'api_key', 'selected_model' ] as $name ) {
+				$field = $fields[ "ai.providers.$id.$name" ];
+
+				$this->assertSame( [ 'ai.default_provider' => [ $id ] ], $field['show_if'], $field['key'] );
+				$this->assertSame( 'google' === $id ? $id : null, $field['source'] ?? null, $field['key'] );
+			}
+
+			$this->assertStringStartsWith( 'https://', $fields[ "ai.providers.$id.api_key" ]['link'] );
+		}
+
+		$this->assertStringNotContainsString( 'sk-GOOGLE-1', wp_json_encode( $this->read() ) );
+	}
+
+	/**
 	 * What the app draws a panel from.
 	 */
 	public function test_every_field_is_described() {
@@ -564,9 +586,9 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 
 			foreach ( $group['fields'] as $field ) {
 				$this->assertSame( [ 'key', 'type', 'label', 'description', 'schema', 'default', 'choices', 'readonly' ], array_slice( array_keys( $field ), 0, 8 ) );
-				$this->assertContains( $field['type'], [ 'switch', 'select', 'text', 'number', 'page', 'secret', 'template' ], $field['key'] );
+				$this->assertContains( $field['type'], [ 'switch', 'select', 'text', 'number', 'page', 'providers', 'secret', 'template' ], $field['key'] );
 				$this->assertNotSame( $field['key'], $field['label'] );
-				$this->assertSame( in_array( $field['type'], [ 'select', 'template' ], true ), [] !== $field['choices'], $field['key'] );
+				$this->assertSame( in_array( $field['type'], [ 'providers', 'select', 'template' ], true ), [] !== $field['choices'], $field['key'] );
 				$this->assertFalse( $field['readonly'] );
 
 				if ( 'secret' !== $field['type'] ) {

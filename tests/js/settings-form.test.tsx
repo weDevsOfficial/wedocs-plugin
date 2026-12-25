@@ -10,7 +10,8 @@ import { render, waitForText } from './render';
 
 jest.mock( '@/shared/utils/request', () => ( {
   request: jest.fn(),
-  restPath: ( path: string ) => path,
+  restPath: ( path: string, query?: Record< string, string > ) =>
+    query ? `${ path }?${ new URLSearchParams( query ) }` : path,
 } ) );
 
 const send = request as jest.Mock;
@@ -62,9 +63,61 @@ const rich = {
   ],
 };
 
+const placement = {
+  id: 'placement',
+  fields: [
+    field( 'place.chat', 'switch' ),
+    field( 'place.order', 'order', {
+      choices: [
+        { value: 'chat', label: 'Chat' },
+        { value: 'explore', label: 'Explore' },
+        { value: 'message', label: 'Message' },
+      ],
+      choices_if: { chat: { 'place.chat': [ 'on' ] } },
+    } ),
+  ],
+};
+
+const provider = ( id: string, source?: string ) =>
+  field( `ai.providers.${ id }.api_key`, 'secret', {
+    show_if: { 'ai.default_provider': [ id ] },
+    link: `https://${ id }.test/keys`,
+    source,
+  } );
+
+const providers = {
+  id: 'providers',
+  fields: [
+    field( 'ai.default_provider', 'providers', {
+      choices: [
+        { value: 'openai', label: 'OpenAI' },
+        { value: 'google', label: 'Google Gemini' },
+      ],
+    } ),
+    provider( 'openai', 'openai' ),
+    provider( 'google' ),
+  ],
+};
+
+const many = {
+  id: 'many',
+  fields: [
+    field( 'many.roles', 'choices', {
+      choices: Array.from( { length: 12 }, ( _, index ) => ( {
+        value: `r${ index }`,
+        label: `Role ${ index }`,
+      } ) ),
+      fixed: [ 'r0' ],
+    } ),
+  ],
+};
+
 const answer = {
   groups: [
+    many,
     rich,
+    placement,
+    providers,
     {
       id: 'locked',
       fields: [ field( 'permission.roles', 'choices', { readonly: true } ) ],
@@ -91,6 +144,7 @@ const answer = {
     },
   ],
   values: {
+    'many.roles': [ 'r0', 'r1' ],
     'rich.palette': 'custom',
     'rich.color': '#112233',
     'rich.labels': { 'Q&amp;A': '#445566' },
@@ -98,15 +152,22 @@ const answer = {
     'rich.roles': [ 'administrator' ],
     'rich.tabs': [ 'x', 'y' ],
     'rich.pages': [ { id: 3, title: 'Terms &amp; more' } ],
+    'place.chat': 'off',
+    'place.order': [ 'explore', 'chat', 'message' ],
     'general.print': 'on',
     'general.email_to': '',
     'general.docs_home': 7,
+    'ai.default_provider': 'openai',
     'ai.model': 'own-model',
     'ai.size': 1024,
     'ai.on': false,
     'ai.locked': 'x',
   },
-  secrets: { 'ai.key': true },
+  secrets: {
+    'ai.key': true,
+    'ai.providers.openai.api_key': true,
+    'ai.providers.google.api_key': false,
+  },
 };
 
 const writes = () =>
@@ -253,7 +314,11 @@ test( 'colours, an image, roles, an order and pages are changed and sent as they
     app.querySelector< HTMLElement >( '[id$="-editor"]' )!.click();
   } );
   await act( async () => button( app, 'Move Tab Y up' ).click() );
-  await act( async () => button( app, 'Take out Terms & more' ).click() );
+  await act( async () =>
+    app
+      .querySelector( '[data-slot="badge"] [role="button"]' )!
+      .dispatchEvent( new Event( 'pointerdown', { bubbles: true } ) )
+  );
   await click( app, 'Save changes' );
 
   expect( writes() ).toEqual( [
@@ -323,36 +388,60 @@ test( 'a choice hides the fields it does not need and brings their values', asyn
   ] );
 } );
 
-test( 'a search offers what the site has and adds the one picked', async () => {
+test( 'a search offers what the site has, and a click adds one or takes it out', async () => {
   const app = await open( 'rich' );
-  const search = app.querySelector< HTMLInputElement >(
-    '[aria-label="Search and add: Label rich.pages"]'
+  const picker = app.querySelector< HTMLElement >(
+    '[data-testid="wedocs-setting-rich.pages-search"]'
   )!;
+  const input = () =>
+    document.querySelector< HTMLInputElement >(
+      '[data-slot="command-input"]'
+    )!;
+  const pick = ( name: string ) =>
+    act( async () =>
+      [ ...document.querySelectorAll< HTMLElement >( '[role="option"]' ) ]
+        .find( ( { textContent } ) => textContent === name )!
+        .click()
+    );
 
-  await act( async () => search.focus() );
-  await typeIn( search, 'docs' );
-  await act( async () =>
-    search.dispatchEvent(
-      new KeyboardEvent( 'keydown', { key: 'ArrowDown', bubbles: true } )
-    )
-  );
+  await act( async () => picker.click() );
   await waitForText( document.body, 'Docs & help' );
+  await typeIn( input(), 'docs' );
+  await act( async () => {
+    await new Promise( ( done ) => setTimeout( done, 300 ) );
+  } );
   expect( send.mock.calls.pop()[ 0 ] ).toBe(
     '/wp/v2/pages?search=docs&per_page=20&orderby=relevance&status=publish&_fields=id%2Ctitle'
   );
 
-  await act( async () =>
-    document.querySelector< HTMLElement >( '[role="option"]' )!.click()
+  await pick( 'Docs & help' );
+  // What is picked keeps its name although the search does not find it.
+  expect( picker.getAttribute( 'aria-label' ) ).toBe(
+    'Search and add: Label rich.pages, Terms & more, Docs & help'
   );
+  expect( picker.textContent ).toBe( 'Terms & moreDocs & help' );
+
+  // Enter on a search without an answer takes nothing out.
+  send.mockResolvedValueOnce( [] );
+  await typeIn( input(), 'zzz' );
+  await waitForText( document.body, 'Nothing found.' );
+  await act( async () =>
+    input().dispatchEvent(
+      new KeyboardEvent( 'keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+      } )
+    )
+  );
+  expect( picker.textContent ).toBe( 'Terms & moreDocs & help' );
+
+  await typeIn( input(), '' );
+  await pick( 'Terms & more' );
   await click( app, 'Save changes' );
 
   expect( writes() ).toEqual( [
-    {
-      'rich.pages': [
-        { id: 3, title: 'Terms &amp; more' },
-        { id: 7, title: 'Docs &amp; help' },
-      ],
-    },
+    { 'rich.pages': [ { id: 7, title: 'Docs &amp; help' } ] },
   ] );
 } );
 
@@ -422,6 +511,121 @@ test( 'the page field finds any page of the site and keeps the name of the chose
   await click( app, 'Save changes' );
   expect( writes() ).toEqual( [ { 'general.docs_home': 142 } ] );
 } );
+
+test( 'an order lists only what is switched on, and keeps the place of the rest', async () => {
+  const app = await open( 'placement' );
+  const rows = () =>
+    [ ...app.querySelectorAll( 'li' ) ].map(
+      ( { textContent } ) => textContent
+    );
+  const press = async ( name: string ) => {
+    const arrow = app.querySelector< HTMLElement >(
+      `[data-testid="wedocs-setting-place.order-${ name }"]`
+    )!;
+    await act( async () => arrow.click() );
+  };
+
+  expect( rows() ).toEqual( [ 'Explore', 'Message' ] );
+  await press( 'message-up' );
+  expect( rows() ).toEqual( [ 'Message', 'Explore' ] );
+
+  await act( async () => control( app, 'place.chat' ).click() );
+  expect( rows() ).toEqual( [ 'Message', 'Chat', 'Explore' ] );
+
+  await click( app, 'Save changes' );
+  expect( writes() ).toEqual( [
+    { 'place.order': [ 'message', 'chat', 'explore' ], 'place.chat': 'on' },
+  ] );
+} );
+
+test( 'a long list of roles is a search, and taking out all keeps the fixed one', async () => {
+  const app = await open( 'many' );
+  const roles = app.querySelector< HTMLElement >(
+    '[data-testid="wedocs-setting-many.roles-search"]'
+  )!;
+  expect( roles.textContent ).toBe( 'Role 0Role 1' );
+
+  await act( async () => roles.click() );
+  await act( async () =>
+    [ ...document.querySelectorAll< HTMLElement >( '[role="option"]' ) ]
+      .find( ( { textContent } ) => textContent === 'Clear' )!
+      .click()
+  );
+  expect( roles.textContent ).toBe( 'Role 0' );
+
+  await click( app, 'Save changes' );
+  expect( writes() ).toEqual( [ { 'many.roles': [ 'r0' ] } ] );
+} );
+
+test( 'only the key of the chosen provider shows, and its card says whether it has one', async () => {
+  const app = await open( 'providers' );
+  const card = ( id: string ) =>
+    app.querySelector< HTMLInputElement >(
+      `[data-testid="wedocs-setting-ai.default_provider-${ id }"]`
+    )!;
+  const status = ( id: string ) =>
+    app.querySelector(
+      `[data-testid="wedocs-setting-ai.default_provider-${ id }-status"]`
+    )!.textContent;
+  const openAi = 'Label ai.providers.openai.api_key';
+  const google = 'Label ai.providers.google.api_key';
+
+  expect( [ status( 'openai' ), status( 'google' ) ] ).toEqual( [
+    'Key saved',
+    'Not set up',
+  ] );
+  expect( app.textContent ).toContain( openAi );
+  expect( app.textContent ).not.toContain( google );
+
+  await act( async () => card( 'google' ).click() );
+  expect( app.textContent ).not.toContain( openAi );
+  expect(
+    app.querySelector( 'a[href="https://google.test/keys"]' )
+  ).not.toBeNull();
+  // Nothing to test yet.
+  expect( app.textContent ).not.toContain( 'Test the key' );
+
+  await typeIn( control( app, 'ai.providers.google.api_key' ), 'new' );
+  expect( status( 'google' ) ).toBe( 'Not saved yet' );
+  await click( app, 'Save changes' );
+
+  // The key of the other one is not touched.
+  expect( writes() ).toEqual( [
+    {
+      'ai.default_provider': 'google',
+      'ai.providers.google.api_key': 'new',
+    },
+  ] );
+} );
+
+test.each( [
+  [ true, 'The key works. The list has 2 models.' ],
+  [ false, 'The provider did not accept the key, or did not answer.' ],
+] )(
+  'testing a saved key asks the provider itself (%s)',
+  async ( dynamic, text ) => {
+    const app = await open( 'providers' );
+    send.mockResolvedValue( {
+      models: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+      dynamic,
+    } );
+
+    await click( app, 'Test the key and get its models' );
+    await waitForText( app, text );
+    expect( send.mock.calls.pop()[ 0 ] ).toBe(
+      '/ai/models/openai?refresh=true'
+    );
+
+    // The one typed is not the one that is saved.
+    await typeIn( control( app, 'ai.providers.openai.api_key' ), 'new' );
+    expect( app.textContent ).not.toContain( text );
+    expect( app.textContent ).toContain( 'Save the new key first.' );
+    await click( app, 'Discard' );
+  }
+);
 
 test( 'a panel the user may not see says so and has no form', async () => {
   const app = await render(

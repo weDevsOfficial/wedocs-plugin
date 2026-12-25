@@ -1,25 +1,16 @@
 /** The controls of a settings panel that work with a colour, an image or a list. */
 
-import {
-  Button,
-  Checkbox,
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  Input,
-  Thumbnail,
-} from '@wedevs/plugin-ui';
+import { Button, Checkbox, Input, Thumbnail } from '@wedevs/plugin-ui';
 import { useDispatch } from '@wordpress/data';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import { moved, SortableList } from '@/shared/board/SortableList';
+import { SearchMultiSelect } from '@/shared/components/SearchMultiSelect';
+import { SEARCH_FROM } from '@/shared/components/SearchSelect';
 import { settingsStore } from '@/stores/settings';
 import type { Post } from '@/stores/settings';
 
@@ -226,6 +217,28 @@ export function ChoicesControl( {
 }: ControlProps ): JSX.Element {
   const picked = ( value ?? [] ) as readonly string[];
 
+  // The roles of a site with many plugins.
+  if ( field.choices.length > SEARCH_FROM ) {
+    return (
+      <Group aria={ aria }>
+        <SearchMultiSelect
+          testId={ `${ aria[ 'data-testid' ] }-search` }
+          label={ field.label }
+          options={ field.choices }
+          value={ picked }
+          onChange={ ( next ) => {
+            const kept = picked.filter(
+              ( one ) => field.fixed?.includes( one ) && ! next.includes( one )
+            );
+            onChange( [ ...kept, ...next ] );
+          } }
+          invalid={ aria[ 'aria-invalid' ] }
+          disabled={ aria.disabled }
+        />
+      </Group>
+    );
+  }
+
   return (
     <Group aria={ aria }>
       { field.choices.map( ( choice ) => {
@@ -266,14 +279,33 @@ export function OrderControl( {
 }: ControlProps ): JSX.Element {
   const order = ( value ?? [] ) as readonly string[];
 
-  const items = order.map( ( key ) => {
+  const items = order.flatMap( ( key ) => {
     const place = field.choices.findIndex( ( { value: one } ) => one === key );
+    const choice = field.choices[ place ];
 
-    return { id: place + 1, key, title: field.choices[ place ]?.label ?? key };
+    return choice ? [ { id: place + 1, key, title: choice.label } ] : [];
   } );
-  const sort = ( sorted: readonly { readonly key: string }[] ) =>
-    onChange( sorted.map( ( { key } ) => key ) );
+  // What does not show stays where it is, and the others take their places in turn.
+  const sort = ( sorted: readonly { readonly key: string }[] ) => {
+    const next = [ ...sorted ];
+
+    onChange(
+      order.map( ( key ) =>
+        items.some( ( item ) => item.key === key ) ? next.shift()!.key : key
+      )
+    );
+  };
   const swap = ( from: number, to: number ) => sort( moved( items, from, to ) );
+
+  if ( ! items.length ) {
+    return (
+      <Group aria={ aria }>
+        <p className="text-sm leading-6 text-muted-foreground">
+          { __( 'Nothing is switched on yet.', 'wedocs' ) }
+        </p>
+      </Group>
+    );
+  }
 
   return (
     <Group aria={ aria }>
@@ -309,7 +341,7 @@ export function OrderControl( {
                   /* translators: %s: name of the entry that moves. */
                   sprintf( __( 'Move %s down', 'wedocs' ), label )
                 }
-                disabled={ aria.disabled || index === order.length - 1 }
+                disabled={ aria.disabled || index === items.length - 1 }
                 focusableWhenDisabled
                 onClick={ () => swap( index, index + 1 ) }
               >
@@ -336,6 +368,8 @@ export function PostsControl( {
   const [ search, setSearch ] = useState( '' );
   const [ found, setFound ] = useState< readonly Post[] >();
   const [ failed, setFailed ] = useState( false );
+  // The titles seen so far: what is picked keeps its name while a search shows others.
+  const titles = useRef( new Map< string, string >() );
   const { findPosts } = useDispatch( settingsStore );
   const { source = '' } = field;
 
@@ -359,81 +393,52 @@ export function PostsControl( {
     };
   }, [ findPosts, source, search ] );
 
-  const offered = ( found ?? [] ).filter(
-    ( { id } ) => ! picked.some( ( post ) => post.id === id )
+  const others = search
+    ? []
+    : picked.filter(
+        ( { id } ) => ! found?.some( ( post ) => post.id === id )
+      );
+  const offered = [ ...others, ...( found ?? [] ) ];
+  [ ...picked, ...offered ].forEach( ( { id, title } ) =>
+    titles.current.set( String( id ), title )
   );
+
   const nothing = found
     ? __( 'Nothing found.', 'wedocs' )
     : __( 'Searching…', 'wedocs' );
+  const message = offered.length ? '' : nothing;
 
   return (
     <Group aria={ aria }>
-      { picked.map( ( post ) => (
-        <div key={ post.id } className={ ROW }>
-          <span className="min-w-0 flex-1 break-words">
-            { titleOf( post ) }
-          </span>
-          <Button
-            data-testid={ `${ aria[ 'data-testid' ] }-${ post.id }-remove` }
-            type="button"
-            variant="ghost"
-            size="icon"
-            disabled={ aria.disabled }
-            aria-label={
-              /* translators: %s: title of a page or an article. */
-              sprintf( __( 'Take out %s', 'wedocs' ), titleOf( post ) )
-            }
-            onClick={ () =>
-              onChange( picked.filter( ( { id } ) => id !== post.id ) )
-            }
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </div>
-      ) ) }
-      <Combobox
-        items={ offered }
-        // The server has searched already.
-        filter={ null }
-        value={ null }
-        itemToStringLabel={ titleOf }
-        inputValue={ search }
-        onInputValueChange={ setSearch }
-        onValueChange={ ( post: Post | null ) => {
-          if ( post ) {
-            onChange( [ ...picked, { id: post.id, title: post.title } ] );
-            setSearch( '' );
-          }
-        } }
+      <SearchMultiSelect
+        testId={ `${ aria[ 'data-testid' ] }-search` }
+        label={
+          /* translators: %s: name of an option, such as "Hide from Pages". */
+          sprintf( __( 'Search and add: %s', 'wedocs' ), field.label )
+        }
+        options={ offered.map( ( post ) => ( {
+          value: String( post.id ),
+          label: titleOf( post ),
+        } ) ) }
+        value={ picked.map( ( { id } ) => String( id ) ) }
+        onChange={ ( ids ) =>
+          onChange(
+            ids.map( ( id ) => ( {
+              id: Number( id ),
+              title: titles.current.get( id ) ?? '',
+            } ) )
+          )
+        }
+        onSearch={ setSearch }
+        message={
+          failed
+            ? __( 'The search failed. Please try again.', 'wedocs' )
+            : message
+        }
+        placeholder={ __( 'Search to add…', 'wedocs' ) }
+        invalid={ aria[ 'aria-invalid' ] }
         disabled={ aria.disabled }
-      >
-        <ComboboxInput
-          data-testid={ `${ aria[ 'data-testid' ] }-search` }
-          className="h-11 rounded-xl px-3"
-          // Its arrow has no name, and a search field needs none.
-          showTrigger={ false }
-          disabled={ aria.disabled }
-          aria-label={
-            /* translators: %s: name of an option, such as "Hide from Pages". */
-            sprintf( __( 'Search and add: %s', 'wedocs' ), field.label )
-          }
-          placeholder={ __( 'Search to add…', 'wedocs' ) }
-        />
-        <ComboboxContent>
-          <ComboboxEmpty>
-            { failed
-              ? __( 'The search failed. Please try again.', 'wedocs' )
-              : nothing }
-          </ComboboxEmpty>
-          <ComboboxList>
-            { ( post: Post ) => (
-              <ComboboxItem key={ post.id } value={ post }>
-                { titleOf( post ) }
-              </ComboboxItem>
-            ) }
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
+      />
     </Group>
   );
 }
