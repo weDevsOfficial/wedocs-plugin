@@ -9,13 +9,39 @@ import { decodeEntities } from '@wordpress/html-entities';
 
 import { request, restPath } from '@/shared/utils/request';
 
-export type Value = string | number | boolean | null;
+/** A page or a doc picked in a `posts` field. */
+export interface Post {
+  readonly id: number;
+  /** Text as HTML, as WordPress gives it. */
+  readonly title: string;
+}
+
+export type Value =
+  | string
+  | number
+  | boolean
+  | null
+  | readonly string[]
+  | readonly Post[]
+  | Readonly< Record< string, string > >;
 export type Values = Readonly< Record< string, Value > >;
 
 export interface Field {
   /** Path in the option, for example `general.print`. */
   readonly key: string;
-  readonly type: 'switch' | 'select' | 'text' | 'number' | 'page' | 'secret';
+  readonly type:
+    | 'switch'
+    | 'select'
+    | 'text'
+    | 'number'
+    | 'page'
+    | 'secret'
+    | 'color'
+    | 'colors'
+    | 'image'
+    | 'choices'
+    | 'order'
+    | 'posts';
   readonly label: string;
   readonly description: string;
   readonly schema: {
@@ -27,7 +53,20 @@ export interface Field {
     readonly value: string;
     readonly label: string;
   }[];
+  /** Not for this user, who does not get the value either. */
   readonly readonly: boolean;
+  /** Title of the part of the panel the field is in. */
+  readonly section?: string;
+  /** What is used while the field is empty. */
+  readonly placeholder?: string;
+  /** For `choices`: the values that cannot be taken out. */
+  readonly fixed?: readonly string[];
+  /** For `posts`: the REST base they come from. */
+  readonly source?: string;
+  /** Shown only while each of these fields has one of these values. */
+  readonly show_if?: Readonly< Record< string, readonly string[] > >;
+  /** By choice, the values other fields get when it is made. */
+  readonly sets?: Readonly< Record< string, Values > >;
 }
 
 /** What `GET /settings` and a save answer. */
@@ -35,6 +74,8 @@ interface Settings {
   readonly groups: readonly {
     readonly id: string;
     readonly fields: readonly Field[];
+    /** What of this panel is still on the current Settings screen. */
+    readonly elsewhere?: string;
   }[];
   readonly values: Values;
   /** Whether each secret is set. The secret itself never leaves the server. */
@@ -67,6 +108,10 @@ type Action =
       readonly value: Value | undefined;
     };
 
+// Whether two values are the same, lists and colours by name included.
+const same = ( a: Value | undefined, b: Value | undefined ): boolean =>
+  JSON.stringify( a ) === JSON.stringify( b );
+
 const without = ( values: Values, drop: ( key: string ) => boolean ): Values =>
   Object.fromEntries(
     Object.entries( values ).filter( ( [ key ] ) => ! drop( key ) )
@@ -82,7 +127,7 @@ function reducer( state: State = { draft: {} }, action: Action ): State {
         settings,
         draft: without(
           state.draft,
-          ( key ) => key in saved && saved[ key ] === state.draft[ key ]
+          ( key ) => key in saved && same( saved[ key ], state.draft[ key ] )
         ),
       };
     }
@@ -96,7 +141,7 @@ function reducer( state: State = { draft: {} }, action: Action ): State {
       return {
         ...state,
         draft:
-          value === undefined || value === state.settings?.values[ key ]
+          value === undefined || same( value, state.settings?.values[ key ] )
             ? draft
             : { ...draft, [ key ]: value },
       };
@@ -156,6 +201,30 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
             title: decodeEntities( title.rendered ),
           } ) ),
         } );
+      };
+    },
+    /**
+     * The published pages or docs whose title or text has these words. Kept
+     * nowhere: each field asks for its own.
+     * @param source
+     * @param search
+     */
+    findPosts( source: string, search: string ) {
+      return async (): Promise< readonly Post[] > => {
+        const query = new URLSearchParams( {
+          search,
+          per_page: '20',
+          status: 'publish',
+          _fields: 'id,title',
+        } );
+        const posts = await request<
+          { id: number; title: { rendered: string } }[]
+        >( `/wp/v2/${ source }?${ query }` );
+
+        return posts.map( ( { id, title } ) => ( {
+          id,
+          title: title.rendered,
+        } ) );
       };
     },
   },

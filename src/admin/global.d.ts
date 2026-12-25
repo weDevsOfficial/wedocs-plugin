@@ -6,4 +6,20 @@ interface Window {
   wedocsBoot?: import('./shared/hooks/useBoot').Boot;
   /** The shared layer published for the Pro add-on. */
   wedocs?: import('./shared/runtime/expose').WedocsRuntime;
+  /** The media library of WordPress, on a page that has loaded it. */
+  wp?: {
+    media?: ( options: {
+      title: string;
+      library: { type: string };
+      multiple: boolean;
+    } ) => {
+      on: ( event: 'select', callback: () => void ) => void;
+      open: () => void;
+      state: () => {
+        get: ( name: 'selection' ) => {
+          first: () => { toJSON: () => { url: string } };
+        };
+      };
+    };
+  };
 }

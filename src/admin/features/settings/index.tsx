@@ -23,6 +23,7 @@ import { NavMenu } from '@/shared/nav/NavMenu';
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
 import { SettingsForm } from './SettingsForm';
+import { ShortcodeHelp } from './ShortcodeHelp';
 
 // `NavMenu` is drawn for the dark frame. On a card its colours are the light ones.
 const ON_LIGHT =
@@ -86,6 +87,13 @@ export function SettingsPanelPage( {
 } ): JSX.Element {
   const { isPro } = useBoot();
   const locked = panel.pro && ! isPro;
+  const body =
+    panel.id === 'shortcodes' ? (
+      <ShortcodeHelp />
+    ) : (
+      // Keyed, so the errors of one panel do not follow to the next.
+      <SettingsForm key={ panel.id } group={ panel.id } />
+    );
 
   return (
     <Card className="gap-0 py-0 shadow-card ring-0">
@@ -102,11 +110,7 @@ export function SettingsPanelPage( {
           </p>
         </div>
       </div>
-      { locked ? (
-        <ProLocked label={ panel.label } />
-      ) : (
-        <SettingsForm group={ panel.id } />
-      ) }
+      { locked ? <ProLocked label={ panel.label } /> : body }
     </Card>
   );
 }

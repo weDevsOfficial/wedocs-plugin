@@ -18,6 +18,15 @@ import type { JSX } from 'react';
 import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
 
+import {
+  ChoicesControl,
+  ColorControl,
+  ColorsControl,
+  ImageControl,
+  OrderControl,
+  PostsControl,
+} from './RichControls';
+
 interface SettingsFieldProps {
   readonly field: Field;
   /** The change on screen, or else what is stored. Undefined for an untouched secret. */
@@ -28,7 +37,7 @@ interface SettingsFieldProps {
   readonly onChange: ( value: Value | undefined ) => void;
 }
 
-interface ControlProps extends Omit< SettingsFieldProps, 'error' > {
+export interface ControlProps extends Omit< SettingsFieldProps, 'error' > {
   /** What ties the control to its label, help and error. */
   readonly aria: {
     readonly id: string;
@@ -45,19 +54,24 @@ export function SettingsField( {
   const { field } = props;
   const id = useId();
   const Control = CONTROLS[ field.type ] ?? TextControl;
+  // A group of controls takes its name from the text; a label names one control.
+  const isGroup = GROUPS.includes( field.type );
 
   return (
     <div className="grid items-start gap-x-8 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
-        <label
-          htmlFor={ id }
-          className="text-[15px] font-medium leading-6 text-foreground"
-        >
-          { field.label }
-        </label>
+        { isGroup ? (
+          <span id={ `${ id }-label` } className={ LABEL }>
+            { field.label }
+          </span>
+        ) : (
+          <label htmlFor={ id } className={ LABEL }>
+            { field.label }
+          </label>
+        ) }
         <p
           id={ `${ id }-help` }
-          className="mt-0.5 text-sm leading-6 text-muted-foreground"
+          className="mt-0.5 break-words text-sm leading-6 text-muted-foreground empty:hidden"
         >
           { field.description }
         </p>
@@ -83,7 +97,8 @@ export function SettingsField( {
   );
 }
 
-const INPUT = 'h-11 w-full rounded-xl px-3.5 text-sm';
+const LABEL = 'text-[15px] font-medium leading-6 text-foreground';
+export const INPUT = 'h-11 w-full rounded-xl px-3.5 text-sm';
 
 function SwitchControl( { value, aria, onChange }: ControlProps ): JSX.Element {
   return (
@@ -113,6 +128,7 @@ function TextControl( {
       type="text"
       className={ INPUT }
       maxLength={ field.schema.maxLength }
+      placeholder={ field.placeholder }
       value={ String( value ?? '' ) }
       onChange={ ( event ) => onChange( event.target.value ) }
     />
@@ -299,4 +315,17 @@ const CONTROLS: Readonly<
   number: NumberControl,
   page: PageControl,
   secret: SecretControl,
+  color: ColorControl,
+  colors: ColorsControl,
+  image: ImageControl,
+  choices: ChoicesControl,
+  order: OrderControl,
+  posts: PostsControl,
 };
+
+const GROUPS: readonly Field[ 'type' ][] = [
+  'colors',
+  'choices',
+  'order',
+  'posts',
+];

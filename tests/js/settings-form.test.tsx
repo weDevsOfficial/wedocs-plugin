@@ -26,8 +26,50 @@ const field = ( key: string, type: string, more = {} ) => ( {
   ...more,
 } );
 
+const rich = {
+  id: 'rich',
+  elsewhere: 'The token is on the current screen.',
+  fields: [
+    field( 'rich.palette', 'select', {
+      section: 'Colours',
+      choices: [
+        { value: 'a', label: 'Palette A' },
+        { value: 'custom', label: 'Own' },
+      ],
+      sets: { a: { 'rich.color': '#aaaaaa' } },
+    } ),
+    field( 'rich.color', 'color', {
+      section: 'Colours',
+      show_if: { 'rich.palette': [ 'custom' ] },
+    } ),
+    field( 'rich.labels', 'colors', { section: 'Lists' } ),
+    field( 'rich.icon', 'image', { section: 'Lists' } ),
+    field( 'rich.roles', 'choices', {
+      section: 'Lists',
+      choices: [
+        { value: 'administrator', label: 'Administrator' },
+        { value: 'editor', label: 'Editor' },
+      ],
+      fixed: [ 'administrator' ],
+    } ),
+    field( 'rich.tabs', 'order', {
+      section: 'Lists',
+      choices: [
+        { value: 'x', label: 'Tab X' },
+        { value: 'y', label: 'Tab Y' },
+      ],
+    } ),
+    field( 'rich.pages', 'posts', { section: 'Lists', source: 'pages' } ),
+  ],
+};
+
 const answer = {
   groups: [
+    rich,
+    {
+      id: 'locked',
+      fields: [ field( 'permission.roles', 'choices', { readonly: true } ) ],
+    },
     {
       id: 'general',
       fields: [
@@ -50,6 +92,13 @@ const answer = {
     },
   ],
   values: {
+    'rich.palette': 'custom',
+    'rich.color': '#112233',
+    'rich.labels': { 'Q&amp;A': '#445566' },
+    'rich.icon': 'https://example.test/i.png',
+    'rich.roles': [ 'administrator' ],
+    'rich.tabs': [ 'x', 'y' ],
+    'rich.pages': [ { id: 3, title: 'Terms &amp; more' } ],
     'general.print': 'on',
     'general.email_to': '',
     'general.docs_home': 7,
@@ -63,7 +112,7 @@ const answer = {
 
 const writes = () =>
   send.mock.calls
-    .filter( ( [ , options ] ) => options )
+    .filter( ( [ , options ] ) => options?.data )
     .map( ( [ , { data } ] ) => data.values );
 
 async function open( group: string ): Promise< HTMLElement > {
@@ -182,4 +231,156 @@ test( 'numbers and true or false keep their type, an unlisted choice stays, a lo
   await click( app, 'Save changes' );
 
   expect( writes() ).toEqual( [ { 'ai.size': 2048, 'ai.on': true } ] );
+} );
+
+const button = ( app: HTMLElement, name: string ) =>
+  app.querySelector< HTMLButtonElement >( `[aria-label="${ name }"]` )!;
+
+test( 'colours, an image, roles, an order and pages are changed and sent as they are stored', async () => {
+  const app = await open( 'rich' );
+  expect(
+    [ ...app.querySelectorAll( 'h3' ) ].map(
+      ( { textContent } ) => textContent
+    )
+  ).toEqual( [ 'Colours', 'Lists' ] );
+  expect( app.textContent ).toContain( 'The token is on the current screen.' );
+
+  await typeIn( control( app, 'rich.color' ), '#abcdef80' );
+  await typeIn(
+    app.querySelector( '[aria-label="Pick a colour: Q&A"]' )!,
+    '#00ff00'
+  );
+  await click( app, 'Remove' );
+  await act( async () => {
+    app.querySelector< HTMLElement >( '[id$="-editor"]' )!.click();
+  } );
+  await act( async () => button( app, 'Move Tab Y up' ).click() );
+  await act( async () => button( app, 'Take out Terms & more' ).click() );
+  await click( app, 'Save changes' );
+
+  expect( writes() ).toEqual( [
+    {
+      'rich.color': '#abcdef80',
+      'rich.labels': { 'Q&amp;A': '#00ff00' },
+      'rich.icon': '',
+      'rich.roles': [ 'administrator', 'editor' ],
+      'rich.tabs': [ 'y', 'x' ],
+      'rich.pages': [],
+    },
+  ] );
+} );
+
+test( 'the picker keeps how see-through a colour is, but not a colour nobody can see', async () => {
+  const app = await open( 'rich' );
+  const swatch = button( app, 'Pick a colour: Label rich.color' );
+  const pick = ( color: string ) =>
+    typeIn( swatch as unknown as HTMLInputElement, color );
+
+  await typeIn( control( app, 'rich.color' ), '#abcdef80' );
+  await pick( '#000001' );
+  expect( control( app, 'rich.color' ).value ).toBe( '#00000180' );
+
+  await typeIn( control( app, 'rich.color' ), '#abcdef00' );
+  await pick( '#000002' );
+  expect( control( app, 'rich.color' ).value ).toBe( '#000002' );
+  await click( app, 'Discard' );
+} );
+
+test( 'a list that is back as it was is no change, and a fixed choice stays', async () => {
+  const app = await open( 'rich' );
+  const box = ( role: string ) =>
+    app.querySelector< HTMLInputElement >( `[id$="-${ role }"]` )!;
+
+  expect( box( 'administrator' ).disabled ).toBe( true );
+  await act( async () => box( 'editor' ).click() );
+  expect( app.textContent ).toContain( 'Discard' );
+  await act( async () => box( 'editor' ).click() );
+  expect( app.textContent ).not.toContain( 'Discard' );
+
+  await act( async () => button( app, 'Move Tab X down' ).click() );
+  await act( async () => button( app, 'Move Tab X up' ).click() );
+  expect( app.textContent ).not.toContain( 'Discard' );
+} );
+
+test( 'a choice hides the fields it does not need and brings their values', async () => {
+  const app = await open( 'rich' );
+  expect( app.textContent ).toContain( 'Label rich.color' );
+
+  // The list of a select opens in a portal that jsdom cannot lay out.
+  await act( async () => {
+    const hidden = control( app, 'rich.palette' )
+      .closest( 'div' )!
+      .querySelector< HTMLInputElement >( 'input' )!;
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!.set!.call( hidden, 'a' );
+    hidden.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+  } );
+
+  expect( app.textContent ).not.toContain( 'Label rich.color' );
+  await click( app, 'Save changes' );
+  expect( writes() ).toEqual( [
+    { 'rich.palette': 'a', 'rich.color': '#aaaaaa' },
+  ] );
+} );
+
+test( 'a search offers what the site has and adds the one picked', async () => {
+  const app = await open( 'rich' );
+  const search = app.querySelector< HTMLInputElement >(
+    '[aria-label="Search and add: Label rich.pages"]'
+  )!;
+
+  await act( async () => search.focus() );
+  await typeIn( search, 'docs' );
+  await act( async () =>
+    search.dispatchEvent(
+      new KeyboardEvent( 'keydown', { key: 'ArrowDown', bubbles: true } )
+    )
+  );
+  await waitForText( document.body, 'Docs & help' );
+  expect( send.mock.calls.pop()[ 0 ] ).toBe(
+    '/wp/v2/pages?search=docs&per_page=20&status=publish&_fields=id%2Ctitle'
+  );
+
+  await act( async () =>
+    document.querySelector< HTMLElement >( '[role="option"]' )!.click()
+  );
+  await click( app, 'Save changes' );
+
+  expect( writes() ).toEqual( [
+    {
+      'rich.pages': [
+        { id: 3, title: 'Terms &amp; more' },
+        { id: 7, title: 'Docs &amp; help' },
+      ],
+    },
+  ] );
+} );
+
+test( 'a panel the user may not see says so and has no form', async () => {
+  const app = await render(
+    <Providers>
+      <SettingsForm group="locked" />
+    </Providers>
+  );
+  await waitForText( app, 'For administrators only' );
+  expect( app.querySelector( 'form' ) ).toBeNull();
+} );
+
+test( 'a value outside its limits is named at its field', async () => {
+  const app = await open( 'ai' );
+  send.mockRejectedValueOnce( {
+    message: 'Invalid parameter(s): values',
+    data: { params: { values: 'values[ai.size] must be less than 5120' } },
+  } );
+
+  await typeIn( control( app, 'ai.size' ), '9999' );
+  await click( app, 'Save changes' );
+
+  expect( control( app, 'ai.size' ).getAttribute( 'aria-invalid' ) ).toBe(
+    'true'
+  );
+  expect( app.textContent ).toContain( 'Label ai.size must be less than 5120' );
+  await click( app, 'Discard' );
 } );

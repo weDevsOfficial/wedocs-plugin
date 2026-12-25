@@ -487,6 +487,54 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		$this->assertSame( 'not-described-4', $assistant['message']['turnstile_site_key'] );
 	}
 
+	/**
+	 * A value that is stored in another shape than the app works with, and what a
+	 * field and a panel can tell the app beside the usual.
+	 */
+	public function test_a_field_can_be_stored_in_a_shape_of_its_own() {
+		add_filter(
+			'wedocs_settings_groups',
+			static function ( $groups ) {
+				$groups['look'] = [
+					'elsewhere' => 'The rest is on the current screen.',
+					'fields'    => [
+						'layout.size' => [
+							'schema'   => [ 'type' => 'integer' ],
+							'default'  => 5,
+							'read'     => static function ( $stored ) {
+								return is_array( $stored ) ? $stored['px'] : null;
+							},
+							'sanitize' => static function ( $size ) {
+								return [ 'px' => $size ];
+							},
+							'section'  => 'Size',
+							'show_if'  => [ 'general.print' => [ 'on' ] ],
+							'unknown'  => 'stays here',
+						],
+					],
+				];
+
+				return $groups;
+			}
+		);
+
+		$settings = $this->read();
+		$group    = end( $settings['groups'] );
+
+		$this->assertSame( 'The rest is on the current screen.', $group['elsewhere'] );
+		$this->assertSame( [ 'Size', [ 'general.print' => [ 'on' ] ] ], [ $group['fields'][0]['section'], $group['fields'][0]['show_if'] ] );
+		$this->assertSame( [], array_intersect( [ 'read', 'sanitize', 'unknown', 'sets' ], array_keys( $group['fields'][0] ) ) );
+		$this->assertSame( 5, $settings['values']['layout.size'] );
+
+		$saved = $this->save( [ 'layout.size' => 8 ] );
+
+		$this->assertSame( 8, $saved['data']['values']['layout.size'] );
+		$this->assertSame( [ 'px' => 8 ], get_option( 'wedocs_settings' )['layout']['size'] );
+
+		update_option( 'wedocs_settings', [ 'layout' => [ 'size' => [ 'px' => 'big' ] ] ] );
+		$this->assertSame( 5, $this->read()['values']['layout.size'], 'What does not fit after reading counts as not saved.' );
+	}
+
 	public function test_image_settings_are_there_while_pro_runs() {
 		add_filter( 'wedocs_is_pro_exists', '__return_true' );
 

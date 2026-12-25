@@ -14,6 +14,8 @@ export const FILTERS = {
   NAV_GROUPS: 'wedocs.nav.groups',
   /** `SettingsPanel[]`: the panels of the Settings screen. */
   SETTINGS_PANELS: 'wedocs.settings.panels',
+  /** `Shortcode[]`: what the Shortcodes panel explains. */
+  SHORTCODES: 'wedocs.settings.shortcodes',
   /** Actions in a doc row's menu. Applied by the docs screen. */
   DOC_ROW_ACTIONS: 'wedocs.docs.row_actions',
   /** Badges beside a title in the docs tree. Applied by the docs screen. */

@@ -3,8 +3,8 @@
 import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { CircleAlert, ExternalLink } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { CircleAlert, ExternalLink, Lock } from 'lucide-react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -13,6 +13,7 @@ import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { useBoot } from '@/shared/hooks/useBoot';
 import type { ApiError } from '@/shared/utils/request';
 import { settingsStore } from '@/stores/settings';
+import type { Field, Value } from '@/stores/settings';
 
 import { SettingsField } from './SettingsField';
 
@@ -79,8 +80,16 @@ export function SettingsForm( {
     );
   }
 
-  const fields =
-    settings.groups.find( ( { id } ) => id === group )?.fields ?? [];
+  const { fields = [], elsewhere } =
+    settings.groups.find( ( { id } ) => id === group ) ?? {};
+  const currentSettings = (
+    <LinkButton
+      variant={ fields.length ? 'outline' : undefined }
+      href={ `${ admin }admin.php?page=wedocs#/settings` }
+    >
+      { __( 'Open current settings', 'wedocs' ) }
+    </LinkButton>
+  );
 
   if ( ! fields.length ) {
     return (
@@ -91,14 +100,37 @@ export function SettingsForm( {
           'The options of this panel have not moved to the new design yet.',
           'wedocs'
         ) }
-        action={
-          <LinkButton href={ `${ admin }admin.php?page=wedocs#/settings` }>
-            { __( 'Open current settings', 'wedocs' ) }
-          </LinkButton>
-        }
+        action={ currentSettings }
       />
     );
   }
+
+  if ( fields.every( ( { readonly } ) => readonly ) ) {
+    return (
+      <EmptyState
+        icon={ Lock }
+        title={ __( 'For administrators only', 'wedocs' ) }
+        description={ __(
+          'These options decide who gets access, so only an administrator can see and change them.',
+          'wedocs'
+        ) }
+      />
+    );
+  }
+
+  const valueOf = ( key: string ): Value | undefined =>
+    key in draft ? draft[ key ] : settings.values[ key ];
+  const visible = fields.filter( ( { show_if: conditions = {} } ) =>
+    Object.entries( conditions ).every( ( [ key, values ] ) =>
+      values.includes( String( valueOf( key ) ) )
+    )
+  );
+  // A choice can bring values for other fields, such as the colours of a palette.
+  const choose = ( { key, sets }: Field, value: Value | undefined ) =>
+    Object.entries( { [ key ]: value, ...sets?.[ String( value ) ] } ).forEach(
+      ( [ changedKey, changedValue ] ) =>
+        void change( changedKey, changedValue )
+    );
 
   const changed = Object.fromEntries(
     fields.flatMap( ( { key } ) =>
@@ -119,11 +151,18 @@ export function SettingsForm( {
     save( changed )
       .then( () => toast.success( __( 'Settings saved.', 'wedocs' ) ) )
       .catch( ( error: ApiError ) => {
-        const { params } = ( error.data ?? {} ) as {
+        const { params = {} } = ( error.data ?? {} ) as {
           params?: Record< string, string >;
         };
-        setErrors( params ?? {} );
-        toast.error( error.message );
+        // WordPress names the field inside the text when a value is outside its limits.
+        const refused = fields.find(
+          ( { key } ) => params.values?.includes( `values[${ key }]` )
+        );
+        const text =
+          refused &&
+          params.values!.replace( `values[${ refused.key }]`, refused.label );
+        setErrors( refused && text ? { [ refused.key ]: text } : params );
+        toast.error( text ?? error.message );
       } )
       .finally( () => setSaving( false ) );
   };
@@ -131,20 +170,31 @@ export function SettingsForm( {
   return (
     <form ref={ form } onSubmit={ submit } noValidate>
       <div className="divide-y divide-border px-6">
-        { fields.map( ( field ) => (
-          <SettingsField
-            key={ field.key }
-            field={ field }
-            value={
-              field.key in draft
-                ? draft[ field.key ]
-                : settings.values[ field.key ]
-            }
-            isSet={ settings.secrets[ field.key ] ?? false }
-            error={ errors[ field.key ] }
-            onChange={ ( value ) => void change( field.key, value ) }
-          />
+        { visible.map( ( field, index ) => (
+          <Fragment key={ field.key }>
+            { field.section &&
+            field.section !== visible[ index - 1 ]?.section ? (
+              <h3 className="pb-3 pt-8 text-base font-semibold leading-6 text-foreground">
+                { field.section }
+              </h3>
+            ) : null }
+            <SettingsField
+              field={ field }
+              value={ valueOf( field.key ) }
+              isSet={ settings.secrets[ field.key ] ?? false }
+              error={ errors[ field.key ] }
+              onChange={ ( value ) => choose( field, value ) }
+            />
+          </Fragment>
         ) ) }
+        { elsewhere ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 py-5">
+            <p className="min-w-0 max-w-xl text-sm leading-6 text-muted-foreground">
+              { elsewhere }
+            </p>
+            { currentSettings }
+          </div>
+        ) : null }
       </div>
       <div className="sticky bottom-0 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
         { dirty ? (

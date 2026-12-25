@@ -142,9 +142,11 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 		$this->assertSame( $this->stored_by_pro_site(), get_option( 'wedocs_settings' ) );
 		$this->assertTrue( $this->field( 'permission.role_wise_permission' )['readonly'] );
 		$this->assertFalse( $this->field( 'general.print' )['readonly'] );
+		$this->assertArrayNotHasKey( 'permission.role_wise_permission', $this->read()['values'], 'Nor may they read who has access.' );
 
 		$this->act_as( 'administrator' );
 		$this->assertFalse( $this->field( 'permission.role_wise_permission' )['readonly'] );
+		$this->assertSame( [ 'administrator', 'author' ], $this->read()['values']['permission.role_wise_permission'] );
 		$this->assertSame( 200, $this->save( $values )['status'] );
 		$this->assertSame( [ 'editor' ], get_option( 'wedocs_settings' )['permission']['role_wise_permission'] );
 	}
@@ -166,6 +168,7 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 			'wedocs_settings_groups',
 			static function ( $groups ) {
 				$groups['mcp']['fields']['mcp.enabled'] = [ 'type' => 'switch' ];
+				$groups['mcp']['fields']['mcp.key']     = [ 'type' => 'secret' ];
 
 				return $groups;
 			}
@@ -173,6 +176,7 @@ class WeDocs_Settings_Rest_Roles_Test extends WeDocs_Settings_Api_TestCase {
 
 		$this->act_as( 'editor' );
 		$this->assertSame( 403, $this->save( [ 'mcp.enabled' => 'on' ] )['status'] );
+		$this->assertArrayNotHasKey( 'mcp.key', $this->read()['secrets'], 'Nor whether a key is set.' );
 		$this->assertFalse( get_option( 'wedocs_settings' ) );
 
 		$this->act_as( 'administrator' );

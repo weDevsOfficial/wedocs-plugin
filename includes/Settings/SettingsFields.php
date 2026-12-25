@@ -10,12 +10,22 @@ use WeDevs\WeDocs\Core\Plugin;
  * What a request may hold, how a value is cleaned, what is shown for a value
  * that was never saved and what the admin app draws all come from here.
  *
- * A group is a panel of the settings screen: `label`, `description` and
- * `fields`. The key of a field is its place in the `wedocs_settings` option,
- * with dots (`general.print`). A field has:
+ * A group is a panel of the settings screen: `label`, `description`, `fields`
+ * and, when a part of the panel is still on the current Settings screen,
+ * `elsewhere`: a text that says which. The key of a field is its place in the
+ * `wedocs_settings` option, with dots (`general.print`). It need not start with
+ * the ID of the group. A field has:
  *
- * - `type`: what the app draws: `switch`, `select`, `text`, `page`, `number`,
- *   or `secret` for a value that never leaves the server.
+ * - `type`: what the app draws, and the value it works with:
+ *   - `switch`: `on` and `off`, or true and false.
+ *   - `select`, `text`, `number`, and `page` for the ID of a page.
+ *   - `secret`: a value that never leaves the server.
+ *   - `color`: `#rrggbb`, or `#rrggbbaa` for one that is see-through.
+ *   - `colors`: colours by name.
+ *   - `image`: the URL of an image.
+ *   - `choices`: a list with some of the `choices`.
+ *   - `order`: a list with all of the `choices`, in the order picked.
+ *   - `posts`: a list of posts, each `id` and `title`.
  * - `label` and `description`.
  * - `schema`: the JSON schema a value must fit.
  * - `default`: the value while none is stored.
@@ -23,6 +33,17 @@ use WeDevs\WeDocs\Core\Plugin;
  *   another value is accepted.
  * - `sanitize`: optional callback that gives the value to store, or a WP_Error.
  *   Left out, every text in the value goes through sanitize_text_field().
+ * - `read`: optional callback for a value that is stored in another shape: gives
+ *   the value of the type for what is stored, null included, or null when it
+ *   makes no sense. `sanitize` then goes the other way.
+ * - `section`: optional title of the part of the panel the field is in.
+ * - `placeholder`: optional, for a `text`: what is used while it is empty.
+ * - `fixed`: optional, for `choices`: the values that cannot be taken out.
+ * - `source`: for `posts`: `pages` or `docs`, the REST base they come from.
+ * - `show_if`: optional, lists of values by key: the app shows the field only
+ *   while each of those fields has one of its values.
+ * - `sets`: optional, for a `select`: by choice, the values of other fields that
+ *   the app fills in when the choice is made.
  *
  * @since WEDOCS_SINCE
  */

@@ -30,6 +30,13 @@ class Settings {
     const ADMIN_GROUPS = [ 'permission', 'mcp' ];
 
     /**
+     * Keys of a field that the app gets only when the field has them.
+     *
+     * @var string[]
+     */
+    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'show_if', 'sets' ];
+
+    /**
      * Settings store.
      *
      * @var SettingsStore
@@ -268,15 +275,13 @@ class Settings {
             $fields = [];
 
             foreach ( $group['fields'] as $path => $field ) {
-                $value = _wp_array_get( $settings, explode( '.', $path ) );
+                $readonly = ! $this->current_user_can_change( $path );
 
-                if ( 'secret' === $field['type'] ) {
-                    $secrets[ $path ] = ! empty( $value );
-                } else {
-                    // A value that does not fit counts as not saved, as it does for the templates.
-                    $values[ $path ] = null !== $value && true === rest_validate_value_from_schema( $value, $field['schema'] )
-                        ? rest_sanitize_value_from_schema( $value, $field['schema'] )
-                        : $field['default'];
+                // Who gets access is not for a user who may not change it, not even to read.
+                if ( ! $readonly && 'secret' === $field['type'] ) {
+                    $secrets[ $path ] = ! empty( _wp_array_get( $settings, explode( '.', $path ) ) );
+                } elseif ( ! $readonly ) {
+                    $values[ $path ] = $this->shown_value( $field, _wp_array_get( $settings, explode( '.', $path ) ) );
                 }
 
                 $fields[] = [
@@ -287,8 +292,8 @@ class Settings {
                     'schema'      => $field['schema'],
                     'default'     => $field['default'],
                     'choices'     => $this->choices( $field['choices'] ?? [] ),
-                    'readonly'    => ! $this->current_user_can_change( $path ),
-                ];
+                    'readonly'    => $readonly,
+                ] + array_intersect_key( $field, array_flip( self::OPTIONAL_KEYS ) );
             }
 
             $groups[] = [
@@ -296,7 +301,7 @@ class Settings {
                 'label'       => $group['label'],
                 'description' => $group['description'],
                 'fields'      => $fields,
-            ];
+            ] + array_intersect_key( $group, [ 'elsewhere' => true ] );
         }
 
         return [
@@ -304,6 +309,28 @@ class Settings {
             'values'  => $values,
             'secrets' => $secrets,
         ];
+    }
+
+    /**
+     * The value of a field as the app gets it.
+     *
+     * A value that does not fit counts as not saved, as it does for the templates.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $field Field.
+     * @param mixed $value Value as it is stored, null for none.
+     *
+     * @return mixed
+     */
+    private function shown_value( array $field, $value ) {
+        if ( isset( $field['read'] ) ) {
+            $value = call_user_func( $field['read'], $value );
+        }
+
+        return null !== $value && true === rest_validate_value_from_schema( $value, $field['schema'] )
+            ? rest_sanitize_value_from_schema( $value, $field['schema'] )
+            : $field['default'];
     }
 
     /**
