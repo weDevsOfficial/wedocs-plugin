@@ -126,6 +126,7 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 	 * weDocs Pro has these two in the panel. A theme's text column has no room for three cards beside each other.
 	 */
 	public function test_cards_get_a_wide_page_for_more_than_two_columns() {
+		$this->use_theme( 'twentytwentyone' );
 		$this->tree();
 		$this->tree();
 
@@ -137,6 +138,33 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 			$this->assertStringContainsString( 'alignwide', $page );
 			$this->assertStringContainsString( "wedocs-fe-grid--$columns ", $page );
 		}
+	}
+
+	/**
+	 * Astra, Hello Elementor and most classic themes give a page its full width: "wide" goes over its edge there.
+	 */
+	public function test_no_template_goes_over_the_page_of_a_classic_theme() {
+		$this->tree();
+		$this->use_theme( 'astra' );
+
+		foreach ( [ 'cards" col="3', 'help-desk', 'tiles', 'directory' ] as $template ) {
+			$page = do_shortcode( "[wedocs template=\"$template\"]" );
+
+			$this->assertStringContainsString( 'wedocs-shortcode-wrap', $page );
+			$this->assertFalse( strpos( $page, 'alignwide' ), $template );
+		}
+	}
+
+	/**
+	 * Say that the site has another theme. None of its files are needed.
+	 *
+	 * @param string $theme Folder of the theme.
+	 *
+	 * @return void
+	 */
+	private function use_theme( $theme ) {
+		add_filter( 'template', static fn() => $theme );
+		add_filter( 'stylesheet', static fn() => $theme );
 	}
 
 	/**

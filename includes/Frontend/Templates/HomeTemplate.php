@@ -97,10 +97,12 @@ abstract class HomeTemplate {
      *
      * @param array $data See data().
      *
-     * @return string The theme's own class for wide content: the column of a post is narrow for a list of docs.
+     * @return string The theme's own class for wide content, where the column of a post is narrow for a list of docs:
+     *                in block themes and the default themes of WordPress. Other themes give a page its full
+     *                width, and "wide" there goes over its edge, on a phone out of the screen.
      */
     public function css_class( array $data ): string {
-        return 'alignwide';
+        return wp_is_block_theme() || str_starts_with( get_template(), 'twenty' ) ? 'alignwide' : '';
     }
 
     /**
