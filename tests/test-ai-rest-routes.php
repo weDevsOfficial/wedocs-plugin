@@ -91,6 +91,70 @@ class WeDocs_Ai_Rest_Routes_Test extends WeDocs_Ai_TestCase {
 	}
 
 	/**
+	 * Settings with which no provider can be asked.
+	 *
+	 * @return array[] The `ai` settings, null for a site that never saved any, and the code of the refusal.
+	 */
+	public function data_not_set_up() {
+		$key = [ 'api_key' => 'sk-OPENAI-KEY-1' ];
+
+		return [
+			'never saved'        => [ null, 'wedocs_ai_not_configured' ],
+			'no provider'        => [ [ 'providers' => [] ], 'wedocs_ai_not_configured' ],
+			'no key'             => [ [ 'default_provider' => 'openai', 'providers' => [ 'openai' => [ 'api_key' => '', 'selected_model' => 'gpt-4o' ] ] ], 'wedocs_ai_provider_not_configured' ],
+			'a key of another'   => [ [ 'default_provider' => 'google', 'providers' => [ 'openai' => $key ] ], 'wedocs_ai_provider_not_configured' ],
+			'no model'           => [ [ 'default_provider' => 'openai', 'providers' => [ 'openai' => $key ] ], 'wedocs_ai_model_not_specified' ],
+			'unknown by weDocs'  => [ [ 'default_provider' => 'other', 'providers' => [ 'other' => $key ] ], 'wedocs_ai_invalid_provider' ],
+		];
+	}
+
+	/**
+	 * The writer and the summary say what is missing, to an editor and a reader, and ask nobody.
+	 *
+	 * @dataProvider data_not_set_up
+	 */
+	public function test_a_site_that_is_not_set_up( $ai, $code ) {
+		if ( null === $ai ) {
+			delete_option( 'wedocs_settings' );
+		} else {
+			update_option( 'wedocs_settings', [ 'ai' => $ai ] );
+		}
+
+		$summary = '/wedocs/v1/ai/summaries/' . $this->docs['PUB'] . '/generate';
+		$answers = [
+			$this->ask( 'POST', self::GENERATE, [ 'prompt' => 'x' ] ),
+			$this->ask( 'POST', $summary ),
+		];
+
+		$this->act_as( 'guest' );
+		$answers[] = $this->ask( 'POST', $summary );
+
+		foreach ( $answers as $answer ) {
+			$this->assertSame( [ 400, $code ], [ $answer['status'], $answer['code'] ] );
+			$this->assertNotSame( '', $answer['data']['message'] );
+		}
+
+		$this->assertSame( [], $this->http_calls );
+		$this->assertFalse( metadata_exists( 'post', $this->docs['PUB'], '_wedocs_ai_summary' ) );
+	}
+
+	/**
+	 * Without a key the models weDocs knows are listed, and the provider is not asked, not even on request.
+	 */
+	public function test_the_models_of_a_provider_without_a_key() {
+		delete_option( 'wedocs_settings' );
+
+		foreach ( [ 'openai', 'anthropic', 'google' ] as $provider ) {
+			$answer = $this->ask( 'GET', "/wedocs/v1/ai/models/$provider", [ 'refresh' => true ] );
+
+			$this->assertSame( [ 200, 'static' ], [ $answer['status'], $answer['data']['source'] ] );
+			$this->assertNotEmpty( $answer['data']['models'] );
+		}
+
+		$this->assertSame( [], $this->http_calls );
+	}
+
+	/**
 	 * The longest input that is allowed goes through whole.
 	 */
 	public function test_the_longest_prompt() {

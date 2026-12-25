@@ -145,4 +145,108 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 		$this->assertSame( 10, has_action( 'enqueue_block_editor_assets', [ $assets, 'enqueue_blocks' ] ) );
 		set_current_screen( 'front' );
 	}
+
+	/**
+	 * Let the subscriber into one doc, as an add-on does that has rules for each doc.
+	 *
+	 * @param string $open   Fixture name of the doc.
+	 * @param string $closed Fixture name of the one that stays closed.
+	 */
+	private function let_into( $open, $closed ) {
+		$user = $this->user_id( 'subscriber' );
+		$mine = static function () use ( $user ) {
+			return get_current_user_id() === $user;
+		};
+
+		add_filter( 'wedocs_publish_cap', static fn( $cap ) => $mine() ? 'read' : $cap );
+		add_filter( 'wedocs_user_can_list_docs', static fn( $can ) => $can || $mine() );
+		add_filter( 'wedocs_unlisted_doc_ids', fn( $ids ) => $mine() ? array_merge( $ids, [ $this->docs[ $closed ] ] ) : $ids );
+		add_filter(
+			'map_meta_cap',
+			fn( $caps, $cap, $user_id, $args ) => 'edit_post' === $cap && $user_id === $user && in_array( (int) $args[0], [ $this->docs[ $open ], $this->docs[ "{$open}_S" ] ], true ) ? [ 'read' ] : $caps,
+			10,
+			4
+		);
+	}
+
+	/**
+	 * A role without docs that an add-on lets into one of them: the way there, and no other screen.
+	 */
+	public function test_a_user_let_into_one_doc_is_offered_the_docs_only() {
+		global $menu, $submenu;
+
+		$this->make_doc( 'OPEN' );
+		$this->make_doc( 'OPEN_S', 'publish', $this->docs['OPEN'] );
+		$this->make_doc( 'SHUT' );
+		$this->let_into( 'OPEN', 'SHUT' );
+
+		$this->assertSame( [ 'wedocs_manage_docs' ], $this->open_as( 'subscriber' )['user']['caps'] );
+
+		$menu    = [];
+		$submenu = [];
+		$entries = new \WeDevs\WeDocs\Admin\Menu();
+		$entries->add_admin_menu();
+		$entries->add_admin_submenu();
+
+		$this->assertTrue( current_user_can( array_values( wp_list_filter( $menu, [ 2 => App::SLUG ] ) )[0][1] ) );
+
+		$offered = array_filter( wp_list_pluck( $submenu['wedocs'], 1, 2 ), 'current_user_can' );
+
+		$this->assertArrayHasKey( App::url(), $offered );
+
+		foreach ( [ App::url( '/dashboard' ), App::url( '/faq' ), App::url( '/settings' ), App::url( '/migrate' ), 'edit-tags.php?taxonomy=doc_tag&post_type=docs' ] as $screen ) {
+			$this->assertArrayNotHasKey( $screen, $offered );
+		}
+	}
+
+	/**
+	 * The routes give that user the one doc, and nothing of the others.
+	 */
+	public function test_a_user_let_into_one_doc_reaches_no_other() {
+		$this->make_doc( 'OPEN' );
+		$this->make_doc( 'OPEN_S', 'publish', $this->docs['OPEN'] );
+		$this->make_doc( 'SHUT' );
+		$this->make_doc( 'SHUT_S', 'publish', $this->docs['SHUT'] );
+		$this->act_as( 'subscriber' );
+
+		$ask = fn( $method, $path, $params = [] ) => $this->rest_result( $this->rest( $method, "/wedocs/v1/docs$path", $params ) );
+
+		$this->assertSame( 403, $ask( 'GET', '' )['status'], 'Not let in yet.' );
+
+		$this->let_into( 'OPEN', 'SHUT' );
+
+		foreach ( [ '', '/board' ] as $list ) {
+			$answer = $ask( 'GET', $list );
+
+			$this->assertSame( [ $this->docs['OPEN'] ], array_column( $answer['data'], 'id' ), $list );
+			$this->assertStringNotContainsString( 'SHUT', $answer['text'], $list );
+		}
+
+		$this->assertSame( [ $this->docs['OPEN_S'] ], array_column( $ask( 'GET', '/' . $this->docs['OPEN'] . '/tree' )['data'], 'id' ) );
+		$this->assertSame( 200, $ask( 'POST', '/' . $this->docs['OPEN_S'], [ 'title' => 'OPEN new' ] )['status'] );
+
+		$shut     = '/' . $this->docs['SHUT'];
+		$requests = [
+			[ 'GET', $shut ],
+			[ 'GET', "$shut/tree" ],
+			[ 'POST', $shut, [ 'title' => 'x' ] ],
+			[ 'DELETE', $shut ],
+			// Into the closed doc, to the top, a new one, and the lists of who edits docs.
+			[ 'POST', '/' . $this->docs['OPEN_S'], [ 'parent' => $this->docs['SHUT'] ] ],
+			[ 'POST', '/' . $this->docs['OPEN_S'], [ 'parent' => 0 ] ],
+			[ 'POST', '', [ 'title' => 'x' ] ],
+			[ 'POST', '/order', [ 'ids' => [ $this->docs['OPEN'] ] ] ],
+			[ 'GET', '', [ 'status' => 'trash' ] ],
+		];
+
+		foreach ( $requests as $request ) {
+			$answer = $ask( ...$request );
+
+			$this->assertSame( 403, $answer['status'], implode( ' ', array_slice( $request, 0, 2 ) ) );
+			$this->assertStringNotContainsString( 'SHUT', $answer['text'] );
+		}
+
+		$this->assertSame( [ 'SHUT title', 'publish' ], [ get_post( $this->docs['SHUT'] )->post_title, get_post_status( $this->docs['SHUT'] ) ] );
+		$this->assertSame( $this->docs['OPEN'], get_post( $this->docs['OPEN_S'] )->post_parent );
+	}
 }

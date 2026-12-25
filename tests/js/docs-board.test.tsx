@@ -348,3 +348,69 @@ test( 'Publish is offered only to who may publish; who edits can still switch to
 
   await act( async () => void dispatch( meStore ).setMe( me ) );
 } );
+
+// More docs than a page holds: the first page has 20, the second the rest.
+const MANY = Array.from( { length: 25 }, ( _, index ): Doc => {
+  const id = 9000 + index * 10;
+
+  return {
+    ...billing,
+    id,
+    title: `Manual ${ index + 1 }`,
+    sections: [
+      { ...billing.sections[ 0 ]!, id: id + 1, title: `Part ${ index + 1 }` },
+    ],
+  };
+} );
+
+const docsShown = ( app: HTMLElement ) =>
+  [ ...app.querySelectorAll( '[data-testid^="wedocs-column-"] h2' ) ].map(
+    ( { textContent } ) => textContent
+  );
+
+test.each( [ 'Board', 'List' ] )(
+  '%s: a search looks through every page',
+  async ( view ) => {
+    const app = await show( MANY, jest.fn() );
+    await click( button( view ) );
+    expect( docsShown( app ) ).toHaveLength( 20 );
+    expect( docsShown( app ) ).not.toContain( 'Manual 24' );
+
+    const search = app.querySelector< HTMLInputElement >(
+      'input[type="search"]'
+    )!;
+    await act( async () => {
+      // React listens to the setter of the element itself.
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value'
+      )!.set!.call( search, 'part 24' );
+      search.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+    } );
+    await wait();
+
+    expect( docsShown( app ) ).toEqual( [ 'Manual 24' ] );
+  }
+);
+
+test( 'a section moves to a doc on another page', async () => {
+  const onMove = jest.fn();
+  const app = await show( MANY, onMove );
+  expect( docsShown( app ) ).not.toContain( 'Manual 25' );
+
+  await click( button( 'Actions for Part 1' ) );
+  await click( menuItem( 'Move to' ) );
+  await click( menuItem( 'Manual 25' ) );
+
+  const [ from, to ] = [ MANY[ 0 ]!, MANY[ 24 ]! ];
+  expect( onMove.mock.calls ).toEqual( [
+    [
+      from.sections[ 0 ]!.id,
+      to.id,
+      [ to.sections[ 0 ]!.id, from.sections[ 0 ]!.id ],
+    ],
+  ] );
+  expect( announced() ).toBe(
+    'Part 1 was moved to position 2 of 2 in Manual 25.'
+  );
+} );

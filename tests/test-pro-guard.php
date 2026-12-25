@@ -311,4 +311,49 @@ class WeDocs_Pro_Guard_Test extends WeDocs_Security_TestCase {
 			$this->assertSame( [], array_intersect( $this->ids_of( 'P_priv', 'S_hidden', 'A_hidden' ), $this->rest_ids( $this->rest( 'GET', '/wp/v2/docs', [ 'per_page' => 100 ] ) ) ), $role );
 		}
 	}
+
+	/**
+	 * Leave the rewrite rule of the changelog of Pro on the site.
+	 */
+	private function store_changelog_rule() {
+		update_option( 'rewrite_rules', [ 'changelog/?$' => 'index.php?post_type=wedocs_changelog' ] + (array) get_option( 'rewrite_rules' ) );
+	}
+
+	/**
+	 * With Pro deleted, /changelog/ would answer with the blog posts.
+	 */
+	public function test_the_rewrite_rules_a_deleted_pro_left_are_dropped_once() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->store_changelog_rule();
+		update_option( 'wedocs_changelog_cpt_rewrite_v2', 1 );
+
+		$guard = wedocs_get_container()->get( ProGuard::class );
+		$this->assertNotFalse( has_action( 'wp_loaded', [ $guard, 'drop_pro_rewrite_rules' ] ) );
+		$guard->drop_pro_rewrite_rules();
+
+		$this->assertArrayNotHasKey( 'changelog/?$', get_option( 'rewrite_rules' ) );
+		$this->assertContains( 'index.php?&feed=$matches[1]', get_option( 'rewrite_rules' ), 'Those of the site are built again.' );
+
+		// Another plugin with the same rule: building them on every request would be slow.
+		$this->store_changelog_rule();
+		$guard->drop_pro_rewrite_rules();
+
+		$this->assertArrayHasKey( 'changelog/?$', get_option( 'rewrite_rules' ) );
+	}
+
+	/**
+	 * While Pro runs the rules are its own.
+	 */
+	public function test_the_rewrite_rules_of_a_running_pro_stay() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->store_changelog_rule();
+		update_option( 'wedocs_changelog_cpt_rewrite_v2', 1 );
+		register_post_type( 'wedocs_changelog' );
+
+		wedocs_get_container()->get( ProGuard::class )->drop_pro_rewrite_rules();
+		unregister_post_type( 'wedocs_changelog' );
+
+		$this->assertArrayHasKey( 'changelog/?$', get_option( 'rewrite_rules' ) );
+		$this->assertSame( 1, (int) get_option( 'wedocs_changelog_cpt_rewrite_v2' ), 'Dropped once Pro is gone.' );
+	}
 }

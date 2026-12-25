@@ -94,6 +94,12 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 			'reorder: an id twice'             => [ 'POST', '/order', [ 'ids' => [ 5, 5 ] ] ],
 			'reorder: an id that is a list'    => [ 'POST', '/order', [ 'ids' => [ [ 'id' => 5 ] ] ] ],
 			'reorder: offset -1'               => [ 'POST', '/order', [ 'ids' => [ 5 ], 'offset' => -1 ] ],
+			'reorder: seen no list'            => [ 'POST', '/order', [ 'ids' => [ 5 ], 'seen' => 'x' ] ],
+			'reorder: seen without ids'        => [ 'POST', '/order', [ 'ids' => [ 5 ], 'seen' => [ [ 'parent' => 5 ] ] ] ],
+			'reorder: seen without a parent'   => [ 'POST', '/order', [ 'ids' => [ 5 ], 'seen' => [ [ 'ids' => [ 5 ] ] ] ] ],
+			'edit: seen below no doc'          => [ 'POST', '/%d', [ 'title' => 'x', 'seen' => [ [ 'parent' => 0, 'ids' => [ 5 ] ] ] ] ],
+			'edit: seen an id that is a word'  => [ 'POST', '/%d', [ 'title' => 'x', 'seen' => [ [ 'parent' => 5, 'ids' => [ 'x' ] ] ] ] ],
+			'edit: seen in three places'       => [ 'POST', '/%d', [ 'title' => 'x', 'seen' => array_fill( 0, 3, [ 'parent' => 5, 'ids' => [] ] ) ] ],
 			'change status: no ids'            => [ 'POST', '/status', [ 'status' => 'private' ] ],
 			'change status: no status'         => [ 'POST', '/status', [ 'ids' => [ 5 ] ] ],
 			'change status: to draft'          => [ 'POST', '/status', [ 'ids' => [ 5 ], 'status' => 'draft' ] ],
@@ -480,6 +486,95 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 
 		$this->docs( 'POST', '/order', [ 'ids' => array_reverse( $ids ), 'offset' => 20 ] );
 		$this->assertSame( [ 21, 20 ], [ get_post( $ids[0] )->menu_order, get_post( $ids[1] )->menu_order ] );
+	}
+
+	/**
+	 * What another window has done since the docs were loaded here.
+	 *
+	 * @return array[] What was done, the status both routes answer.
+	 */
+	public function data_changes_since() {
+		return [
+			'nothing'                 => [ '', 200 ],
+			'the order was changed'   => [ 'order', 409 ],
+			'a section was moved out' => [ 'move', 409 ],
+			'a section was trashed'   => [ 'trash', 409 ],
+			'a section was added'     => [ 'add', 200 ],
+		];
+	}
+
+	/**
+	 * A window that is out of date moves nothing, on either route.
+	 *
+	 * @dataProvider data_changes_since
+	 *
+	 * @param string $change What was done.
+	 * @param int    $status Status.
+	 */
+	public function test_a_move_in_a_list_that_is_out_of_date_is_refused( $change, $status ) {
+		$this->make_branch( 'TO' );
+
+		$doc  = $this->docs['DOC'];
+		$to   = $this->docs['TO'];
+		$one  = $this->docs['DOC_S1'];
+		$two  = $this->docs['DOC_S2'];
+		$seen = [
+			'parent' => $doc,
+			'ids'    => [ $two, $one ],
+		];
+
+		switch ( $change ) {
+			case 'order':
+				$this->docs( 'POST', '/order', [ 'ids' => [ $one, $two ] ] );
+				break;
+			case 'move':
+				$this->docs( 'POST', "/$two", [ 'parent' => $to ] );
+				break;
+			case 'trash':
+				$this->docs( 'DELETE', "/$two" );
+				break;
+			case 'add':
+				$this->make_doc( 'NEW', 'publish', $doc, [ 'menu_order' => 1 ] );
+				break;
+		}
+
+		$moves = [
+			[ '/order', [ 'ids' => [ $one, $two ], 'seen' => [ $seen ] ] ],
+			[
+				"/$one",
+				[
+					'parent' => $to,
+					// Out of date in the second place counts as well.
+					'seen'   => [
+						[
+							'parent' => $to,
+							'ids'    => [ $this->docs['TO_S2'], $this->docs['TO_S1'] ],
+						],
+						$seen,
+					],
+				],
+			],
+		];
+
+		foreach ( $moves as list( $path, $params ) ) {
+			// Each from the same start.
+			if ( 200 === $status ) {
+				wp_update_post( [ 'ID' => $one, 'menu_order' => 2 ] );
+				wp_update_post( [ 'ID' => $two, 'menu_order' => 1 ] );
+			}
+
+			$before = $this->stored();
+			$result = $this->docs( 'POST', $path, $params );
+
+			$this->assertSame( $status, $result['status'], $path . $result['text'] );
+
+			if ( 409 === $status ) {
+				$this->assertSame( 'wedocs_docs_changed', $result['code'] );
+				$this->assertSame( $before, $this->stored(), $path );
+			} else {
+				$this->assertNotSame( $before, $this->stored(), $path );
+			}
+		}
 	}
 
 	/**
