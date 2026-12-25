@@ -11,7 +11,7 @@ if ( is_user_logged_in() ) {
 <div class="wedocs-modal-backdrop" id="wedocs-modal-backdrop"></div>
 <div id="wedocs-contact-modal" class="wedocs-contact-modal wedocs-hide-print" role="dialog" aria-modal="true" aria-labelledby="wedocs-contact-title" data-testid="wedocs-contact">
     <div class="wedocs-modal-header">
-        <h3 id="wedocs-contact-title"><?php _e( 'How can we help?', 'wedocs' ); ?></h3>
+        <h3 id="wedocs-contact-title"><?php esc_html_e( 'How can we help?', 'wedocs' ); ?></h3>
         <a href="#" id="wedocs-modal-close" class="wedocs-modal-close" data-testid="wedocs-contact-close" aria-label="<?php esc_attr_e( 'Close', 'wedocs' ); ?>"><i class="wedocs-icon wedocs-icon-times"></i></a>
     </div>
 
