@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 } else {
                     // Expand
-                    children.style.display = 'block';
+                    children.style.display = '';
                     this.setAttribute('aria-expanded', 'true');
                     if (toggleButton) {
                         toggleButton.setAttribute('aria-expanded', 'true');
@@ -57,6 +57,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.click();
             }
         });
+
+        // On a phone the list stands above the doc: closed, the reader gets to the text.
+        if (window.matchMedia('(max-width: 781px)').matches && document.body.classList.contains('single-docs')) {
+            header.click();
+        }
     });
     
     // Handle hover effects for sections

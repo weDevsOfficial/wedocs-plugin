@@ -35,6 +35,7 @@ class Blocks implements Hookable {
             // Free blocks
             'assets/dist/blocks/DocsGrid',
             'assets/dist/blocks/DocPage',
+            'assets/dist/blocks/Faq',
             'assets/dist/blocks/Breadcrumb',
             'assets/dist/blocks/HelpfulFeedback',
             'assets/dist/blocks/QuickSearch',
@@ -56,6 +57,11 @@ class Blocks implements Hookable {
             'assets/dist/blocks/FontSizeSwitcher',
         ];
 
+
+        // weDocs Pro has what it draws.
+        if ( shortcode_exists( 'wedocs_changelog' ) ) {
+            $block_directories[] = 'assets/dist/blocks/Changelog';
+        }
 
         foreach ( $block_directories as $block_dir ) {
             $block_path = WEDOCS_PATH . '/' . $block_dir;

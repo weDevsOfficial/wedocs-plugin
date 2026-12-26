@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wedocs/changelog",
+	"version": "1.0.0",
+	"title": "weDocs Changelog",
+	"category": "wedocs",
+	"description": "Your release notes on a timeline.",
+	"keywords": ["changelog", "releases", "updates"],
+	"attributes": {
+		"channel": {
+			"type": "string",
+			"default": ""
+		},
+		"rail": {
+			"type": "boolean",
+			"default": true
+		},
+		"switcher": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

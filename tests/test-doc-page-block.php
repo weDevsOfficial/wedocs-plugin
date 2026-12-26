@@ -146,6 +146,8 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		}
 
 		$this->assertSame( [ 'single-docs' ], $patterns->get_registered( 'wedocs/doc-page-reader' )['templateTypes'] );
+		$this->assertSame( 'weDocs: Other pages', $templates->get_registered( 'wedocs//wedocs-page-faq' )->plugin );
+		$this->assertFalse( $templates->is_registered( 'wedocs//wedocs-page-changelog' ), 'It comes with weDocs Pro.' );
 	}
 
 	public function test_a_template_chosen_for_one_doc_wins_over_the_setting() {
@@ -164,6 +166,26 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		$this->assertSame( 'legacy', $site->use_chosen( 'legacy' ) );
 	}
 
+	public function test_the_faq_block_draws_the_shortcode_and_tells_its_owner_when_it_is_empty() {
+		$group = self::factory()->term->create( [ 'taxonomy' => 'wedocs_faq_group', 'name' => 'Billing', 'slug' => 'billing' ] );
+		$draw  = static fn( $attributes = '{}' ) => do_blocks( "<!-- wp:wedocs/faq $attributes /-->" );
+
+		$this->assertSame( '', $draw() );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$this->assertStringContainsString( 'wedocs-block-empty', $draw() );
+
+		foreach ( [ 'Can I pay later?', 'Do you refund?' ] as $question ) {
+			$faq = self::factory()->post->create( [ 'post_type' => 'wedocs_faq', 'post_title' => $question, 'post_content' => 'Yes.' ] );
+			wp_set_object_terms( $faq, $group, 'wedocs_faq_group' );
+		}
+
+		wp_set_current_user( 0 );
+		$this->assertStringContainsString( 'Can I pay later?', $draw() );
+		$this->assertStringContainsString( 'Do you refund?', $draw( '{"group":"billing"}' ) );
+		$this->assertSame( '', $draw( '{"group":"nothing"}' ) );
+		$this->assertSame( 1, preg_match_all( '/data-testid="wedocs-faq-question"|<summary/', preg_replace( '#<script.*?</script>#s', '', $draw( '{"limit":1}' ) ) ) );
+	}
+
 	/**
 	 * The sidebar of the block layout: the icon somebody picked, else a drawing. No emoji.
 	 */
@@ -177,6 +199,7 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		update_post_meta( $this->doc, '_wedocs_icon', '"><script>alert(1)</script>' );
 
 		$this->assertStringNotContainsString( '📄', $plain );
+		$this->assertSame( 1, substr_count( $plain, 'aria-current="page"' ), 'The doc that is open.' );
 		$this->assertStringContainsString( '<svg', $plain );
 		$this->assertNotSame( $plain, $picked );
 		$this->assertSame( $plain, do_blocks( '<!-- wp:wedocs/sidebar /-->' ), 'A name that is no icon.' );

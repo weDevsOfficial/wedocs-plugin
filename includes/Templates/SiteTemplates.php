@@ -31,6 +31,13 @@ class SiteTemplates implements Hookable {
     const HOME = 'wedocs-docs-home-';
 
     /**
+     * Start of the slug of another page. The name of its block follows.
+     *
+     * @var string
+     */
+    const PAGE = 'wedocs-page-';
+
+    /**
      * Add the service's actions and filters.
      *
      * @since WEDOCS_SINCE
@@ -110,7 +117,7 @@ class SiteTemplates implements Hookable {
                 [
                     'title'       => $title,
                     'description' => __( 'All your docs, in place of the text of the page. Choose it for your docs home in the Template setting of that page.', 'wedocs' ),
-                    'content'     => self::framed( '<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} --><main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)">' . $block . '</main><!-- /wp:group -->' ),
+                    'content'     => self::framed( self::main( $block ) ),
                     'post_types'  => [ 'page' ],
                 ]
             );
@@ -128,7 +135,55 @@ class SiteTemplates implements Hookable {
             );
         }
 
+        $this->register_pages();
+
         add_filter( 'wedocs_single_doc_renderer', [ $this, 'use_chosen' ] );
+    }
+
+    /**
+     * Register the templates and patterns of the other pages of weDocs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    private function register_pages(): void {
+        $pages = [
+            'faq'       => __( 'FAQ page', 'wedocs' ),
+            'changelog' => __( 'Changelog page', 'wedocs' ),
+        ];
+
+        foreach ( $pages as $name => $title ) {
+            // The changelog comes with weDocs Pro.
+            if ( ! \WP_Block_Type_Registry::get_instance()->is_registered( "wedocs/$name" ) ) {
+                continue;
+            }
+
+            $block = self::block( "wedocs/$name", [ 'align' => 'wide' ] );
+
+            self::group(
+                register_block_template(
+                    TemplateManager::PLUGIN_SLUG . '//' . self::PAGE . $name,
+                    [
+                        'title'       => $title,
+                        'description' => __( 'The title of the page and the block, in place of the text of the page. Choose it in the Template setting of a page.', 'wedocs' ),
+                        'content'     => self::framed( self::main( '<!-- wp:post-title {"level":1,"align":"wide"} /-->' . $block ) ),
+                        'post_types'  => [ 'page' ],
+                    ]
+                ),
+                __( 'weDocs: Other pages', 'wedocs' )
+            );
+
+            register_block_pattern(
+                "wedocs/page-$name",
+                [
+                    'title'         => $title,
+                    'content'       => $block,
+                    'categories'    => [ 'wedocs' ],
+                    'viewportWidth' => 1400,
+                ]
+            );
+        }
     }
 
     /**
@@ -174,6 +229,19 @@ class SiteTemplates implements Hookable {
      */
     private static function block( string $name, array $attributes ): string {
         return get_comment_delimited_block_content( $name, $attributes, '' );
+    }
+
+    /**
+     * Put blocks into the main part of a page.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $blocks Blocks.
+     *
+     * @return string
+     */
+    private static function main( string $blocks ): string {
+        return '<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} --><main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)">' . $blocks . '</main><!-- /wp:group -->';
     }
 
     /**

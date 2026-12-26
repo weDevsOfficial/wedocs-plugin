@@ -46,3 +46,9 @@
     padding: 0;
     margin-bottom: 1rem;
 }
+
+/* The font of the theme, as the text around it. The reset above sets one of its own. */
+.wedocs-document.wedocs-quick-search-block,
+.wedocs-quick-search-block .wedocs-document {
+    font-family: inherit;
+}

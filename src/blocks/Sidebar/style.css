@@ -192,6 +192,11 @@
     transition: all 0.2s ease;
 }
 
+/* The doc that is open. */
+.wedocs-article-title a[aria-current="page"] {
+    font-weight: 700;
+}
+
 .wedocs-article-title a:hover {
     color: var(--doc-list-text-color-hover, var(--doc-list-text-color, #111111));
     text-decoration: underline;

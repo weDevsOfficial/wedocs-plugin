@@ -1,7 +1,6 @@
 /** The block with a template of the docs home: what applies to it, and a preview as the site draws it. */
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import { InspectorControls } from '@wordpress/block-editor';
 import {
-    Disabled,
     FormTokenField,
     PanelBody,
     SelectControl,
@@ -12,8 +11,8 @@ import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
-import ServerSideRender from '@wordpress/server-side-render';
 
+import ServerPreview from '../components/ServerPreview';
 import TemplatePicker from '../components/TemplatePicker';
 
 const COUNTS = [
@@ -122,15 +121,10 @@ const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
                     </p>
                 </PanelBody>
             </InspectorControls>
-            <div {...useBlockProps()}>
-                <Disabled>
-                    <ServerSideRender
-                        block="wedocs/wedocs-docs-grid"
-                        attributes={{ template, heading, showHeading, docsPerPage, sectionsPerDoc, excludeDocs, order, orderBy }}
-                        httpMethod="POST"
-                    />
-                </Disabled>
-            </div>
+            <ServerPreview
+                block="wedocs/wedocs-docs-grid"
+                attributes={{ template, heading, showHeading, docsPerPage, sectionsPerDoc, excludeDocs, order, orderBy }}
+            />
         </>
     );
 };

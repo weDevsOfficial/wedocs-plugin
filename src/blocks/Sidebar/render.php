@@ -709,7 +709,7 @@ if ( ! function_exists( 'render_wedocs_sidebar' ) ) {
             ) . ' m-0 flex-1" style="' . esc_attr( $text_style ) . '">';
         $output .= '<a href="' . esc_url(
                 get_permalink( $article->ID )
-            ) . '" class="hover:underline transition-colors duration-200" style="color: ' . esc_attr(
+            ) . '"' . ( get_queried_object_id() === $article->ID && is_singular( 'docs' ) ? ' aria-current="page"' : '' ) . ' class="hover:underline transition-colors duration-200" style="color: ' . esc_attr(
                        wedocs_get_color_value( $doc_list_styles['textColor'] ?? '' )
                    ) . '; text-decoration: none;">' . esc_html( $article->post_title ) . '</a>';
         $output .= '</' . esc_attr( $article_title_tag ) . '>';
