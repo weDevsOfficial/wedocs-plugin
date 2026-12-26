@@ -39,8 +39,8 @@ export function PageHeader( {
 }: PageHeaderProps ): JSX.Element {
   return (
     <header className="shrink-0 border-b border-border bg-card px-5 py-5 md:px-7.5">
-      <div className="flex min-h-12 flex-wrap items-center gap-x-4.5 gap-y-4">
-        <div className="flex min-w-0 basis-full flex-wrap items-center gap-2.5 sm:flex-1 sm:basis-0">
+      <div className="flex flex-wrap items-center gap-x-4.5 gap-y-4">
+        <div className="flex min-w-0 basis-full flex-wrap items-center gap-2.5 sm:min-h-12 sm:flex-1 sm:basis-0">
           <h1
             data-testid="wedocs-admin-title"
             className="min-w-0 text-2xl font-semibold leading-8 text-foreground [overflow-wrap:anywhere]"
@@ -49,6 +49,12 @@ export function PageHeader( {
           </h1>
           { badge }
         </div>
+        { description ? (
+          // Under the title: on a phone before the search field, else after the row.
+          <p className="-mt-3 basis-full text-sm leading-6 text-muted-foreground sm:order-last">
+            <span className="block max-w-2xl">{ description }</span>
+          </p>
+        ) : null }
         { search ? (
           <InputGroup className="h-12 min-w-0 flex-1 border-transparent bg-muted shadow-none sm:max-w-67 sm:min-w-50">
             <InputGroupAddon className="ps-3.5 pe-1">
@@ -67,11 +73,6 @@ export function PageHeader( {
         ) : null }
         { actions }
       </div>
-      { description ? (
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-          { description }
-        </p>
-      ) : null }
       { children ? (
         // Negative margins: the row scrolls to the edge of a phone, and a
         // focus ring is not cut off.
