@@ -3,8 +3,8 @@
 namespace WeDevs\WeDocs\Stores;
 
 /**
- * Reads and writes the small options weDocs keeps about itself: how far the
- * database update is, and which promotions were closed.
+ * Reads and writes the small options weDocs keeps about itself: its version,
+ * how far the database update is, and which promotions were closed.
  *
  * @since WEDOCS_SINCE
  */
@@ -23,6 +23,30 @@ class HousekeepingStore {
      * @var string
      */
     const RATED_OPTION = 'wedocs_admin_footer_text_rated';
+
+    /**
+     * Get the version whose update of the database ran last.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string Empty when none is stored.
+     */
+    public function installed_version(): string {
+        return (string) get_option( 'wedocs_version', '' );
+    }
+
+    /**
+     * Remember the version whose update of the database ran.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $version Version.
+     *
+     * @return void
+     */
+    public function set_installed_version( string $version ): void {
+        update_option( 'wedocs_version', $version );
+    }
 
     /**
      * Get how far the database update is.

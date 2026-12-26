@@ -8,7 +8,7 @@ use WeDevs\WeDocs\Upgrader\Upgrades\Upgrades;
 /**
  * Starts the update of the weDocs database and tells how far it is.
  *
- * WeDevs\WeDocs\Upgrader\Upgrader does the work, in a background action.
+ * WeDevs\WeDocs\Upgrader\Upgrader calls run(), in a background action.
  *
  * @since WEDOCS_SINCE
  */
@@ -74,6 +74,31 @@ class Upgrader {
         $this->store->set_upgrade_status( 'running' );
 
         return $this->state();
+    }
+
+    /**
+     * Update the database: every step that is newer than the installed version, the oldest first.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function run(): void {
+        $first = null;
+
+        foreach ( array_reverse( ( new Upgrades() )->class_list ) as $class_name ) {
+            $upgrade = new $class_name();
+
+            if ( $first ) {
+                $upgrade->setUpgrade( $first );
+            }
+
+            $first = $upgrade;
+        }
+
+        // Each calls the next one.
+        $first->check();
+        $this->store->set_upgrade_status( 'done' );
     }
 
     /**

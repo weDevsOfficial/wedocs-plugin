@@ -66,7 +66,7 @@ class LegacyServices implements Hookable {
         $this->services['analytics']  = $container->get( \WeDevs\WeDocs\Services\Analytics::class );
         $this->services['assets']     = $container->get( \WeDevs\WeDocs\Assets::class );
         $this->services['migrate']    = $container->get( \WeDevs\WeDocs\Admin\Migrate::class );
-        $this->services['upgrader']   = $container->get( \WeDevs\WeDocs\Upgrader\Upgrader::class );
+        $this->start( 'upgrader', \WeDevs\WeDocs\Upgrader\Upgrader::class );
         $this->start( 'capability', \WeDevs\WeDocs\Capability::class );
         $this->services['templates']  = $container->get( \WeDevs\WeDocs\Templates\TemplateManager::class );
 

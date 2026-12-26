@@ -10,6 +10,8 @@ use WeDevs\WeDocs\Core\Localization;
 use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Services\Upgrader as UpgraderService;
+use WeDevs\WeDocs\Upgrader\Upgrader;
 
 /**
  * The services that belong to no other part of weDocs.
@@ -30,6 +32,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         LegacyServices::class,
         ProGuard::class,
         App::class,
+        Upgrader::class,
         Capability::class,
     ];
 
@@ -51,6 +54,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( App::class );
 
         // LegacyServices starts these.
+        $this->share_for_later( Upgrader::class )->addArgument( UpgraderService::class );
         $this->share_for_later( Capability::class );
     }
 }
