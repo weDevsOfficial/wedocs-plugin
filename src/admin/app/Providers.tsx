@@ -46,8 +46,9 @@ const tokens: ThemeTokens = {
   // The brand blue is too dark to see as a focus ring on the frame.
   sidebarRing: '#9C99FF',
 
-  // A card while it is dragged, and the dashes of where it can land.
+  // A card while it is dragged, the same where it cannot be dropped, and the dashes of where it can land.
   lifted: '#D3D2FF',
+  refused: '#FFD9D9',
   dashes: '#B6B6B6',
 
   statusPublish: '#55CA2E',
@@ -61,6 +62,9 @@ const tokens: ThemeTokens = {
     '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", sans-serif',
   radius: '12px',
 };
+
+// The bar of WordPress is above everything the app shows.
+const BELOW_ADMIN_BAR = 'calc(var(--wp-admin--admin-bar--height, 0px) + 12px)';
 
 export function Providers( {
   children,
@@ -79,7 +83,12 @@ export function Providers( {
       <DirectionProvider direction={ isRTL() ? 'rtl' : 'ltr' }>
         { children }
       </DirectionProvider>
-      <Toaster position="top-center" />
+      <Toaster
+        position="top-center"
+        offset={ { top: BELOW_ADMIN_BAR } }
+        mobileOffset={ { top: BELOW_ADMIN_BAR } }
+        toastOptions={ { classNames: { error: 'text-destructive!' } } }
+      />
     </ThemeProvider>
   );
 }

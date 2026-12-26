@@ -136,7 +136,7 @@ test( 'the keyboard moves a section into another doc, with its old place marked 
     'Invoices is over position 2 of 4 in Developer docs.'
   );
   // Dashed: the old place in Billing and the target in Developer docs.
-  const dashed = [ ...document.querySelectorAll( '.stroke-dashes' ) ].map(
+  const dashed = [ ...document.querySelectorAll( 'svg.stroke-primary' ) ].map(
     ( place ) => place.closest( 'section' )!.getAttribute( 'aria-label' )
   );
   expect( dashed ).toEqual( [ 'Billing', 'Developer docs' ] );
@@ -172,7 +172,7 @@ test( 'Escape puts the section back and nothing is reported', async () => {
   expect( announced() ).toBe(
     'Move cancelled. Invoices is back in its place.'
   );
-  expect( document.querySelector( '.stroke-dashes' ) ).toBeNull();
+  expect( document.querySelector( 'svg.stroke-primary' ) ).toBeNull();
   expect( onMove ).not.toHaveBeenCalled();
 } );
 
@@ -503,4 +503,25 @@ test( 'a section moves to a doc on another page', async () => {
   expect( announced() ).toBe(
     'Part 1 was moved to position 2 of 2 in Manual 25.'
   );
+} );
+
+test( 'the filter says how many docs each status has', async () => {
+  const [ first, second, third ] = DOCS as [ Doc, Doc, Doc ];
+  await show( [
+    { ...first, status: 'publish' },
+    { ...second, status: 'publish' },
+    { ...third, status: 'draft' },
+  ] );
+  const find = ( id: string ) =>
+    document.querySelector< HTMLElement >( `[data-testid="${ id }"]` )!;
+  await click( find( 'wedocs-docs-filter' ) );
+
+  expect(
+    [ 'any', 'publish', 'draft', 'private' ].map(
+      ( status ) =>
+        find( `wedocs-docs-filter-${ status }` ).textContent!.match(
+          /\d+/
+        )![ 0 ]
+    )
+  ).toEqual( [ '3', '2', '1', '0' ] );
 } );

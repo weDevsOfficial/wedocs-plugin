@@ -126,6 +126,46 @@ export const dropAnimation = (): null | undefined =>
     ? null
     : undefined;
 
+// How far beyond its list or board something can be held and still be dropped there.
+const REACH = 40;
+
+type Box = Pick< DOMRect, 'left' | 'top' | 'right' | 'bottom' >;
+
+/**
+ * Whether the pointer is too far away from all of these. The keyboard has no pointer, and never is.
+ * @param pointer
+ * @param boxes
+ */
+export function isOutOfReach(
+  pointer: { readonly x: number; readonly y: number } | null,
+  boxes: readonly Box[]
+): boolean {
+  return (
+    pointer !== null &&
+    boxes.length > 0 &&
+    ( pointer.x < Math.min( ...boxes.map( ( { left } ) => left ) ) - REACH ||
+      pointer.x > Math.max( ...boxes.map( ( { right } ) => right ) ) + REACH ||
+      pointer.y < Math.min( ...boxes.map( ( { top } ) => top ) ) - REACH ||
+      pointer.y > Math.max( ...boxes.map( ( { bottom } ) => bottom ) ) + REACH )
+  );
+}
+
+/**
+ * For `collisionDetection` of a list: nothing is hit out of its reach, and a drop there puts the row back.
+ * @param detect
+ */
+export const withinReach =
+  ( detect: CollisionDetection ): CollisionDetection =>
+  ( args ) =>
+    isOutOfReach(
+      args.pointerCoordinates,
+      args.droppableContainers.flatMap(
+        ( { id } ) => args.droppableRects.get( id ) ?? []
+      )
+    )
+      ? []
+      : detect( args );
+
 /**
  * For `collisionDetection` of a list: the furthest row whose middle the edge of
  * the dragged one has passed. A row can be much taller than its neighbour, and
@@ -136,28 +176,25 @@ export const dropAnimation = (): null | undefined =>
  * @param root0.droppableContainers
  * @param root0.droppableRects
  */
-export const passed: CollisionDetection = ( {
-  active,
-  collisionRect,
-  droppableContainers,
-  droppableRects,
-} ) => {
-  const from = droppableRects.get( active.id )?.top ?? collisionRect.top;
-  const over = droppableContainers.flatMap( ( { id } ) => {
-    const { top = from, height = 0 } = droppableRects.get( id ) ?? {};
-    const middle = top + height / 2;
-    const isPassed =
-      top > from ? collisionRect.bottom > middle : collisionRect.top < middle;
+export const passed = withinReach(
+  ( { active, collisionRect, droppableContainers, droppableRects } ) => {
+    const from = droppableRects.get( active.id )?.top ?? collisionRect.top;
+    const over = droppableContainers.flatMap( ( { id } ) => {
+      const { top = from, height = 0 } = droppableRects.get( id ) ?? {};
+      const middle = top + height / 2;
+      const isPassed =
+        top > from ? collisionRect.bottom > middle : collisionRect.top < middle;
 
-    return id !== active.id && isPassed
-      ? [ { id, data: { value: Math.abs( top - from ) } } ]
-      : [];
-  } );
+      return id !== active.id && isPassed
+        ? [ { id, data: { value: Math.abs( top - from ) } } ]
+        : [];
+    } );
 
-  return over.length
-    ? over.sort( ( a, b ) => b.data.value - a.data.value )
-    : [ { id: active.id } ];
-};
+    return over.length
+      ? over.sort( ( a, b ) => b.data.value - a.data.value )
+      : [ { id: active.id } ];
+  }
+);
 
 /**
  * For `accessibility` of a list: what a screen reader says while a row moves.

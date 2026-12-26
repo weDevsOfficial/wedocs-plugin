@@ -26,7 +26,7 @@ import {
   spoken,
   useDragSensors,
 } from '@/shared/board/drag';
-import { DashedPlace } from '@/shared/board/SortableCard';
+import { DashedPlace, HELD, InHand } from '@/shared/board/SortableCard';
 import { keepPanelOpen } from '@/shared/components/SidePanel';
 import { StatusDot } from '@/shared/components/StatusDot';
 import { count } from '@/shared/utils/numbers';
@@ -427,9 +427,11 @@ export function ArticleTree( {
       </SortableContext>
       <DragOverlay dropAnimation={ dropAnimation() }>
         { held ? (
-          <div className="cursor-grabbing rounded-xl bg-lifted shadow-card">
-            <Picture article={ held } articles={ articles } />
-          </div>
+          <InHand>
+            <div className={ `rounded-xl shadow-card ${ HELD }` }>
+              <Picture article={ held } articles={ articles } />
+            </div>
+          </InHand>
         ) : null }
       </DragOverlay>
     </DndContext>

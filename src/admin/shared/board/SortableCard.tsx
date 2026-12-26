@@ -1,5 +1,6 @@
 /** The parts of a card every board has: its surface, its place drawn as dashes, and the card as something that can be dragged. */
 
+import { useDndContext } from '@dnd-kit/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Button } from '@wedevs/plugin-ui';
@@ -10,9 +11,38 @@ import type { JSX, ReactNode } from 'react';
 
 import type { BoardCard } from './layout';
 
+/** The color of what is in the hand, inside `InHand`: red where it cannot be dropped. */
+export const HELD =
+  'cursor-grabbing bg-lifted group-data-refused/hand:cursor-no-drop group-data-refused/hand:bg-refused group-data-refused/hand:ring-1 group-data-refused/hand:ring-destructive';
+
 /** In the hand: tilted and light violet. */
-const LIFTED =
-  'cursor-grabbing bg-lifted motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]';
+const LIFTED = `${ HELD } motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]`;
+
+/**
+ * Goes around what a `DragOverlay` shows, and knows whether it can be dropped where it is.
+ * dnd-kit measures this element. Measuring a tilted card itself gives a wider
+ * box, and the arrow keys then stop in the same column.
+ * @param root0
+ * @param root0.children
+ */
+export function InHand( {
+  children,
+}: {
+  readonly children: ReactNode;
+} ): JSX.Element {
+  // Null until the places are measured.
+  const { collisions } = useDndContext();
+
+  return (
+    <div
+      data-testid="wedocs-in-hand"
+      data-refused={ collisions?.length === 0 ? '' : undefined }
+      className="group/hand"
+    >
+      { children }
+    </div>
+  );
+}
 
 interface CardSurfaceProps {
   readonly title: string;
@@ -93,7 +123,9 @@ export function DashedPlace( {
       <div className="invisible">{ children }</div>
       <svg
         aria-hidden="true"
-        className="absolute inset-0 size-full fill-none stroke-dashes stroke-2"
+        className={ `absolute inset-0 size-full stroke-2 ${
+          quiet ? 'fill-none stroke-dashes' : 'fill-primary/5 stroke-primary'
+        }` }
         strokeDasharray="9 7"
       >
         { /* Half a stroke in on every side, or the edge would cut it. */ }
@@ -106,8 +138,10 @@ export function DashedPlace( {
       </svg>
       { label ? (
         <span
-          className={ `absolute inset-0 flex items-center justify-center p-4 text-center text-muted-foreground ${
-            quiet ? 'text-sm font-medium' : 'text-2xl font-semibold'
+          className={ `absolute inset-0 flex items-center justify-center p-4 text-center ${
+            quiet
+              ? 'text-sm font-medium text-muted-foreground'
+              : 'text-2xl font-semibold text-primary'
           }` }
         >
           { label }
