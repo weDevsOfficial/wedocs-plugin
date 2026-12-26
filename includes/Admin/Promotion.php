@@ -1,18 +1,41 @@
 <?php
 
-namespace Wedevs\WeDocs\Admin;
+namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\Promotion as Promotions;
 
 /**
  * Promotional offer class
  */
-class Promotion {
+class Promotion implements Hookable {
 
 	/**
-	 * Constructor
+	 * Promotions.
+	 *
+	 * @var Promotions
 	 */
-	public function __construct() {
+	private $promotions;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since WEDOCS_SINCE Takes the service.
+	 *
+	 * @param Promotions $promotions Promotions.
+	 */
+	public function __construct( Promotions $promotions ) {
+		$this->promotions = $promotions;
+	}
+
+	/**
+	 * Add the service's actions and filters.
+	 *
+	 * @since WEDOCS_SINCE
+	 *
+	 * @return void
+	 */
+	public function register_hooks(): void {
 		add_action( 'wp_ajax_wedocs_dismiss_promotional_offer_notice', array( $this, 'dismiss_promotional_offer' ) );
 		add_action( 'admin_notices', array( $this, 'promotional_offer' ) );
 	}
@@ -29,7 +52,7 @@ class Promotion {
 			return;
 		}
 
-		$promos = wedocs_get_container()->get( Promotions::class )->current();
+		$promos = $this->promotions->current();
 
 		if ( ! $promos ) {
 			return;
@@ -55,11 +78,6 @@ class Promotion {
 		$title        = ! empty( $args['title'] ) ? $args['title'] : '';
 		$action_url   = ! empty( $args['action_url'] ) ? $args['action_url'] : '';
 		$action_title = ! empty( $args['action_title'] ) ? $args['action_title'] : '';
-		$hide_notice  = get_option( $option_name, 'no' );
-
-		if ( 'hide' === $hide_notice ) {
-			return;
-		}
 		?>
 		<div class="notice notice-success wedocs-notice" id="wedocs-promotion-notice">
 			<div class="wedocs-logo-wrapper">
@@ -154,7 +172,7 @@ class Promotion {
 			$offer_key = ! empty( $_POST['option_name'] ) ? sanitize_text_field( wp_unslash( $_POST['option_name'] ) ) : '';
 
 			// Only the key of a promotion, never any other option.
-			wedocs_get_container()->get( Promotions::class )->hide( $offer_key );
+			$this->promotions->hide( $offer_key );
 		}
 	}
 }

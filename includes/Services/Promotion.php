@@ -110,6 +110,17 @@ class Promotion {
     }
 
     /**
+     * Whether the user has followed the link to rate weDocs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_rated(): bool {
+        return $this->store->is_rated();
+    }
+
+    /**
      * Get the latest promotion, whether or not it is shown now.
      *
      * @since WEDOCS_SINCE

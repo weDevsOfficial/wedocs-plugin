@@ -26,7 +26,6 @@ class LegacyServiceProvider extends BaseServiceProvider {
      * @var string[]
      */
     protected $services = [
-        \WeDevs\WeDocs\Admin::class,
         \WeDevs\WeDocs\Frontend::class,
         Ajax::class,
         \WeDevs\WeDocs\API::class,

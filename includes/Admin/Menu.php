@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\Settings;
 
@@ -12,25 +13,16 @@ use WeDevs\WeDocs\Services\Settings;
  *
  * @since 2.0.0
  */
-class Menu {
+class Menu implements Hookable {
 
     /**
-     * Menu Capability
+     * Add the service's actions and filters.
      *
-     * @since 2.0.0
+     * @since WEDOCS_SINCE
      *
-     * @var string
+     * @return void
      */
-    protected $capability;
-
-    /**
-     * WeDocs Admin menu Constructor.
-     *
-     * @since 2.0.0
-     */
-    public function __construct() {
-        $this->capability = wedocs_get_publish_cap();
-
+    public function register_hooks(): void {
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
         add_action( 'admin_menu', array( $this, 'add_admin_submenu' ) );
         add_action( 'admin_head', array( $this, 'premium_menu_styles' ) );
@@ -47,7 +39,7 @@ class Menu {
         add_menu_page(
             __( 'weDocs', 'wedocs' ),
             __( 'weDocs', 'wedocs' ),
-            $this->capability,
+            wedocs_get_publish_cap(),
             App::SLUG,
             array( wedocs_get_container()->get( App::class ), 'render' ),
             $this->get_menu_icon(),
@@ -138,7 +130,7 @@ class Menu {
             return;
         }
 
-        $settings_cap = apply_filters( 'wedocs_settings_management_capabilities', $this->capability );
+        $settings_cap = apply_filters( 'wedocs_settings_management_capabilities', wedocs_get_publish_cap() );
 
         // The routes of the settings decide who gets in; the capability can only keep more users out.
         if ( ! wedocs_get_container()->get( Settings::class )->current_user_can_manage() ) {
@@ -155,7 +147,7 @@ class Menu {
             ),
             array(
                 __( 'Docs', 'wedocs' ),
-                wedocs_get_container()->get( DocAccess::class )->can_list() ? $this->capability : 'do_not_allow',
+                wedocs_get_container()->get( DocAccess::class )->can_list() ? wedocs_get_publish_cap() : 'do_not_allow',
                 App::url(),
             ),
             array(
@@ -187,14 +179,14 @@ class Menu {
                 4,
                 0,
                 array(
-                    array( __( 'Glossaries', 'wedocs' ) . $this->get_pro_badge(), $this->capability, App::url( '/glossaries' ) ),
-                    array( __( 'Changelogs', 'wedocs' ) . $this->get_pro_badge(), $this->capability, App::url( '/changelogs' ) ),
+                    array( __( 'Glossaries', 'wedocs' ) . $this->get_pro_badge(), wedocs_get_publish_cap(), App::url( '/glossaries' ) ),
+                    array( __( 'Changelogs', 'wedocs' ) . $this->get_pro_badge(), wedocs_get_publish_cap(), App::url( '/changelogs' ) ),
                 )
             );
 
             $all_submenus[] = array(
                 $this->get_premium_menu_title(),
-                $this->capability,
+                wedocs_get_publish_cap(),
                 App::url( '/premium' ),
             );
         }

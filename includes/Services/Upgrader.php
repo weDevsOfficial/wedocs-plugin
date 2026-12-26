@@ -102,6 +102,17 @@ class Upgrader {
     }
 
     /**
+     * Whether this is the first visit to the admin after weDocs was activated. Says so once.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_first_visit(): bool {
+        return $this->store->take_activation();
+    }
+
+    /**
      * Note that the user has seen the result.
      *
      * @since WEDOCS_SINCE

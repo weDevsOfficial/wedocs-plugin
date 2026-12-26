@@ -2,19 +2,62 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Admin\Docs_List_Table;
 use \WeDevs\WeDocs\Appsero\Client as Appsero_Client;
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Upgrader;
 
 /**
  * Frontend Handler Class
  */
-class Admin {
+class Admin implements Hookable {
 
     /**
-     * Initialize the class
+     * The menu and the footer.
+     *
+     * @var Admin\Admin
      */
-    public function __construct() {
-        new Admin\Admin();
-        new Admin\Docs_List_Table();
+    private $screens;
+
+    /**
+     * The list of docs of WordPress.
+     *
+     * @var Docs_List_Table
+     */
+    private $list;
+
+    /**
+     * Upgrader.
+     *
+     * @var Upgrader
+     */
+    private $upgrader;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the services.
+     *
+     * @param Admin\Admin     $screens  The menu and the footer.
+     * @param Docs_List_Table $list     The list of docs of WordPress.
+     * @param Upgrader        $upgrader Upgrader.
+     */
+    public function __construct( Admin\Admin $screens, Docs_List_Table $list, Upgrader $upgrader ) {
+        $this->screens  = $screens;
+        $this->list     = $list;
+        $this->upgrader = $upgrader;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
+        $this->screens->register_hooks();
+        $this->list->register_hooks();
 
         add_action( 'admin_init', array( $this, 'init_admin_actions' ), 5 );
 
@@ -68,10 +111,7 @@ class Admin {
         }
 
         // Check if the plugin is being activated for the first time.
-        if ( get_option( 'wedocs_activation_redirect', false ) ) {
-            // Remove the redirect option to prevent further redirections.
-            delete_option('wedocs_activation_redirect');
-
+        if ( $this->upgrader->is_first_visit() ) {
             // Redirect to the weDocs dashboard & exit.
             wp_safe_redirect( admin_url( 'admin.php?page=wedocs#/' ) );
             exit;

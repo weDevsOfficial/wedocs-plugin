@@ -25,6 +25,24 @@ class HousekeepingStore {
     const RATED_OPTION = 'wedocs_admin_footer_text_rated';
 
     /**
+     * Option that is there from the activation of weDocs to the first visit to the admin.
+     *
+     * @var string
+     */
+    const ACTIVATED_OPTION = 'wedocs_activation_redirect';
+
+    /**
+     * Whether weDocs was activated and nobody has been to the admin since. Says so once.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function take_activation(): bool {
+        return get_option( self::ACTIVATED_OPTION, false ) && delete_option( self::ACTIVATED_OPTION );
+    }
+
+    /**
      * Get the version whose update of the database ran last.
      *
      * @since WEDOCS_SINCE
@@ -99,6 +117,17 @@ class HousekeepingStore {
      */
     public function hide_promotion( string $key ): void {
         add_option( $key, 'hide' );
+    }
+
+    /**
+     * Whether weDocs was rated.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_rated(): bool {
+        return (bool) get_option( self::RATED_OPTION );
     }
 
     /**

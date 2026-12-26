@@ -53,7 +53,7 @@ class LegacyServices implements Hookable {
         $this->services['doc_trash'] = $container->get( \WeDevs\WeDocs\Services\DocTrash::class );
 
         if ( is_admin() ) {
-            $this->services['admin'] = $container->get( \WeDevs\WeDocs\Admin::class );
+            $this->start( 'admin', \WeDevs\WeDocs\Admin::class );
         } else {
             $this->services['frontend'] = $container->get( \WeDevs\WeDocs\Frontend::class );
         }
