@@ -251,16 +251,19 @@ class DocTemplates implements Hookable {
     }
 
     /**
-     * Whether the pages of docs show a part of the page around them.
+     * Whether the pages of docs show a part.
      *
      * @since WEDOCS_SINCE
      *
-     * @param string $name `site_header`, `site_footer` or `page_title`.
+     * @param string $name     `site_header`, `site_footer` or `page_title`, or a part an add-on has.
+     * @param string $fallback on or off, while nothing valid is stored.
      *
      * @return string on or off.
      */
-    public function part( string $name ): string {
-        return 'off' === $this->value( $name, 'on' ) ? 'off' : 'on';
+    public function part( string $name, string $fallback = 'on' ): string {
+        $value = $this->value( $name, $fallback );
+
+        return in_array( $value, [ 'on', 'off' ], true ) ? $value : $fallback;
     }
 
     /**

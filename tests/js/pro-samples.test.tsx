@@ -34,7 +34,18 @@ test.each( [
     [ 'layout.column', 'general.collapse_articles' ],
   ],
   [ 'templates.home', 'directory', [] ],
-  [ 'templates.article', 'classic', [ 'templates.copy_page' ] ],
+  [
+    'templates.article',
+    'classic',
+    [
+      'templates.copy_page',
+      'templates.ask_ai',
+      'templates.font_size',
+      'templates.ai_summary',
+      'templates.contributors',
+      'templates.progress',
+    ],
+  ],
   [ 'templates', undefined, [ 'templates.scheme' ] ],
   [ 'general.print', 'on', [] ],
 ] )(

@@ -85,6 +85,42 @@ const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
       ),
       value: false,
     },
+    {
+      key: 'templates.ask_ai',
+      label: __( 'Open in ChatGPT and Claude', 'wedocs' ),
+      help: __(
+        'Two buttons that open a new chat with a question about the doc.',
+        'wedocs'
+      ),
+      value: false,
+    },
+    {
+      key: 'templates.font_size',
+      label: __( 'Font size', 'wedocs' ),
+      help: __( 'Buttons for a larger or smaller text.', 'wedocs' ),
+      value: false,
+    },
+    {
+      key: 'templates.ai_summary',
+      label: __( 'A.I. summary', 'wedocs' ),
+      help: __( 'The summary of a doc above its text.', 'wedocs' ),
+      value: false,
+    },
+    {
+      key: 'templates.contributors',
+      label: __( 'Contributors', 'wedocs' ),
+      help: __( 'Who wrote and changed the doc, below its text.', 'wedocs' ),
+      value: false,
+    },
+    {
+      key: 'templates.progress',
+      label: __( 'Reading progress', 'wedocs' ),
+      help: __(
+        'A line at the foot of the window that grows with the reading.',
+        'wedocs'
+      ),
+      value: false,
+    },
   ],
 };
 
