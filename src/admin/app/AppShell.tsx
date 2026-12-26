@@ -13,6 +13,7 @@ import { useUnloadGuard } from '@/shared/hooks/useUnloadGuard';
 import { settingsStore } from '@/stores/settings';
 
 import { ErrorBoundary } from './ErrorBoundary';
+import { TopLine } from './TopLine';
 import { useMenuEntry } from './useMenuEntry';
 import { useMenuWidth } from './useMenuWidth';
 
@@ -37,6 +38,7 @@ export function AppShell(): JSX.Element {
       style={ { insetInlineStart: offset } }
       className="fixed end-0 w-auto top-(--wp-admin--admin-bar--height,0px) bottom-0 min-h-0 bg-background text-sm text-foreground"
     >
+      <TopLine />
       <LayoutMain className="min-h-0 overflow-hidden bg-background">
         <Notices />
         <ErrorBoundary>

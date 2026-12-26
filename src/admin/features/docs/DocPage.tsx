@@ -33,7 +33,7 @@ import type { Section } from './types';
 /** The name of the doc under the header, with the ways to its editor and its page. */
 export function DocTitle( { doc }: { readonly doc: DocColumn } ): JSX.Element {
   const editing = useEditing();
-  const canAdd = useCanAdd( 'doc', doc );
+  const canAdd = useCanAdd( doc );
   const item = docItem( doc );
 
   return (
@@ -94,7 +94,7 @@ function AddArticle( {
 } ): JSX.Element | null {
   const editing = useEditing();
 
-  return useCanAdd( 'section', section ) ? (
+  return useCanAdd( section ) ? (
     <Button
       data-testid={ `wedocs-docs-add-${ section.id }` }
       onClick={ () => editing?.create( 'article', section.id ) }

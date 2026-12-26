@@ -137,6 +137,17 @@ test( 'a row says how many articles are in it at any depth, and stands in for it
   expect( find( 'wedocs-docs-article-9005' ) ).toBeNull();
   await click( 'wedocs-docs-fold-9004' );
   expect( find( 'wedocs-docs-article-9007' ) ).not.toBeNull();
+
+  // Without weDocs Pro an article of the section can hold one, and those below it cannot.
+  await click( 'wedocs-doc-menu-9003' );
+  expect( find( 'wedocs-action-add' ) ).not.toBeNull();
+  expect( find( 'wedocs-action-add-pro' ) ).toBeNull();
+  await act( async () => find( 'wedocs-action-quick-edit' )!.click() );
+  await settle();
+  await click( 'wedocs-form-cancel' );
+  await click( 'wedocs-doc-menu-9004' );
+  expect( find( 'wedocs-action-add' ) ).toBeNull();
+  expect( find( 'wedocs-action-add-pro' ) ).not.toBeNull();
 } );
 
 test( 'who may only look has nothing to drag or add', async () => {

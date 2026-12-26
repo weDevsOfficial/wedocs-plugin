@@ -83,7 +83,7 @@ function Face( {
   readonly live?: boolean;
 } ): JSX.Element {
   const editing = useEditing();
-  const canAdd = useCanAdd( 'doc', doc );
+  const canAdd = useCanAdd( doc );
   const { isPro } = useBoot();
   const articles = articleCount( doc );
   const item = docItem( doc );

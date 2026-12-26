@@ -5,7 +5,9 @@ const fs = require( 'fs' );
 const os = require( 'os' );
 const path = require( 'path' );
 
-const FULL_SCREEN = 'body:has(#wedocs-app) #wpfooter { display: none }';
+const FULL_SCREEN = `body:has(#wedocs-app) #wpfooter { display: none }
+#wedocs-app:empty::before { content: "" }
+#wedocs-app:empty:dir(rtl)::before { transform-origin: right }`;
 
 function check( css ) {
   const file = path.join(

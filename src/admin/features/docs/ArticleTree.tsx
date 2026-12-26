@@ -435,7 +435,11 @@ export function ArticleTree( {
                         )
                       }
                     >
-                      <EntryItems type="article" entry={ article } />
+                      <EntryItems
+                        type="article"
+                        entry={ article }
+                        isNested={ Boolean( inside ) }
+                      />
                       { editing && editUrl ? (
                         <>
                           <DropdownMenuItem

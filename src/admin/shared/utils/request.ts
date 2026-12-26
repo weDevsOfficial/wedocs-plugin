@@ -16,6 +16,8 @@ import { __ } from '@wordpress/i18n';
 
 import { readBoot } from '@/shared/hooks/useBoot';
 
+import { startWaiting } from './busy';
+
 export interface ApiError {
   readonly code: string;
   readonly message: string;
@@ -65,27 +67,32 @@ export function bootRequest(): void {
     const method = ( options.method ?? 'GET' ).toUpperCase();
     const canRetry = method === 'GET' || method === 'HEAD';
     const callerSignal = options.signal ?? undefined;
+    const stopWaiting = startWaiting();
 
-    for ( let attempt = 0; ; attempt++ ) {
-      try {
-        return await once( options, next, callerSignal );
-      } catch ( error ) {
-        const status = ( error as ApiError ).status;
+    try {
+      for ( let attempt = 0; ; attempt++ ) {
+        try {
+          return await once( options, next, callerSignal );
+        } catch ( error ) {
+          const status = ( error as ApiError ).status;
 
-        if (
-          ! canRetry ||
-          status < 500 ||
-          attempt >= MAX_RETRIES ||
-          callerSignal?.aborted
-        ) {
-          throw error;
+          if (
+            ! canRetry ||
+            status < 500 ||
+            attempt >= MAX_RETRIES ||
+            callerSignal?.aborted
+          ) {
+            throw error;
+          }
+
+          // 500ms, then 1000ms.
+          await new Promise( ( resolve ) =>
+            setTimeout( resolve, 2 ** attempt * 500 )
+          );
         }
-
-        // 500ms, then 1000ms.
-        await new Promise( ( resolve ) =>
-          setTimeout( resolve, 2 ** attempt * 500 )
-        );
       }
+    } finally {
+      stopWaiting();
     }
   } );
 }
