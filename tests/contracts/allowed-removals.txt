@@ -52,6 +52,7 @@ meta-keys: user wedocs_response  # still used, by its constant FeedbackStore::VO
 options: assistant  # was a key of wedocs_settings read by the old settings route
 options: wedocs_need_sortable_status  # order switch of the old docs list, the docs keep their menu_order
 options: wedocs_sortable_status  # order switch of the old docs list, the docs keep their menu_order
+options: wedocs_upgrader_runner  # still used, by its constant HousekeepingStore::UPGRADE_OPTION
 rest-routes: DELETE /wp/v2/docs/(?P<id>[\d]+)/ai-summary  # now wedocs/v1/ai/summaries
 rest-routes: GET /wp/v2/docs/(?P<id>[\d]+)/ai-summary  # now wedocs/v1/ai/summaries
 rest-routes: GET /wp/v2/docs/(?P<id>[\d]+)/parents  # only the old admin app called it, the new one has wedocs/v1/docs

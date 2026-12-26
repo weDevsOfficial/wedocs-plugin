@@ -2,15 +2,21 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+
 /**
  * Scripts and Styles Class
  */
-class Assets {
+class Assets implements Hookable {
 
     /**
-     * Assets constructor.
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         add_action( 'init', array( $this, 'register' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue' ) );
         add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_blocks' ) );

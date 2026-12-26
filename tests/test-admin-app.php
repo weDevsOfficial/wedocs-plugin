@@ -143,7 +143,7 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 	 */
 	public function test_the_blocks_load_in_a_block_editor_only() {
 		$this->act_as( 'administrator' );
-		$assets = new \WeDevs\WeDocs\Assets();
+		$assets = wedocs()->assets;
 
 		set_current_screen( 'dashboard' );
 		$GLOBALS['wp_scripts'] = null;

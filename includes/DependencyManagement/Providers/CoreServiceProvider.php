@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\Admin\App;
+use WeDevs\WeDocs\Assets;
 use WeDevs\WeDocs\Capability;
 use WeDevs\WeDocs\Core\Blocks;
 use WeDevs\WeDocs\Core\LegacyServices;
@@ -32,6 +33,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         LegacyServices::class,
         ProGuard::class,
         App::class,
+        Assets::class,
         Upgrader::class,
         Capability::class,
     ];
@@ -54,6 +56,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( App::class );
 
         // LegacyServices starts these.
+        $this->share_for_later( Assets::class );
         $this->share_for_later( Upgrader::class )->addArgument( UpgraderService::class );
         $this->share_for_later( Capability::class );
     }

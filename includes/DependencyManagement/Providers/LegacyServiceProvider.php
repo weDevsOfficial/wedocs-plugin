@@ -31,7 +31,6 @@ class LegacyServiceProvider extends BaseServiceProvider {
         \WeDevs\WeDocs\Frontend::class,
         Ajax::class,
         \WeDevs\WeDocs\API::class,
-        \WeDevs\WeDocs\Assets::class,
         \WeDevs\WeDocs\Admin\Migrate::class,
         \WeDevs\WeDocs\Templates\TemplateManager::class,
         \WeDevs\WeDocs\Elementor::class,
