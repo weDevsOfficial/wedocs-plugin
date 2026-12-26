@@ -60,6 +60,31 @@ beforeEach( () =>
 
 afterEach( () => removeAllFilters( FILTERS.ROUTES ) );
 
+test( 'without Pro a card leads to it, and nobody without docs or with Pro sees one', async () => {
+  const boot = window.wedocsBoot!;
+  const card = ( app: HTMLElement ) =>
+    app.querySelector( '[data-testid="wedocs-pro-card"]' );
+
+  let app = await open( '/' );
+  await waitForText( app, 'No docs yet' );
+  expect( card( app )!.querySelector( 'a' )!.getAttribute( 'href' ) ).toBe(
+    '/premium'
+  );
+  // One way to a screen, not two.
+  expect( app.querySelectorAll( 'a[href="/premium"]' ) ).toHaveLength( 1 );
+
+  await unmountAll();
+  window.wedocsBoot = { ...boot, isPro: true };
+  app = await open( '/' );
+  await waitForText( app, 'No docs yet' );
+  expect( card( app ) ).toBeNull();
+
+  await unmountAll();
+  window.wedocsBoot = boot;
+  signInWith( [] );
+  expect( card( await open( '/' ) ) ).toBeNull();
+} );
+
 test( 'a route opens its screen inside the shell', async () => {
   const app = await open( '/' );
 

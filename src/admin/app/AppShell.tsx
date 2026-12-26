@@ -31,13 +31,14 @@ import { Notices } from '@/features/notices/Notices';
 import { HELP } from '@/shared/components/HelpLink';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { useUnloadGuard } from '@/shared/hooks/useUnloadGuard';
-import { useNav } from '@/shared/nav';
+import { PREMIUM, useNav } from '@/shared/nav';
 import { NavMenu } from '@/shared/nav/NavMenu';
 import { settingsStore } from '@/stores/settings';
 
 import { ErrorBoundary } from './ErrorBoundary';
 import { MenuSwitch } from './MenuSwitch';
 import type { MenuSwitchProps } from './MenuSwitch';
+import { ProCard } from './ProCard';
 import { SiteSwitcher } from './SiteSwitcher';
 import { useMenuMode } from './useMenuMode';
 
@@ -96,9 +97,20 @@ function Navigation( {
   readonly menuSwitch?: JSX.Element;
 } ): JSX.Element {
   const { urls, version } = useBoot();
-  const groups = useNav();
+  const all = useNav();
+  const isPremium = ( { id }: { readonly id: string } ) => id === PREMIUM.id;
+  // Its card says more than an entry. The strip of icons has the entry.
+  const hasCard = all.some( ( { items } ) => items.some( isPremium ) );
+  const groups = all
+    .map( ( group ) => ( {
+      ...group,
+      items: group.items.filter( ( item ) => ! isPremium( item ) ),
+    } ) )
+    .filter( ( { items } ) => items.length );
   const unsaved = useUnsaved();
   const { setOpenMobile } = useSidebar();
+  // On a phone the navigation is a sheet: choosing a screen closes it.
+  const close = () => setOpenMobile( false );
 
   return (
     <SidebarContent className="gap-0 px-5 pt-8 pb-5">
@@ -115,11 +127,15 @@ function Navigation( {
           label={ __( 'weDocs', 'wedocs' ) }
           groups={ groups }
           unsaved={ unsaved }
-          // On a phone the navigation is a sheet: choosing a screen closes it.
-          onNavigate={ () => setOpenMobile( false ) }
+          onNavigate={ close }
         />
       ) : null }
-      <div className="mt-auto pt-8 text-[13px]">
+      <div className={ `mt-auto text-[13px] ${ hasCard ? 'pt-5' : 'pt-8' }` }>
+        { hasCard ? (
+          <div className="mb-4">
+            <ProCard onNavigate={ close } />
+          </div>
+        ) : null }
         <a
           data-testid="wedocs-admin-exit"
           href={ urls.admin }
