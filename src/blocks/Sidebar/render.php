@@ -757,3 +757,7 @@ if ( ! function_exists( 'render_wedocs_sidebar' ) ) {
 }
 
 echo render_wedocs_sidebar( $attributes, $content );
+
+if ( is_singular( 'docs' ) ) {
+    wedocs_get_template_part( 'list', 'handle' );
+}

@@ -47,6 +47,7 @@
     background: rgb(17 24 39 / 0.5);
   }
 
+  .wedocs-list-handle[class],
   .wedocs-single-search-input .short-key {
     display: none;
   }

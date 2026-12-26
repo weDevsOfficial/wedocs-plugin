@@ -145,6 +145,7 @@ export const Selectors = {
   // The page of a doc, as the classic template draws it.
   docPage: {
     article: 'wedocs-doc-article',
+    listHandle: 'wedocs-doc-resize',
     content: 'wedocs-doc-content',
     // The link anchor.js puts beside a heading.
     headingLink: '.anchorjs-link',

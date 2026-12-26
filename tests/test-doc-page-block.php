@@ -99,6 +99,25 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		$this->assertSame( 'page.php', $this->block()->show_canvas( 'page.php' ) );
 	}
 
+	public function test_the_list_has_a_handle_only_where_the_settings_say_so() {
+		$this->go_to( get_permalink( $this->doc ) );
+
+		$sidebar = static fn() => do_blocks( '<!-- wp:wedocs/sidebar /-->' );
+
+		foreach ( [ [], [ 'resize' => 'off' ], [ 'resize' => 'x' ] ] as $saved ) {
+			update_option( 'wedocs_settings', [ 'templates' => $saved ] );
+			$this->assertStringNotContainsString( 'wedocs-list-handle', $this->block()->render( [] ) );
+			$this->assertStringNotContainsString( 'wedocs-list-handle', $sidebar() );
+		}
+
+		update_option( 'wedocs_settings', [ 'templates' => [ 'resize' => 'on' ] ] );
+		$this->assertSame( 1, substr_count( $this->block()->render( [] ), 'class="wedocs-list-handle' ) );
+		$this->assertSame( 1, substr_count( $sidebar(), 'class="wedocs-list-handle' ) );
+
+		$this->go_to( home_url( '/' ) );
+		$this->assertStringNotContainsString( 'wedocs-list-handle', $sidebar(), 'There is no article beside it.' );
+	}
+
 	public function test_a_preview_has_a_doc_with_something_to_see() {
 		$store = wedocs_get_container()->get( \WeDevs\WeDocs\Stores\DocListStore::class );
 		$words = str_repeat( 'words ', 90 );

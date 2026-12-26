@@ -10,6 +10,7 @@
 @import './colors.css';
 @import './single-doc/page.css';
 @import './single-doc/list.css';
+@import './list-handle.css';
 @import './single-doc/text.css';
 @import './single-doc/content.css';
 @import './single-doc/below-text.css';
