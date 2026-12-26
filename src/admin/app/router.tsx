@@ -17,7 +17,7 @@ import { __ } from '@wordpress/i18n';
 import { FileQuestion } from 'lucide-react';
 import { Suspense, lazy, useEffect } from 'react';
 import type { ComponentType, JSX, ReactNode } from 'react';
-import { createHashRouter, Navigate } from 'react-router-dom';
+import { createHashRouter, Navigate, useParams } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 
 import { DEFAULT_PANEL, SETTINGS_PANELS } from '@/features/settings/panels';
@@ -153,9 +153,15 @@ function settingsRoute(): AppRoute {
       />
     ),
     // `/settings` itself shows the first panel.
-    children: first
-      ? [ { element: first.element, caps: first.caps }, ...children ]
-      : children,
+    children: [
+      ...( first ? [ { element: first.element, caps: first.caps } ] : [] ),
+      ...children,
+      // Its address before 3.0.
+      {
+        path: '/settings/glossary',
+        element: () => <Navigate to="/settings/styles/glossary" replace />,
+      },
+    ],
   };
 }
 
@@ -173,10 +179,16 @@ function HomePage(): JSX.Element {
   );
 }
 
+/** The address of the access page of a doc before 3.0, in bookmarks and in the history of the browser. */
+function OldDocAddress(): JSX.Element {
+  return <Navigate to={ `/section/${ useParams().id }` } replace />;
+}
+
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
     { path: '/', element: HomePage },
     { path: '/section/:id', element: DocsPage, caps: [ CAPS.MANAGE_DOCS ] },
+    { path: '/manager/:id', element: OldDocAddress },
     { path: '/trash', element: TrashPage, caps: [ CAPS.EDIT_DOCS ] },
     {
       path: '/dashboard',

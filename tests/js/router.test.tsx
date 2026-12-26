@@ -31,6 +31,18 @@ beforeEach( () => {
   } ) ) as jest.Mock;
 } );
 
+// The router makes one for each step, and jsdom has none.
+beforeAll( () => {
+  globalThis.Request = class {
+    constructor(
+      readonly url: string,
+      { signal }: RequestInit
+    ) {
+      Object.assign( this, { signal, method: 'GET' } );
+    }
+  } as unknown as typeof Request;
+} );
+
 const NO_ACCESS = 'You do not have access to this page';
 
 async function open( path: string ): Promise< HTMLElement > {
@@ -150,6 +162,15 @@ test( 'an unknown address shows "Page not found"', async () => {
   const app = await open( '/no-such-screen' );
 
   await waitForText( app, 'Page not found' );
+} );
+
+test( 'an address from before 3.0 opens what it opened', async () => {
+  const access = await open( '/manager/12' );
+  await waitForText( access, 'No docs yet' );
+  await unmountAll();
+
+  const glossary = await open( '/settings/glossary' );
+  await waitForText( glossary, 'Glossary is part of weDocs Pro' );
 } );
 
 test( 'a route the user has no capability for shows "no access", not the screen', async () => {
