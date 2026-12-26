@@ -114,6 +114,28 @@ const many = {
   ],
 };
 
+const theme = {
+  id: 'theme',
+  fields: [
+    field( 'theme.engine', 'select', {
+      section: 'Lists',
+      choices: [
+        { value: 'legacy', label: 'Classic' },
+        { value: 'block', label: 'Block' },
+      ],
+      advice: {
+        legacy: {
+          title: 'A block theme',
+          text: 'Try it',
+          label: 'Use Block',
+          set: 'block',
+        },
+        block: { label: 'Open templates', open: 'https://example.test/editor' },
+      },
+    } ),
+  ],
+};
+
 const looks = {
   id: 'looks',
   fields: [
@@ -135,6 +157,7 @@ const looks = {
 
 const answer = {
   groups: [
+    theme,
     looks,
     many,
     rich,
@@ -170,6 +193,7 @@ const answer = {
     'templates.home': 'cards',
     'many.roles': [ 'r0', 'r1' ],
     'rich.palette': 'custom',
+    'theme.engine': 'legacy',
     'rich.color': '#112233',
     'rich.labels': { 'Q&amp;A': '#445566' },
     'rich.icon': 'https://example.test/i.png',
@@ -427,6 +451,21 @@ test( 'a choice hides the fields it does not need and brings their values', asyn
   expect( writes() ).toEqual( [
     { 'rich.palette': 'a', 'rich.color': '#aaaaaa' },
   ] );
+} );
+
+test( 'a choice that does not suit the site comes with a better one, which only a save keeps', async () => {
+  const app = await open( 'theme' );
+  expect( app.textContent ).toContain( 'A block theme. Try it' );
+
+  await click( app, 'Use Block' );
+  expect( app.textContent ).not.toContain( 'A block theme' );
+  expect(
+    app.querySelector( '[data-testid="wedocs-advice-theme.engine-link"]' )!
+  ).toHaveProperty( 'href', 'https://example.test/editor' );
+  expect( writes() ).toEqual( [] );
+
+  await click( app, 'Save changes' );
+  expect( writes() ).toEqual( [ { 'theme.engine': 'block' } ] );
 } );
 
 test( 'a search offers what the site has, and a click adds one or takes it out', async () => {

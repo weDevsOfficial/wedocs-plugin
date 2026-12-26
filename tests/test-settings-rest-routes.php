@@ -158,6 +158,27 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		$this->assertSame( [ '', 0, 'off' ], [ $values['general.email_to'], $values['general.docs_home'], $values['general.print'] ] );
 	}
 
+	public function test_the_template_setting_suggests_what_suits_the_theme() {
+		$advice = function () {
+			foreach ( $this->read()['groups'] as $group ) {
+				foreach ( $group['fields'] as $field ) {
+					if ( 'general.single_doc_template' === $field['key'] ) {
+						return array_map( static fn( $one ) => $one['set'] ?? 'link', (array) $field['advice'] );
+					}
+				}
+			}
+		};
+		$theme  = get_stylesheet();
+
+		$this->assertSame( wp_is_block_theme() ? [ 'legacy' => 'block', 'block' => 'link' ] : [ 'block' => 'legacy' ], $advice() );
+
+		if ( function_exists( 'register_block_template' ) && wp_get_theme( 'twentytwentyfive' )->exists() ) {
+			switch_theme( 'twentytwentyfive' );
+			$this->assertSame( [ 'legacy' => 'block', 'block' => 'link' ], $advice() );
+			switch_theme( $theme );
+		}
+	}
+
 	public function test_the_old_template_flag_follows_the_template() {
 		foreach ( [ 'legacy' => 'on', 'block' => 'off', 'elementor' => 'off' ] as $template => $flag ) {
 			$this->save( [ 'general.single_doc_template' => $template ] );

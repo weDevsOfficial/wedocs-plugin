@@ -87,6 +87,19 @@ export interface Field {
   readonly locked?: Readonly< Record< string, string > >;
   /** For `template`: the choices without a dark look. */
   readonly light_only?: readonly string[];
+  /** By choice, what suits this site better: a value to `set`, or a page to `open`. */
+  readonly advice?: Readonly<
+    Record<
+      string,
+      {
+        readonly title?: string;
+        readonly text?: string;
+        readonly label: string;
+        readonly set?: string;
+        readonly open?: string;
+      }
+    >
+  >;
   /** For `template`: the page a preview shows, or why there is none. */
   readonly preview?: { readonly url: string; readonly note: string };
 }

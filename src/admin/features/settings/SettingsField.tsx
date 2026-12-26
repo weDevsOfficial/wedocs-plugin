@@ -7,6 +7,7 @@ import type { JSX } from 'react';
 
 import type { Field, Value } from '@/stores/settings';
 
+import { Advice } from './Advice';
 import { ProvidersControl } from './AiControls';
 import { ChoicesControl, OrderControl, PostsControl } from './ListControls';
 import { ColorControl, ColorsControl, ImageControl } from './RichControls';
@@ -117,6 +118,11 @@ export function SettingsField( {
         >
           { error }
         </p>
+        <Advice
+          field={ field }
+          value={ props.value }
+          onChange={ props.onChange }
+        />
       </div>
     </div>
   );

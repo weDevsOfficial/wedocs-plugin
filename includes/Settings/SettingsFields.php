@@ -196,6 +196,45 @@ class SettingsFields {
                     'block'     => __( 'Block (Block Theme Template)', 'wedocs' ),
                     'elementor' => __( 'Elementor (requires Elementor Pro)', 'wedocs' ),
                 ],
+                'advice'      => (object) $this->template_advice(),
+            ],
+        ];
+    }
+
+    /**
+     * What to suggest for a choice of the single doc template: another one that
+     * suits the theme, or the place where its look is changed.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, array<string, string>> By choice: `title`, `text` and `label`, and the choice to `set` or the address to `open`.
+     */
+    private function template_advice(): array {
+        if ( 'block' !== wedocs_usable_single_doc_renderer( 'block' ) ) {
+            return [
+                'block' => [
+                    'title' => __( 'Your theme does not use block templates', 'wedocs' ),
+                    'text'  => __( 'Your docs show the classic template instead. With Classic chosen, the look you pick under Templates applies.', 'wedocs' ),
+                    'label' => __( 'Use Classic', 'wedocs' ),
+                    'set'   => 'legacy',
+                ],
+            ];
+        }
+
+        if ( ! wp_is_block_theme() ) {
+            return [];
+        }
+
+        return [
+            'legacy' => [
+                'title' => __( 'Your theme is a block theme', 'wedocs' ),
+                'text'  => __( 'With Block chosen you edit the doc page in the Site Editor, where each weDocs template is ready to use.', 'wedocs' ),
+                'label' => __( 'Use Block', 'wedocs' ),
+                'set'   => 'block',
+            ],
+            'block'  => [
+                'label' => __( 'Open the doc templates', 'wedocs' ),
+                'open'  => admin_url( 'site-editor.php?p=' . rawurlencode( '/template' ) . '&activeView=' . rawurlencode( __( 'weDocs: Doc page', 'wedocs' ) ) ),
             ],
         ];
     }
