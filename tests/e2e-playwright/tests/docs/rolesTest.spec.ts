@@ -6,7 +6,7 @@ import { Users } from '../../utils/testData';
 import { createUser } from '../../utils/wpCli';
 
 const S = Selectors.admin;
-const everybodys = ['docs', 'dashboard', 'faq', 'changelogs', 'glossaries', 'premium'];
+const everybodys = ['docs', 'dashboard', 'faq', 'changelogs', 'glossaries'];
 const administrators = { settings: '#/settings', migration: '#/migrate', permissions: '#/permissions' };
 
 async function loginAs(browser: Browser, username: string, password: string): Promise<{ page: Page; docs: DocsPage }> {
@@ -38,6 +38,14 @@ async function openEach(page: Page, ids: string[]) {
   }
 }
 
+/** Without weDocs Pro the menu ends with a card, and its button opens what Pro adds. */
+async function openProCard(page: Page) {
+  await page.getByTestId(S.proCard).getByRole('link').click();
+  await expect(page).toHaveURL(/#\/premium/);
+  await expect(page.getByTestId(S.title)).toHaveText(/\S/);
+  await expect(page.getByTestId(S.problem)).toHaveCount(0);
+}
+
 test.beforeAll(() => {
   createUser(Users.editorUsername, Users.editorPassword, 'editor');
   createUser(Users.authorUsername, Users.authorPassword, 'author');
@@ -52,6 +60,7 @@ test.describe('What a role sees of weDocs', () => {
     const ids = await entries(page);
     expect([...ids].sort()).toEqual([...everybodys, ...Object.keys(administrators)].sort());
     await openEach(page, ids);
+    await openProCard(page);
     await page.context().close();
   });
 
@@ -72,6 +81,7 @@ test.describe('What a role sees of weDocs', () => {
     const ids = await entries(page);
     expect([...ids].sort()).toEqual([...everybodys].sort());
     await openEach(page, ids);
+    await openProCard(page);
     await page.context().close();
   });
 

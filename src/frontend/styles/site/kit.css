@@ -39,6 +39,13 @@
   white-space: nowrap;
 }
 
+/* From the docs home to a doc and back the page fades, as from one doc to the next. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 /* ─── Part ─── */
 
 .wedocs-frontend[data-wedocs-part] {

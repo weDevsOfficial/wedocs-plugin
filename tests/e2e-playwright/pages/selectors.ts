@@ -31,6 +31,7 @@ export const Selectors = {
     field: (name: string) => `wedocs-form-${name}`,
     save: 'wedocs-form-save',
     cancel: 'wedocs-form-cancel',
+    proCard: 'wedocs-pro-card',
     confirm: 'wedocs-confirm',
     confirmYes: 'wedocs-confirm-yes',
     confirmNo: 'wedocs-confirm-no',

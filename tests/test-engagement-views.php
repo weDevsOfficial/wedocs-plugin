@@ -163,11 +163,27 @@ class WeDocs_Engagement_Views_Test extends WeDocs_Engagement_TestCase {
 			return ob_get_clean();
 		};
 
-		$this->assertSame( '', $rules() );
+		$read  = static function () use ( $rules ) {
+			preg_match( '#<script type="speculationrules">\s*(.+?)\s*</script>#s', $rules(), $found );
+
+			return json_decode( $found[1], true )['prerender'][0];
+		};
+		$home = self::factory()->post->create( [ 'post_type' => 'page', 'post_name' => 'handbook' ] );
+		update_option( 'wedocs_settings', [ 'general' => [ 'docs_home' => $home ] ] );
+		$this->set_permalink_structure( '/%postname%/' );
+
+		// Any page can have a menu that leads to the docs.
+		$rule = $read();
+		$this->assertSame( 'moderate', $rule['eagerness'], 'Not every link of the page at once.' );
+		$this->assertCount( 1, $rule['where']['or'] );
+		[ $to, $not_address, $not_link ] = $rule['where']['or'][0]['and'];
+		$this->assertContains( '/handbook/', $to['or'][0]['href_matches'] );
+		$this->assertContains( '/docs/*', $to['or'][0]['href_matches'] );
+		$this->assertContains( '/*\\?(.+)', $not_address['not']['href_matches'], 'A link that does something.' );
+		$this->assertStringContainsString( '.no-prerender', $not_link['not']['selector_matches'] );
 
 		wp_enqueue_style( 'wedocs-single-doc', 'x.css', [], '1' );
-		preg_match( '#<script type="speculationrules">\s*(.+?)\s*</script>#s', $rules(), $found );
-		$this->assertSame( 'moderate', json_decode( $found[1], true )['prerender'][0]['eagerness'] );
+		$this->assertCount( 2, $read()['where']['or'] );
 
 		add_filter( 'wedocs_prerender_docs', '__return_false' );
 		$this->assertSame( '', $rules() );
