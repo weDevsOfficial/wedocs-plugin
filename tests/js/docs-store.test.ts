@@ -68,6 +68,7 @@ test( 'a load turns rows into docs and gives an untitled article a name', () => 
       expect.objectContaining( {
         id: 110,
         title: '(no title)',
+        isUntitled: true,
         editUrl: null,
       } ),
     ],

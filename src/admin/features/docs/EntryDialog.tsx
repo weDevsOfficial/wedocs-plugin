@@ -150,7 +150,8 @@ export function EntryDialog( {
 }: EntryDialogProps ): JSX.Element {
   const { isDokan, isPro, urls } = useBoot();
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
-  const [ title, setTitle ] = useState( entry?.title ?? '' );
+  const storedTitle = entry && ! entry.isUntitled ? entry.title : '';
+  const [ title, setTitle ] = useState( storedTitle );
   const [ slug, setSlug ] = useState( entry?.slug ?? '' );
   const [ place, setPlace ] = useState( entry?.parent ?? parent );
   const [ isVendor, setIsVendor ] = useState( false );
@@ -160,7 +161,7 @@ export function EntryDialog( {
   const field = useId();
   const [ question, leave ] = useLeaveGuard(
     open &&
-      ( title !== ( entry?.title ?? '' ) ||
+      ( title !== storedTitle ||
         slug !== ( entry?.slug ?? '' ) ||
         place !== ( entry?.parent ?? parent ) ||
         isVendor ),
@@ -182,7 +183,10 @@ export function EntryDialog( {
       return;
     }
 
-    if ( ! title.trim() ) {
+    // One that never had a title can go without, for example for a new address.
+    const hasTitle = title.trim() !== '';
+
+    if ( ! hasTitle && ! entry?.isUntitled ) {
       setError( __( 'A title is required.', 'wedocs' ) );
       document.getElementById( `${ field }-title` )?.focus();
       return;
@@ -190,7 +194,7 @@ export function EntryDialog( {
 
     const values: EntryValues = entry
       ? {
-          title,
+          ...( hasTitle ? { title } : {} ),
           ...( slug === entry.slug ? {} : { slug } ),
           ...( place === entry.parent ? {} : { parent: place } ),
         }

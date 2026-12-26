@@ -11,6 +11,8 @@ export type { DocStatus };
 export interface Entry {
   readonly id: number;
   readonly title: string;
+  /** The title is only what stands in for one. */
+  readonly isUntitled?: boolean;
   readonly status: DocStatus;
   /** Null when the user may not edit it. */
   readonly editUrl: string | null;

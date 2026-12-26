@@ -65,6 +65,7 @@ const UNTITLED = __( '(no title)', 'wedocs' );
 const base = ( { modified, edit_url: editUrl, ...row }: Row ) => ( {
   id: row.id,
   title: row.title || UNTITLED,
+  ...( row.title ? {} : { isUntitled: true } ),
   status: row.status,
   modified: modified ?? '',
   editUrl,
