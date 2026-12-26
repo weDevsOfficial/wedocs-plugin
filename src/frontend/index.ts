@@ -13,6 +13,7 @@ import { openHelp, openSearch } from './dialogs/open';
 import * as kit from './kit';
 import { SearchField, target, useDocsHome } from './parts/home/shared';
 import { mount, register } from './mount';
+import { usePartPages } from './pages';
 import { request } from './request';
 import { useSearch } from './search';
 
@@ -22,6 +23,7 @@ const frontend = {
   register,
   request,
   useSearch,
+  usePartPages,
   openSearch,
   openHelp,
   /** For a template of the docs home. */

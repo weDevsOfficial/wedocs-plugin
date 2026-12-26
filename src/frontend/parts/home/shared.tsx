@@ -9,6 +9,7 @@ import { openSearch } from '../../dialogs/open';
 import { Button, Icon } from '../../kit';
 import type { Shape } from '../../kit/Drawing';
 import type { PaginationData } from '../../kit/Pagination';
+import { usePartPages } from '../../pages';
 
 export interface Entry {
   id: number;
@@ -107,9 +108,6 @@ export function SearchField( { data }: { data: HomeData } ) {
   );
 }
 
-// Address of the page without the place on it.
-const address = () => window.location.pathname + window.location.search;
-
 // The page of the list that is shown, and the way to another one. `list` goes
 // on the element that gets the focus then.
 export function useDocsHome< Data extends HomeData >(
@@ -123,50 +121,8 @@ export function useDocsHome< Data extends HomeData >(
 } {
   const [ data, setData ] = useState( first );
   const list = useRef< HTMLUListElement >( null );
-  // The address of the page shown, and the last one asked for.
-  const shown = useRef( address() );
-  const asked = useRef( '' );
-
-  // Show another page of the list. The page of the site is loaded and the data
-  // read from it, so filters, rights and attributes are the server's, as for a
-  // reader who follows the link.
-  const show = useCallback(
-    async ( url: string, isNew = false ) => {
-      list.current?.setAttribute( 'aria-busy', 'true' );
-      asked.current = url;
-
-      let next: Data;
-
-      try {
-        const response = await fetch( url, { credentials: 'same-origin' } );
-        const page = new DOMParser().parseFromString(
-          await response.text(),
-          'text/html'
-        );
-        const json = page.querySelector(
-          `[id="${ root.id }"] > script[type="application/json"]`
-        );
-
-        next = JSON.parse( json?.textContent ?? '' );
-      } catch {
-        window.location.assign( url );
-        return;
-      }
-
-      // Another page was asked for in the meantime.
-      if ( asked.current !== url ) {
-        return;
-      }
-
-      if ( isNew ) {
-        window.history.pushState( null, '', url );
-      }
-
-      shown.current = address();
-      list.current?.removeAttribute( 'aria-busy' );
-      setData( next );
-    },
-    [ root ]
+  const { open } = usePartPages< Data >( root, list, ( page ) =>
+    setData( page.data )
   );
 
   // Reading goes on at the start of the page that was opened.
@@ -177,20 +133,10 @@ export function useDocsHome< Data extends HomeData >(
     }
   }, [ data, first, root ] );
 
-  useEffect( () => {
-    // Also fires for a link to a place on this page.
-    const onPopState = () =>
-      shown.current !== address() && show( window.location.href );
-
-    window.addEventListener( 'popstate', onPopState );
-
-    return () => window.removeEventListener( 'popstate', onPopState );
-  }, [ show ] );
-
   return {
     data,
     list,
-    show: ( url ) => void show( url, true ),
+    show: ( url ) => void open( url ),
     moved: data !== first,
   };
 }
