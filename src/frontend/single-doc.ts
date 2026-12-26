@@ -109,7 +109,8 @@ window.addEventListener( 'load', () => setTimeout( showCurrent ) );
 // The list of docs goes along to the next doc as it is: how far it is scrolled, and what is open.
 const LIST = 'wedocs-doc-list';
 const idOf = ( item?: Element | null ) =>
-  /page-item-\d+/.exec( item?.className ?? '' )?.[ 0 ];
+  // match(), as a regular expression right after `=>` breaks the minifier of Autoptimize, and with it the page.
+  ( item?.className ?? '' ).match( /page-item-\d+/ )?.[ 0 ];
 
 window.addEventListener( 'pageswap', () => {
   if ( ! list ) {
