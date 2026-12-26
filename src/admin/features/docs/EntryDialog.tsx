@@ -1,25 +1,14 @@
 /** Title, address and place of a doc, a section or an article: a new one, or one that is there. */
 
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Switch,
-  toast,
-} from '@wedevs/plugin-ui';
+import { Button, Input, Switch, toast } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
 import { useId, useState } from 'react';
-import type { FormEvent, JSX, ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { FormDialog } from '@/shared/components/FormDialog';
 import { SearchSelect } from '@/shared/components/SearchSelect';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
-import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
-import type { ApiError } from '@/shared/utils/request';
 
 import type {
   Doc,
@@ -155,18 +144,7 @@ export function EntryDialog( {
   const [ slug, setSlug ] = useState( entry?.slug ?? '' );
   const [ place, setPlace ] = useState( entry?.parent ?? parent );
   const [ isVendor, setIsVendor ] = useState( false );
-  // The button that was pressed, while its request runs.
-  const [ saving, setSaving ] = useState< DocStatus | 'same' >();
-  const [ error, setError ] = useState( '' );
   const field = useId();
-  const [ question, leave ] = useLeaveGuard(
-    open &&
-      ( title !== storedTitle ||
-        slug !== ( entry?.slug ?? '' ) ||
-        place !== ( entry?.parent ?? parent ) ||
-        isVendor ),
-    onClose
-  );
 
   const places = placesFor( docs, isPro ? entry : undefined );
   // Without weDocs Pro an article inside another one keeps its place.
@@ -176,22 +154,10 @@ export function EntryDialog( {
   const newLabel = canPublish
     ? __( 'Publish', 'wedocs' )
     : __( 'Save as draft', 'wedocs' );
-  const submitLabel = entry ? __( 'Save changes', 'wedocs' ) : newLabel;
+  // One that never had a title can go without, for example for a new address.
+  const hasTitle = title.trim() !== '';
 
-  const save = ( status?: DocStatus ) => {
-    if ( saving ) {
-      return;
-    }
-
-    // One that never had a title can go without, for example for a new address.
-    const hasTitle = title.trim() !== '';
-
-    if ( ! hasTitle && ! entry?.isUntitled ) {
-      setError( __( 'A title is required.', 'wedocs' ) );
-      document.getElementById( `${ field }-title` )?.focus();
-      return;
-    }
-
+  const save = async ( status?: DocStatus ): Promise< void > => {
     const values: EntryValues = entry
       ? {
           ...( hasTitle ? { title } : {} ),
@@ -205,75 +171,75 @@ export function EntryDialog( {
           ...( isVendor ? { isVendor } : {} ),
         };
 
-    setSaving( status ?? 'same' );
-    setError( '' );
-    onSave( entry?.id, values )
-      .then( ( id ) => {
-        if ( entry ) {
-          toast.success( __( 'Changes saved.', 'wedocs' ) );
-        } else {
-          toast.success(
-            status === 'publish'
-              ? __( 'Created and published.', 'wedocs' )
-              : __( 'Created as a draft.', 'wedocs' ),
-            {
-              action: {
-                label: __( 'Write it', 'wedocs' ),
-                onClick: () =>
-                  window.location.assign(
-                    `${ urls.admin }post.php?post=${ id }&action=edit`
-                  ),
-              },
-            }
-          );
-        }
+    const id = await onSave( entry?.id, values );
 
-        onClose();
-      } )
-      .catch( ( { message }: ApiError ) => setError( message ) )
-      .finally( () => setSaving( undefined ) );
+    if ( entry ) {
+      toast.success( __( 'Changes saved.', 'wedocs' ) );
+    } else {
+      toast.success(
+        status === 'publish'
+          ? __( 'Created and published.', 'wedocs' )
+          : __( 'Created as a draft.', 'wedocs' ),
+        {
+          action: {
+            label: __( 'Write it', 'wedocs' ),
+            onClick: () =>
+              window.location.assign(
+                `${ urls.admin }post.php?post=${ id }&action=edit`
+              ),
+          },
+        }
+      );
+    }
   };
+  const newStatus = canPublish ? 'publish' : 'draft';
 
   return (
-    <Dialog
+    <FormDialog
       open={ open }
-      // A click beside a form must not throw away what was typed.
-      disablePointerDismissal
-      onOpenChange={ ( next ) => next || saving || leave() }
+      title={ HEADINGS[ type ][ entry ? 'edit' : 'create' ] }
+      submitLabel={ entry ? __( 'Save changes', 'wedocs' ) : newLabel }
+      hasProblemText
+      values={ { title, slug, place, isVendor } }
+      validate={ (): Record< string, string > =>
+        hasTitle || entry?.isUntitled
+          ? {}
+          : { title: __( 'A title is required.', 'wedocs' ) }
+      }
+      onSubmit={ () => save( entry ? undefined : newStatus ) }
+      onClose={ onClose }
+      buttons={ ( cancel, submit, { name, run } ) => (
+        <>
+          { cancel }
+          { entry || ! canPublish ? null : (
+            <Button
+              data-testid="wedocs-form-draft"
+              type="button"
+              variant="outline"
+              disabled={ name !== undefined }
+              onClick={ () => run( 'draft', () => save( 'draft' ) ) }
+            >
+              { name === 'draft'
+                ? __( 'Saving…', 'wedocs' )
+                : __( 'Save as draft', 'wedocs' ) }
+            </Button>
+          ) }
+          { submit }
+        </>
+      ) }
     >
-      <DialogContent
-        showCloseButton={ false }
-        className="max-w-[calc(100%-2rem)] bg-card text-[15px] sm:max-w-lg"
-      >
-        <DialogHeader>
-          <DialogTitle className="text-xl">
-            { HEADINGS[ type ][ entry ? 'edit' : 'create' ] }
-          </DialogTitle>
-        </DialogHeader>
-        <form
-          data-testid="wedocs-form"
-          noValidate
-          onSubmit={ ( event: FormEvent ) => {
-            event.preventDefault();
-            // Enter: the button that is marked as the main one.
-            const status = canPublish ? 'publish' : 'draft';
-            save( entry ? undefined : status );
-          } }
-          className="flex flex-col gap-5"
-        >
+      { ( errors, problemId ) => (
+        <>
           <Field id={ `${ field }-title` } label={ __( 'Title', 'wedocs' ) }>
             <Input
               data-testid="wedocs-form-title"
               id={ `${ field }-title` }
               type="text"
               required
-              aria-invalid={ error ? true : undefined }
-              aria-describedby={ `${ field }-error` }
+              aria-invalid={ errors.title ? true : undefined }
+              aria-describedby={ problemId }
               value={ title }
-              onChange={ ( event ) => {
-                setError( '' );
-                setTitle( event.target.value );
-              } }
+              onChange={ ( event ) => setTitle( event.target.value ) }
               className={ FIELD }
             />
           </Field>
@@ -354,49 +320,8 @@ export function EntryDialog( {
               />
             </div>
           ) : null }
-          <p
-            id={ `${ field }-error` }
-            role="alert"
-            className="text-sm text-destructive empty:hidden"
-          >
-            { error }
-          </p>
-          <DialogFooter>
-            <Button
-              data-testid="wedocs-form-cancel"
-              type="button"
-              variant="outline"
-              disabled={ Boolean( saving ) }
-              onClick={ onClose }
-            >
-              { __( 'Cancel', 'wedocs' ) }
-            </Button>
-            { entry || ! canPublish ? null : (
-              <Button
-                data-testid="wedocs-form-draft"
-                type="button"
-                variant="outline"
-                disabled={ Boolean( saving ) }
-                onClick={ () => save( 'draft' ) }
-              >
-                { saving === 'draft'
-                  ? __( 'Saving…', 'wedocs' )
-                  : __( 'Save as draft', 'wedocs' ) }
-              </Button>
-            ) }
-            <Button
-              data-testid="wedocs-form-save"
-              type="submit"
-              disabled={ Boolean( saving ) }
-            >
-              { saving && ( saving !== 'draft' || ! canPublish )
-                ? __( 'Saving…', 'wedocs' )
-                : submitLabel }
-            </Button>
-          </DialogFooter>
-        </form>
-        { question }
-      </DialogContent>
-    </Dialog>
+        </>
+      ) }
+    </FormDialog>
   );
 }

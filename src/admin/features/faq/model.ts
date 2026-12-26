@@ -2,7 +2,6 @@
 
 import { layoutOf, moveTo } from '@/shared/board/layout';
 import type { BoardCard, BoardColumn, BoardId } from '@/shared/board/layout';
-import type { ApiError } from '@/shared/utils/request';
 import type { Group, Question } from '@/stores/faq';
 
 export type {
@@ -127,12 +126,4 @@ export function visibleGroups(
           }
     )
     .filter( ( group ) => matches( group.name ) || group.questions.length > 0 );
-}
-
-/**
- * What the server says about each value it refused, by the name of its field.
- * @param error
- */
-export function fieldErrors( error: ApiError ): Record< string, string > {
-  return ( error.data as { params?: Record< string, string > } )?.params ?? {};
 }

@@ -1,24 +1,13 @@
 /** The name and the picture of a group: a new one, or one that is there. */
 
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  toast,
-} from '@wedevs/plugin-ui';
+import { Button, Input, toast } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
 import { ImagePlus } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
-import type { FormEvent, JSX } from 'react';
+import { useId, useState } from 'react';
+import type { JSX } from 'react';
 
-import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
-import type { ApiError } from '@/shared/utils/request';
+import { FormDialog } from '@/shared/components/FormDialog';
 
-import { fieldErrors } from './model';
 import type { Group, GroupValues } from './model';
 
 interface GroupDialogProps {
@@ -45,21 +34,7 @@ export function GroupDialog( {
   } );
   // The media library is a dialog of WordPress. Two at once fight over the focus.
   const [ choosing, setChoosing ] = useState( false );
-  const [ errors, setErrors ] = useState< Record< string, string > >( {} );
-  const [ saving, setSaving ] = useState( false );
-  const [ question, leave ] = useLeaveGuard(
-    open &&
-      ( name !== ( group?.name ?? '' ) || icon.id !== ( group?.icon ?? 0 ) ),
-    onClose
-  );
-  const form = useRef< HTMLFormElement >( null );
   const field = useId();
-
-  useEffect( () => {
-    form.current
-      ?.querySelector< HTMLElement >( '[aria-invalid="true"]' )
-      ?.focus();
-  }, [ errors ] );
 
   const choose = () => {
     const frame = window.wp?.media?.( {
@@ -75,7 +50,6 @@ export function GroupDialog( {
 
     frame.on( 'select', () => {
       const { id, url } = frame.state().get( 'selection' ).first().toJSON();
-      setErrors( {} );
       setIcon( { id, url } );
     } );
     frame.on( 'close', () => setChoosing( false ) );
@@ -83,57 +57,23 @@ export function GroupDialog( {
     frame.open();
   };
 
-  const submit = ( event: FormEvent ) => {
-    event.preventDefault();
-
-    if ( saving ) {
-      return;
-    }
-
-    setSaving( true );
-    setErrors( {} );
-    onSave( group?.id, { name, icon: icon.id } )
-      .then( () => {
-        toast.success( __( 'Group saved.', 'wedocs' ) );
-        onClose();
-      } )
-      .catch( ( error: ApiError ) => {
-        const refused = fieldErrors( error );
-        setErrors( refused );
-
-        // Beside its field the message is read out with the focus.
-        if ( ! Object.keys( refused ).length ) {
-          toast.error( error.message );
-        }
-      } )
-      .finally( () => setSaving( false ) );
-  };
-
   return (
-    <Dialog
-      open={ open && ! choosing }
-      // A click beside a form must not throw away what was typed.
-      disablePointerDismissal
-      onOpenChange={ ( next ) => next || saving || leave() }
+    <FormDialog
+      open={ open }
+      away={ choosing }
+      title={
+        group ? __( 'Edit group', 'wedocs' ) : __( 'New group', 'wedocs' )
+      }
+      submitLabel={ __( 'Save group', 'wedocs' ) }
+      values={ { name, icon: icon.id } }
+      onSubmit={ async () => {
+        await onSave( group?.id, { name, icon: icon.id } );
+        toast.success( __( 'Group saved.', 'wedocs' ) );
+      } }
+      onClose={ onClose }
     >
-      <DialogContent
-        showCloseButton={ false }
-        className="max-w-[calc(100%-2rem)] bg-card text-[15px] sm:max-w-lg"
-      >
-        <DialogHeader>
-          <DialogTitle className="text-xl">
-            { group
-              ? __( 'Edit group', 'wedocs' )
-              : __( 'New group', 'wedocs' ) }
-          </DialogTitle>
-        </DialogHeader>
-        <form
-          data-testid="wedocs-form"
-          ref={ form }
-          onSubmit={ submit }
-          noValidate
-          className="flex flex-col gap-5"
-        >
+      { ( errors ) => (
+        <>
           <div>
             <label htmlFor={ `${ field }-name` } className="font-medium">
               { __( 'Name', 'wedocs' ) }
@@ -147,10 +87,7 @@ export function GroupDialog( {
               aria-invalid={ errors.name ? true : undefined }
               aria-describedby={ `${ field }-name-error` }
               value={ name }
-              onChange={ ( event ) => {
-                setErrors( {} );
-                setName( event.target.value );
-              } }
+              onChange={ ( event ) => setName( event.target.value ) }
               className="mt-2 h-11 rounded-xl px-3.5 text-sm"
             />
             <p
@@ -201,29 +138,8 @@ export function GroupDialog( {
               { errors.icon }
             </p>
           </div>
-          <DialogFooter>
-            <Button
-              data-testid="wedocs-form-cancel"
-              type="button"
-              variant="outline"
-              disabled={ saving }
-              onClick={ onClose }
-            >
-              { __( 'Cancel', 'wedocs' ) }
-            </Button>
-            <Button
-              data-testid="wedocs-form-save"
-              type="submit"
-              disabled={ saving }
-            >
-              { saving
-                ? __( 'Saving…', 'wedocs' )
-                : __( 'Save group', 'wedocs' ) }
-            </Button>
-          </DialogFooter>
-        </form>
-        { question }
-      </DialogContent>
-    </Dialog>
+        </>
+      ) }
+    </FormDialog>
   );
 }

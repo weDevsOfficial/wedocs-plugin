@@ -3,6 +3,7 @@
 export { CapabilityGate } from '@/shared/components/CapabilityGate';
 export { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 export { EmptyState } from '@/shared/components/EmptyState';
+export { FormDialog } from '@/shared/components/FormDialog';
 export { HEADER_PILL, HeaderMenu } from '@/shared/components/HeaderMenu';
 export { LinkButton } from '@/shared/components/LinkButton';
 export { LoadError } from '@/shared/components/LoadError';

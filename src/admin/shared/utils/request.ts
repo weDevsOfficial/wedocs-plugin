@@ -90,6 +90,14 @@ export function bootRequest(): void {
   } );
 }
 
+/**
+ * What the server says about each value it refused, by the name of the value.
+ * @param error
+ */
+export const fieldErrors = ( error: ApiError ): Record< string, string > =>
+  ( error.data as { params?: Record< string, string > } | undefined )?.params ??
+  {};
+
 type Options = Parameters< typeof apiFetch >[ 0 ];
 
 async function once(

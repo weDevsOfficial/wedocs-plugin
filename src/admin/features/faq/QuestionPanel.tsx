@@ -9,10 +9,10 @@ import type { FormEvent, JSX } from 'react';
 import { LoadError } from '@/shared/components/LoadError';
 import { SidePanel } from '@/shared/components/SidePanel';
 import { useLeaveGuard } from '@/shared/hooks/useLeaveGuard';
+import { fieldErrors } from '@/shared/utils/request';
 import type { ApiError } from '@/shared/utils/request';
 
 import { AnswerEditor } from './AnswerEditor';
-import { fieldErrors } from './model';
 import type { Group, QuestionValues } from './model';
 
 interface QuestionPanelProps {

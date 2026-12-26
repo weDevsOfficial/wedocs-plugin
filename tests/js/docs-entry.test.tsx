@@ -89,3 +89,72 @@ test( 'a title cannot be taken away', async () => {
     'A title is required.'
   );
 } );
+
+const press = ( target: Element, key: string ) =>
+  target.dispatchEvent(
+    new KeyboardEvent( 'keydown', { key, bubbles: true, cancelable: true } )
+  );
+
+// As a mouse does it: down, up and the click.
+const clickOn = ( target: Element ) =>
+  [ 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click' ].forEach(
+    ( name ) =>
+      target.dispatchEvent(
+        new MouseEvent( name, { bubbles: true, cancelable: true } )
+      )
+  );
+
+test.each( [
+  [ 'Cancel', () => find( 'wedocs-form-cancel' )!.click() ],
+  [ 'Escape', () => press( find( 'wedocs-form-title' )!, 'Escape' ) ],
+  [
+    'a click beside it',
+    () => clickOn( document.querySelector( '[data-slot="dialog-overlay"]' )! ),
+  ],
+] )(
+  '%s closes the form, and asks first when something was typed',
+  async ( _, leave ) => {
+    const go = () =>
+      act( async () => {
+        leave();
+        await new Promise( ( resolve ) => setTimeout( resolve, 20 ) );
+      } );
+
+    await open( section );
+    await go();
+    expect( find( 'wedocs-confirm' ) ).toBeNull();
+    expect( close ).toHaveBeenCalledTimes( 1 );
+
+    await type( 'wedocs-form-title', 'Half a title' );
+    await go();
+    expect( close ).toHaveBeenCalledTimes( 1 );
+    expect( find( 'wedocs-confirm' ) ).not.toBeNull();
+
+    await click( 'wedocs-confirm-no' );
+    expect( value( 'wedocs-form-title' ) ).toBe( 'Half a title' );
+    await go();
+    await click( 'wedocs-confirm-yes' );
+    expect( close ).toHaveBeenCalledTimes( 2 );
+  }
+);
+
+test( 'a refusal is written in the form until something is changed, and only one button saves', async () => {
+  save.mockRejectedValueOnce( { message: 'This address is taken.' } );
+  await open( section );
+  expect(
+    [ ...find( 'wedocs-form' )!.querySelectorAll( 'button' ) ]
+      .filter( ( { type: kind } ) => kind === 'submit' )
+      .map( ( { dataset } ) => dataset.testid )
+  ).toEqual( [ 'wedocs-form-save' ] );
+
+  await type( 'wedocs-form-slug', 'taken' );
+  await click( 'wedocs-form-save' );
+  const text = () => find( 'wedocs-form' )!.textContent;
+  expect( text() ).toContain( 'This address is taken.' );
+  expect( close ).not.toHaveBeenCalled();
+
+  await type( 'wedocs-form-slug', 'free' );
+  expect( text() ).not.toContain( 'This address is taken.' );
+  await click( 'wedocs-form-save' );
+  expect( close ).toHaveBeenCalledTimes( 1 );
+} );
