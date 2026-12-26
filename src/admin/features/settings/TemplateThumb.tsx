@@ -123,6 +123,16 @@ const THUMBS: Readonly< Record< string, readonly Bar[] > > = {
     ),
     [ 2, 58, 156, 5 ],
   ],
+  'home-gallery': [
+    [ 50, 4, 60, 6, DARK ],
+    [ 40, 14, 80, 7, PAPER ],
+    ...times( 3, ( i ) => [
+      [ 6 + i * 50, 27, 46, 48, PAPER ],
+      [ 6 + i * 50, 27, 46, 26, i === 1 ? ACCENT : SOFT ],
+      [ 11 + i * 50, 58, 28, 4, DARK ],
+      [ 11 + i * 50, 66, 34, 2 ],
+    ] ),
+  ],
   'article-classic': [
     ...nav,
     [ 38, 0, 1, 76 ],
@@ -162,6 +172,17 @@ const THUMBS: Readonly< Record< string, readonly Bar[] > > = {
     [ 52, 12, 44, 6, DARK ],
     ...text( 52, 60 ),
     ...headings,
+  ],
+  'article-banner': [
+    [ 4, 3, 152, 13, ACCENT ],
+    [ 10, 7, 30, 5, PAPER ],
+    [ 98, 6, 52, 7, PAPER ],
+    ...times( 5, ( i ): readonly Bar[] => [
+      [ 6, 25 + i * 10, 26, 3 ],
+      [ 46, 36 + i * 8, 68, 3 ],
+    ] ),
+    [ 46, 24, 50, 6, DARK ],
+    ...times( 3, ( i ): readonly Bar[] => [ [ 128, 25 + i * 8, 24, 3 ] ] ),
   ],
 };
 

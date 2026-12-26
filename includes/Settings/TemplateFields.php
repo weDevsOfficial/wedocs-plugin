@@ -36,6 +36,7 @@ class TemplateFields {
                     'panel'     => __( 'Panel', 'wedocs' ),
                     'library'   => __( 'Library', 'wedocs' ),
                     'tabs'      => __( 'Tabs', 'wedocs' ),
+                    'gallery'   => __( 'Gallery', 'wedocs' ),
                 ],
                 [ self::class, 'home_preview' ]
             ) + $home,
@@ -59,6 +60,7 @@ class TemplateFields {
             [
                 'blueprint' => __( 'Blueprint', 'wedocs' ),
                 'panel'     => __( 'Panel', 'wedocs' ),
+                'banner'    => __( 'Banner', 'wedocs' ),
             ],
             [ self::class, 'article_preview' ]
         ) + [ 'section' => __( 'Single doc page', 'wedocs' ) ];
@@ -180,7 +182,7 @@ class TemplateFields {
             'pattern'   => self::on_off( __( 'Icon pattern', 'wedocs' ), __( 'The icons of your docs in the background of the band.', 'wedocs' ) ),
             'columns'   => self::number( __( 'Columns', 'wedocs' ), __( 'On a wide screen. A narrow one has fewer.', 'wedocs' ), 2, 4 ),
             'articles'  => self::number( __( 'Articles per section', 'wedocs' ), __( 'The rest is one click away.', 'wedocs' ), 1, 8 ),
-            'icons'     => self::on_off( __( 'Icons', 'wedocs' ), __( 'The icon you pick for a doc in the Docs screen.', 'wedocs' ) ),
+            'icons'     => self::on_off( __( 'Icons', 'wedocs' ), __( 'The icon you pick for a doc in the Docs screen. Gallery shows it only where a doc has no featured image.', 'wedocs' ) ),
             'text'      => self::on_off( __( 'Short text of each doc', 'wedocs' ), __( 'Its excerpt, or the start of its text.', 'wedocs' ) ),
             'count'     => self::on_off( __( 'Number of articles', 'wedocs' ), __( 'How many articles are in it.', 'wedocs' ) ),
             'one_color' => self::on_off( __( 'One colour for all covers', 'wedocs' ), __( 'The colour of your docs instead of one for each cover.', 'wedocs' ) ),
