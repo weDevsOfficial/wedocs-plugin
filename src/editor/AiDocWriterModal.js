@@ -24,6 +24,7 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import AiDocWriterPreview from './AiDocWriterPreview';
 import aiService from './aiService';
+import { cleanAiText, elementsOf } from './aiText';
 
 const AiDocWriterModal = ({ isOpen, onClose }) => {
     const [title, setTitle] = useState('');
@@ -136,34 +137,17 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
         setPrompt(dynamicPrompt);
     }, [title, keywords]);
 
-    // Clean AI-generated content
-    const cleanGeneratedContent = (content) => {
-        if (!content) return content;
-        
-        // Remove HTML document structure
-        let cleaned = content
-            .replace(/```html\s*/gi, '') // Remove markdown code blocks
-            .replace(/```\s*/g, '') // Remove closing code blocks
-            .replace(/<!DOCTYPE[^>]*>/gi, '') // Remove DOCTYPE
-            .replace(/<html[^>]*>/gi, '') // Remove html tag
-            .replace(/<\/html>/gi, '') // Remove closing html tag
-            .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, '') // Remove head section
-            .replace(/<body[^>]*>/gi, '') // Remove body opening tag
-            .replace(/<\/body>/gi, '') // Remove body closing tag
-            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '') // Remove style blocks
-            .replace(/<title[^>]*>[\s\S]*?<\/title>/gi, '') // Remove title
-            .replace(/<meta[^>]*>/gi, '') // Remove meta tags
-            .trim();
-        
-        return cleaned;
-    };
-
     // Validate AI-generated content
     const validateGeneratedContent = (content) => {
         const errors = [];
 
+        if (content === null) {
+            errors.push(__('Generated content contains potentially unsafe HTML elements.', 'wedocs'));
+            return { isValid: false, errors };
+        }
+
         // Check if content is empty
-        if (!content || content.trim().length === 0) {
+        if (content.length === 0) {
             errors.push(__('Generated content is empty.', 'wedocs'));
             return { isValid: false, errors };
         }
@@ -174,22 +158,6 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
 
         if (!hasParagraphs && !hasHeadings) {
             errors.push(__('Generated content should contain at least paragraphs or headings.', 'wedocs'));
-        }
-
-
-        // Check for potentially dangerous HTML (basic XSS prevention)
-        const dangerousPatterns = [
-            /<script[^>]*>.*?<\/script>/gi,
-            /<iframe[^>]*>.*?<\/iframe>/gi,
-            /javascript:/gi,
-            /on\w+\s*=/gi
-        ];
-
-        for (const pattern of dangerousPatterns) {
-            if (pattern.test(content)) {
-                errors.push(__('Generated content contains potentially unsafe HTML elements.', 'wedocs'));
-                break;
-            }
         }
 
         // Check for minimum content length
@@ -278,7 +246,7 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
                 }
 
                 // Clean the generated content
-                const cleanedContent = cleanGeneratedContent(result.content);
+                const cleanedContent = cleanAiText(result.content);
 
             // Validate the generated content
             const validation = validateGeneratedContent(cleanedContent);
@@ -298,37 +266,12 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
         }
     };
 
-    // Sanitize content for security (following BetterDocs Pro pattern)
-    const sanitizeContent = (content) => {
-        if (!content) return content;
-        
-        // Remove script tags and their contents
-        content = content.replace(/<script[^>]*>.*?<\/script>/gi, '');
-        
-        // Remove javascript: protocols but keep the anchor tags
-        content = content.replace(/href\s*=\s*(["\'])\s*javascript:.*?\1/gi, 'href="#"');
-        
-        // Remove all event handlers (onclick, onload, etc) but keep the elements
-        content = content.replace(/\s+on\w+\s*=\s*(["\'])?[^"\']*\1?/gi, '');
-        
-        // Remove any inline javascript: in attributes
-        content = content.replace(/javascript\s*:/gi, '');
-        
-        return content;
-    };
-
     // Parse HTML content and create appropriate blocks
     const createContentBlocks = (htmlContent) => {
         const blocks = [];
-        
-        // Sanitize the content first
-        const sanitizedContent = sanitizeContent(htmlContent);
-        
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = sanitizedContent;
-        
+
         // Process each top-level element
-        Array.from(tempDiv.children).forEach(element => {
+        elementsOf(htmlContent).forEach(element => {
             const tagName = element.tagName.toLowerCase();
             
             switch (tagName) {
