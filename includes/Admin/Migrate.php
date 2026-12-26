@@ -138,10 +138,8 @@ class Migrate {
      * @return bool
      */
     public static function is_betterdocs_textdomain_available() {
-        $active_plugins = get_option( 'active_plugins' );
-
         // Check betterdocs domain availability.
-        foreach ( $active_plugins as $plugin ) {
+        foreach ( wedocs_active_plugins() as $plugin ) {
             $plugin_data        = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
             $plugin_text_domain = ! empty( $plugin_data[ 'TextDomain' ] ) ? sanitize_key( $plugin_data[ 'TextDomain' ] ) : '';
 

@@ -63,6 +63,11 @@ class Admin {
      * @return void
      */
     public function handle_plugin_activate_redirection() {
+        // The first request of a reader to admin-ajax.php needs its answer.
+        if ( wp_doing_ajax() ) {
+            return;
+        }
+
         // Check if the plugin is being activated for the first time.
         if ( get_option( 'wedocs_activation_redirect', false ) ) {
             // Remove the redirect option to prevent further redirections.

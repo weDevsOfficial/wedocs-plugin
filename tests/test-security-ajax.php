@@ -37,17 +37,16 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
-	 * Harness. The first admin request after activation, an admin-ajax one
-	 * included, redirects to the weDocs screen and ends PHP. The test gets the
-	 * redirect as an exception and the run goes on.
+	 * The redirect to the weDocs screen is for the administrator who activated
+	 * weDocs. A reader whose request to admin-ajax.php comes first gets an answer.
 	 */
-	public function test_redirect_after_activation_does_not_end_the_run() {
+	public function test_redirect_after_activation_leaves_ajax_requests_alone() {
 		update_option( 'wedocs_activation_redirect', true );
 
-		$this->expectException( RuntimeException::class );
-		$this->expectExceptionMessage( 'redirected to ' . admin_url( 'admin.php?page=wedocs' ) );
+		$result = $this->ajax( 'wedocs_get_docs', [ '_ajax_nonce' => $this->nonce() ] );
 
-		$this->ajax( 'wedocs_get_docs', [ '_ajax_nonce' => $this->nonce() ] );
+		$this->assertTrue( $result['json']['success'] );
+		$this->assertNotEmpty( get_option( 'wedocs_activation_redirect' ), 'It still waits for the administrator.' );
 	}
 
 	/**

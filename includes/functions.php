@@ -856,6 +856,19 @@ function wedocs_user_documentation_handling_capabilities() {
 }
 
 /**
+ * Get the files of the active plugins, with those that are on for a whole network.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @return string[] Relative to the plugins folder.
+ */
+function wedocs_active_plugins(): array {
+    $network = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', [] ) ) : [];
+
+    return array_merge( (array) get_option( 'active_plugins', [] ), $network );
+}
+
+/**
  * Check premium version
  * availability.
  *
@@ -869,8 +882,7 @@ function wedocs_pro_exists() {
     }
 
     // Check weDocs pro plugin domain availability.
-    $active_plugins = get_option( 'active_plugins' );
-    foreach ( $active_plugins as $plugin ) {
+    foreach ( wedocs_active_plugins() as $plugin ) {
         $plugin_data        = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
         $plugin_text_domain = ! empty( $plugin_data[ 'TextDomain' ] ) ? sanitize_key( $plugin_data[ 'TextDomain' ] ) : '';
 
