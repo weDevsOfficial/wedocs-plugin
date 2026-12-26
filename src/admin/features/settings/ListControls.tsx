@@ -4,7 +4,7 @@ import { Button, Checkbox } from '@wedevs/plugin-ui';
 import { useDispatch } from '@wordpress/data';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Lock } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
@@ -49,32 +49,48 @@ export function ChoicesControl( {
 
   return (
     <Group aria={ aria }>
-      { field.choices.map( ( choice ) => {
-        const id = `${ aria.id }-${ choice.value }`;
+      <div className="flex flex-wrap gap-2">
+        { field.choices.map( ( choice ) => {
+          const id = `${ aria.id }-${ choice.value }`;
+          const isFixed = field.fixed?.includes( choice.value );
 
-        return (
-          <div key={ choice.value } className="flex items-center gap-2.5">
-            <Checkbox
-              data-testid={ `${ aria[ 'data-testid' ] }-${ choice.value }` }
-              id={ id }
-              checked={ picked.includes( choice.value ) }
-              disabled={
-                aria.disabled || field.fixed?.includes( choice.value )
-              }
-              onCheckedChange={ ( checked ) =>
-                onChange(
-                  checked
-                    ? [ ...picked, choice.value ]
-                    : picked.filter( ( other ) => other !== choice.value )
-                )
-              }
-            />
-            <label htmlFor={ id } className="text-sm text-foreground">
+          return (
+            <label
+              key={ choice.value }
+              htmlFor={ id }
+              className={ `inline-flex min-h-9 items-center gap-2 rounded-md border border-border px-3 text-sm text-foreground has-data-checked:border-primary/40 has-data-checked:bg-accent ${
+                aria.disabled || isFixed ? '' : 'cursor-pointer hover:bg-muted'
+              }` }
+            >
+              <Checkbox
+                data-testid={ `${ aria[ 'data-testid' ] }-${ choice.value }` }
+                id={ id }
+                checked={ picked.includes( choice.value ) }
+                disabled={ aria.disabled || isFixed }
+                onCheckedChange={ ( checked ) =>
+                  onChange(
+                    checked
+                      ? [ ...picked, choice.value ]
+                      : picked.filter( ( other ) => other !== choice.value )
+                  )
+                }
+              />
               { choice.label }
+              { isFixed ? (
+                <span title={ __( 'Always included', 'wedocs' ) }>
+                  <Lock
+                    aria-hidden="true"
+                    className="size-3.5 text-muted-foreground"
+                  />
+                  <span className="sr-only">
+                    { __( 'Always included', 'wedocs' ) }
+                  </span>
+                </span>
+              ) : null }
             </label>
-          </div>
-        );
-      } ) }
+          );
+        } ) }
+      </div>
     </Group>
   );
 }
