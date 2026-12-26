@@ -75,7 +75,7 @@ class WeDocs_Security_Hidden_Doc_Addresses_Test extends WeDocs_Security_TestCase
 		add_action( 'do_feed_rss2', $count );
 		add_action( 'do_feed_atom', $count );
 
-		foreach ( [ 'BELOW', 'VENDOR_ARTICLE' ] as $name ) {
+		foreach ( [ 'BELOW', 'VENDOR', 'VENDOR_ARTICLE' ] as $name ) {
 			foreach ( [ 'guest', 'subscriber' ] as $role ) {
 				$this->act_as( $role );
 
@@ -152,5 +152,63 @@ class WeDocs_Security_Hidden_Doc_Addresses_Test extends WeDocs_Security_TestCase
 		}
 
 		$this->assertSame( 200, $this->rest( 'HEAD', '/wp/v2/docs/' . $this->docs['OPEN'] )->get_status() );
+	}
+
+	/**
+	 * A vendor reads a vendor doc on its own page, and finds it in no public list.
+	 */
+	public function test_a_vendor_opens_a_vendor_doc_and_finds_it_in_no_list() {
+		get_userdata( $this->user_id( 'subscriber' ) )->add_cap( 'dokandar' );
+
+		foreach ( [ 'subscriber', 'editor' ] as $role ) {
+			$this->act_as( $role );
+
+			foreach ( [ 'VENDOR', 'VENDOR_ARTICLE' ] as $name ) {
+				$page = $this->visit( get_permalink( $this->docs[ $name ] ) );
+
+				$this->assertSame( 200, $page['status'], "$role $name" );
+				$this->assertStringContainsString( $name . '_BODY', $page['html'], "$role $name" );
+
+				$this->go_to( untrailingslashit( get_permalink( $this->docs[ $name ] ) ) . '.md' );
+				do_action( 'template_redirect' );
+				$this->assertTrue( wedocs_get_container()->get( WeDevs\WeDocs\Frontend\MarkdownPages::class )->is_asked(), "$role $name as Markdown" );
+			}
+		}
+
+		$this->act_as( 'subscriber' );
+
+		$this->assertSame( 404, $this->visit( get_permalink( $this->docs['BELOW'] ) )['status'] );
+		$this->assertNotContains( $this->docs['VENDOR'], $this->main_query_ids( home_url( '/?s=title' ) ) );
+		$this->assertNotContains( $this->docs['VENDOR'], $this->main_query_ids( home_url( '/?post_type=docs' ) ) );
+	}
+
+	/**
+	 * weDocs Pro answers `edit_docs` for the doc the page is about, and an editor
+	 * may be one that only views it. They work on the docs all the same.
+	 */
+	public function test_who_reads_a_vendor_doc_does_not_hang_on_the_doc_of_the_page() {
+		add_filter(
+			'map_meta_cap',
+			static function ( $caps, $cap, $user_id, $args ) {
+				$about = $args ? ( in_array( $cap, [ 'edit_post', 'edit_doc' ], true ) ? $args[0] : 0 ) : ( $GLOBALS['post']->ID ?? 0 );
+
+				return in_array( $cap, [ 'edit_docs', 'edit_post', 'edit_doc' ], true ) && 'docs' === get_post_type( $about ? $about : -1 ) ? [ 'do_not_allow' ] : $caps;
+			},
+			10,
+			4
+		);
+
+		$editor = $this->act_as( 'editor' );
+		$access = wedocs_get_container()->get( WeDevs\WeDocs\Services\DocAccess::class );
+
+		foreach ( [ null, $this->docs['VENDOR'], $this->docs['OPEN'] ] as $page ) {
+			$GLOBALS['post'] = $page ? get_post( $page ) : null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+			$this->assertTrue( $access->can_read_vendor_doc( $this->docs['VENDOR'] ) );
+			$this->assertTrue( $access->can_read_vendor_doc( $this->docs['VENDOR'], $editor ) );
+			$this->assertFalse( $access->can_read_vendor_doc( $this->docs['VENDOR'], $this->user_id( 'author' ) ) );
+		}
+
+		$this->assertSame( 200, $this->visit( get_permalink( $this->docs['VENDOR'] ) )['status'] );
 	}
 }

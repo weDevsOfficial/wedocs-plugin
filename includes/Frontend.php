@@ -227,6 +227,7 @@ class Frontend {
      * Dokan vendor dashboard context. This filter adds a meta_query to every
      * public WP_Query for the docs post type so vendor docs are automatically
      * excluded from search results, block renders, Elementor widgets, etc.
+     * A vendor may open the page of one too.
      *
      * @since 2.2.7
      *
@@ -259,6 +260,11 @@ class Frontend {
 
         // Allow opting out of vendor doc filtering for specific queries.
         if ( $query->get( 'wedocs_include_vendor_docs' ) ) {
+            return;
+        }
+
+        // The page of one doc is open to vendors: DocVisibility::hide_single_doc() refuses it to the others.
+        if ( $query->is_main_query() && $query->is_singular() ) {
             return;
         }
 

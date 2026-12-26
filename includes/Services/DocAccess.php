@@ -154,7 +154,8 @@ class DocAccess implements Hookable {
         $user_id = $user_id ?? get_current_user_id();
 
         return $user_id && (
-            user_can( $user_id, 'edit_docs' )
+            // With the doc: asked without one, weDocs Pro answers for whatever doc the page is about.
+            user_can( $user_id, 'edit_docs', $doc_id )
             || user_can( $user_id, 'dokandar' )
             || user_can( $user_id, 'manage_options' )
             || user_can( $user_id, 'edit_post', $doc_id )

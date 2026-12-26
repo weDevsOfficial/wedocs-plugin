@@ -154,7 +154,16 @@ class MarkdownPages implements Hookable {
         // The path starts at the host, and home_url() can have a folder.
         $host = (string) preg_replace( '#^(https?://[^/]+).*$#', '$1', home_url() );
 
-        if ( Doc::POST_TYPE === get_post_type( url_to_postid( $host . user_trailingslashit( $match[1] ) ) ) ) {
+        // A vendor doc has such an address too; DocVisibility refuses it to the others, as its page.
+        $with_vendor_docs = static function ( $query ) {
+            $query->set( 'wedocs_include_vendor_docs', true );
+        };
+
+        add_action( 'pre_get_posts', $with_vendor_docs, 1 );
+        $doc_id = url_to_postid( $host . user_trailingslashit( $match[1] ) );
+        remove_action( 'pre_get_posts', $with_vendor_docs, 1 );
+
+        if ( Doc::POST_TYPE === get_post_type( $doc_id ) ) {
             $this->by_address       = true;
             $_SERVER['REQUEST_URI'] = user_trailingslashit( $match[1] ) . ( $match[2] ?? '' );
         }
