@@ -8,6 +8,9 @@ interface Options {
   keepalive?: boolean;
 }
 
+// Who is logged in. Empty for a visitor, and once it is too old: then the reader goes on as one.
+let { nonce } = config;
+
 // Call `wedocs/v1`. Sends a POST when there is data, a GET otherwise.
 // When it fails, the error has a message for the reader.
 //
@@ -24,21 +27,32 @@ export async function request< T >(
 
   const json = data && ! ( data instanceof FormData );
 
-  const response = await fetch( url, {
-    method: data ? 'POST' : 'GET',
-    body: json ? JSON.stringify( data ) : data,
-    credentials: 'same-origin',
-    headers: {
-      ...( json ? { 'Content-Type': 'application/json' } : {} ),
-      ...( config.nonce ? { 'X-WP-Nonce': config.nonce } : {} ),
-    },
-    signal,
-    keepalive,
-  } ).catch( ( reason ) => {
-    // The browser's own words for "no connection" are in English.
-    throw signal?.aborted ? reason : new Error( text( 'error' ) );
-  } );
-  const answer = await response.json().catch( () => null );
+  const send = async ( key: string ) => {
+    const response = await fetch( url, {
+      method: data ? 'POST' : 'GET',
+      body: json ? JSON.stringify( data ) : data,
+      credentials: 'same-origin',
+      headers: {
+        ...( json ? { 'Content-Type': 'application/json' } : {} ),
+        ...( key ? { 'X-WP-Nonce': key } : {} ),
+      },
+      signal,
+      keepalive,
+    } ).catch( ( reason ) => {
+      // The browser's own words for "no connection" are in English.
+      throw signal?.aborted ? reason : new Error( text( 'error' ) );
+    } );
+
+    return { response, answer: await response.json().catch( () => null ) };
+  };
+  const used = nonce;
+  let { response, answer } = await send( used );
+
+  // A page that was open for a day. WordPress refuses it before it does anything.
+  if ( used && answer?.code === 'rest_cookie_invalid_nonce' ) {
+    nonce = '';
+    ( { response, answer } = await send( '' ) );
+  }
 
   if ( ! response.ok || answer === null ) {
     throw new Error( answer?.message || text( 'error' ) );
