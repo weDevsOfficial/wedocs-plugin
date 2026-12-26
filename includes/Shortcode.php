@@ -56,7 +56,7 @@ class Shortcode implements Hookable {
             'items'    => 10,
             'more'     => __( 'View Details', 'wedocs' ),
             'paginate' => '',
-            'new_tab'  => 'yes',
+            'new_tab'  => 'no',
             'template' => '',
             'heading'  => '',
             // '' is what the settings say.
@@ -112,9 +112,10 @@ class Shortcode implements Hookable {
                 /**
                  * Filters whether docs home links open in a new tab.
                  *
-                 * Defaults to the shortcode's new_tab attribute ("yes").
+                 * Defaults to the shortcode's new_tab attribute ("no").
                  *
                  * @since 2.6.2
+                 * @since WEDOCS_SINCE The attribute is "no" unless it is given. It was "yes".
                  *
                  * @param bool $open_in_new_tab Whether links open in a new tab.
                  */

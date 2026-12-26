@@ -60,6 +60,20 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		$this->assertSame( 'classic', $this->templates()->article()->id() );
 	}
 
+	public function test_docs_open_in_the_same_tab_unless_a_new_one_is_asked_for() {
+		$doc = self::factory()->post->create( [ 'post_type' => 'docs', 'post_title' => 'Handbook' ] );
+		self::factory()->post->create( [ 'post_type' => 'docs', 'post_parent' => $doc ] );
+
+		foreach ( [ 'cards', 'help-desk', 'tiles', 'directory' ] as $template ) {
+			$this->assertStringNotContainsString( '_blank', do_shortcode( "[wedocs template=\"$template\"]" ), $template );
+			$this->assertStringContainsString( 'target="_blank"', do_shortcode( "[wedocs template=\"$template\" new_tab=\"yes\"]" ), $template );
+			$this->assertStringNotContainsString( '_blank', do_blocks( "<!-- wp:wedocs/wedocs-docs-grid {\"template\":\"$template\"} /-->" ), $template );
+		}
+
+		add_filter( 'wedocs_docs_home_open_in_new_tab', '__return_true' );
+		$this->assertStringContainsString( 'target="_blank"', do_shortcode( '[wedocs]' ) );
+	}
+
 	public function test_the_shortcode_wins_over_the_settings() {
 		$this->tree();
 		$this->store( [ 'home' => 'help-desk' ] );

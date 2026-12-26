@@ -59,11 +59,10 @@ test.describe('Search of the docs home', () => {
     const chosen = await results.nth(1).getAttribute('href');
     expect([made[section].link, made[article].link]).toContain(chosen);
 
-    // A doc opens beside the docs home.
-    const [found] = await Promise.all([context.waitForEvent('page'), page.keyboard.press('Enter')]);
-    await found.waitForURL(chosen!);
-    await new DocPage(found).assertDoc(chosen === made[article].link ? article : section);
-    await found.close();
+    // A doc opens in place of the docs home.
+    await page.keyboard.press('Enter');
+    await page.waitForURL(chosen!);
+    await doc.assertDoc(chosen === made[article].link ? article : section);
   });
 
   test('SR0002 : The shortcut opens it, Escape closes it and gives the focus back', async () => {
