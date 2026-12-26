@@ -136,10 +136,13 @@ class Shortcode implements Hookable {
 
         // An address other than the docs' own is for the vendor dashboard, which has its own look.
         if ( empty( $template_args['base_url'] ) && $renderer->replaces( $templates ) ) {
-            echo $renderer->docs_home( $template_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value.
+            $html = $renderer->docs_home( $template_args );
+
+            echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value.
 
             if ( $arranged && 'on' === ( $template_args['show_faq'] ?? '' ) ) {
-                self::wedocs_faq();
+                // As wide as the docs above it.
+                self::wedocs_faq( [], str_contains( $html, 'wedocs-shortcode-wrap alignwide' ) ? 'alignwide' : '' );
             }
 
             return;
@@ -174,11 +177,12 @@ class Shortcode implements Hookable {
      *
      * @since 2.5.0
      *
-     * @param array $args Shortcode attributes.
+     * @param array  $args      Shortcode attributes.
+     * @param string $css_class Another class for the element around the questions.
      *
      * @return void
      */
-    public static function wedocs_faq( $args = [] ) {
+    public static function wedocs_faq( $args = [], $css_class = '' ) {
         // A FAQ answer containing the shortcode again would otherwise recurse.
         static $rendering = false;
 
@@ -226,7 +230,7 @@ class Shortcode implements Hookable {
         $rendering = true;
 
         if ( $renderer->replaces( [ 'shortcode-faq.php' => wedocs_locate_template( $template_dir, $template_args ) ] ) ) {
-            echo empty( $template_args['faq_data'] ) ? '' : $renderer->faq( $template_args['faq_data'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value, and the answers are the_content.
+            echo empty( $template_args['faq_data'] ) ? '' : $renderer->faq( $template_args['faq_data'], $css_class ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value, and the answers are the_content.
         } else {
             // Only load the assets once there is markup that needs them.
             wp_enqueue_style( 'wedocs-faq' );

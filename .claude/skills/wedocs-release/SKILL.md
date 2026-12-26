@@ -17,6 +17,7 @@ There were historically **two** publishers racing on each tag:
 
 ### The current model
 - **Everything `pnpm run build` makes goes to `assets/dist/`** (blocks in `assets/dist/blocks/`), and zips go to `dist-zip/`. Both are gitignored: do NOT commit them. A guard workflow (`guard-build-untracked.yml`) fails any PR/push that tracks them.
+- **`bin/check-package.php <folder>` decides whether a package is complete:** every block registered and with all its files, every file the code names. `bin/build.sh` runs it before it zips, and the last step of `deploy-org.yml` runs it on what wordpress.org gives out and compares that with our zip. It refuses the real 2.2.2, 2.2.3, 2.2.5 and 2.2.6, and accepts 2.2.1, 2.2.4, 2.2.7 and 2.6.6. Never release with `--skip-build`.
 - **`bin/build.sh` makes the zip**, on this Mac and in CI, from the fixed `FILES` list in the script. It works on a temporary copy, so the checkout's `vendor/` stays as it is, and it refuses to build when the four versions differ, when a built file, a block or a package is missing, or when source maps, dot-files, tests or `node_modules` would ship.
 - **wp.org gets the contents of that zip:** `deploy-org.yml` unpacks it and gives the folder to the 10up action as `BUILD_DIR`. With `BUILD_DIR` the action copies the folder exactly as it is on disk (see its `deploy.sh`) and does not read `.distignore`.
 - **The JS and CSS sources are not in the package.** wp.org asks for them or for a link in the readme; `readme.txt` links the public repository in its FAQ. Keep that entry.
@@ -57,6 +58,7 @@ git --no-pager diff "v$PREV" -- wedocs.php tailwind.config.js
 V=X.Y.Z
 # Official downloadable zip (what users install). About 3.3MB with both admin apps and the blocks.
 curl -sL "https://downloads.wordpress.org/plugin/wedocs.$V.zip" -o /tmp/w.zip
+rm -rf /tmp/w && unzip -q /tmp/w.zip -d /tmp/w && php bin/check-package.php /tmp/w/wedocs   # want "package ok"
 unzip -l /tmp/w.zip | grep -cE 'assets/dist/(index|app)\.js'   # want 2
 unzip -l /tmp/w.zip | grep -c '\.claude'                # want 0
 # SVN source of truth
@@ -96,7 +98,7 @@ EOF
 rm -rf /tmp/wedocs-rel
 git clone --branch develop git@github.com:weDevsOfficial/wedocs-plugin.git /tmp/wedocs-rel
 cd /tmp/wedocs-rel
-~/wedocs-release.sh X.Y.Z --no-clone --skip-build --skip-push --wp-tested 7.0 --changelog-file /tmp/wedocs-cl.md -y
+~/wedocs-release.sh X.Y.Z --no-clone --skip-push --wp-tested 7.0 --changelog-file /tmp/wedocs-cl.md -y
 # NOTE: --wp-tested is REQUIRED in non-interactive runs (else the script prompts and exits 1).
 
 # 3. (optional) fork dry-run only confirms build/zip/Release — NOT the SVN deploy:

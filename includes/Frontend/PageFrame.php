@@ -87,7 +87,9 @@ class PageFrame implements Hookable {
             return;
         }
 
-        add_filter( 'render_block_core/template-part', [ $this, 'drop_part' ], 10, 2 );
+        // Before it is built: a block in it can add something to the footer, such as the cart of WooCommerce.
+        // Late: WordPress answers null at 10, whatever came before.
+        add_filter( 'pre_render_block', [ $this, 'drop_part' ], 20, 2 );
         add_filter( 'render_block_core/post-title', [ $this, 'drop_title' ], 10, 3 );
         add_filter( 'get_block_template', [ $this, 'drop_template' ], 10, 2 );
         add_action( 'wp_head', [ $this, 'print_style' ] );
@@ -113,14 +115,20 @@ class PageFrame implements Hookable {
     /**
      * Leave out the header or footer of a block template.
      *
+     * For `pre_render_block`.
+     *
      * @since WEDOCS_SINCE
      *
-     * @param string $html  HTML.
-     * @param array  $block Block.
+     * @param string|null $html  HTML in place of the block, null to have it built.
+     * @param array       $block Block.
      *
-     * @return string
+     * @return string|null
      */
     public function drop_part( $html, $block ) {
+        if ( 'core/template-part' !== ( $block['blockName'] ?? '' ) ) {
+            return $html;
+        }
+
         foreach ( [ 'header', 'footer' ] as $part ) {
             if ( in_array( "site_$part", $this->hidden, true ) && in_array( $part, [ $block['attrs']['tagName'] ?? '', $block['attrs']['area'] ?? '', $block['attrs']['slug'] ?? '' ], true ) ) {
                 return '';

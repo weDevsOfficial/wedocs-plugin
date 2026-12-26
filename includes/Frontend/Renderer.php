@@ -146,14 +146,15 @@ class Renderer {
      *
      * @since WEDOCS_SINCE
      *
-     * @param array $faq_data Groups with their FAQs, the arguments of templates/shortcode-faq.php.
+     * @param array  $faq_data  Groups with their FAQs, the arguments of templates/shortcode-faq.php.
+     * @param string $css_class Another class for the element of the part.
      *
      * @return string
      */
-    public function faq( array $faq_data ): string {
+    public function faq( array $faq_data, string $css_class = '' ): string {
         $data = FaqPart::data( $faq_data );
 
-        return $this->part( 'faq', $data, FaqPart::html( $data, $faq_data ), 'wedocs-faq-section' );
+        return $this->part( 'faq', $data, FaqPart::html( $data, $faq_data ), "wedocs-faq-section $css_class" );
     }
 
     /**

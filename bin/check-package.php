@@ -49,7 +49,11 @@ foreach ( $own as $file ) {
 // Every file of ours that the code names. wp-admin/includes is WordPress's own.
 preg_match_all( '#(?<!wp-admin)[\'"/]((?:assets|templates|includes|lib)/[\w./-]+\.(?:js|css|php|json|html|svg|png|woff2))[\'"]#', $code, $named );
 
-foreach ( array_unique( $named[1] ) as $file ) {
+// And the ones it names from the folder assets on.
+preg_match_all( '#[\'"]/?(dist/[\w./-]+\.(?:js|css|php))[\'"]#', $code, $of_assets );
+$named = array_unique( array_merge( $named[1], preg_filter( '/^/', 'assets/', $of_assets[1] ) ) );
+
+foreach ( $named as $file ) {
     if ( ! $is_ok( "$root/$file" ) ) {
         $wrong[] = "$file is named in the code and missing";
     }
@@ -106,4 +110,4 @@ if ( $wrong ) {
     exit( 1 );
 }
 
-printf( "package ok: %d files, %d blocks, %d files named in the code\n", count( $files ), count( $registered ), count( array_unique( $named[1] ) ) );
+printf( "package ok: %d files, %d blocks, %d files named in the code\n", count( $files ), count( $registered ), count( $named ) );

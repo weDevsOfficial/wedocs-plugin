@@ -33,7 +33,30 @@ class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
 	}
 
 	private function drops( PageFrame $frame, $slug ) {
-		return '' === $frame->drop_part( 'x', [ 'attrs' => [ 'slug' => $slug ] ] );
+		$this->assertNull( $frame->drop_part( null, [ 'blockName' => 'core/group', 'attrs' => [ 'slug' => $slug ] ] ), 'Only a part of the template.' );
+
+		return '' === $frame->drop_part( null, [ 'blockName' => 'core/template-part', 'attrs' => [ 'slug' => $slug ] ] );
+	}
+
+	/**
+	 * WooCommerce prints its cart into the footer as soon as the block for it is built.
+	 */
+	public function test_a_header_that_is_left_out_is_not_built() {
+		$built = 0;
+		$count = static function ( $html ) use ( &$built ) {
+			$built++;
+
+			return $html;
+		};
+		$page  = '<!-- wp:group --><div><!-- wp:template-part {"slug":"header"} /--></div><!-- /wp:group -->';
+		add_filter( 'render_block_core/site-title', $count );
+
+		do_blocks( $page );
+		$this->assertSame( 1, $built, 'The header of the theme has the title of the site.' );
+
+		$this->open( get_permalink( $this->make_doc( 'Doc' ) ), [ 'site_header' => 'off' ] );
+		$this->assertStringNotContainsString( '<header', do_blocks( $page ) );
+		$this->assertSame( 1, $built );
 	}
 
 	private function style( PageFrame $frame ) {
@@ -45,7 +68,7 @@ class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
 
 		foreach ( [ [], [ 'site_header' => 'on' ], [ 'site_header' => '1' ] ] as $values ) {
 			$this->open( get_permalink( $doc ), $values );
-			$this->assertFalse( has_filter( 'render_block_core/template-part' ) );
+			$this->assertFalse( has_filter( 'render_block_core/post-title' ) );
 		}
 	}
 
