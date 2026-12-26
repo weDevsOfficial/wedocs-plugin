@@ -97,17 +97,21 @@ for file in \
     assets/dist/blocks/helpers/block-styles.php; do
     [[ -s "$STAGE/$file" ]] || fail "$file is missing from the zip"
 done
-for block in src/blocks/*/block.json; do
-    block="$(basename "$(dirname "$block")")"
-    [[ -s "$STAGE/assets/dist/blocks/$block/block.json" && -s "$STAGE/assets/dist/blocks/$block/index.js" ]] ||
-        fail "the $block block is missing from the zip"
-done
 
 UNWANTED="$(cd "$STAGE" && find . -mindepth 1 \( \
     -name '.*' -o -name '*.map' -o -name composer.json -o -name composer.lock -o -name package.json -o -name '*.zip' -o -name '*.log' -o -name node_modules -o -name tests \
     -o -name '*.ts' -o -name '*.tsx' -o -name '*.test.*' -o -name 'phpunit*' -o -name 'phpcs*' \) -print)"
 [[ -z "$UNWANTED" ]] || fail "development files would ship:
 $UNWANTED"
+
+# Every block with all its files, and every file the code names.
+php "$ROOT/bin/check-package.php" "$STAGE" || fail "the package is not complete"
+find "$STAGE" -name '*.php' -print0 | xargs -0 -n 50 -P 4 sh -c 'for f; do php -l "$f" > /dev/null || exit 255; done' sh ||
+    fail "a PHP file does not parse"
+# The same files as the build made: nothing got lost on the way.
+diff -r assets/dist "$STAGE/assets/dist" > /dev/null || [[ "${1:-}" == "--release" ]] || fail "assets/dist differs from the build"
+[[ "$(find assets/dist -type f ! -name .DS_Store | wc -l)" -eq "$(find "$STAGE/assets/dist" -type f | wc -l)" ]] ||
+    fail "files of assets/dist are missing from the zip"
 
 mkdir -p "$(dirname "$ZIP")"
 (cd "$WORK" && zip -r -q -X "$ZIP" "$SLUG")

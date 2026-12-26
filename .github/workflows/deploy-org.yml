@@ -75,3 +75,17 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SLUG: wedocs
           BUILD_DIR: release/wedocs
+
+      # 2.2.5 and 2.2.6 looked fine here and reached the sites without their
+      # blocks. This looks at what wordpress.org gives out.
+      - name: Compare the package of wordpress.org with ours
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for try in $(seq 1 30); do
+            curl -sfL -o org.zip "https://downloads.wordpress.org/plugin/wedocs.$version.zip" && break
+            echo "not there yet ($try)"; sleep 30
+          done
+          test -s org.zip || { echo "::error::wordpress.org has no wedocs.$version.zip after 15 minutes. Download it by hand and compare it with the zip of the GitHub release."; exit 1; }
+          unzip -q org.zip -d org
+          php bin/check-package.php org/wedocs
+          diff -r org/wedocs release/wedocs && echo "OK: wordpress.org gives out the very files of our zip"
