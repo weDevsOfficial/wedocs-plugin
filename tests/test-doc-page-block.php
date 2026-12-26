@@ -238,6 +238,13 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		$this->assertStringContainsString( 'Summary', $hide( 'true' ) );
 
 		$this->go_to( get_permalink( $this->doc ) );
+		$this->assertSame( '', $hide( 'false' ), 'Nothing can write one without a provider.' );
+		$this->assertStringContainsString( 'Summary', $hide( 'true' ) );
+
+		update_option( 'wedocs_settings', [ 'ai' => [ 'default_provider' => 'google', 'providers' => [ 'openai' => [ 'api_key' => 'KEY' ] ] ] ] );
+		$this->assertSame( '', $hide( 'false' ), 'The key is of another provider.' );
+
+		update_option( 'wedocs_settings', [ 'ai' => [ 'providers' => [ 'openai' => [ 'api_key' => 'KEY' ] ] ] ] );
 		$this->assertStringContainsString( 'Summary', $hide( 'false' ), 'A doc offers to write one.' );
 	}
 }

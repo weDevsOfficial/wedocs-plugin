@@ -90,12 +90,11 @@ class TemplateFields {
 
         $fields['templates.theme_color'] = self::on_off(
             __( 'Use the colour of your theme', 'wedocs' ),
-            '' === Colors::of_theme()
-                ? __( 'weDocs cannot read a colour from your theme, so the docs keep their own for now.', 'wedocs' )
-                : __( 'Buttons and links of your docs take the colour of the buttons of your theme, instead of one that is picked for the docs. It gets darker where it would be hard to read.', 'wedocs' )
+            __( 'Buttons and links of your docs take the colour of the buttons of your theme, instead of one that is picked for the docs. It gets darker where it would be hard to read.', 'wedocs' )
         ) + [
             'section' => __( 'Colours', 'wedocs' ),
             'default' => 'off',
+            'needs'   => static fn() => '' === Colors::of_theme() ? [ 'text' => __( 'weDocs cannot read a colour from your theme.', 'wedocs' ) ] : null,
         ];
 
         return $fields;

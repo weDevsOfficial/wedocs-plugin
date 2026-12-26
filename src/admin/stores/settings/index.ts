@@ -100,6 +100,12 @@ export interface Field {
       }
     >
   >;
+  /** For `switch`: what is missing before it can be on, and the panel to go to. */
+  readonly needs?: {
+    readonly text: string;
+    readonly label?: string;
+    readonly to?: string;
+  };
   /** For `template`: the page a preview shows, or why there is none. */
   readonly preview?: { readonly url: string; readonly note: string };
   /** For `page`: the shortcode the page should have. */

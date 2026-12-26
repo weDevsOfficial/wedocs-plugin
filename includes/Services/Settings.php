@@ -207,6 +207,11 @@ class Settings {
         foreach ( array_intersect_key( $values, $fields ) as $path => $value ) {
             $sanitize = $fields[ $path ]['sanitize'] ?? [ $this, 'sanitize_texts' ];
             $result   = null === $value ? '' : call_user_func( $sanitize, $value );
+            $needs    = isset( $fields[ $path ]['needs'] ) && in_array( $result, [ 'on', true ], true ) ? call_user_func( $fields[ $path ]['needs'] ) : null;
+
+            if ( $needs ) {
+                $result = new \WP_Error( 'wedocs_setting_needs_more', $needs['text'] );
+            }
 
             if ( is_wp_error( $result ) ) {
                 return new \WP_Error(
@@ -289,12 +294,14 @@ class Settings {
 
             foreach ( $group['fields'] as $path => $field ) {
                 $readonly = ! $this->current_user_can_change( $path );
+                $needs    = isset( $field['needs'] ) ? call_user_func( $field['needs'] ) : null;
 
                 // Who gets access is not for a user who may not change it, not even to read.
                 if ( ! $readonly && 'secret' === $field['type'] ) {
                     $secrets[ $path ] = ! empty( _wp_array_get( $settings, explode( '.', $path ) ) );
                 } elseif ( ! $readonly ) {
-                    $values[ $path ] = self::shown_value( $field, _wp_array_get( $settings, explode( '.', $path ) ) );
+                    // What is stored comes back once nothing is missing.
+                    $values[ $path ] = $needs ? $field['default'] : self::shown_value( $field, _wp_array_get( $settings, explode( '.', $path ) ) );
                 }
 
                 $fields[] = [
@@ -306,7 +313,7 @@ class Settings {
                     'default'     => $field['default'],
                     'choices'     => $this->choices( $field['choices'] ?? [] ),
                     'readonly'    => $readonly,
-                ] + array_intersect_key( $field, array_flip( self::OPTIONAL_KEYS ) )
+                ] + ( $needs ? [ 'needs' => $needs ] : [] ) + array_intersect_key( $field, array_flip( self::OPTIONAL_KEYS ) )
                     // Worked out here: the fields are read on every REST request.
                     + array_map( 'call_user_func', array_intersect_key( $field, array_flip( [ 'preview', 'advice' ] ) ) );
             }

@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\Settings;
 
 use WeDevs\WeDocs\Core\Plugin;
+use WeDevs\WeDocs\Services\Ai\Client;
 
 /**
  * The one description of the weDocs settings.
@@ -55,6 +56,9 @@ use WeDevs\WeDocs\Core\Plugin;
  * - `locked`: for a `template`: labels by value of those only weDocs Pro has.
  * - `preview`: for a `template`: callback that gives the `url` of a page to show it
  *   on, or '' and a `note` that says why there is none.
+ * - `needs`: optional, for a `switch`: callback that gives what is missing before
+ *   it can be on: a `text`, and optional the `label` and the `to` of the panel to
+ *   go to. Null when nothing is. Until then it has its default, and `on` is refused.
  * - `sets`: optional, for a `select`: by choice, the values of other fields that
  *   the app fills in when the choice is made.
  *
@@ -321,6 +325,7 @@ class SettingsFields {
                 'description' => __( 'Let the AI read images you add to a prompt. It needs a model that can read images, and each image uses many more tokens.', 'wedocs' ),
                 'schema'      => [ 'type' => 'boolean' ],
                 'default'     => false,
+                'needs'       => [ $this, 'needs_vision' ],
             ];
 
             $fields['ai.image_analysis.max_size'] = [
@@ -333,10 +338,30 @@ class SettingsFields {
                     'maximum' => 5120,
                 ],
                 'default'     => 1024,
+                'show_if'     => [ 'ai.image_analysis.enabled' => [ 'true' ] ],
             ];
         }
 
         return $fields;
+    }
+
+    /**
+     * Say what is missing before the AI can read images.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array{text: string}|null
+     */
+    public function needs_vision(): ?array {
+        if ( ! wedocs_get_container()->get( Client::class )->is_ready() ) {
+            return [ 'text' => __( 'First save a provider with its key.', 'wedocs' ) ];
+        }
+
+        $ai       = wedocs_get_option( 'ai', 'wedocs_settings', [] );
+        $provider = (string) ( $ai['default_provider'] ?? 'openai' );
+        $model    = (string) ( $ai['providers'][ $provider ]['selected_model'] ?? '' );
+
+        return wedocs_model_supports_vision( $provider, $model ) ? null : [ 'text' => __( 'The model you saved cannot read images. First save one that can.', 'wedocs' ) ];
     }
 
     /**

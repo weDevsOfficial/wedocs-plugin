@@ -2,6 +2,7 @@
 
 import { dispatch } from '@wordpress/data';
 import { act } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 import { Providers } from '@/app/Providers';
 import { SettingsForm } from '@/features/settings/SettingsForm';
@@ -164,6 +165,15 @@ const answer = {
     placement,
     providers,
     {
+      id: 'needy',
+      fields: [
+        field( 'needy.summary', 'switch', {
+          needs: { text: 'No provider.', label: 'Set one', to: '/settings/ai' },
+        } ),
+        field( 'needy.ready', 'switch', { needs: null } ),
+      ],
+    },
+    {
       id: 'locked',
       fields: [ field( 'permission.roles', 'choices', { readonly: true } ) ],
     },
@@ -189,6 +199,8 @@ const answer = {
     },
   ],
   values: {
+    'needy.summary': 'off',
+    'needy.ready': 'on',
     'templates.scheme': 'light',
     'templates.home': 'cards',
     'many.roles': [ 'r0', 'r1' ],
@@ -226,7 +238,9 @@ const writes = () =>
 async function open( group: string ): Promise< HTMLElement > {
   const app = await render(
     <Providers>
-      <SettingsForm group={ group } title={ `Panel ${ group }` } />
+      <MemoryRouter>
+        <SettingsForm group={ group } title={ `Panel ${ group }` } />
+      </MemoryRouter>
     </Providers>
   );
   await waitForText( app, 'Save changes' );
@@ -278,6 +292,23 @@ test( 'a save sends only what was changed', async () => {
   await click( app, 'Save changes' );
 
   expect( writes() ).toEqual( [ { 'general.print': 'off' } ] );
+} );
+
+test( 'a switch that needs something first is off and locked, and says where to go', async () => {
+  const app = await open( 'needy' );
+  const missing = control( app, 'needy.summary' );
+  const ready = control( app, 'needy.ready' );
+
+  expect( missing.checked ).toBe( false );
+  expect( missing.disabled ).toBe( true );
+  expect( app.querySelector( 'a[href="/settings/ai"]' )?.textContent ).toBe(
+    'Set one'
+  );
+  expect( ready.checked ).toBe( true );
+  expect( ready.disabled ).toBe( false );
+
+  await act( async () => missing.click() );
+  expect( app.textContent ).not.toContain( 'Discard' );
 } );
 
 test( 'a change taken back is no change', async () => {

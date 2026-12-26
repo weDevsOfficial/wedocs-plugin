@@ -4,6 +4,7 @@ import { __ } from '@wordpress/i18n';
 import { ExternalLink } from 'lucide-react';
 import { useId } from 'react';
 import type { JSX } from 'react';
+import { Link } from 'react-router-dom';
 
 import type { Field, Value } from '@/stores/settings';
 
@@ -80,6 +81,23 @@ export function SettingsField( {
           <p id={ `${ id }-help` } className={ `${ HELP } empty:hidden` }>
             { field.description }
           </p>
+          { field.needs ? (
+            <p
+              id={ `${ id }-needs` }
+              className="mt-1 text-[13px] leading-5"
+              data-testid={ `wedocs-needs-${ field.key }` }
+            >
+              { field.needs.text }{ ' ' }
+              { field.needs.to ? (
+                <Link
+                  to={ field.needs.to }
+                  className="rounded-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  { field.needs.label }
+                </Link>
+              ) : null }
+            </p>
+          ) : null }
           { field.link ? (
             <a
               href={ field.link }
@@ -120,10 +138,12 @@ export function SettingsField( {
         { ...props }
         aria={ {
           id,
-          'aria-describedby': `${ id }-help ${ id }-error`,
+          'aria-describedby': `${ id }-help ${ id }-error${
+            field.needs ? ` ${ id }-needs` : ''
+          }`,
           'aria-invalid': error ? true : undefined,
           'data-testid': `wedocs-setting-${ field.key }`,
-          disabled: field.readonly,
+          disabled: field.readonly || Boolean( field.needs ),
         } }
       />
     </SettingsRow>
