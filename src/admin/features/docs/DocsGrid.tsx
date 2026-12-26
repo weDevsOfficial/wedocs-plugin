@@ -80,6 +80,31 @@ function People( { doc }: { readonly doc: DocColumn } ): JSX.Element {
   );
 }
 
+// What is in a doc. A click anywhere on that part of the card opens it, as on its title.
+function Contents( {
+  doc: { id },
+  live,
+  children,
+}: {
+  readonly doc: DocColumn;
+  readonly live: boolean;
+  readonly children: ReactNode;
+} ): JSX.Element {
+  const looks = 'flex flex-col gap-3';
+
+  return live ? (
+    <Link
+      to={ `/section/${ id }` }
+      data-testid={ `wedocs-doc-contents-${ id }` }
+      className={ `${ looks } rounded-sm outline-none after:absolute after:inset-0 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring` }
+    >
+      { children }
+    </Link>
+  ) : (
+    <div className={ looks }>{ children }</div>
+  );
+}
+
 function Face( {
   doc,
   handle,
@@ -127,30 +152,32 @@ function Face( {
           </DocMenu>
         ) : null }
       </div>
-      <div className="flex min-h-36 flex-col items-start gap-3 px-9 pt-1.5 pb-7 text-sm">
-        <p className="flex items-center gap-3">
-          <Folder
-            aria-hidden="true"
-            className="size-5 stroke-[1.75] text-muted-foreground"
-          />
-          { sprintf(
-            /* translators: %s: number of sections. */
-            _n( '%s Section', '%s Sections', doc.sections.length, 'wedocs' ),
-            count( doc.sections.length )
-          ) }
-        </p>
-        <p className="flex items-center gap-3">
-          <FileText
-            aria-hidden="true"
-            className="size-5 stroke-[1.75] text-muted-foreground"
-          />
-          { sprintf(
-            /* translators: %s: number of articles. */
-            _n( '%s Article', '%s Articles', articles, 'wedocs' ),
-            count( articles )
-          ) }
-        </p>
-        <div className="mt-auto flex min-h-7 w-full items-center gap-2">
+      <div className="relative flex min-h-36 flex-col items-start gap-3 px-9 pt-1.5 pb-7 text-sm">
+        <Contents doc={ doc } live={ live }>
+          <span className="flex items-center gap-3">
+            <Folder
+              aria-hidden="true"
+              className="size-5 stroke-[1.75] text-muted-foreground"
+            />
+            { sprintf(
+              /* translators: %s: number of sections. */
+              _n( '%s Section', '%s Sections', doc.sections.length, 'wedocs' ),
+              count( doc.sections.length )
+            ) }
+          </span>
+          <span className="flex items-center gap-3">
+            <FileText
+              aria-hidden="true"
+              className="size-5 stroke-[1.75] text-muted-foreground"
+            />
+            { sprintf(
+              /* translators: %s: number of articles. */
+              _n( '%s Article', '%s Articles', articles, 'wedocs' ),
+              count( articles )
+            ) }
+          </span>
+        </Contents>
+        <div className="pointer-events-none relative mt-auto flex min-h-7 w-full items-center gap-2 *:pointer-events-auto">
           { /* weDocs Pro shows everybody who wrote the doc, among its own marks. */ }
           { isPro ? null : <People doc={ doc } /> }
           <DocBadges item={ item } />

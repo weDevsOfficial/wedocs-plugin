@@ -87,6 +87,16 @@ test( 'the docs open as cards that say what is in them and lead to their page', 
   expect( find( `wedocs-column-${ doc.id }` ) ).not.toBeNull();
 } );
 
+test( 'the sections and articles of a card lead to its page too', async () => {
+  await open( '/' );
+  const contents = find( `wedocs-doc-contents-${ doc.id }` )!;
+  expect( contents.textContent ).toMatch( /Sections?.*Articles?/ );
+
+  await click( `wedocs-doc-contents-${ doc.id }` );
+  expect( find( `wedocs-doc-contents-${ doc.id }` ) ).toBeNull();
+  expect( document.body.textContent ).toContain( first!.title );
+} );
+
 test( 'a section opens to its articles and folds again', async () => {
   await open( `/section/${ doc.id }` );
 

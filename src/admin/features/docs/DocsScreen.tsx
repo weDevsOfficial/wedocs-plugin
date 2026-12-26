@@ -35,6 +35,7 @@ import { Pager, usePages } from '@/shared/components/Pager';
 import { STATUS_LABELS } from '@/shared/components/StatusDot';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { ViewSwitch, useView } from '@/shared/components/ViewSwitch';
+import { WhatsNew } from '@/shared/components/WhatsNew';
 import { useAnnounce } from '@/shared/hooks/useAnnounce';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
@@ -375,7 +376,15 @@ function Screen( {
           value: search,
           onChange: setSearch,
         } }
-        aside={ <FeedbackLink /> }
+        aside={
+          <span className="flex gap-2">
+            <WhatsNew
+              slim
+              className="flex size-10 items-center justify-center rounded-md border border-input bg-card text-primary outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <FeedbackLink />
+          </span>
+        }
         actions={ <NewDocButton inHeader /> }
       >
         <HeaderMenu

@@ -22,6 +22,8 @@ const BLANK =
 const ALLOWED = [
   // The introduction video, played in a frame.
   'https://www.youtube-nocookie.com/embed/',
+  // What changed in weDocs, a page in a frame. Only after a click on "What's new".
+  'https://headway-widget.net/widgets/',
 ];
 
 const REMOTE_FILES = [
