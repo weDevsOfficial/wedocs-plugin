@@ -414,5 +414,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
 // Only render when included as a block template (WP sets $attributes in scope).
 // Skip when this file is required for its function definitions at plugin load.
 if ( isset( $attributes ) ) {
-    echo render_wedocs_docs_grid($attributes);
+    echo empty( $attributes['template'] ) || ! is_string( $attributes['template'] )
+        ? render_wedocs_docs_grid($attributes)
+        : \WeDevs\WeDocs\Frontend\DocsGridBlock::render( $attributes );
 }

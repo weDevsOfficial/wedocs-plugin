@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Frontend\DocsGridBlock;
 use WeDevs\WeDocs\Frontend\MarkdownPages;
 use WeDevs\WeDocs\Frontend\Prerender;
 use WeDevs\WeDocs\Frontend\Renderer;
@@ -36,6 +37,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
         Renderer::class,
         Prerender::class,
         MarkdownPages::class,
+        DocsGridBlock::class,
     ];
 
     /**
@@ -51,6 +53,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( DocTemplates::class )->addArgument( Settings::class );
         $this->share_with_implements_tags( SingleDoc::class )->addArguments( [ DocListStore::class, DocsHome::class ] );
         $this->share_with_implements_tags( Renderer::class )->addArguments( [ DocsHome::class, Voting::class, DocTemplates::class ] );
+        $this->share_with_implements_tags( DocsGridBlock::class );
         $this->share_with_implements_tags( Prerender::class )->addArgument( Analytics::class );
         $this->share_with_implements_tags( MarkdownPages::class )->addArguments( [ DocAccess::class, DocVisibility::class, SingleDoc::class, DocsHome::class, DocListStore::class, Analytics::class ] );
     }

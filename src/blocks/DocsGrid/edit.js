@@ -10,8 +10,10 @@ import {
     FormTokenField
 } from '@wordpress/components';
 import StyleControls from './StyleControls';
+import TemplateEdit from './TemplateEdit';
+import TemplatePicker from './TemplatePicker';
 
-const Edit = ({ attributes, setAttributes }) => {
+const GridEdit = ({ attributes, clientId, setAttributes }) => {
     const blockProps = useBlockProps();
     const { useSelect } = wp.data;
     const [currentPage, setCurrentPage] = useState(1);
@@ -481,6 +483,7 @@ const Edit = ({ attributes, setAttributes }) => {
 
     return (
         <Fragment>
+            <TemplatePicker attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
             <InspectorControls>
                 <PanelBody
                     title={__('Doc Grid Settings', 'wedocs')}
@@ -584,5 +587,9 @@ const Edit = ({ attributes, setAttributes }) => {
         </Fragment>
     );
 };
+
+// The grid of the block itself, until somebody chooses a template.
+const Edit = (props) =>
+    props.attributes.template ? <TemplateEdit {...props} /> : <GridEdit {...props} />;
 
 export default Edit;

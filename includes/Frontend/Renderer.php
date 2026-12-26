@@ -224,10 +224,21 @@ class Renderer {
      * @return void
      */
     public function enqueue(): void {
+        $this->enqueue_style();
+        wp_enqueue_script( self::HANDLE );
+    }
+
+    /**
+     * Load the stylesheet alone: a block editor shows the parts, and does not run them.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function enqueue_style(): void {
         $this->register();
 
         wp_enqueue_style( self::HANDLE );
-        wp_enqueue_script( self::HANDLE );
     }
 
     /**

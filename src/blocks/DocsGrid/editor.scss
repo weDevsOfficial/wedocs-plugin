@@ -1,0 +1,82 @@
+/* The pictures of the settings screen, which has their colours from its own stylesheet. */
+.wedocs-template-picker {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+
+	> * {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid #ddd;
+		border-radius: 8px;
+		color: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	> label:has(:checked) {
+		border-color: var(--wp-admin-theme-color, #3858e9);
+		box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+	}
+
+	> label:has(:focus-visible),
+	> a:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+		outline-offset: 2px;
+	}
+
+	> a {
+		border-style: dashed;
+	}
+
+	input {
+		position: absolute;
+		opacity: 0;
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		padding: 6px;
+		box-sizing: border-box;
+		background: #f4f4f5;
+	}
+
+	rect {
+		fill: #d3d5da;
+	}
+
+	.fill-card {
+		fill: #fff;
+	}
+
+	[class~="fill-primary/70"] {
+		fill: #6f6af0;
+	}
+
+	[class~="fill-primary/30"] {
+		fill: #c6c4fa;
+	}
+
+	[class~="fill-muted-foreground/60"] {
+		fill: #9a9ea7;
+	}
+
+	span:not([aria-hidden]) {
+		display: block;
+		padding: 6px 8px;
+		font-size: 12px;
+		line-height: 1.4;
+	}
+
+	b {
+		position: absolute;
+		inset-block-start: 4px;
+		inset-inline-end: 4px;
+		padding: 0 6px;
+		border-radius: 99px;
+		background: #fff;
+		font-size: 10px;
+		line-height: 1.7;
+	}
+}
