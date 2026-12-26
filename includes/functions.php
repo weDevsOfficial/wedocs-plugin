@@ -615,37 +615,16 @@ function wedocs_get_ip_address() {
  * @return bool Whether the mail was sent.
  */
 function wedocs_doc_feedback_email( $doc_id, $author, $email, $subject, $message ) {
-    $wp_email = 'wordpress@' . preg_replace( '#^www\.#', '', strtolower( $_SERVER['SERVER_NAME'] ) );
-    $blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-    $document = get_post( $doc_id );
-
-    // Collect feedback sending email address & prepare body.
-    $email_to = wedocs_get_general_settings( 'email_to', get_option( 'admin_email' ) );
-    $subject  = sprintf( __( '[%1$s] New Doc Feedback: "%2$s"', 'wedocs' ), $blogname, $subject );
-
-    $doc_title  = $document ? $document->post_title : '';
-    // translators: %s: doc title.
-    $email_body = sprintf( __( 'New feedback on your doc "%s"', 'wedocs' ), apply_filters( 'wedocs_translate_text', $doc_title ) ) . "\r\n";
-    $email_body .= sprintf( __( 'Author: %1$s (IP: %2$s)', 'wedocs' ), $author, wedocs_get_ip_address() ) . "\r\n";
-    $email_body .= sprintf( __( 'Email: %s', 'wedocs' ), $email ) . "\r\n";
-    $email_body .= sprintf( __( 'Feedback: %s', 'wedocs' ), "\r\n" . $message ) . "\r\n\r\n";
-    $email_body .= sprintf( __( 'Doc Permalink: %s', 'wedocs' ), get_permalink( $document ) ) . "\r\n";
-    $email_body .= sprintf( __( 'Edit Doc: %s', 'wedocs' ), admin_url( 'post.php?action=edit&post=' . $doc_id ) ) . "\r\n";
-
-    $from     = "From: $author <$wp_email>";
-    $reply_to = "Reply-To: $email <$email>";
-
-    $message_headers = "$from\n"
-            . 'Content-Type: text/plain; charset ="' . get_option( 'blog_charset' ) . "\"\n";
-    $message_headers .= $reply_to . "\n";
-
-    $email_to        = apply_filters( 'wedocs_email_feedback_to', $email_to, $doc_id, $document );
-    $subject         = apply_filters( 'wedocs_email_feedback_subject', $subject, $doc_id, $document, $_POST );
-    $email_body      = apply_filters( 'wedocs_email_feedback_body', $email_body, $doc_id, $document, $_POST );
-    $message_headers = apply_filters( 'wedocs_email_feedback_headers', $message_headers, $doc_id, $document, $_POST );
+    $sent = wedocs_get_container()->get( \WeDevs\WeDocs\Services\FeedbackMail::class )->mail_feedback(
+        (int) $doc_id,
+        sanitize_text_field( $author ),
+        sanitize_text_field( $email ),
+        (string) $subject,
+        (string) $message
+    );
 
     // Return the result so callers can tell the reader when nothing was sent.
-    return (bool) wp_mail( $email_to, wp_specialchars_decode( $subject ), $email_body, $message_headers );
+    return true === $sent;
 }
 
 /**
@@ -974,38 +953,7 @@ function wedocs_get_ai_provider_configs() {
  * @return bool True if the model supports vision, false otherwise.
  */
 function wedocs_model_supports_vision( $provider, $model ) {
-	$configs = wedocs_get_ai_provider_configs();
-
-	// 1. Check the static config first — cheapest path.
-	if ( isset( $configs[ $provider ]['models'][ $model ] ) ) {
-		$model_config = $configs[ $provider ]['models'][ $model ];
-		if ( is_array( $model_config ) ) {
-			return ! empty( $model_config['vision'] );
-		}
-		return false;
-	}
-
-	// 2. Model not in the static list — check the transient cached by the dynamic
-	//    model endpoint (wedocs_ai_models_{provider}_{key_hash}).
-	$all_settings = get_option( 'wedocs_settings', [] );
-	$ai_settings  = is_array( $all_settings['ai'] ?? null ) ? $all_settings['ai'] : [];
-	$api_key      = $ai_settings['providers'][ $provider ]['api_key'] ?? '';
-
-	if ( $api_key ) {
-		$cache_key     = 'wedocs_ai_models_' . $provider . '_' . substr( md5( $api_key ), 0, 8 );
-		$cached_models = get_transient( $cache_key );
-
-		if ( is_array( $cached_models ) ) {
-			foreach ( $cached_models as $m ) {
-				if ( ( $m['id'] ?? '' ) === $model ) {
-					return ! empty( $m['vision'] );
-				}
-			}
-		}
-	}
-
-	// 3. Pattern-based fallback for models unknown to both sources.
-	return wedocs_model_has_vision_by_pattern( $provider, $model );
+	return wedocs_get_container()->get( \WeDevs\WeDocs\Services\Ai\Models::class )->supports_vision( (string) $provider, (string) $model );
 }
 
 /**
@@ -1402,27 +1350,7 @@ if ( ! function_exists( 'wedocs_rate_limit_ok' ) ) {
      * @return bool True when the request is within the limit.
      */
     function wedocs_rate_limit_ok( $bucket, $max, $window ) {
-        $ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-        $key  = 'wedocs_rl_' . $bucket . '_' . md5( $ip );
-        $data = get_transient( $key );
-
-        // First request in the window — start a fresh fixed window.
-        if ( false === $data || ! is_array( $data ) ) {
-            set_transient( $key, array( 'count' => 1, 'start' => time() ), $window );
-            return true;
-        }
-
-        $count = (int) ( isset( $data['count'] ) ? $data['count'] : 0 );
-        if ( $count >= $max ) {
-            return false;
-        }
-
-        // Preserve the original window expiry instead of sliding the TTL forward.
-        $start     = (int) ( isset( $data['start'] ) ? $data['start'] : time() );
-        $remaining = max( 1, $window - ( time() - $start ) );
-        set_transient( $key, array( 'count' => $count + 1, 'start' => $start ), $remaining );
-
-        return true;
+        return null === wedocs_get_container()->get( \WeDevs\WeDocs\Services\RateLimiter::class )->hit( (string) $bucket, (int) $max, (int) $window );
     }
 }
 

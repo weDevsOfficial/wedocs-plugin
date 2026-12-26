@@ -5,9 +5,8 @@ namespace WeDevs\WeDocs\Stores;
 /**
  * Keeps the model lists of the AI providers for an hour.
  *
- * In the transients wedocs_model_supports_vision() and the old models route
- * read, so the name must stay. A part of the key's hash is in it: a new API key
- * starts with an empty list.
+ * A part of the hash of the API key is in the name: a new one starts with an
+ * empty list.
  *
  * @since WEDOCS_SINCE
  */

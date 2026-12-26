@@ -128,6 +128,25 @@ class WeDocs_Rest_Base_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * Behind a proxy a site names the visitor with the filter, and the old function counts by it too.
+	 */
+	public function test_the_old_function_counts_the_visitor_the_site_names() {
+		$visitor = '198.51.100.1';
+		add_filter(
+			'wedocs_client_ip',
+			static function () use ( &$visitor ) {
+				return $visitor;
+			}
+		);
+
+		$this->assertTrue( wedocs_rate_limit_ok( 'test', 1, 60 ) );
+		$this->assertFalse( wedocs_rate_limit_ok( 'test', 1, 60 ) );
+
+		$visitor = '198.51.100.2';
+		$this->assertTrue( wedocs_rate_limit_ok( 'test', 1, 60 ) );
+	}
+
+	/**
 	 * Files that break the layering, and what the check calls it.
 	 *
 	 * @return array[]

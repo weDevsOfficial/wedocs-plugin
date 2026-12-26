@@ -2,16 +2,35 @@
 
 namespace WeDevs\WeDocs\Services;
 
+use WeDevs\WeDocs\Stores\HousekeepingStore;
+
 /**
  * Bounds how often one address may call an endpoint.
  *
- * Counts in a fixed window per bucket and address or user, by address in the same transient as
- * wedocs_rate_limit_ok(), so an old endpoint and its replacement that name the
- * same bucket share one limit.
+ * Counts in a fixed window per bucket and address or user. Two endpoints that
+ * name the same bucket share one limit.
  *
  * @since WEDOCS_SINCE
  */
 class RateLimiter {
+
+    /**
+     * Housekeeping store.
+     *
+     * @var HousekeepingStore
+     */
+    private $store;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param HousekeepingStore $store Housekeeping store.
+     */
+    public function __construct( HousekeepingStore $store ) {
+        $this->store = $store;
+    }
 
     /**
      * Count a call and refuse it when the window is full.
@@ -33,15 +52,11 @@ class RateLimiter {
         // Behind a proxy all visitors have its address, unless the site names theirs with the wedocs_client_ip filter.
         $ip   = wedocs_get_client_ip();
         $ip   = $ip ? $ip : 'unknown';
-        $key  = 'wedocs_rl_' . $bucket . '_' . ( $user_id ? 'user_' . $user_id : md5( $ip ) );
-        $data = get_transient( $key );
-
-        if ( ! is_array( $data ) || ! isset( $data['count'], $data['start'] ) ) {
-            $data = [
-                'count' => 0,
-                'start' => time(),
-            ];
-        }
+        $key  = $bucket . '_' . ( $user_id ? 'user_' . $user_id : md5( $ip ) );
+        $data = $this->store->calls( $key ) ?? [
+            'count' => 0,
+            'start' => time(),
+        ];
 
         // Counted from the first call, so that calling again does not move the end.
         $remaining = max( 1, $window - ( time() - (int) $data['start'] ) );
@@ -58,7 +73,7 @@ class RateLimiter {
         }
 
         ++$data['count'];
-        set_transient( $key, $data, $remaining );
+        $this->store->set_calls( $key, $data, $remaining );
 
         return null;
     }

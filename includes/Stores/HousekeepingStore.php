@@ -3,8 +3,9 @@
 namespace WeDevs\WeDocs\Stores;
 
 /**
- * Reads and writes the small options weDocs keeps about itself: its version,
- * how far the database update is, and which promotions were closed.
+ * Reads and writes the small things weDocs keeps about itself: its version, how
+ * far the database update is, the promotion and which ones were closed, and how
+ * often an address has called.
  *
  * @since WEDOCS_SINCE
  */
@@ -88,6 +89,62 @@ class HousekeepingStore {
      */
     public function set_upgrade_status( string $status ): void {
         update_option( self::UPGRADE_OPTION, $status );
+    }
+
+    /**
+     * Get the calls that were counted under a key.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $key Bucket, and address or user.
+     *
+     * @return array{count: int, start: int}|null Null when none were in the last window.
+     */
+    public function calls( string $key ): ?array {
+        $calls = get_transient( 'wedocs_rl_' . $key );
+
+        return is_array( $calls ) && isset( $calls['count'], $calls['start'] ) ? $calls : null;
+    }
+
+    /**
+     * Keep the calls that were counted under a key.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $key     Bucket, and address or user.
+     * @param array  $calls   See calls().
+     * @param int    $seconds How long.
+     *
+     * @return void
+     */
+    public function set_calls( string $key, array $calls, int $seconds ): void {
+        set_transient( 'wedocs_rl_' . $key, $calls, $seconds );
+    }
+
+    /**
+     * Get the promotion that was read today.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return mixed JSON, an array from weDocs 2, or null when none was read.
+     */
+    public function promotion() {
+        $promotion = get_transient( WEDOCS_PROMO_KEY );
+
+        return false === $promotion ? null : $promotion;
+    }
+
+    /**
+     * Keep a promotion for a day.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $promotion JSON.
+     *
+     * @return void
+     */
+    public function set_promotion( string $promotion ): void {
+        set_transient( WEDOCS_PROMO_KEY, $promotion, DAY_IN_SECONDS );
     }
 
     /**

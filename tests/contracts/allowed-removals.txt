@@ -53,6 +53,8 @@ meta-keys: term status  # still used, by FaqStore::GROUP_META
 meta-keys: user wedocs_hide_pro_notice  # goes with its ajax action
 meta-keys: user wedocs_response  # still used, by its constant FeedbackStore::VOTED_DOCS
 options: assistant  # was a key of wedocs_settings read by the old settings route
+options: blog_charset  # an option of WordPress, read with get_bloginfo()
+options: blogname  # an option of WordPress, read with get_bloginfo()
 options: wedocs_admin_footer_text_rated  # still used, by its constant HousekeepingStore::RATED_OPTION
 options: wedocs_migrated_article_ids  # still used, by its constant MigrationStore::ARTICLES_OPTION
 options: wedocs_migrated_categories  # still used, by its constant MigrationStore::SECTIONS_OPTION

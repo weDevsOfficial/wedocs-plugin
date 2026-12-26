@@ -128,13 +128,13 @@ class Promotion {
      * @return array<string, string> Every key of TEXTS, empty when the file does not have it.
      */
     private function latest(): array {
-        $promotion = get_transient( WEDOCS_PROMO_KEY );
+        $promotion = $this->store->promotion();
 
-        if ( false === $promotion ) {
+        if ( null === $promotion ) {
             $response  = wp_remote_get( WEDOCS_PROMO_URL, [ 'timeout' => 15 ] );
             $promotion = 200 === wp_remote_retrieve_response_code( $response ) ? wp_remote_retrieve_body( $response ) : '[]';
 
-            set_transient( WEDOCS_PROMO_KEY, $promotion, DAY_IN_SECONDS );
+            $this->store->set_promotion( $promotion );
         }
 
         // Text from here, an array from weDocs 2.

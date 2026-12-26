@@ -105,6 +105,35 @@ class Models {
     }
 
     /**
+     * Whether a model can look at pictures.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $provider Provider ID.
+     * @param string $model    Model ID.
+     *
+     * @return bool
+     */
+    public function supports_vision( string $provider, string $model ): bool {
+        $included = wedocs_get_ai_provider_configs()[ $provider ]['models'][ $model ] ?? null;
+
+        if ( null !== $included ) {
+            return is_array( $included ) && ! empty( $included['vision'] );
+        }
+
+        $key = $this->client->key( $provider );
+
+        foreach ( '' === $key ? [] : (array) $this->store->find( $provider, $key ) as $kept ) {
+            if ( ( $kept['id'] ?? '' ) === $model ) {
+                return ! empty( $kept['vision'] );
+            }
+        }
+
+        // Newer than both lists.
+        return wedocs_model_has_vision_by_pattern( $provider, $model );
+    }
+
+    /**
      * A list and where it comes from.
      *
      * @since WEDOCS_SINCE

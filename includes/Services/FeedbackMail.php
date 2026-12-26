@@ -99,6 +99,23 @@ class FeedbackMail {
             return $refused;
         }
 
+        return $this->mail_feedback( $doc_id, $name, $email, $subject, $message );
+    }
+
+    /**
+     * Mail feedback on a doc that was checked before.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int    $doc_id  Post the form was on, 0 for none.
+     * @param string $name    Name, in one line.
+     * @param string $email   Address, in one line.
+     * @param string $subject Subject.
+     * @param string $message Message.
+     *
+     * @return true|\WP_Error
+     */
+    public function mail_feedback( int $doc_id, string $name, string $email, string $subject, string $message ) {
         $document = $doc_id ? get_post( $doc_id ) : null;
         // The address WordPress itself sends from. SERVER_NAME can be the caller's to choose.
         $wp_email = 'wordpress@' . preg_replace( '#^www\.#', '', strtolower( (string) wp_parse_url( network_home_url(), PHP_URL_HOST ) ) );
@@ -124,7 +141,6 @@ class FeedbackMail {
             . 'Content-Type: text/plain; charset ="' . get_bloginfo( 'charset' ) . "\"\n"
             . "Reply-To: $email <$email>\n";
 
-        // The same four filters, in the same order, as wedocs_doc_feedback_email().
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- The callbacks have always got the raw form.
         $to      = apply_filters( 'wedocs_email_feedback_to', $this->feedback->mail_recipient(), $doc_id, $document );
         $subject = apply_filters( 'wedocs_email_feedback_subject', $subject, $doc_id, $document, $_POST );

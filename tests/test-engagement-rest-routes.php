@@ -652,10 +652,14 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 		$_SERVER['SERVER_NAME'] = 'evil.example.net';
 
 		$this->mail();
+		$this->assertTrue( wedocs_doc_feedback_email( $this->docs['DOC'], "Reader\nBcc: evil@example.net", 'reader@example.org', 'A question', 'Hello' ) );
 		$_SERVER['SERVER_NAME'] = $host;
 
-		$this->assertStringContainsString( '<wordpress@example.org>', $this->mails()[0]['header'] );
-		$this->assertStringNotContainsString( 'evil', $this->mails()[0]['header'] );
+		foreach ( $this->mails() as $mail ) {
+			$this->assertStringContainsString( '<wordpress@example.org>', $mail['header'] );
+			$this->assertStringNotContainsString( 'evil.example.net', $mail['header'] );
+			$this->assertSame( [], $mail['bcc'] );
+		}
 	}
 
 	/**
