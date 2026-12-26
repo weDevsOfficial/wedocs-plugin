@@ -171,6 +171,8 @@ class WeDocs_Engagement_Views_Test extends WeDocs_Engagement_TestCase {
 		$home = self::factory()->post->create( [ 'post_type' => 'page', 'post_name' => 'handbook' ] );
 		update_option( 'wedocs_settings', [ 'general' => [ 'docs_home' => $home ] ] );
 		$this->set_permalink_structure( '/%postname%/' );
+		// A test before this one may have drawn a doc page.
+		wp_dequeue_style( 'wedocs-single-doc' );
 
 		// Any page can have a menu that leads to the docs.
 		$rule = $read();
