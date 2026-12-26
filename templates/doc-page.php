@@ -2,7 +2,7 @@
 /**
  * The doc of the loop with everything around it, between the header and the footer of the theme.
  *
- * single-docs.php and the block "weDocs Doc Page" draw it.
+ * Drawn by single-docs.php and the block "weDocs Doc Page".
  *
  * To customize this template, create a folder in your current theme named "wedocs" and copy it there.
  *
@@ -10,11 +10,11 @@
  */
 global $post;
 
-$skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? true : false;
+$wedocs_skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? true : false;
 ?>
 <div class="wedocs-single-wrap wedocs-frontend wedocs-docpage" data-testid="wedocs-doc">
 
-    <?php if ( ! $skip_sidebar ) { ?>
+    <?php if ( ! $wedocs_skip_sidebar ) { ?>
         <?php wedocs_get_template_part( 'docs', 'sidebar', [ 'post' => $post ] ); ?>
     <?php } ?>
 
@@ -42,12 +42,12 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
 
                     wedocs_get_template_part( 'doc', 'children' );
 
-                    $tags_list = wedocs_get_the_doc_tags( $post->ID, '', ', ' );
+                    $wedocs_tags_list = wedocs_get_the_doc_tags( $post->ID, '', ', ' );
 
-                    if ( $tags_list ) {
+                    if ( $wedocs_tags_list ) {
                         printf( '<span class="tags-links" data-testid="wedocs-doc-tags"><span class="screen-reader-text">%1$s </span>%2$s</span>',
-                            _x( 'Tags', 'Used before tag names.', 'wedocs' ),
-                            $tags_list
+                            esc_html_x( 'Tags', 'Used before tag names.', 'wedocs' ),
+                            $wedocs_tags_list // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- links of WordPress.
                         );
                     }
                 ?>
@@ -79,7 +79,7 @@ $skip_sidebar = ( get_post_meta( $post->ID, 'skip_sidebar', true ) == 'yes' ) ? 
                                 </div>
 
                                 <meta itemprop="datePublished" content="<?php echo esc_attr( get_the_time( 'c' ) ); ?>"/>
-                                <time itemprop="dateModified" datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php printf( esc_html__( 'Updated on %s', 'wedocs' ), esc_html( get_the_modified_date() ) ); ?></time>
+                                <time itemprop="dateModified" datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php printf( /* translators: %s: date. */ esc_html__( 'Updated on %s', 'wedocs' ), esc_html( get_the_modified_date() ) ); ?></time>
                             </span>
                         </div>
                     </div>

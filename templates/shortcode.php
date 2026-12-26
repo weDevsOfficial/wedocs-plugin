@@ -146,7 +146,7 @@ if ( $docs ) {
     <?php if ( ! empty( $total_pages ) && $total_pages > 1 ) : ?>
         <nav class="wedocs-pagination">
             <?php if ( $current_page > 1 ) : ?>
-                <a href="<?php echo wedocs_escape_shortcodes( esc_url( add_query_arg( 'wedocs_page', $current_page - 1 ) ) ); ?>" class="wedocs-pagination__prev">
+                <a href="<?php echo esc_url( wedocs_escape_shortcodes( add_query_arg( 'wedocs_page', $current_page - 1 ) ) ); ?>" class="wedocs-pagination__prev">
                     &larr; <?php esc_html_e( 'Previous', 'wedocs' ); ?>
                 </a>
             <?php else : ?>
@@ -160,7 +160,7 @@ if ( $docs ) {
             </span>
 
             <?php if ( $current_page < $total_pages ) : ?>
-                <a href="<?php echo wedocs_escape_shortcodes( esc_url( add_query_arg( 'wedocs_page', $current_page + 1 ) ) ); ?>" class="wedocs-pagination__next">
+                <a href="<?php echo esc_url( wedocs_escape_shortcodes( add_query_arg( 'wedocs_page', $current_page + 1 ) ) ); ?>" class="wedocs-pagination__next">
                     <?php esc_html_e( 'Next', 'wedocs' ); ?> &rarr;
                 </a>
             <?php else : ?>

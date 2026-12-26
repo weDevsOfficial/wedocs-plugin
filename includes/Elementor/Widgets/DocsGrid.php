@@ -3056,7 +3056,7 @@ class DocsGrid extends Widget_Base {
                         <?php
                         // Number pagination
                         $big = 999999999;
-                        echo wedocs_escape_shortcodes( paginate_links([
+                        echo wedocs_escape_shortcodes( paginate_links([ // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- links of WordPress.
                             'base' => str_replace($big, '%#%', esc_url(get_pagenum_link($big))),
                             'format' => '?paged=%#%',
                             'current' => max(1, $paged),
@@ -3069,13 +3069,13 @@ class DocsGrid extends Widget_Base {
                     <?php elseif ($pagination_type === 'prev_next'): ?>
                         <div class="wedocs-prev-next">
                             <?php if ($paged > 1): ?>
-                                <a href="<?php echo wedocs_escape_shortcodes( get_pagenum_link($paged - 1) ); ?>" class="wedocs-prev"><?php _e('Previous', 'wedocs'); ?></a>
+                                <a href="<?php echo esc_url( wedocs_escape_shortcodes( get_pagenum_link($paged - 1) ) ); ?>" class="wedocs-prev"><?php esc_html_e('Previous', 'wedocs'); ?></a>
                             <?php endif; ?>
 
                             <span class="wedocs-page-current"><?php printf(__('Page %d of %d', 'wedocs'), $paged, $max_pages); ?></span>
 
                             <?php if ($paged < $max_pages): ?>
-                                <a href="<?php echo wedocs_escape_shortcodes( get_pagenum_link($paged + 1) ); ?>" class="wedocs-next"><?php _e('Next', 'wedocs'); ?></a>
+                                <a href="<?php echo esc_url( wedocs_escape_shortcodes( get_pagenum_link($paged + 1) ) ); ?>" class="wedocs-next"><?php esc_html_e('Next', 'wedocs'); ?></a>
                             <?php endif; ?>
                         </div>
                     <?php elseif ($pagination_type === 'ajax' || $pagination_type === 'infinite'): ?>
