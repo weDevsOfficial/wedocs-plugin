@@ -102,6 +102,25 @@ export interface Field {
   >;
   /** For `template`: the page a preview shows, or why there is none. */
   readonly preview?: { readonly url: string; readonly note: string };
+  /** For `page`: the shortcode the page should have. */
+  readonly shortcode?: string;
+}
+
+/** A page or a post that shows a shortcode, or the block that is the same. */
+export interface ShortcodePage {
+  readonly id: number;
+  readonly title: string;
+  readonly status: string;
+  /** Empty while nobody can see it. */
+  readonly view: string;
+  readonly edit: string;
+}
+
+export interface ShortcodePages {
+  /** By shortcode. One the site does not have is not in it. */
+  readonly pages: Readonly< Record< string, readonly ShortcodePage[] > >;
+  /** Ids of pages Elementor draws: what is added to their text shows nowhere. */
+  readonly elsewhere: readonly number[];
 }
 
 /** What `GET /settings` and a save answer. */
@@ -122,6 +141,8 @@ interface State {
   readonly draft: Values;
   /** The models of an AI provider, by its id. */
   readonly models: Readonly< Record< string, Field[ 'choices' ] > >;
+  /** Which pages show which shortcode, once somebody has asked. */
+  readonly shortcodePages?: ShortcodePages;
 }
 
 type Action =
@@ -138,6 +159,7 @@ type Action =
       readonly provider: string;
       readonly models: Field[ 'choices' ];
     }
+  | { readonly type: 'SET_PAGES'; readonly shortcodePages: ShortcodePages }
   | {
       readonly type: 'CHANGE';
       readonly key: string;
@@ -180,6 +202,8 @@ function reducer(
         ...state,
         models: { ...state.models, [ action.provider ]: action.models },
       };
+    case 'SET_PAGES':
+      return { ...state, shortcodePages: action.shortcodePages };
     case 'CHANGE': {
       const { key, value } = action;
       const draft = without( state.draft, ( other ) => other === key );
@@ -221,6 +245,9 @@ const requestPosts = async (
 
   return posts.map( ( { id, title } ) => ( { id, title: title.rendered } ) );
 };
+
+const requestShortcodePages = () =>
+  request< ShortcodePages >( restPath( '/shortcode-pages' ) );
 
 export const settingsStore = createReduxStore( 'wedocs/settings', {
   reducer,
@@ -314,12 +341,77 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
       return async (): Promise< Post | undefined > =>
         ( await requestPosts( source, { include: String( id ) } ) )[ 0 ];
     },
+    /** Loads which pages show which shortcode. Rejects with an `ApiError`. */
+    loadShortcodePages() {
+      return async ( { dispatch }: Thunk ): Promise< void > =>
+        dispatch( {
+          type: 'SET_PAGES',
+          shortcodePages: await requestShortcodePages(),
+        } );
+    },
+    /**
+     * The terms of a taxonomy, to choose from by their slug.
+     * @param taxonomy REST base.
+     */
+    findTerms( taxonomy: string ) {
+      return async (): Promise< Field[ 'choices' ] > =>
+        (
+          await request< { slug: string; name: string }[] >(
+            `/wp/v2/${ taxonomy }?per_page=100&_fields=slug,name`
+          )
+        ).map( ( { slug, name } ) => ( { value: slug, label: name } ) );
+    },
+    /**
+     * Puts a shortcode at the end of a page, or on a new one that is published.
+     * WordPress decides whether the user may. Gives back the page.
+     * @param shortcode
+     * @param page      Id, or the title of a new page.
+     */
+    addToPage( shortcode: string, page: number | string ) {
+      return async ( {
+        dispatch,
+      }: Thunk ): Promise< { id: number; link: string } > => {
+        const block = `<!-- wp:shortcode -->\n${ shortcode }\n<!-- /wp:shortcode -->`;
+        const path = '/wp/v2/pages';
+        let data: Record< string, string >;
+
+        if ( typeof page === 'string' ) {
+          data = { title: page, content: block, status: 'publish' };
+        } else {
+          const { content } = await request< { content: { raw: string } } >(
+            `${ path }/${ page }?context=edit&_fields=content`
+          );
+          // A page of the classic editor stays one.
+          const isBlocks =
+            ! content.raw.trim() || content.raw.includes( '<!-- wp:' );
+          data = {
+            content: [ content.raw, isBlocks ? block : shortcode ]
+              .filter( Boolean )
+              .join( '\n\n' ),
+          };
+        }
+
+        const saved = await request< { id: number; link: string } >(
+          typeof page === 'string' ? path : `${ path }/${ page }`,
+          { method: 'POST', data }
+        );
+        // The page is there, also when the list does not come.
+        await requestShortcodePages().then(
+          ( shortcodePages ) =>
+            dispatch( { type: 'SET_PAGES', shortcodePages } ),
+          () => undefined
+        );
+
+        return saved;
+      };
+    },
   },
   selectors: {
     getSettings: ( state: State ) => state.settings,
     getError: ( state: State ) => state.error,
     getDraft: ( state: State ) => state.draft,
     getModels: ( state: State, provider: string ) => state.models[ provider ],
+    getShortcodePages: ( state: State ) => state.shortcodePages,
   },
 } );
 

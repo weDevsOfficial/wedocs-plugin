@@ -39,7 +39,10 @@ export class SettingsPage extends Base {
           title: (await card.getByRole('heading').textContent())?.trim() ?? '',
           plan: (await card.getByText(/^(Free|Pro)$/).first().textContent())?.trim() ?? '',
           example: (await card.locator('code').first().textContent())?.trim() ?? '',
-          attributes: (await attributes.locator('dt code').allTextContents()).map((text) => text.trim()),
+          attributes: await attributes.evaluateAll(
+            (rows, start) => rows.map((row) => (row as HTMLElement).dataset.testid!.slice(start)),
+            `wedocs-shortcode-${tag}-`.length,
+          ),
         };
       }),
     );

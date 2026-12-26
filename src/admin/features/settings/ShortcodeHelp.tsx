@@ -1,187 +1,27 @@
-/** The Shortcodes panel: each shortcode of weDocs with an example to copy and what it takes. */
+/** The Shortcodes panel: choose what a shortcode shows, put it on a page, and see where it is. */
 
 import { Badge, Button, toast } from '@wedevs/plugin-ui';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
-import { Copy } from 'lucide-react';
+import { ChevronDown, Copy, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
 import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { FILTERS } from '@/shared/filters';
 import { useBoot } from '@/shared/hooks/useBoot';
+import { settingsStore } from '@/stores/settings';
+import type { Field } from '@/stores/settings';
 
-/** An add-on adds its own through the filter `wedocs.settings.shortcodes`. */
-export interface Shortcode {
-  readonly tag: string;
-  /** Which plugin registers it. */
-  readonly plan: 'free' | 'pro';
-  readonly title: string;
-  readonly description: string;
-  readonly example: string;
-  readonly attributes?: readonly {
-    readonly name: string;
-    readonly default: string;
-    readonly description: string;
-  }[];
-}
+import { AddToPage } from './AddToPage';
+import { SettingsField } from './SettingsField';
+import { FREE, PRO, writeShortcode } from './shortcodes';
+import type { Chosen, Shortcode, ShortcodeAttribute } from './shortcodes';
+import { UsedOn } from './UsedOn';
 
-const FREE: readonly Shortcode[] = [
-  {
-    tag: 'wedocs',
-    plan: 'free',
-    title: __( 'Documentation List', 'wedocs' ),
-    description: __(
-      'Lists your documentation. Use this on the page you have set as the docs home.',
-      'wedocs'
-    ),
-    example:
-      '[wedocs col="2" items="10" include="any" exclude="" more="View Details" paginate=""]',
-    attributes: [
-      {
-        name: 'col',
-        default: '2',
-        description: __(
-          'Number of columns to lay the docs out in, for the template Cards. The Pro layout setting takes over when it is set.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'items',
-        default: '10',
-        description: __(
-          'How many sections to show under each doc. The other templates than Cards show all of them unless you say how many.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'include',
-        default: 'any',
-        description: __(
-          'Comma separated doc IDs to show. Leave as any to show all of them.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'exclude',
-        default: '',
-        description: __(
-          'Comma separated doc IDs to leave out. Ignored for any ID that include also names.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'more',
-        default: __( 'View Details', 'wedocs' ),
-        description: __(
-          'Label for the link at the foot of each doc.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'paginate',
-        default: '',
-        description: __(
-          'Docs per page. Leave empty to show every doc on one page.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'new_tab',
-        default: '',
-        description: __(
-          'Set to yes to open doc, section and article links in a new tab, or to no for the same tab. Left out, the setting under Templates decides.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'template',
-        default: '',
-        description: __(
-          'Template for this page only: cards, help-desk, tiles or directory, and with weDocs Pro also blueprint, panel, library or tabs. Leave empty for the one under Templates.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'heading',
-        default: '',
-        description: __(
-          'Heading of the page, for the templates that have one. Leave empty for the one under Templates.',
-          'wedocs'
-        ),
-      },
-    ],
-  },
-  {
-    tag: 'wedocs_faq',
-    plan: 'free',
-    title: __( 'FAQ Section', 'wedocs' ),
-    description: __(
-      'Renders your FAQ groups as an accordion. Inactive groups and groups with no FAQs are skipped.',
-      'wedocs'
-    ),
-    example:
-      '[wedocs_faq group="" limit="-1" orderby="menu_order" order="ASC"]',
-    attributes: [
-      {
-        name: 'group',
-        default: '',
-        description: __(
-          'Comma separated FAQ group slugs to show. Leave empty for all groups.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'limit',
-        default: '-1',
-        description: __(
-          'FAQs to show per group. Use -1 for no limit.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'orderby',
-        default: 'menu_order',
-        description: __(
-          'What to sort the FAQs by, for example menu_order, title or date.',
-          'wedocs'
-        ),
-      },
-      {
-        name: 'order',
-        default: 'ASC',
-        description: __( 'Sort direction, ASC or DESC.', 'wedocs' ),
-      },
-    ],
-  },
-];
-
-// Works only while Pro runs, so it is listed only then.
-const PRO: Shortcode = {
-  tag: 'wedocs_changelog',
-  plan: 'pro',
-  title: __( 'Changelog', 'wedocs' ),
-  description: __( 'Embeds your changelog timeline on any page.', 'wedocs' ),
-  example: '[wedocs_changelog channel="" switcher="no"]',
-  attributes: [
-    {
-      name: 'channel',
-      default: '',
-      description: __(
-        'Channel slug to show. Leave empty to show every channel.',
-        'wedocs'
-      ),
-    },
-    {
-      name: 'switcher',
-      default: 'no',
-      description: __(
-        'Show the channel switcher above the timeline.',
-        'wedocs'
-      ),
-    },
-  ],
-};
+export type { Shortcode } from './shortcodes';
 
 async function copy( text: string ): Promise< void > {
   // A site on plain http has no clipboard, so there the text is selected and copied.
@@ -204,35 +44,57 @@ async function copy( text: string ): Promise< void > {
 
 export function ShortcodeHelp(): JSX.Element {
   const { isPro } = useBoot();
+  const { load, loadShortcodePages } = useDispatch( settingsStore );
+  const hasSettings = useSelect(
+    ( select ) => Boolean( select( settingsStore ).getSettings() ),
+    []
+  );
   const shortcodes = applyFilters(
     FILTERS.SHORTCODES,
     isPro ? [ ...FREE, PRO ] : [ ...FREE ]
   ) as Shortcode[];
 
+  useEffect( () => {
+    // Without them the panel still copies and adds.
+    loadShortcodePages().catch( () => undefined );
+  }, [ loadShortcodePages ] );
+
+  useEffect( () => {
+    if ( ! hasSettings ) {
+      void load();
+    }
+  }, [ hasSettings, load ] );
+
   return (
     <div className="divide-y divide-border px-6">
       <p className="py-5 text-sm leading-6 text-muted-foreground">
         { __(
-          'Paste any of these into a page or post. Every attribute is optional, so the shortcode on its own works too.',
+          'Add one to a page with a click. What it shows is chosen here, and nothing has to be typed.',
           'wedocs'
         ) }{ ' ' }
         <HelpLink to={ HELP.shortcodes } />
       </p>
       { shortcodes.map( ( shortcode ) => (
-        <ShortcodeCard key={ shortcode.tag } { ...shortcode } />
+        <ShortcodeCard key={ shortcode.tag } shortcode={ shortcode } />
       ) ) }
     </div>
   );
 }
 
 function ShortcodeCard( {
-  tag,
-  plan,
-  title,
-  description,
-  example,
-  attributes = [],
-}: Shortcode ): JSX.Element {
+  shortcode,
+}: {
+  readonly shortcode: Shortcode;
+} ): JSX.Element {
+  const { tag, plan, title, description, page, attributes = [] } = shortcode;
+  const [ chosen, setChosen ] = useState< Chosen >( {} );
+  const [ isAdding, setAdding ] = useState( false );
+  const pages = useSelect(
+    ( select ) => select( settingsStore ).getShortcodePages()?.pages[ tag ],
+    [ tag ]
+  );
+  const text = writeShortcode( shortcode, chosen );
+
   return (
     <section data-testid={ `wedocs-shortcode-${ tag }` } className="py-6">
       <div className="flex flex-wrap items-center gap-2">
@@ -248,12 +110,12 @@ function ShortcodeCard( {
       <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
         { description }
       </p>
-      <div className="mt-3 flex items-start gap-2">
+      <div className="mt-3 flex flex-wrap items-start gap-2">
         <code
           dir="ltr"
-          className="min-w-0 flex-1 break-words rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-6 text-foreground"
+          className="min-w-0 flex-1 basis-64 break-words rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-6 text-foreground"
         >
-          { example }
+          { text }
         </code>
         <Button
           data-testid={ `wedocs-shortcode-copy-${ tag }` }
@@ -265,7 +127,7 @@ function ShortcodeCard( {
             sprintf( __( 'Copy the shortcode %s', 'wedocs' ), tag )
           }
           onClick={ () =>
-            copy( example )
+            copy( text )
               .then( () => toast.success( __( 'Copied.', 'wedocs' ) ) )
               .catch( () =>
                 toast.error(
@@ -280,34 +142,110 @@ function ShortcodeCard( {
           <Copy aria-hidden="true" />
           { __( 'Copy', 'wedocs' ) }
         </Button>
+        <Button
+          data-testid={ `wedocs-shortcode-add-${ tag }` }
+          type="button"
+          className="h-11"
+          onClick={ () => setAdding( true ) }
+        >
+          <Plus aria-hidden="true" />
+          { __( 'Add to a page', 'wedocs' ) }
+        </Button>
       </div>
       { attributes.length ? (
-        <dl className="mt-4 divide-y divide-border">
-          { attributes.map( ( attribute ) => (
-            <div
-              key={ attribute.name }
-              data-testid={ `wedocs-shortcode-${ tag }-${ attribute.name }` }
-              className="grid gap-x-6 gap-y-1 py-2.5 text-sm leading-6 sm:grid-cols-[12rem_minmax(0,1fr)]"
-            >
-              <dt className="text-foreground">
-                <code className="font-semibold">{ attribute.name }</code>
-                <span className="block text-muted-foreground">
-                  { attribute.default
-                    ? sprintf(
-                        /* translators: %s: default value of an attribute. */
-                        __( 'Default: %s', 'wedocs' ),
-                        attribute.default
-                      )
-                    : __( 'Empty by default', 'wedocs' ) }
-                </span>
-              </dt>
-              <dd className="text-muted-foreground">
-                { attribute.description }
-              </dd>
-            </div>
-          ) ) }
-        </dl>
+        <details className="group mt-3">
+          <summary
+            data-testid={ `wedocs-shortcode-options-${ tag }` }
+            className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+          >
+            { __( 'Choose what it shows', 'wedocs' ) }
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="divide-y divide-border">
+            { attributes.map( ( attribute ) => (
+              <Option
+                key={ attribute.name }
+                tag={ tag }
+                attribute={ attribute }
+                value={ chosen[ attribute.name ] }
+                onChange={ ( value ) =>
+                  setChosen( { ...chosen, [ attribute.name ]: value } )
+                }
+              />
+            ) ) }
+          </div>
+        </details>
+      ) : null }
+      { pages ? <UsedOn tag={ tag } pages={ pages } /> : null }
+      { isAdding ? (
+        <AddToPage
+          open
+          shortcode={ text }
+          pageTitle={ page ?? title }
+          onClose={ () => setAdding( false ) }
+        />
       ) : null }
     </section>
+  );
+}
+
+const NO_CHOICES: Field[ 'choices' ] = [];
+
+// One attribute, drawn as an option of the settings.
+function Option( {
+  tag,
+  attribute,
+  value,
+  onChange,
+}: {
+  readonly tag: string;
+  readonly attribute: ShortcodeAttribute;
+  readonly value: Chosen[ string ];
+  readonly onChange: ( value: Chosen[ string ] ) => void;
+} ): JSX.Element {
+  const { name, type = 'text', source, choicesOf } = attribute;
+  const { findTerms } = useDispatch( settingsStore );
+  const [ terms, setTerms ] = useState( NO_CHOICES );
+  const others = useSelect(
+    ( select ) =>
+      select( settingsStore )
+        .getSettings()
+        ?.groups.flatMap( ( { fields } ) => fields )
+        .find( ( { key } ) => key === choicesOf )?.choices ?? NO_CHOICES,
+    [ choicesOf ]
+  );
+  const taxonomy = type === 'posts' ? undefined : source;
+
+  useEffect( () => {
+    if ( taxonomy ) {
+      findTerms( taxonomy ).then( setTerms, () => undefined );
+    }
+  }, [ taxonomy, findTerms ] );
+
+  const field: Field = {
+    key: `shortcode.${ tag }.${ name }`,
+    type,
+    label: attribute.label ?? name,
+    description: attribute.description,
+    schema: type === 'number' ? { minimum: 1 } : { maxLength: 120 },
+    default: '',
+    placeholder: attribute.default,
+    choices: [ ...( attribute.choices ?? NO_CHOICES ), ...others, ...terms ],
+    readonly: false,
+    source: type === 'posts' ? source : undefined,
+  };
+
+  return (
+    <div data-testid={ `wedocs-shortcode-${ tag }-${ name }` }>
+      <SettingsField
+        field={ field }
+        value={ value }
+        isSet={ false }
+        onChange={ onChange }
+      />
+    </div>
   );
 }

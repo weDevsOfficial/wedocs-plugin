@@ -5,6 +5,7 @@ import { act } from 'react';
 
 import { Providers } from '@/app/Providers';
 import { ShortcodeHelp } from '@/features/settings/ShortcodeHelp';
+import { FREE, writeShortcode } from '@/features/settings/shortcodes';
 import type { Shortcode } from '@/features/settings/ShortcodeHelp';
 import { FILTERS } from '@/shared/filters';
 
@@ -60,14 +61,12 @@ test( 'copies the example, also on a site without https, and says when it could 
   const writeText = jest.fn().mockResolvedValue( undefined );
   setClipboard( { writeText } );
   await copy();
-  expect( writeText ).toHaveBeenCalledWith(
-    expect.stringMatching( /^\[wedocs col="2"/ )
-  );
+  expect( writeText ).toHaveBeenCalledWith( '[wedocs]' );
 
   setClipboard();
   document.execCommand = jest.fn( () => {
     const field = document.querySelector( 'textarea' )!;
-    return field.value.startsWith( '[wedocs col="2"' );
+    return field.value === '[wedocs]';
   } );
   await copy();
   expect( document.execCommand ).toHaveBeenCalledWith( 'copy' );
@@ -76,4 +75,30 @@ test( 'copies the example, also on a site without https, and says when it could 
   document.execCommand = jest.fn( () => false );
   await copy();
   await waitForText( document.body, 'Your browser did not allow it.' );
+} );
+
+test( 'the shortcode has what was chosen, and nothing that could end it', () => {
+  const [ docs, faq ] = FREE;
+
+  expect( writeShortcode( docs, {} ) ).toBe( '[wedocs]' );
+  expect(
+    writeShortcode( docs, {
+      template: 'tiles',
+      heading: ' "Hi" [b]<i> ',
+      include: [
+        { id: 4, title: 'A' },
+        { id: 7, title: 'B' },
+      ],
+      exclude: [],
+      items: 5,
+      col: '',
+      more: undefined,
+    } )
+  ).toBe( '[wedocs template="tiles" heading="Hi bi" include="4,7" items="5"]' );
+  expect( writeShortcode( faq, { group: [ 'a', 'b' ] } ) ).toBe(
+    '[wedocs_faq group="a,b"]'
+  );
+  expect(
+    writeShortcode( { ...docs, tag: 'x', example: '[x y="1"]' }, {} )
+  ).toBe( '[x y="1"]' );
 } );

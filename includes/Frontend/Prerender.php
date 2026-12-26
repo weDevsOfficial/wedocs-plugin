@@ -141,7 +141,7 @@ class Prerender implements Hookable {
         $type  = get_post_type_object( 'docs' );
         $found = [];
 
-        if ( $home && get_option( 'permalink_structure' ) ) {
+        if ( $home && $GLOBALS['wp_rewrite']->using_permalinks() ) {
             $found[] = (string) get_permalink( $home );
         }
 

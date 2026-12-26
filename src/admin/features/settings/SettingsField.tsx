@@ -10,6 +10,7 @@ import type { Field, Value } from '@/stores/settings';
 import { Advice } from './Advice';
 import { ProvidersControl } from './AiControls';
 import { ChoicesControl, OrderControl, PostsControl } from './ListControls';
+import { PageCheck } from './PageCheck';
 import { ColorControl, ColorsControl, ImageControl } from './RichControls';
 import {
   NumberControl,
@@ -123,6 +124,13 @@ export function SettingsField( {
           value={ props.value }
           onChange={ props.onChange }
         />
+        { field.shortcode ? (
+          <PageCheck
+            field={ field }
+            value={ props.value }
+            onChange={ props.onChange }
+          />
+        ) : null }
       </div>
     </div>
   );

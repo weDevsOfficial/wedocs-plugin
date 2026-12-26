@@ -259,7 +259,7 @@ export function PageControl( {
   value,
   aria,
   onChange,
-}: ControlProps ): JSX.Element {
+}: Pick< ControlProps, 'value' | 'aria' | 'onChange' > ): JSX.Element {
   const current = Number( value ) || 0;
   const [ found, setFound ] = useState< readonly Post[] >( [] );
   // The chosen page keeps its name while a search shows others.
