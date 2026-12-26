@@ -1,7 +1,7 @@
 /** The options of one settings panel, drawn from what the server says about them, with one Save for the panel. */
 
 import { Button, toast } from '@wedevs/plugin-ui';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { select, useDispatch, useSelect } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { CircleAlert, Lock } from 'lucide-react';
@@ -23,14 +23,17 @@ import { TemplateSection } from './TemplateSection';
 /**
  * @param root0
  * @param root0.group Id of the group of the server the panel shows.
+ * @param root0.title Name of the panel.
  */
 export function SettingsForm( {
   group,
+  title,
 }: {
   readonly group: string;
+  readonly title: string;
 } ): JSX.Element {
-  const { settings, draft } = useSelect( ( select ) => {
-    const store = select( settingsStore );
+  const { settings, draft } = useSelect( ( data ) => {
+    const store = data( settingsStore );
     return { settings: store.getSettings(), draft: store.getDraft() };
   }, [] );
   const { isPro } = useBoot();
@@ -53,19 +56,6 @@ export function SettingsForm( {
   }, [ load ] );
 
   useEffect( reload, [ reload ] );
-
-  const unsaved = Object.keys( draft ).length > 0;
-
-  useEffect( () => {
-    if ( ! unsaved ) {
-      return undefined;
-    }
-
-    // Another panel keeps the changes; leaving the page would lose them.
-    const ask = ( event: BeforeUnloadEvent ) => event.preventDefault();
-    window.addEventListener( 'beforeunload', ask );
-    return () => window.removeEventListener( 'beforeunload', ask );
-  }, [ unsaved ] );
 
   if ( ! settings ) {
     return loadError ? (
@@ -241,7 +231,25 @@ export function SettingsForm( {
     setSaving( true );
     setErrors( {} );
     save( changed )
-      .then( () => toast.success( __( 'Settings saved.', 'wedocs' ) ) )
+      .then( () => {
+        // This saves one panel. The changes in the others stay on screen.
+        const hasOthers = Object.keys(
+          select( settingsStore ).getDraft()
+        ).some( ( key ) => ! fields.some( ( field ) => field.key === key ) );
+
+        toast.success(
+          hasOthers
+            ? sprintf(
+                /* translators: %s: name of a settings panel. */
+                __(
+                  '“%s” is saved. Other panels still have unsaved changes.',
+                  'wedocs'
+                ),
+                title
+              )
+            : __( 'Settings saved.', 'wedocs' )
+        );
+      } )
       .catch( ( error: ApiError ) => {
         const { params = {} } = ( error.data ?? {} ) as {
           params?: Record< string, string >;

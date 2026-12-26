@@ -26,16 +26,20 @@ const DOT: Readonly< Record< DocStatus, string > > = {
  * @param root0
  * @param root0.label
  * @param root0.className
+ * @param root0.testId
  */
 export function Dot( {
   label,
   className,
+  testId,
 }: {
   readonly label: string;
   readonly className: string;
+  readonly testId?: string;
 } ): JSX.Element {
   return (
     <span
+      data-testid={ testId }
       title={ label }
       className={ `size-2.5 shrink-0 rounded-full ${ className }` }
     >

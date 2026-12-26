@@ -21,6 +21,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@wedevs/plugin-ui';
+import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, LifeBuoy } from 'lucide-react';
 import type { JSX } from 'react';
@@ -29,8 +30,10 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Notices } from '@/features/notices/Notices';
 import { HELP } from '@/shared/components/HelpLink';
 import { useBoot } from '@/shared/hooks/useBoot';
+import { useUnloadGuard } from '@/shared/hooks/useUnloadGuard';
 import { useNav } from '@/shared/nav';
 import { NavMenu } from '@/shared/nav/NavMenu';
+import { settingsStore } from '@/stores/settings';
 
 import { ErrorBoundary } from './ErrorBoundary';
 import { MenuSwitch } from './MenuSwitch';
@@ -55,16 +58,33 @@ function Logo( { slim = false }: { readonly slim?: boolean } ): JSX.Element {
   );
 }
 
+/** Changes in Settings stay while other screens are open; only leaving the page loses them. */
+const useUnsavedSettings = (): boolean =>
+  useSelect(
+    ( select ) => Object.keys( select( settingsStore ).getDraft() ).length > 0,
+    []
+  );
+
+// The entries of the menu with something in them that is not saved.
+const useUnsaved = (): readonly string[] =>
+  useUnsavedSettings() ? [ 'settings' ] : [];
+
 // The navigation as a strip of icons, for beside the WordPress menu.
 function SlimNavigation( props: MenuSwitchProps ): JSX.Element {
   const groups = useNav();
+  const unsaved = useUnsaved();
 
   return (
     <SidebarContent className="items-center gap-6 px-2 pt-8 pb-5">
       <Logo slim />
       <MenuSwitch { ...props } />
       { groups.length ? (
-        <NavMenu slim label={ __( 'weDocs', 'wedocs' ) } groups={ groups } />
+        <NavMenu
+          slim
+          label={ __( 'weDocs', 'wedocs' ) }
+          groups={ groups }
+          unsaved={ unsaved }
+        />
       ) : null }
     </SidebarContent>
   );
@@ -77,6 +97,7 @@ function Navigation( {
 } ): JSX.Element {
   const { urls, version } = useBoot();
   const groups = useNav();
+  const unsaved = useUnsaved();
   const { setOpenMobile } = useSidebar();
 
   return (
@@ -93,6 +114,7 @@ function Navigation( {
         <NavMenu
           label={ __( 'weDocs', 'wedocs' ) }
           groups={ groups }
+          unsaved={ unsaved }
           // On a phone the navigation is a sheet: choosing a screen closes it.
           onNavigate={ () => setOpenMobile( false ) }
         />
@@ -182,6 +204,7 @@ export function AppShell(): JSX.Element {
   // A new screen replays the entrance; a panel inside Settings does not.
   const screen = pathname.split( '/' )[ 1 ];
   const { offset, ...menu } = useMenuMode();
+  useUnloadGuard( useUnsavedSettings() );
 
   return (
     <Layout

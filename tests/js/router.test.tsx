@@ -6,6 +6,7 @@
 
 import { dispatch } from '@wordpress/data';
 import { addFilter, removeAllFilters } from '@wordpress/hooks';
+import { act } from 'react';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 
 import { Providers } from '@/app/Providers';
@@ -14,6 +15,7 @@ import type { AppRoute } from '@/app/router';
 import { FILTERS } from '@/shared/filters';
 import { CAPS } from '@/shared/hooks/useCan';
 import { meStore } from '@/stores/me';
+import { settingsStore } from '@/stores/settings';
 
 import { render, unmountAll, waitForText } from './render';
 
@@ -86,6 +88,49 @@ test( 'the Trash opens to who edits docs, with Docs lit in the menu', async () =
   unmountAll();
   signInWith( [ CAPS.MANAGE_DOCS ] );
   await waitForText( await open( '/trash' ), NO_ACCESS );
+} );
+
+test( 'a changed option marks its panel and the menu, and the page asks before it is left from any screen', async () => {
+  const field = { key: 'ai.model', readonly: true };
+  global.fetch = jest.fn( async ( url ) => ( {
+    status: 200,
+    ok: true,
+    json: async () =>
+      String( url ).includes( '/settings' )
+        ? {
+            groups: [ { id: 'ai', fields: [ field ] } ],
+            values: {},
+            secrets: {},
+          }
+        : [],
+  } ) ) as jest.Mock;
+  const change = ( value?: string ) =>
+    act( async () => {
+      void dispatch( settingsStore ).change( field.key, value );
+    } );
+  const isStopped = () =>
+    ! window.dispatchEvent( new Event( 'beforeunload', { cancelable: true } ) );
+  const marks = ( app: HTMLElement ) =>
+    [ ...app.querySelectorAll( 'nav a' ) ]
+      .map( ( { textContent } ) => textContent )
+      .filter( ( text ) => text?.includes( 'Unsaved changes' ) );
+
+  let app = await open( '/' );
+  await waitForText( app, 'No docs yet' );
+  expect( isStopped() ).toBe( false );
+
+  await change( 'other' );
+  expect( isStopped() ).toBe( true );
+  expect( marks( app ) ).toEqual( [ 'SettingsUnsaved changes' ] );
+
+  unmountAll();
+  app = await open( '/settings/ai' );
+  await waitForText( app, 'AI ControlUnsaved changes' );
+  expect( marks( app ) ).toHaveLength( 2 );
+
+  await change();
+  expect( marks( app ) ).toEqual( [] );
+  expect( isStopped() ).toBe( false );
 } );
 
 test( 'an unknown address shows "Page not found"', async () => {

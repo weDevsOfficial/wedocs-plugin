@@ -16,11 +16,13 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@wedevs/plugin-ui';
+import { __ } from '@wordpress/i18n';
 import { ChevronUp } from 'lucide-react';
 import type { JSX } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { ProBadge } from '@/shared/components/ProBadge';
+import { Dot } from '@/shared/components/StatusDot';
 import { useBoot } from '@/shared/hooks/useBoot';
 
 import { isNavItemActive } from './index';
@@ -41,6 +43,8 @@ interface NavMenuProps {
   readonly groups: readonly NavGroup[];
   /** The entry that is lit when no entry matches the route. */
   readonly fallbackId?: string;
+  /** The entries with something in them that is not saved. */
+  readonly unsaved?: readonly string[];
   readonly onNavigate?: () => void;
   /** Icons only, their names as tooltips; the groups do not fold. */
   readonly slim?: boolean;
@@ -50,6 +54,7 @@ export function NavMenu( {
   label,
   groups,
   fallbackId,
+  unsaved = [],
   onNavigate,
   slim = false,
 }: NavMenuProps ): JSX.Element {
@@ -96,6 +101,17 @@ export function NavMenu( {
                 >
                   { text }
                 </span>
+                { unsaved.includes( id ) ? (
+                  <span
+                    className={ slim ? 'absolute end-1 top-1 flex' : 'flex' }
+                  >
+                    <Dot
+                      testId={ `wedocs-nav-${ id }-unsaved` }
+                      label={ __( 'Unsaved changes', 'wedocs' ) }
+                      className="bg-status-pending"
+                    />
+                  </span>
+                ) : null }
                 { pro && ! isPro && ! slim ? <ProBadge /> : null }
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -1,10 +1,12 @@
 /** A settings panel: what each kind of option shows, what a save sends, and what a refused one leaves on screen. */
 
+import { dispatch } from '@wordpress/data';
 import { act } from 'react';
 
 import { Providers } from '@/app/Providers';
 import { SettingsForm } from '@/features/settings/SettingsForm';
 import { request } from '@/shared/utils/request';
+import { settingsStore } from '@/stores/settings';
 
 import { render, waitForText } from './render';
 
@@ -200,7 +202,7 @@ const writes = () =>
 async function open( group: string ): Promise< HTMLElement > {
   const app = await render(
     <Providers>
-      <SettingsForm group={ group } />
+      <SettingsForm group={ group } title={ `Panel ${ group }` } />
     </Providers>
   );
   await waitForText( app, 'Save changes' );
@@ -261,6 +263,23 @@ test( 'a change taken back is no change', async () => {
   expect( app.textContent ).toContain( 'Discard' );
   await typeIn( control( app, 'general.email_to' ), '' );
   expect( app.textContent ).not.toContain( 'Discard' );
+} );
+
+test( 'a save says so when other panels still have changes', async () => {
+  const app = await open( 'general' );
+  await act( async () => control( app, 'general.print' ).click() );
+  await act( async () => {
+    void dispatch( settingsStore ).change( 'many.roles', [ 'r0', 'r5' ] );
+  } );
+  await click( app, 'Save changes' );
+  await waitForText(
+    document.body,
+    '“Panel general” is saved. Other panels still have unsaved changes.'
+  );
+
+  await act( async () => {
+    void dispatch( settingsStore ).change( 'many.roles', undefined );
+  } );
 } );
 
 test( 'a refused value stays on screen with its reason', async () => {
@@ -684,7 +703,7 @@ test( 'with the dark look chosen, a template without one says so', async () => {
 test( 'a panel the user may not see says so and has no form', async () => {
   const app = await render(
     <Providers>
-      <SettingsForm group="locked" />
+      <SettingsForm group="locked" title="Locked" />
     </Providers>
   );
   await waitForText( app, 'For administrators only' );

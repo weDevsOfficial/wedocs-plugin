@@ -1,11 +1,13 @@
 /** Asks before a dialog is left with something typed in it that is not saved. */
 
 import { __ } from '@wordpress/i18n';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useBlocker } from 'react-router-dom';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+
+import { useUnloadGuard } from './useUnloadGuard';
 
 // Only there while something would be lost: the router asks one blocker, the
 // last one that was added.
@@ -19,14 +21,7 @@ function LeaveGuard( {
   readonly onLeave: () => void;
 } ): JSX.Element {
   const blocker = useBlocker( true );
-
-  useEffect( () => {
-    const ask = ( event: BeforeUnloadEvent ) => event.preventDefault();
-
-    window.addEventListener( 'beforeunload', ask );
-
-    return () => window.removeEventListener( 'beforeunload', ask );
-  }, [] );
+  useUnloadGuard( true );
 
   return (
     <ConfirmDialog

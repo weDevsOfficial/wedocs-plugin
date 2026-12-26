@@ -6,6 +6,7 @@
  */
 
 import { Card } from '@wedevs/plugin-ui';
+import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -21,6 +22,7 @@ import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { NavMenu } from '@/shared/nav/NavMenu';
+import { settingsStore } from '@/stores/settings';
 
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
@@ -43,6 +45,10 @@ export default function SettingsPage( {
   readonly groups: readonly SettingsGroup[];
 } ): JSX.Element {
   const { pathname } = useLocation();
+  const { settings, draft } = useSelect( ( select ) => {
+    const store = select( settingsStore );
+    return { settings: store.getSettings(), draft: store.getDraft() };
+  }, [] );
   const onList = pathname.replace( /\/$/, '' ) === '/settings';
   // `/settings` shows the first panel beside the list at desktop width (Tailwind's
   // `lg`), so the list lights it there. On a phone it shows the list alone.
@@ -69,6 +75,11 @@ export default function SettingsPage( {
                 label={ __( 'Settings', 'wedocs' ) }
                 groups={ groups }
                 fallbackId={ fallbackId }
+                unsaved={ settings?.groups
+                  .filter( ( { fields } ) =>
+                    fields.some( ( { key } ) => key in draft )
+                  )
+                  .map( ( { id } ) => id ) }
               />
             </div>
           </Card>
@@ -104,7 +115,7 @@ export function SettingsPanelPage( {
       <ShortcodeHelp />
     ) : (
       // Keyed, so the errors of one panel do not follow to the next.
-      <SettingsForm key={ panel.id } group={ panel.id } />
+      <SettingsForm key={ panel.id } group={ panel.id } title={ panel.label } />
     );
 
   const card = useRef< HTMLDivElement >( null );

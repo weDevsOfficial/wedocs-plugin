@@ -16,7 +16,7 @@
 
 const fs = require( 'fs' );
 const path = require( 'path' );
-// eslint-disable-next-line import/no-extraneous-dependencies -- not a dependency of this plugin, see above.
+
 const { chromium } = require( '@playwright/test' );
 
 const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8765/';

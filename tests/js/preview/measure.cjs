@@ -8,7 +8,6 @@
 /* global getComputedStyle, NodeFilter -- in the functions that run in the page. */
 /* eslint-disable no-console, @wordpress/no-global-active-element -- a command line tool: it prints, and it follows the focus through the whole page. */
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- not a dependency of this plugin, see shots.cjs.
 const { chromium } = require( '@playwright/test' );
 
 const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8765/';
