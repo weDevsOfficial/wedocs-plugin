@@ -68,7 +68,7 @@ class LegacyServices implements Hookable {
         $this->services['migrate']    = $container->get( \WeDevs\WeDocs\Admin\Migrate::class );
         $this->start( 'upgrader', \WeDevs\WeDocs\Upgrader\Upgrader::class );
         $this->start( 'capability', \WeDevs\WeDocs\Capability::class );
-        $this->services['templates']  = $container->get( \WeDevs\WeDocs\Templates\TemplateManager::class );
+        $this->start( 'templates', \WeDevs\WeDocs\Templates\TemplateManager::class );
 
         // Initialize Elementor integration if Elementor is active
         if ( did_action( 'elementor/loaded' ) ) {

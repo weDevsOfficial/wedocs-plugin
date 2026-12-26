@@ -37,6 +37,7 @@ use WeDevs\WeDocs\Stores\MigrationStore;
 use WeDevs\WeDocs\Stores\SearchStore;
 use WeDevs\WeDocs\Stores\SettingsStore;
 use WeDevs\WeDocs\Stores\StatsStore;
+use WeDevs\WeDocs\Stores\TemplateStore;
 use WeDevs\WeDocs\Stores\WidgetStore;
 
 /**
@@ -87,6 +88,7 @@ class StoreServiceProvider extends BaseServiceProvider {
         Faqs::class,
         MigrationStore::class,
         Migration::class,
+        TemplateStore::class,
     ];
 
     /**
@@ -134,5 +136,6 @@ class StoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( Faqs::class )->addArgument( FaqStore::class );
         $this->share_with_implements_tags( MigrationStore::class );
         $this->share_with_implements_tags( Migration::class )->addArgument( MigrationStore::class );
+        $this->share_with_implements_tags( TemplateStore::class );
     }
 }

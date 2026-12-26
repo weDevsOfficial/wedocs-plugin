@@ -16,6 +16,8 @@ use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\SingleDoc;
 use WeDevs\WeDocs\Services\Voting;
 use WeDevs\WeDocs\Stores\DocListStore;
+use WeDevs\WeDocs\Stores\TemplateStore;
+use WeDevs\WeDocs\Templates\TemplateManager;
 
 /**
  * The site frontend: what its parts show, and the renderer that prints them.
@@ -38,6 +40,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
         Prerender::class,
         MarkdownPages::class,
         DocsGridBlock::class,
+        TemplateManager::class,
     ];
 
     /**
@@ -56,5 +59,8 @@ class FrontendServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( DocsGridBlock::class );
         $this->share_with_implements_tags( Prerender::class )->addArgument( Analytics::class );
         $this->share_with_implements_tags( MarkdownPages::class )->addArguments( [ DocAccess::class, DocVisibility::class, SingleDoc::class, DocsHome::class, DocListStore::class, Analytics::class ] );
+
+        // LegacyServices starts these.
+        $this->share_for_later( TemplateManager::class )->addArgument( TemplateStore::class );
     }
 }
