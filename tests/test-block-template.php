@@ -27,13 +27,23 @@ class WeDocs_Block_Template_Test extends WP_UnitTestCase {
 		);
 		wp_set_object_terms( $id, get_stylesheet(), 'wp_theme' );
 
-		unregister_block_template( 'wedocs//single-docs' );
+		if ( function_exists( 'unregister_block_template' ) ) {
+			unregister_block_template( 'wedocs//single-docs' );
+		}
 		wedocs()->templates->init();
 
 		return null !== get_post( $id );
 	}
 
-	public function test_a_saved_template_without_the_blocks_of_wedocs_goes_once_per_version() {
+	/**
+	 * WordPress 6.6 cannot take the template of a plugin, so the saved one is all there is.
+	 */
+	public function test_a_saved_template_is_looked_at_once_per_version() {
+		if ( ! function_exists( 'register_block_template' ) ) {
+			$this->assertTrue( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ) );
+			return;
+		}
+
 		$whole = '<!-- wp:wedocs/sidebar /--><!-- wp:wedocs/quick-search /-->';
 
 		delete_option( 'wedocs_template_version_single-docs' );
@@ -44,6 +54,11 @@ class WeDocs_Block_Template_Test extends WP_UnitTestCase {
 
 	public function test_a_saved_template_of_an_older_version_is_replaced() {
 		update_option( 'wedocs_template_version_single-docs', '2.0.0' );
+
+		if ( ! function_exists( 'register_block_template' ) ) {
+			$this->assertTrue( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ) );
+			return;
+		}
 
 		$this->assertFalse( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ) );
 		$this->assertStringContainsString( 'wedocs/quick-search', WP_Block_Templates_Registry::get_instance()->get_registered( 'wedocs//single-docs' )->content );
