@@ -44,6 +44,13 @@ class FeedbackStore {
     const COMMENTS_META = '_wedocs_helpful_feedback';
 
     /**
+     * Comments that are kept of a doc, the latest ones: they are in one row, read with every other meta of the doc.
+     *
+     * @var int
+     */
+    const COMMENTS_KEPT = 100;
+
+    /**
      * Get the votes of a doc.
      *
      * @since WEDOCS_SINCE
@@ -150,7 +157,7 @@ class FeedbackStore {
             $doc_id,
             self::COMMENTS_META,
             static function ( $comments ) use ( $comment ) {
-                return array_merge( is_array( $comments ) ? $comments : [], [ $comment ] );
+                return array_slice( array_merge( is_array( $comments ) ? $comments : [], [ $comment ] ), -self::COMMENTS_KEPT );
             }
         );
     }

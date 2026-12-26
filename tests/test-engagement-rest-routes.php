@@ -491,6 +491,31 @@ class WeDocs_Engagement_Rest_Routes_Test extends WeDocs_Engagement_TestCase {
 	}
 
 	/**
+	 * Anybody can send comments, so neither one nor their number grows without end.
+	 */
+	public function test_a_long_comment_is_cut_and_the_latest_hundred_are_kept() {
+		$id  = $this->docs['DOC'];
+		$old = [];
+
+		for ( $i = 1; $i <= 100; $i++ ) {
+			$old[] = [
+				'feedback' => "old $i",
+				'date'     => '2026-01-01 00:00:00',
+				'ip'       => '198.51.100.1',
+			];
+		}
+		update_post_meta( $id, '_wedocs_helpful_feedback', $old );
+
+		$this->assertSame( 200, $this->call( 'POST', 'service:comment/%d', [ 'feedback' => str_repeat( 'ব', 5000 ) ] )['status'] );
+
+		$stored = get_post_meta( $id, '_wedocs_helpful_feedback', true );
+
+		$this->assertCount( 100, $stored );
+		$this->assertSame( 'old 2', $stored[0]['feedback'] );
+		$this->assertSame( str_repeat( 'ব', 2000 ), $stored[99]['feedback'] );
+	}
+
+	/**
 	 * A mail about a doc: recipient, subject, text and headers.
 	 */
 	public function test_a_visitor_mails_the_address_of_the_settings() {

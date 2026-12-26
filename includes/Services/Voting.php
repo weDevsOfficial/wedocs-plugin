@@ -27,6 +27,13 @@ class Voting {
     const COMMENTS_PER_HOUR = 5;
 
     /**
+     * Characters that are kept of a comment.
+     *
+     * @var int
+     */
+    const COMMENT_LENGTH = 2000;
+
+    /**
      * Times one address may ask for the most helpful docs in a minute.
      *
      * @var int
@@ -195,7 +202,8 @@ class Voting {
      * @return true|\WP_Error
      */
     public function comment( int $doc_id, string $text ) {
-        $text = sanitize_textarea_field( $text );
+        // Cut, not refused: the form thanks the reader without waiting for the answer.
+        $text = mb_substr( sanitize_textarea_field( $text ), 0, self::COMMENT_LENGTH );
 
         if ( '' === $text ) {
             return new \WP_Error( 'wedocs_feedback_required', __( 'Please write your feedback first.', 'wedocs' ), [ 'status' => 400 ] );
