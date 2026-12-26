@@ -217,6 +217,44 @@ class FaqStore implements DataStoreInterface {
     }
 
     /**
+     * Get the questions that a query of the site finds.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args Arguments of WP_Query.
+     *
+     * @return \WP_Post[]
+     */
+    public function matches( array $args ): array {
+        return get_posts( $args );
+    }
+
+    /**
+     * Get the groups with questions that readers see, in the order of the site.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string[] $slugs Slugs, none for every group.
+     *
+     * @return \WP_Term[]
+     */
+    public function open_groups( array $slugs ): array {
+        $terms = get_terms(
+            [
+                'taxonomy'   => FaqGroup::TAXONOMY,
+                'hide_empty' => true,
+            ] + ( $slugs ? [ 'slug' => $slugs ] : [] )
+        );
+
+        // WordPress deletes the row when it stores false, so an empty value can mean
+        // "never set", which is open. A row that is there and empty closes the group.
+        return array_filter(
+            is_array( $terms ) ? $terms : [],
+            static fn( $term ) => ! metadata_exists( 'term', $term->term_id, self::GROUP_META['active'] ) || get_term_meta( $term->term_id, self::GROUP_META['active'], true )
+        );
+    }
+
+    /**
      * Get one group.
      *
      * @since WEDOCS_SINCE

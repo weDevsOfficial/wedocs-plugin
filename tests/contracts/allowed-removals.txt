@@ -49,6 +49,7 @@ meta-keys: post _wedocs_ai_summary  # still used, named by a constant of AiSumma
 meta-keys: post _wedocs_helpful_feedback  # still used, by its constant FeedbackStore::COMMENTS_META
 meta-keys: post wedocs_contributors  # belongs to weDocs Pro, was read by the old contributors route
 meta-keys: term order  # still used, by FaqStore::GROUP_META
+meta-keys: term status  # still used, by FaqStore::GROUP_META
 meta-keys: user wedocs_hide_pro_notice  # goes with its ajax action
 meta-keys: user wedocs_response  # still used, by its constant FeedbackStore::VOTED_DOCS
 options: assistant  # was a key of wedocs_settings read by the old settings route

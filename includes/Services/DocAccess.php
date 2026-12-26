@@ -141,6 +141,17 @@ class DocAccess implements Hookable {
     }
 
     /**
+     * Whether the current user finds the docs of Dokan vendors in every list of the site: who works on the docs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function finds_vendor_docs(): bool {
+        return current_user_can( 'edit_docs' );
+    }
+
+    /**
      * Whether a doc is for Dokan vendors: it, or one above it, has the flag.
      *
      * @since WEDOCS_SINCE

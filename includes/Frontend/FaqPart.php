@@ -2,6 +2,8 @@
 
 namespace WeDevs\WeDocs\Frontend;
 
+use WeDevs\WeDocs\Services\Faqs;
+
 /**
  * The FAQs, `[wedocs_faq]`. React's drawing is src/frontend/parts/faq.
  *
@@ -22,19 +24,20 @@ final class FaqPart {
      * @return array
      */
     public static function data( array $faq_data ): array {
+        $faqs   = wedocs_get_container()->get( Faqs::class );
         $groups = [];
 
         foreach ( $faq_data as $entry ) {
-            $icon_id  = (int) get_term_meta( $entry['group']->term_id, 'icon', true );
+            $group    = $faqs->get_group( $entry['group']->term_id );
             $groups[] = [
                 'id'    => $entry['group']->term_id,
                 'name'  => Html::plain( $entry['group']->name ),
-                'icon'  => $icon_id ? esc_url_raw( (string) wp_get_attachment_image_url( $icon_id, 'thumbnail' ) ) : '',
+                'icon'  => $group ? esc_url_raw( $group->get_icon_url() ) : '',
                 'items' => array_map(
                     static fn( $faq ) => [
                         'id'       => $faq->ID,
                         'question' => Html::plain( $faq->post_title ),
-                        'open'     => (bool) get_post_meta( $faq->ID, '_faq_open_by_default', true ),
+                        'open'     => (bool) $faqs->get( $faq->ID )?->is_open(),
                     ],
                     array_values( $entry['faqs'] )
                 ),

@@ -2,12 +2,14 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\DocAccess;
 use WP_Query;
 
 /**
  * Frontend Handler Class
  */
-class Frontend {
+class Frontend implements Hookable {
 
     /**
      * Shortcode class
@@ -24,10 +26,35 @@ class Frontend {
     public $theme;
 
     /**
-     * Class Constructor
+     * Doc access.
+     *
+     * @var DocAccess
      */
-    public function __construct() {
+    private $access;
 
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the services.
+     *
+     * @param Shortcode     $shortcode Shortcodes.
+     * @param Theme_Support $theme     Support for some themes.
+     * @param DocAccess     $access    Doc access.
+     */
+    public function __construct( Shortcode $shortcode, Theme_Support $theme, DocAccess $access ) {
+        $this->shortcode = $shortcode;
+        $this->theme     = $theme;
+        $this->access    = $access;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         // filter the search result
         add_action( 'pre_get_posts', [ $this, 'docs_search_filter' ] );
 
@@ -52,13 +79,13 @@ class Frontend {
     }
 
     /**
-     * Initialize the classes
+     * Start the shortcodes and the support for some themes.
      *
      * @return void
      */
     public function init_classes() {
-        $this->shortcode = new Shortcode();
-        $this->theme     = new Theme_Support();
+        $this->shortcode->register_hooks();
+        $this->theme->register_hooks();
     }
 
     /**
@@ -249,7 +276,7 @@ class Frontend {
         }
 
         // Don't filter for users who can manage docs (admins).
-        if ( current_user_can( 'edit_docs' ) ) {
+        if ( $this->access->finds_vendor_docs() ) {
             return;
         }
 

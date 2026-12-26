@@ -2,20 +2,25 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Frontend\Renderer;
 use WeDevs\WeDocs\Services\DocsHome;
 use WeDevs\WeDocs\Services\DocTemplates;
-use WeDevs\WeDocs\Stores\FaqStore;
+use WeDevs\WeDocs\Services\Faqs;
 
 /**
  * Shortcode.
  */
-class Shortcode {
+class Shortcode implements Hookable {
 
     /**
-     * Initialize the class
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         add_shortcode( 'wedocs', [ $this, 'shortcode' ] );
         add_shortcode( 'wedocs_faq', [ $this, 'faq_shortcode' ] );
     }
@@ -183,94 +188,7 @@ class Shortcode {
             'order'   => 'ASC',
         ];
 
-        $args = wp_parse_args( $args, $defaults );
-
-        $group_query_args = [
-            'taxonomy'   => 'wedocs_faq_group',
-            'hide_empty' => true,
-        ];
-
-        // Filter by specific group slug(s).
-        if ( ! empty( $args['group'] ) ) {
-            $group_query_args['slug'] = array_map( 'trim', explode( ',', $args['group'] ) );
-        }
-
-        $faq_groups = get_terms( $group_query_args );
-
-        if ( empty( $faq_groups ) || is_wp_error( $faq_groups ) ) {
-            return;
-        }
-
-        $limit    = (int) $args['limit'];
-        $shown    = [];
-        $found    = [];
-        $together = [];
-
-        foreach ( $faq_groups as $group ) {
-            // WP deletes the meta row when storing boolean false, so an empty
-            // get_term_meta result can mean either "never set" (treat as active)
-            // or "explicitly disabled". Use metadata_exists() to tell them apart.
-            $has_status = metadata_exists( 'term', $group->term_id, 'status' );
-            $status     = get_term_meta( $group->term_id, 'status', true );
-
-            // Skip groups that were explicitly disabled.
-            if ( $has_status && ! $status ) {
-                continue;
-            }
-
-            $shown[]        = $group;
-            $faq_query_args = [
-                'post_type'      => 'wedocs_faq',
-                'posts_per_page' => $limit,
-                'orderby'        => $args['orderby'],
-                'order'          => $args['order'],
-                'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-                    [
-                        'taxonomy' => 'wedocs_faq_group',
-                        'field'    => 'term_id',
-                        'terms'    => $group->term_id,
-                    ],
-                ],
-            ];
-
-            /**
-             * Filter the FAQ query arguments for a specific group.
-             *
-             * @since 2.5.0
-             *
-             * @param array    $faq_query_args WP_Query arguments.
-             * @param \WP_Term $group          The FAQ group term.
-             * @param array    $args           Shortcode attributes.
-             */
-            $filtered = apply_filters( 'wedocs_faq_shortcode_query_args', $faq_query_args, $group, $args );
-
-            // One query for all groups. Only a group whose arguments a filter has changed
-            // gets its own. WordPress reads 0 and numbers below -1 in its own way.
-            if ( $filtered === $faq_query_args && ( $limit > 0 || -1 === $limit ) ) {
-                $together[] = $group->term_id;
-            } else {
-                $found[ $group->term_id ] = get_posts( $filtered );
-            }
-        }
-
-        if ( $together ) {
-            $order  = [
-                'orderby' => $args['orderby'],
-                'order'   => $args['order'],
-            ];
-            $found += wedocs_get_container()->get( FaqStore::class )->by_group( $together, $order, $limit );
-        }
-
-        $faq_data = [];
-
-        foreach ( $shown as $group ) {
-            if ( ! empty( $found[ $group->term_id ] ) ) {
-                $faq_data[] = [
-                    'group' => $group,
-                    'faqs'  => $found[ $group->term_id ],
-                ];
-            }
-        }
+        $faq_data = wedocs_get_container()->get( Faqs::class )->for_page( wp_parse_args( $args, $defaults ) );
 
         if ( empty( $faq_data ) ) {
             return;

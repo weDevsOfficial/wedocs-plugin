@@ -186,6 +186,21 @@ class WeDocs_Core_Boot_Test extends WP_UnitTestCase {
 		$this->assertSame( $hooks, $count() );
 	}
 
+	/**
+	 * A theme with a wrapper of its own for the page of a doc.
+	 */
+	public function test_the_support_for_a_theme_starts_with_the_front_end() {
+		add_filter( 'template', static fn() => 'twentyseventeen' );
+		wedocs()->init_classes();
+
+		$theme = wedocs()->frontend->theme->twenty17;
+
+		$this->assertSame( 10, has_action( 'wedocs_before_main_content', [ $theme, 'wrapper_start' ] ) );
+		$this->assertSame( 99, has_filter( 'body_class', [ $theme, 'body_classes' ] ) );
+		$this->assertFalse( has_action( 'wedocs_before_main_content', 'wedocs_template_wrapper_start' ) );
+		$this->assertTrue( shortcode_exists( 'wedocs' ) && shortcode_exists( 'wedocs_faq' ) );
+	}
+
 	public function test_the_facade_keeps_its_values() {
 		$plugin_dir = dirname( __DIR__ );
 

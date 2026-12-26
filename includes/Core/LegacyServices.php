@@ -2,22 +2,37 @@
 
 namespace WeDevs\WeDocs\Core;
 
+use WeDevs\WeDocs\Admin;
+use WeDevs\WeDocs\Admin\Migrate;
+use WeDevs\WeDocs\Ajax;
+use WeDevs\WeDocs\API;
+use WeDevs\WeDocs\Assets;
+use WeDevs\WeDocs\Capability;
+use WeDevs\WeDocs\Dokan\VendorDashboard;
+use WeDevs\WeDocs\Elementor;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Frontend;
+use WeDevs\WeDocs\Post_Types;
+use WeDevs\WeDocs\Services\Analytics;
+use WeDevs\WeDocs\Services\DocTrash;
+use WeDevs\WeDocs\Services\DocVisibility;
+use WeDevs\WeDocs\Templates\TemplateManager;
+use WeDevs\WeDocs\Upgrader\Upgrader;
 
 /**
- * Starts the classes written before the container.
+ * Starts the services that wait for the theme, and keeps the old names.
  *
- * Those classes add their hooks in their constructors, so building one starts
- * it. This service builds them through the container at the moment, in the
- * order and under the conditions the WeDocs class did, and keeps each under
- * its old name so that `wedocs()->api` and the others still answer.
+ * Plugin::boot() starts the others. These were classes that the WeDocs class
+ * built on after_setup_theme, some only on some requests, and still start at
+ * that moment, in that order and under those conditions. `wedocs()->api` and
+ * the other old names answer with them.
  *
  * @since WEDOCS_SINCE
  */
 class LegacyServices implements Hookable {
 
     /**
-     * The started classes, by the name `wedocs()` exposes them under.
+     * The started services, by the name `wedocs()` exposes them under.
      *
      * @var array
      */
@@ -35,49 +50,45 @@ class LegacyServices implements Hookable {
     }
 
     /**
-     * Initialize the classes.
+     * Start the services.
      *
      * @since WEDOCS_SINCE
      *
      * @return void
      */
     public function init_classes() {
-        $container = wedocs_get_container();
+        $this->start( 'post_type', Post_Types::class );
 
-        $this->start( 'post_type', \WeDevs\WeDocs\Post_Types::class );
-
-        // Sections and articles follow the visibility of the doc above them.
-        $this->services['doc_visibility'] = $container->get( \WeDevs\WeDocs\Services\DocVisibility::class );
-
-        // Sections and articles go to Trash, and come back, with their doc.
-        $this->services['doc_trash'] = $container->get( \WeDevs\WeDocs\Services\DocTrash::class );
+        // Plugin::boot() has started these.
+        $this->services['doc_visibility'] = wedocs_get_container()->get( DocVisibility::class );
+        $this->services['doc_trash']      = wedocs_get_container()->get( DocTrash::class );
+        $this->services['analytics']      = wedocs_get_container()->get( Analytics::class );
 
         if ( is_admin() ) {
-            $this->start( 'admin', \WeDevs\WeDocs\Admin::class );
+            $this->start( 'admin', Admin::class );
         } else {
-            $this->services['frontend'] = $container->get( \WeDevs\WeDocs\Frontend::class );
+            $this->start( 'frontend', Frontend::class );
         }
 
         if ( wp_doing_ajax() ) {
-            $this->start( 'ajax', \WeDevs\WeDocs\Ajax::class );
+            $this->start( 'ajax', Ajax::class );
         }
 
-        $this->start( 'api', \WeDevs\WeDocs\API::class );
-        $this->services['analytics']  = $container->get( \WeDevs\WeDocs\Services\Analytics::class );
-        $this->start( 'assets', \WeDevs\WeDocs\Assets::class );
-        $this->start( 'migrate', \WeDevs\WeDocs\Admin\Migrate::class );
-        $this->start( 'upgrader', \WeDevs\WeDocs\Upgrader\Upgrader::class );
-        $this->start( 'capability', \WeDevs\WeDocs\Capability::class );
-        $this->start( 'templates', \WeDevs\WeDocs\Templates\TemplateManager::class );
+        $this->start( 'api', API::class );
+        $this->start( 'assets', Assets::class );
+        $this->start( 'migrate', Migrate::class );
+        $this->start( 'upgrader', Upgrader::class );
+        $this->start( 'capability', Capability::class );
+        $this->start( 'templates', TemplateManager::class );
 
         // Initialize Elementor integration if Elementor is active
         if ( did_action( 'elementor/loaded' ) ) {
-            $this->start( 'elementor', \WeDevs\WeDocs\Elementor::class );
+            $this->start( 'elementor', Elementor::class );
         }
 
         // Initialize Dokan vendor dashboard integration if Dokan is active
         if ( function_exists( 'dokan' ) ) {
-            $this->start( 'dokan_vendor_dashboard', \WeDevs\WeDocs\Dokan\VendorDashboard::class );
+            $this->start( 'dokan_vendor_dashboard', VendorDashboard::class );
         }
     }
 
@@ -86,8 +97,8 @@ class LegacyServices implements Hookable {
      *
      * @since WEDOCS_SINCE
      *
-     * @param string $key   Name, such as `api`.
-     * @param string $class Class name of a Hookable service.
+     * @param string                 $key   Name, such as `api`.
+     * @param class-string<Hookable> $class Class name.
      *
      * @return void
      */

@@ -102,6 +102,85 @@ class Faqs {
     }
 
     /**
+     * Get the groups that `[wedocs_faq]` shows, with their questions. One without a question is left out.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args {
+     *     Attributes of the shortcode.
+     *
+     *     @type string     $group   Slugs of the groups, '' for all.
+     *     @type int|string $limit   Most questions of a group, -1 for all.
+     *     @type string     $orderby Order of the questions.
+     *     @type string     $order   `ASC` or `DESC`.
+     * }
+     *
+     * @return array[] Each is `[ 'group' => WP_Term, 'faqs' => WP_Post[] ]`.
+     */
+    public function for_page( array $args ): array {
+        $limit    = (int) $args['limit'];
+        $shown    = $this->store->open_groups( empty( $args['group'] ) ? [] : array_map( 'trim', explode( ',', $args['group'] ) ) );
+        $found    = [];
+        $together = [];
+
+        foreach ( $shown as $group ) {
+            $faq_query_args = [
+                'post_type'      => Faq::POST_TYPE,
+                'posts_per_page' => $limit,
+                'orderby'        => $args['orderby'],
+                'order'          => $args['order'],
+                'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+                    [
+                        'taxonomy' => FaqGroup::TAXONOMY,
+                        'field'    => 'term_id',
+                        'terms'    => $group->term_id,
+                    ],
+                ],
+            ];
+
+            /**
+             * Filter the FAQ query arguments for a specific group.
+             *
+             * @since 2.5.0
+             *
+             * @param array    $faq_query_args WP_Query arguments.
+             * @param \WP_Term $group          The FAQ group term.
+             * @param array    $args           Shortcode attributes.
+             */
+            $filtered = apply_filters( 'wedocs_faq_shortcode_query_args', $faq_query_args, $group, $args );
+
+            // One query for all groups. Only a group whose arguments a filter has changed
+            // gets its own. WordPress reads 0 and numbers below -1 in its own way.
+            if ( $filtered === $faq_query_args && ( $limit > 0 || -1 === $limit ) ) {
+                $together[] = $group->term_id;
+            } else {
+                $found[ $group->term_id ] = $this->store->matches( $filtered );
+            }
+        }
+
+        if ( $together ) {
+            $order  = [
+                'orderby' => $args['orderby'],
+                'order'   => $args['order'],
+            ];
+            $found += $this->store->by_group( $together, $order, $limit );
+        }
+
+        $list = [];
+
+        foreach ( $shown as $group ) {
+            if ( ! empty( $found[ $group->term_id ] ) ) {
+                $list[] = [
+                    'group' => $group,
+                    'faqs'  => $found[ $group->term_id ],
+                ];
+            }
+        }
+
+        return $list;
+    }
+
+    /**
      * Get one page of the groups with every question in them.
      *
      * @since WEDOCS_SINCE
