@@ -4,6 +4,7 @@
  * holds the list of docs on a phone, the field that leads to the other docs,
  * the arrows of the sections and the help form.
  */
+import { startListHandle } from './list-handle';
 import './styles/single-doc.css';
 import './styles/doc-drawer-phone.css';
 
@@ -163,6 +164,8 @@ window.addEventListener( 'pagereveal', restoreList );
 if ( ! ( 'prerendering' in document && document.prerendering ) ) {
   restoreList();
 }
+
+startListHandle();
 
 const helpLink = document.getElementById( 'wedocs-stuck-modal' );
 const helpForm = document.getElementById( 'wedocs-contact-modal' );

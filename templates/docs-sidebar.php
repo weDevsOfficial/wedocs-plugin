@@ -15,6 +15,11 @@ if ( $wedocs_drawer ) {
         <button type="button" class="wedocs-docpage__close" popovertarget="wedocs-docpage-menu" popovertargetaction="hide" data-testid="wedocs-doc-menu-close" aria-label="<?php esc_attr_e( 'Close', 'wedocs' ); ?>"></button>
     <?php } ?>
     <?php
+    if ( $wedocs_drawer ) {
+        wedocs_get_template_part( 'list', 'handle' );
+    }
+    ?>
+    <?php
     $ancestors = [];
     $root      = $parent = false;
 

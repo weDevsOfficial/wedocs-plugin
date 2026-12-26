@@ -19,8 +19,8 @@
   --doc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
 
   display: grid;
-  /* A theme can give the page less room than the window has. */
-  grid-template-columns: clamp(230px, 22.4%, 300px) minmax(0, 1fr);
+  /* A theme can give the page less room than the window has. `--doc-list` is the width a reader chose. */
+  grid-template-columns: var(--doc-list, clamp(230px, 22.4%, 300px)) minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
   box-sizing: border-box;

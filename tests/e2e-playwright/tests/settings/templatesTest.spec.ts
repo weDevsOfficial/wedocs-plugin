@@ -99,6 +99,47 @@ test.describe('Templates', () => {
     await expect(page.getByTestId(S.choice('templates.article', 'classic'))).toBeChecked();
   });
 
+  test('TM0007 : A reader makes the list of docs wider, and the browser remembers it', async () => {
+    const frame = page.getByTestId(S.preview).nth(1);
+    const reader = await context.newPage();
+    const handle = reader.getByTestId(Selectors.docPage.listHandle);
+    const width = async () => Math.round((await reader.getByTestId(Selectors.docPage.article).boundingBox())!.width);
+    const open = async () => {
+      await reader.goto((await frame.getAttribute('src'))!);
+      return width();
+    };
+
+    // Off, as on a site that never saved it, there is none.
+    await settings.choose('templates.article', 'compact');
+    await expect(frame.contentFrame().locator('body.wedocs-article--compact')).toBeAttached();
+    const before = await open();
+    await expect(handle).toHaveCount(0);
+
+    await page.getByTestId(S.field('templates.resize')).click();
+    await expect(frame.contentFrame().getByTestId(Selectors.docPage.listHandle)).toBeAttached();
+    expect(await open()).toBe(before);
+
+    const box = (await handle.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + 60];
+    await reader.mouse.move(x, y);
+    await reader.mouse.down();
+    await reader.mouse.move(x + 90, y, { steps: 5 });
+    await reader.mouse.up();
+    expect(await width()).toBeLessThan(before - 60);
+
+    const chosen = await width();
+    expect(await open()).toBe(chosen);
+
+    await handle.dblclick({ position: { x: 8, y: 60 } });
+    expect(await width()).toBe(before);
+
+    await handle.press('ArrowRight');
+    expect(await width()).toBeLessThan(before);
+
+    await reader.close();
+    await page.getByTestId(S.discard).click();
+  });
+
   test('TM0004 : An icon chosen in the Docs screen shows on the docs home, until it is removed', async () => {
     const D = Selectors.docs;
     const docs = new DocsPage(page);

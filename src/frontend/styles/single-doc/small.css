@@ -15,7 +15,7 @@
 
 @media (max-width: 1023px) {
   .wedocs-frontend.wedocs-docpage {
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: var(--doc-list, 260px) minmax(0, 1fr);
 
     > .wedocs-single-content {
       padding-inline-start: 32px;

@@ -1,5 +1,6 @@
 @import "tailwindcss/theme";
 @import "tailwindcss/utilities";
+@import "../../frontend/styles/list-handle.css";
 @config "../../../tailwind.blocks.config.js";
 
 /* Tailwind 4 scans the whole project for class names by default, admin app

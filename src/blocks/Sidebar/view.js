@@ -2,7 +2,11 @@
  * Frontend JavaScript for the weDocs Sidebar block
  */
 
+import { startListHandle } from '../../frontend/list-handle';
+
 document.addEventListener('DOMContentLoaded', function() {
+    startListHandle();
+
     // Handle section expand/collapse functionality
     const sectionHeaders = document.querySelectorAll('.wedocs-section-header');
     

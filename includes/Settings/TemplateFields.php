@@ -73,6 +73,14 @@ class TemplateFields {
             [ self::class, 'article_preview' ]
         ) + [ 'section' => __( 'Single doc page', 'wedocs' ) ];
 
+        $fields['templates.resize'] = self::on_off(
+            __( 'Readers can resize the list of docs', 'wedocs' ),
+            __( 'A handle between the list and the article, also in the block template. The browser of the reader remembers the width, and a double click resets it. Reader has no list beside the article.', 'wedocs' )
+        ) + [
+            'section' => __( 'Single doc page', 'wedocs' ),
+            'default' => 'off',
+        ];
+
         foreach ( self::parts() as $name => $field ) {
             $fields[ "templates.$name" ] = $field + [
                 'section' => __( 'Page around the docs', 'wedocs' ),

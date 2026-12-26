@@ -6,7 +6,7 @@
 @import './tokens.css';
 
 .wedocs-article--compact .wedocs-frontend.wedocs-docpage {
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: var(--doc-list, 248px) minmax(0, 1fr);
   max-width: 1560px;
   font-size: 15px;
   line-height: 1.6;
@@ -184,7 +184,7 @@
 
 @media (min-width: 1200px) {
   .wedocs-article--compact .wedocs-frontend.wedocs-docpage:not(#_):has(> .right-sidebar li):has(> .wedocs-sidebar) {
-    grid-template-columns: 248px minmax(0, 1fr) 224px;
+    grid-template-columns: var(--doc-list, 248px) minmax(0, 1fr) 224px;
 
     > .right-sidebar {
       padding-inline-start: 28px;
@@ -198,7 +198,7 @@
 
 @media (max-width: 1023px) {
   .wedocs-article--compact .wedocs-frontend.wedocs-docpage {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: var(--doc-list, 220px) minmax(0, 1fr);
 
     > .wedocs-single-content {
       padding-inline-start: 24px;
