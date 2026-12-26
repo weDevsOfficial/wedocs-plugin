@@ -108,9 +108,8 @@ $UNWANTED"
 php "$ROOT/bin/check-package.php" "$STAGE" || fail "the package is not complete"
 find "$STAGE" -name '*.php' -print0 | xargs -0 -n 50 -P 4 sh -c 'for f; do php -l "$f" > /dev/null || exit 255; done' sh ||
     fail "a PHP file does not parse"
-# The same files as the build made: nothing got lost on the way.
-diff -r assets/dist "$STAGE/assets/dist" > /dev/null || [[ "${1:-}" == "--release" ]] || fail "assets/dist differs from the build"
-[[ "$(find assets/dist -type f ! -name .DS_Store | wc -l)" -eq "$(find "$STAGE/assets/dist" -type f | wc -l)" ]] ||
+# Every file the build made. Notes stay out on purpose.
+diff <(cd assets/dist && find . -type f ! -name .DS_Store ! -name '*.md' | sort) <(cd "$STAGE/assets/dist" && find . -type f | sort) ||
     fail "files of assets/dist are missing from the zip"
 
 mkdir -p "$(dirname "$ZIP")"
