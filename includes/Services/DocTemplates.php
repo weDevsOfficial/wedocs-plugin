@@ -71,6 +71,13 @@ class DocTemplates implements Hookable {
     private $tried = null;
 
     /**
+     * Template that the page itself names for its doc.
+     *
+     * @var string
+     */
+    private $chosen = '';
+
+    /**
      * Colour of the theme, once it is read.
      *
      * @var string|null
@@ -214,7 +221,22 @@ class DocTemplates implements Hookable {
     }
 
     /**
+     * Show the single doc page in another template than that of the settings.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $id Template, '' for the one of the settings.
+     *
+     * @return void
+     */
+    public function choose_article( string $id ): void {
+        $this->chosen = $id;
+    }
+
+    /**
      * Get the template of the single doc page.
+     *
+     * One that is not there, because weDocs Pro is off, counts as no choice.
      *
      * @since WEDOCS_SINCE
      *
@@ -222,8 +244,9 @@ class DocTemplates implements Hookable {
      */
     public function article(): ArticleTemplate {
         $templates = self::articles();
+        $setting   = (string) $this->value( 'article', '' );
 
-        return $templates[ (string) $this->value( 'article', '' ) ] ?? reset( $templates );
+        return $templates[ isset( $this->preview()['article'] ) ? $setting : $this->chosen ] ?? $templates[ $setting ] ?? reset( $templates );
     }
 
     /**

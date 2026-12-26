@@ -13,7 +13,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
-import TemplatePicker from './TemplatePicker';
+import TemplatePicker from '../components/TemplatePicker';
 
 const COUNTS = [
     { label: __('All', 'wedocs'), value: 'all' },
@@ -47,7 +47,7 @@ const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
 
     return (
         <>
-            <TemplatePicker attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
+            <TemplatePicker kind="home" none={__('Block grid', 'wedocs')} noneThumb="cards" attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
             <InspectorControls>
                 <PanelBody title={__('Docs', 'wedocs')}>
                     {'cards' === template ? null : (

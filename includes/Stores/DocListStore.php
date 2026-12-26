@@ -76,13 +76,15 @@ class DocListStore {
     }
 
     /**
-     * Get the ID of the first published article that has no password.
+     * Get the ID of an article to show a template with: the longest of the first ones without a password.
      *
      * @since WEDOCS_SINCE
      *
      * @return int 0 for none.
      */
-    public function first_article(): int {
+    public function sample_article(): int {
+        $longest  = 0;
+        $length   = -1;
         $sections = new \WP_Query();
         $args     = [
             'post_type'           => 'docs',
@@ -96,12 +98,13 @@ class DocListStore {
 
         foreach ( $sections->query( $args ) as $doc ) {
             // One with two docs above it is an article, not a section.
-            if ( get_post_field( 'post_parent', $doc->post_parent ) ) {
-                return $doc->ID;
+            if ( strlen( $doc->post_content ) > $length && get_post_field( 'post_parent', $doc->post_parent ) ) {
+                $longest = $doc->ID;
+                $length  = strlen( $doc->post_content );
             }
         }
 
-        return 0;
+        return $longest;
     }
 
     /**

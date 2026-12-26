@@ -34,6 +34,7 @@ class Blocks implements Hookable {
         $block_directories = [
             // Free blocks
             'assets/dist/blocks/DocsGrid',
+            'assets/dist/blocks/DocPage',
             'assets/dist/blocks/Breadcrumb',
             'assets/dist/blocks/HelpfulFeedback',
             'assets/dist/blocks/QuickSearch',

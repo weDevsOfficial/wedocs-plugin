@@ -11,7 +11,7 @@ import {
 } from '@wordpress/components';
 import StyleControls from './StyleControls';
 import TemplateEdit from './TemplateEdit';
-import TemplatePicker from './TemplatePicker';
+import TemplatePicker from '../components/TemplatePicker';
 
 const GridEdit = ({ attributes, clientId, setAttributes }) => {
     const blockProps = useBlockProps();
@@ -483,7 +483,7 @@ const GridEdit = ({ attributes, clientId, setAttributes }) => {
 
     return (
         <Fragment>
-            <TemplatePicker attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
+            <TemplatePicker kind="home" none={__('Block grid', 'wedocs')} noneThumb="cards" attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
             <InspectorControls>
                 <PanelBody
                     title={__('Doc Grid Settings', 'wedocs')}

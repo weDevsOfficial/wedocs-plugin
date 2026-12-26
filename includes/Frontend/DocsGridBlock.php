@@ -41,7 +41,7 @@ class DocsGridBlock implements Hookable {
     }
 
     /**
-     * Give the block the templates to choose from.
+     * Give this block and that of the doc page the templates to choose from.
      *
      * For `enqueue_block_editor_assets`.
      *
@@ -50,20 +50,21 @@ class DocsGridBlock implements Hookable {
      * @return void
      */
     public function offer_templates() {
-        $field = TemplateFields::all()['templates.home'];
+        $fields = TemplateFields::all();
+        $data   = [
+            'pro'    => admin_url( 'admin.php?page=wedocs#/premium' ),
+            // An address for each user, with what DocTemplates::tried() asks for.
+            'canvas' => TemplateFields::article_canvas(),
+            'inUse'  => wedocs_get_container()->get( DocTemplates::class )->article()->id(),
+        ];
 
-        wp_add_inline_script(
-            generate_block_asset_handle( 'wedocs/wedocs-docs-grid', 'editorScript' ),
-            'window.weDocsTemplates = ' . wp_json_encode(
-                [
-                    'choices' => $field['choices'],
-                    'locked'  => $field['locked'],
-                    'pro'     => admin_url( 'admin.php?page=wedocs#/premium' ),
-                ],
-                JSON_HEX_TAG | JSON_HEX_AMP
-            ) . ';',
-            'before'
-        );
+        foreach ( [ 'home', 'article' ] as $kind ) {
+            $data[ $kind ] = array_intersect_key( $fields[ "templates.$kind" ], array_flip( [ 'choices', 'locked' ] ) );
+        }
+
+        foreach ( [ 'wedocs/wedocs-docs-grid', DocPageBlock::NAME ] as $block ) {
+            wp_add_inline_script( generate_block_asset_handle( $block, 'editorScript' ), 'window.weDocsTemplates = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+        }
     }
 
     /**

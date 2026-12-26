@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\Settings;
 
 use WeDevs\WeDocs\Frontend\Colors;
+use WeDevs\WeDocs\Frontend\DocPageBlock;
 use WeDevs\WeDocs\Services\DocTemplates;
 use WeDevs\WeDocs\Stores\DocListStore;
 
@@ -135,12 +136,36 @@ class TemplateFields {
      */
     public static function article_preview(): array {
         if ( ! use_wedocs_legacy_template() ) {
-            return self::preview( '', __( 'Your docs are drawn by the block template or by Elementor now, so this choice does not show. You can change that under General, Single Doc Template.', 'wedocs' ) );
+            return self::preview( '', __( 'Your docs are drawn by the block template or by Elementor now, so this choice does not show. In a block theme you find these templates under Appearance, Editor, Templates. Or change what draws your docs under General, Single Doc Template.', 'wedocs' ) );
         }
 
-        $article = wedocs_get_container()->get( DocListStore::class )->first_article();
+        return self::preview( self::sample_article(), __( 'Publish an article to see the template here.', 'wedocs' ) );
+    }
 
-        return self::preview( $article ? (string) get_permalink( $article ) : '', __( 'Publish an article to see the template here.', 'wedocs' ) );
+    /**
+     * Get the address that shows an article without the header and footer of the theme.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string '' without an article.
+     */
+    public static function article_canvas(): string {
+        $url = self::preview( self::sample_article(), '' )['url'];
+
+        return $url ? add_query_arg( DocPageBlock::CANVAS, 1, $url ) : '';
+    }
+
+    /**
+     * Get the address of an article.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string '' without one.
+     */
+    private static function sample_article(): string {
+        $article = wedocs_get_container()->get( DocListStore::class )->sample_article();
+
+        return $article ? (string) get_permalink( $article ) : '';
     }
 
     /**
