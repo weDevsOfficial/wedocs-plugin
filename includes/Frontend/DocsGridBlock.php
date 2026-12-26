@@ -127,7 +127,7 @@ class DocsGridBlock implements Hookable {
 
         // Its owner sees why the page is empty. A reader has no use for it.
         if ( '' === trim( $html ) && current_user_can( 'edit_docs' ) ) {
-            $html = '<p data-testid="wedocs-grid-empty">' . esc_html__( 'No docs yet. Publish a doc to see it here.', 'wedocs' ) . '</p>';
+            $html = '<p data-testid="wedocs-grid-empty">' . esc_html__( 'No docs to show. Publish a doc, or see which ones this block excludes.', 'wedocs' ) . '</p>';
         }
 
         return '<div ' . get_block_wrapper_attributes() . ">$html</div>";

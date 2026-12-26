@@ -181,4 +181,16 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		$this->assertNotSame( $plain, $picked );
 		$this->assertSame( $plain, do_blocks( '<!-- wp:wedocs/sidebar /-->' ), 'A name that is no icon.' );
 	}
+
+	public function test_a_page_shows_a_summary_that_is_written_and_no_empty_one() {
+		$page = self::factory()->post->create( [ 'post_type' => 'page' ] );
+		$hide = static fn( $has ) => wedocs()->frontend->hide_ai_summary_on_protected_doc( '<div data-has-content="' . $has . '">Summary</div>' );
+
+		$this->go_to( get_permalink( $page ) );
+		$this->assertSame( '', $hide( 'false' ) );
+		$this->assertStringContainsString( 'Summary', $hide( 'true' ) );
+
+		$this->go_to( get_permalink( $this->doc ) );
+		$this->assertStringContainsString( 'Summary', $hide( 'false' ), 'A doc offers to write one.' );
+	}
 }

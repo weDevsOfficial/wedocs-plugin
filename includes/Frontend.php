@@ -98,7 +98,7 @@ class Frontend implements Hookable {
     }
 
     /**
-     * Leave the AI Summary block out of a password-protected doc's page.
+     * Leave the AI Summary block out of a password-protected doc's page, and an empty one out of every other page.
      *
      * The view script removes it too, but visitors without JavaScript would
      * still see the empty block.
@@ -110,7 +110,7 @@ class Frontend implements Hookable {
      * @return string
      */
     public function hide_ai_summary_on_protected_doc( $block_content ) {
-        if ( is_singular( 'docs' ) && post_password_required( get_queried_object() ) ) {
+        if ( is_singular( 'docs' ) ? post_password_required( get_queried_object() ) : false !== strpos( $block_content, 'data-has-content="false"' ) ) {
             return '';
         }
 

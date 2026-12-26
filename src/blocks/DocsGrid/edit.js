@@ -580,7 +580,7 @@ const GridEdit = ({ attributes, clientId, setAttributes }) => {
                                 displayDocs.map((doc) => renderGridItem(doc, applyStyles()))
                             )}
                             {!loading && !displayDocs.length && (
-                                <p data-testid="wedocs-grid-empty">{__('No docs yet. Publish a doc to see it here.', 'wedocs')}</p>
+                                <p data-testid="wedocs-grid-empty">{__('No docs to show. Publish a doc, or see which ones this block excludes.', 'wedocs')}</p>
                             )}
                         </div>
                         {renderPagination(processDocsData())}
