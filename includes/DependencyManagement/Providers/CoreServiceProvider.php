@@ -13,8 +13,11 @@ use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
 use WeDevs\WeDocs\Dokan\VendorDashboard;
 use WeDevs\WeDocs\Elementor;
+use WeDevs\WeDocs\Post_Types;
 use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Services\Upgrader as UpgraderService;
+use WeDevs\WeDocs\Stores\FaqStore;
 use WeDevs\WeDocs\Upgrader\Upgrader;
 
 /**
@@ -36,6 +39,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         LegacyServices::class,
         ProGuard::class,
         App::class,
+        Post_Types::class,
         Assets::class,
         Upgrader::class,
         Capability::class,
@@ -61,6 +65,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( App::class );
 
         // LegacyServices starts these.
+        $this->share_for_later( Post_Types::class )->addArguments( [ DocTree::class, FaqStore::class ] );
         $this->share_for_later( Assets::class );
         $this->share_for_later( Upgrader::class )->addArgument( UpgraderService::class );
         $this->share_for_later( Capability::class );

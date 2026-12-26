@@ -159,6 +159,23 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * What is not published yet, or in Trash, is below the doc as well: it would come out without the flag.
+	 */
+	public function test_vendor_flag_reaches_drafts_and_what_is_in_trash() {
+		$draft = $this->make_doc( 'DRAFT', 'draft', $this->docs['PUB'] );
+		$below = $this->make_doc( 'BELOW_DRAFT', 'publish', $draft );
+		$gone  = $this->make_doc( 'GONE', 'publish', $this->docs['PUB'] );
+		wp_trash_post( $gone );
+
+		$this->act_as( 'editor' );
+		$this->rest( 'POST', '/wp/v2/docs/' . $this->docs['PUB'], [ 'meta' => [ '_is_vendor_doc' => '1' ] ] );
+
+		foreach ( [ $draft, $below, $gone ] as $id ) {
+			$this->assertSame( '1', get_post_meta( $id, '_is_vendor_doc', true ), get_the_title( $id ) );
+		}
+	}
+
+	/**
 	 * Invariant 23.
 	 */
 	public function test_doc_created_under_a_vendor_doc_gets_the_vendor_flag() {

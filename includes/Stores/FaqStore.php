@@ -262,6 +262,23 @@ class FaqStore implements DataStoreInterface {
     }
 
     /**
+     * Put groups in the order of the site; those with the same position by their ID.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Term[] $terms Groups.
+     *
+     * @return \WP_Term[]
+     */
+    public function sort_groups( array $terms ): array {
+        $place = static fn( $term ) => [ (int) get_term_meta( $term->term_id, self::GROUP_META['order'], true ), $term->term_id ];
+
+        usort( $terms, static fn( $a, $b ) => $place( $a ) <=> $place( $b ) );
+
+        return $terms;
+    }
+
+    /**
      * Store a new group.
      *
      * @since WEDOCS_SINCE

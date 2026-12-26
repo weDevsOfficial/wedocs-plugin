@@ -44,9 +44,11 @@ js-hooks: applyFilters wedocs_validate_listing_params  # only the old admin app 
 js-hooks: doAction wedocs_after_create_new_doc  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
 js-hooks: doAction wedocs_after_filter_documentations  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
 js-hooks: doAction wedocs_settings_saved  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+meta-keys: post _is_vendor_doc  # still used, by its constant DocStore::VENDOR_META
 meta-keys: post _wedocs_ai_summary  # still used, named by a constant of AiSummaryStore
 meta-keys: post _wedocs_helpful_feedback  # still used, by its constant FeedbackStore::COMMENTS_META
 meta-keys: post wedocs_contributors  # belongs to weDocs Pro, was read by the old contributors route
+meta-keys: term order  # still used, by FaqStore::GROUP_META
 meta-keys: user wedocs_hide_pro_notice  # goes with its ajax action
 meta-keys: user wedocs_response  # still used, by its constant FeedbackStore::VOTED_DOCS
 options: assistant  # was a key of wedocs_settings read by the old settings route

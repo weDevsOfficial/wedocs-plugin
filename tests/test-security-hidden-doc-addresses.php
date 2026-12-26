@@ -19,7 +19,7 @@ class WeDocs_Security_Hidden_Doc_Addresses_Test extends WeDocs_Security_TestCase
 
 		$this->set_permalink_structure( '/%postname%/' );
 		// The change drops the addresses of post types.
-		( new WeDevs\WeDocs\Post_Types() )->register_post_type();
+		wedocs()->post_type->register_post_type();
 		flush_rewrite_rules();
 
 		$this->make_doc( 'PRIVATE', 'private', 0, [ 'post_name' => 'secret-parent' ] );

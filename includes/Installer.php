@@ -29,7 +29,7 @@ class Installer {
      * @return void
      */
     public function add_post_types() {
-        $post_type = new Post_Types();
+        $post_type = wedocs_get_container()->get( Post_Types::class );
 
         $post_type->register_post_type();
         $post_type->register_taxonomy();

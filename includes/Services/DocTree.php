@@ -28,6 +28,13 @@ class DocTree {
     private $access;
 
     /**
+     * Whether vendor flags are being written right now.
+     *
+     * @var bool
+     */
+    private $spreading = false;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -199,15 +206,55 @@ class DocTree {
         $saved  = $this->store->update( new Doc( $id, $fields ) );
 
         if ( $moved && isset( $fields['vendor_flag'] ) && ! is_wp_error( $saved ) ) {
-            // Those in Trash too: they come back below this doc.
-            foreach ( $this->store->find_many( $this->store->descendant_ids( [ $id ], array_merge( Doc::LISTED_STATUSES, [ 'trash' ] ) ) ) as $below ) {
-                if ( $below->get_vendor_flag() !== $fields['vendor_flag'] ) {
-                    $this->store->set_vendor_flag( $below->get_id(), $fields['vendor_flag'] );
-                }
-            }
+            $this->spread_vendor_flag( $id, $fields['vendor_flag'] );
         }
 
         return $this->saved( $saved );
+    }
+
+    /**
+     * Give everything below a doc the vendor flag of that doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int    $id   Post ID.
+     * @param string $flag '1' or '0'.
+     *
+     * @return void
+     */
+    public function spread_vendor_flag( int $id, string $flag ): void {
+        // Writing a flag asks for this again, for the one it was written on.
+        if ( $this->spreading || ! $this->store->find( $id ) ) {
+            return;
+        }
+
+        $this->spreading = true;
+
+        // Those in Trash too: they come back below this doc.
+        foreach ( $this->store->find_many( $this->store->descendant_ids( [ $id ], array_merge( Doc::LISTED_STATUSES, [ 'trash' ] ) ) ) as $below ) {
+            if ( $below->get_vendor_flag() !== $flag ) {
+                $this->store->set_vendor_flag( $below->get_id(), $flag );
+            }
+        }
+
+        $this->spreading = false;
+    }
+
+    /**
+     * Give a section or an article the vendor flag of the doc it belongs to: it may have come from another one.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return void
+     */
+    public function take_vendor_flag( int $id ): void {
+        $doc = $this->store->find( $id );
+
+        if ( $doc && $doc->get_parent() ) {
+            $this->store->set_vendor_flag( $id, $this->with_vendor_flag( [], $doc->get_parent() )['vendor_flag'] );
+        }
     }
 
     /**

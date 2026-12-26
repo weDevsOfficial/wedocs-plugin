@@ -44,7 +44,7 @@ class LegacyServices implements Hookable {
     public function init_classes() {
         $container = wedocs_get_container();
 
-        $this->services['post_type'] = $container->get( \WeDevs\WeDocs\Post_Types::class );
+        $this->start( 'post_type', \WeDevs\WeDocs\Post_Types::class );
 
         // Sections and articles follow the visibility of the doc above them.
         $this->services['doc_visibility'] = $container->get( \WeDevs\WeDocs\Services\DocVisibility::class );
