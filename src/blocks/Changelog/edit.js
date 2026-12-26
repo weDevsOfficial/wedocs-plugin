@@ -16,7 +16,7 @@ const Edit = ({ attributes, setAttributes }) => (
                     onChange={(channel) => setAttributes({ channel })}
                 />
                 <ToggleControl
-                    label={__('List of releases beside the entries', 'wedocs')}
+                    label={__('Line with a dot for each entry', 'wedocs')}
                     checked={attributes.rail}
                     onChange={(rail) => setAttributes({ rail })}
                     __nextHasNoMarginBottom
