@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
 use WeDevs\WeDocs\Admin\App;
+use WeDevs\WeDocs\Capability;
 use WeDevs\WeDocs\Core\Blocks;
 use WeDevs\WeDocs\Core\LegacyServices;
 use WeDevs\WeDocs\Core\Localization;
@@ -11,7 +12,7 @@ use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
 
 /**
- * The services weDocs starts on every request.
+ * The services that belong to no other part of weDocs.
  *
  * @since WEDOCS_SINCE
  */
@@ -19,9 +20,6 @@ class CoreServiceProvider extends BaseServiceProvider {
 
     /**
      * Classes this provider binds.
-     *
-     * The order is the order their hooks are added in, which is the order the
-     * WeDocs class used to add them: do not sort it.
      *
      * @var string[]
      */
@@ -32,5 +30,27 @@ class CoreServiceProvider extends BaseServiceProvider {
         LegacyServices::class,
         ProGuard::class,
         App::class,
+        Capability::class,
     ];
+
+    /**
+     * Bind the services and what each is built from.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register(): void {
+        // The order is the order their hooks are added in, which is the order the
+        // WeDocs class used to add them: do not sort it.
+        $this->share_with_implements_tags( Localization::class );
+        $this->share_with_implements_tags( Blocks::class );
+        $this->share_with_implements_tags( Widgets::class );
+        $this->share_with_implements_tags( LegacyServices::class );
+        $this->share_with_implements_tags( ProGuard::class );
+        $this->share_with_implements_tags( App::class );
+
+        // LegacyServices starts these.
+        $this->share_for_later( Capability::class );
+    }
 }

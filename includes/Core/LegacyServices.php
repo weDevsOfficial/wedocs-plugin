@@ -67,7 +67,7 @@ class LegacyServices implements Hookable {
         $this->services['assets']     = $container->get( \WeDevs\WeDocs\Assets::class );
         $this->services['migrate']    = $container->get( \WeDevs\WeDocs\Admin\Migrate::class );
         $this->services['upgrader']   = $container->get( \WeDevs\WeDocs\Upgrader\Upgrader::class );
-        $this->services['capability'] = $container->get( \WeDevs\WeDocs\Capability::class );
+        $this->start( 'capability', \WeDevs\WeDocs\Capability::class );
         $this->services['templates']  = $container->get( \WeDevs\WeDocs\Templates\TemplateManager::class );
 
         // Initialize Elementor integration if Elementor is active
@@ -79,6 +79,21 @@ class LegacyServices implements Hookable {
         if ( function_exists( 'dokan' ) ) {
             $this->services['dokan_vendor_dashboard'] = $container->get( \WeDevs\WeDocs\Dokan\VendorDashboard::class );
         }
+    }
+
+    /**
+     * Start a service, and keep it under its old name.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $key   Name, such as `api`.
+     * @param string $class Class name of a Hookable service.
+     *
+     * @return void
+     */
+    private function start( $key, $class ): void {
+        $this->services[ $key ] = wedocs_get_container()->get( $class );
+        $this->services[ $key ]->register_hooks();
     }
 
     /**

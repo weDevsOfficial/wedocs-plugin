@@ -81,4 +81,20 @@ abstract class BaseServiceProvider extends AbstractServiceProvider {
 
         return $definition;
     }
+
+    /**
+     * Bind a class as a shared service that Plugin::boot() does not start.
+     *
+     * Without the tags: boot() goes by the one of Hookable. LegacyServices
+     * starts the class later, and only on the requests that need it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $id Class name.
+     *
+     * @return DefinitionInterface
+     */
+    protected function share_for_later( string $id ): DefinitionInterface {
+        return $this->getContainer()->addShared( $id );
+    }
 }
