@@ -430,6 +430,9 @@ class DocStore implements DataStoreInterface {
             ]
         );
 
+        // The callers check each of them for a user: that reads the post, and with weDocs Pro its meta.
+        _prime_post_caches( $ids, false, true );
+
         return array_map( 'intval', $ids );
     }
 

@@ -143,6 +143,33 @@ class WeDocs_Service_Doc_Visibility_Test extends WeDocs_Visibility_TestCase {
 	}
 
 	/**
+	 * A customer of a shop is no vendor, and each vendor doc is checked for them.
+	 */
+	public function test_the_number_of_vendor_docs_does_not_change_the_number_of_queries() {
+		$this->act_as( 'subscriber' );
+
+		$count = function () {
+			wp_cache_flush();
+			wp_get_current_user()->has_cap( 'read' );
+			$before = get_num_queries();
+			$hidden = $this->service->hidden_ids();
+
+			return [ get_num_queries() - $before, count( $hidden ) ];
+		};
+		$add   = function ( $docs ) {
+			for ( $i = 0; $i < $docs; $i++ ) {
+				$this->make_doc( 'V_A', 'publish', $this->make_vendor_doc() );
+			}
+		};
+
+		$add( 2 );
+		list( $few, $hidden ) = $count();
+		$add( 20 );
+
+		$this->assertSame( [ $few, $hidden + 40 ], $count() );
+	}
+
+	/**
 	 * The answer is kept for the request, but not past a change of a post.
 	 */
 	public function test_a_change_in_the_same_request_is_seen() {
