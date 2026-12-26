@@ -14,16 +14,21 @@ import type {
   Section,
 } from '@/features/docs/types';
 import { request, restPath } from '@/shared/utils/request';
+import type { ApiError } from '@/shared/utils/request';
 import { createWrites } from '@/shared/utils/writes';
 
 interface State {
   /** Left out until the first load has answered. */
   readonly docs?: readonly Doc[];
+  /** Why there is nothing to show. */
+  readonly error?: string;
   /** Left out until something needs them. */
   readonly icons?: readonly EntryIconData[];
 }
 
 type Action =
+  | { readonly type: 'LOADING' }
+  | { readonly type: 'FAILED'; readonly error: string }
   | { readonly type: 'SET_DOCS'; readonly docs: readonly Doc[] }
   | { readonly type: 'SET_ICONS'; readonly icons: readonly EntryIconData[] }
   | {
@@ -153,6 +158,13 @@ async function saveMove(
 }
 
 function reducer( state: State = {}, action: Action ): State {
+  if ( action.type === 'LOADING' || action.type === 'FAILED' ) {
+    return {
+      ...state,
+      error: action.type === 'FAILED' ? action.error : undefined,
+    };
+  }
+
   if ( action.type === 'SET_DOCS' ) {
     const shown = new Map( state.docs?.map( ( doc ) => [ doc.id, doc ] ) );
 
@@ -252,10 +264,15 @@ const post = < Answer >( path: string, data: object ) =>
 export const docsStore = createReduxStore( 'wedocs/docs', {
   reducer,
   actions: {
-    /** Loads every doc. Rejects with an `ApiError`; the docs on screen stay. */
+    /** Loads every doc. When that fails, what is on screen stays. */
     load() {
       return async ( { dispatch }: Thunk ): Promise< void > => {
-        dispatch( { type: 'SET_DOCS', docs: await writes.load() } );
+        dispatch( { type: 'LOADING' } );
+        await writes.load().then(
+          ( docs ) => dispatch( { type: 'SET_DOCS', docs } ),
+          ( { message }: ApiError ) =>
+            dispatch( { type: 'FAILED', error: message } )
+        );
       };
     },
     /**
@@ -342,6 +359,7 @@ export const docsStore = createReduxStore( 'wedocs/docs', {
     getDocs( state: State ): readonly Doc[] | undefined {
       return state.docs;
     },
+    getError: ( state: State ) => state.error,
     /**
      * Every icon a doc or a section can have. Asking for them loads them, once.
      * @param state

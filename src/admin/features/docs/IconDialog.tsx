@@ -11,12 +11,13 @@ import {
 } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { CircleAlert, Search, SearchX } from 'lucide-react';
+import { Search, SearchX } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { JSX, KeyboardEvent } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
 import { FormDialog } from '@/shared/components/FormDialog';
+import { LoadError } from '@/shared/components/LoadError';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import type { ApiError } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
@@ -204,22 +205,11 @@ export function IconDialog( {
           </InputGroup>
           <div className="-mx-1 h-72 max-h-[42dvh] overflow-y-auto">
             { problem && ! icons ? (
-              <EmptyState
+              <LoadError
                 size="compact"
-                role="alert"
-                icon={ CircleAlert }
                 title={ __( 'The icons could not be loaded', 'wedocs' ) }
-                description={ problem.message }
-                action={
-                  <Button
-                    data-testid="wedocs-retry"
-                    onClick={ () =>
-                      void invalidateResolution( 'getIcons', [] )
-                    }
-                  >
-                    { __( 'Try again', 'wedocs' ) }
-                  </Button>
-                }
+                message={ problem.message }
+                onRetry={ () => void invalidateResolution( 'getIcons', [] ) }
               />
             ) : null }
             { ! problem && ! icons ? <TableSkeleton rows={ 5 } /> : null }

@@ -90,14 +90,22 @@ test( 'a load asks for the next page while a page is full', async () => {
   expect( layout() ).toHaveLength( 51 );
 } );
 
-test( 'a failed load rejects and keeps the docs on screen', async () => {
-  send.mockRejectedValue( { message: 'Down' } );
+test( 'a failed load says why, until the next one, and keeps the docs on screen', async () => {
+  const error = () => select( docsStore ).getError();
+  send.mockRejectedValueOnce( { message: 'Down' } );
 
-  await expect( load() ).rejects.toEqual( { message: 'Down' } );
+  await load();
+  expect( error() ).toBe( 'Down' );
   expect( layout() ).toEqual( [
     [ 1, 11, 12 ],
     [ 2, 21 ],
   ] );
+
+  send.mockResolvedValue( board );
+  const again = load();
+  expect( error() ).toBeUndefined();
+  await again;
+  expect( error() ).toBeUndefined();
 } );
 
 test( 'a move inside a doc shows at once and saves only the order', async () => {

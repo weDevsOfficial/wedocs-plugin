@@ -5,11 +5,12 @@ import { select, useDispatch, useSelect } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { CircleAlert, Lock } from 'lucide-react';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
 
 import { lockedFields } from '@/features/pro-preview/locked-fields';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { LoadError } from '@/shared/components/LoadError';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { FILTERS } from '@/shared/filters';
 import { useBoot } from '@/shared/hooks/useBoot';
@@ -32,13 +33,16 @@ export function SettingsForm( {
   readonly group: string;
   readonly title: string;
 } ): JSX.Element {
-  const { settings, draft } = useSelect( ( data ) => {
+  const { settings, draft, loadError } = useSelect( ( data ) => {
     const store = data( settingsStore );
-    return { settings: store.getSettings(), draft: store.getDraft() };
+    return {
+      settings: store.getSettings(),
+      draft: store.getDraft(),
+      loadError: store.getError(),
+    };
   }, [] );
   const { isPro } = useBoot();
   const { load, save, change } = useDispatch( settingsStore );
-  const [ loadError, setLoadError ] = useState< string >();
   const [ errors, setErrors ] = useState< Record< string, string > >( {} );
   const [ saving, setSaving ] = useState( false );
   const form = useRef< HTMLFormElement >( null );
@@ -50,25 +54,16 @@ export function SettingsForm( {
       ?.focus();
   }, [ errors ] );
 
-  const reload = useCallback( () => {
-    setLoadError( undefined );
-    load().catch( ( error: ApiError ) => setLoadError( error.message ) );
+  useEffect( () => {
+    void load();
   }, [ load ] );
-
-  useEffect( reload, [ reload ] );
 
   if ( ! settings ) {
     return loadError ? (
-      <EmptyState
-        role="alert"
-        icon={ CircleAlert }
+      <LoadError
         title={ __( 'The settings could not be loaded', 'wedocs' ) }
-        description={ loadError }
-        action={
-          <Button data-testid="wedocs-retry" onClick={ reload }>
-            { __( 'Try again', 'wedocs' ) }
-          </Button>
-        }
+        message={ loadError }
+        onRetry={ load }
       />
     ) : (
       <TableSkeleton />

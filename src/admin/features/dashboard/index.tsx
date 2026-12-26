@@ -4,7 +4,6 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
-import type { ApiError } from '@/shared/utils/request';
 import { RANGES, analyticsStore } from '@/stores/analytics';
 import type { Range } from '@/stores/analytics';
 
@@ -36,28 +35,17 @@ function useRange(): [ Range, ( range: Range ) => void ] {
 }
 
 export default function DashboardPage(): JSX.Element {
-  const stats = useSelect(
-    ( select ) => select( analyticsStore ).getStats(),
-    []
-  );
+  const { stats, error } = useSelect( ( select ) => {
+    const store = select( analyticsStore );
+    return { stats: store.getStats(), error: store.getError() };
+  }, [] );
   const { load } = useDispatch( analyticsStore );
   const [ range, setRange ] = useRange();
-  const [ attempt, setAttempt ] = useState( 0 );
-  const [ error, setError ] = useState< string >();
 
   // On every visit. The numbers the store still has stay on screen meanwhile.
   useEffect( () => {
-    let left = false;
-
-    setError( undefined );
-    load( range ).catch(
-      ( { message }: ApiError ) => ! left && setError( message )
-    );
-
-    return () => {
-      left = true;
-    };
-  }, [ load, range, attempt ] );
+    void load( range );
+  }, [ load, range ] );
 
   return (
     <DashboardScreen
@@ -65,7 +53,7 @@ export default function DashboardPage(): JSX.Element {
       range={ range }
       onRange={ setRange }
       error={ error }
-      onRetry={ () => setAttempt( attempt + 1 ) }
+      onRetry={ () => void load( range ) }
     />
   );
 }

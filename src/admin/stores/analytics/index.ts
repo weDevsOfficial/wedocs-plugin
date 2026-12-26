@@ -5,6 +5,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 
 import type { DocStatus } from '@/shared/components/StatusDot';
 import { request, restPath } from '@/shared/utils/request';
+import type { ApiError } from '@/shared/utils/request';
 
 export interface DocLink {
   readonly id: number;
@@ -93,10 +94,17 @@ export interface Stats {
   readonly [ added: string ]: unknown;
 }
 
-interface SetStats {
-  readonly type: 'SET_STATS';
-  readonly stats: Stats;
+interface State {
+  /** Left out until the first load has answered. */
+  readonly stats?: Stats;
+  /** Why there are no numbers of the days that were asked for last. */
+  readonly error?: string;
 }
+
+type Action =
+  | { readonly type: 'LOADING' }
+  | { readonly type: 'FAILED'; readonly error: string }
+  | { readonly type: 'SET_STATS'; readonly stats: Stats };
 
 // Stored titles can hold `&amp;`.
 const plain = < Row extends DocLink >( rows: readonly Row[] ): Row[] =>
@@ -106,26 +114,40 @@ const plain = < Row extends DocLink >( rows: readonly Row[] ): Row[] =>
 let latest = 0;
 
 export const analyticsStore = createReduxStore( 'wedocs/analytics', {
-  reducer( state: { readonly stats?: Stats } = {}, action: SetStats ) {
-    return action.type === 'SET_STATS' ? { stats: action.stats } : state;
+  reducer( state: State = {}, action: Action ): State {
+    switch ( action.type ) {
+      case 'LOADING':
+        return { stats: state.stats };
+      case 'FAILED':
+        return { ...state, error: action.error };
+      case 'SET_STATS':
+        return { stats: action.stats };
+      default:
+        return state;
+    }
   },
   actions: {
     /**
-     * Rejects with an `ApiError`; the numbers on screen stay.
+     * When it fails, the numbers on screen stay.
      * @param days
      */
     load( days: Range ) {
       return async ( {
         dispatch,
       }: {
-        dispatch: ( action: SetStats ) => void;
+        dispatch: ( action: Action ) => void;
       } ): Promise< void > => {
         const turn = ++latest;
+        dispatch( { type: 'LOADING' } );
         const stats = await request< Stats >(
           restPath( '/analytics', { days } )
-        );
+        ).catch( ( { message }: ApiError ) => {
+          if ( turn === latest ) {
+            dispatch( { type: 'FAILED', error: message } );
+          }
+        } );
 
-        if ( turn !== latest ) {
+        if ( ! stats || turn !== latest ) {
           return;
         }
 
@@ -147,7 +169,8 @@ export const analyticsStore = createReduxStore( 'wedocs/analytics', {
     },
   },
   selectors: {
-    getStats: ( state: { readonly stats?: Stats } ) => state.stats,
+    getStats: ( state: State ) => state.stats,
+    getError: ( state: State ) => state.error,
   },
 } );
 

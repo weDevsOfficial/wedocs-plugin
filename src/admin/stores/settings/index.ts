@@ -7,6 +7,8 @@
 import { createReduxStore, register } from '@wordpress/data';
 
 import { request, restPath } from '@/shared/utils/request';
+import type { ApiError } from '@/shared/utils/request';
+import { createWrites } from '@/shared/utils/writes';
 
 /** A page or a doc picked in a `posts` field. */
 export interface Post {
@@ -102,12 +104,16 @@ interface Settings {
 
 interface State {
   readonly settings?: Settings;
+  /** Why there is nothing to show. */
+  readonly error?: string;
   readonly draft: Values;
   /** The models of an AI provider, by its id. */
   readonly models: Readonly< Record< string, Field[ 'choices' ] > >;
 }
 
 type Action =
+  | { readonly type: 'LOADING' }
+  | { readonly type: 'FAILED'; readonly error: string }
   | {
       readonly type: 'SET_SETTINGS';
       readonly settings: Settings;
@@ -140,6 +146,10 @@ function reducer(
   action: Action
 ): State {
   switch ( action.type ) {
+    case 'LOADING':
+      return { ...state, error: undefined };
+    case 'FAILED':
+      return { ...state, error: action.error };
     case 'SET_SETTINGS': {
       const { settings, saved = {} } = action;
 
@@ -179,6 +189,10 @@ interface Thunk {
   readonly dispatch: ( action: Action ) => void;
 }
 
+const writes = createWrites( () =>
+  request< Settings >( restPath( '/settings' ) )
+);
+
 // Published pages or docs, from the REST API of WordPress.
 const requestPosts = async (
   source: string,
@@ -201,13 +215,15 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
     change( key: string, value: Value | undefined ): Action {
       return { type: 'CHANGE', key, value };
     },
-    /** Rejects with an `ApiError`. */
+    /** Loads the settings. When that fails, what is on screen stays. */
     load() {
       return async ( { dispatch }: Thunk ): Promise< void > => {
-        dispatch( {
-          type: 'SET_SETTINGS',
-          settings: await request< Settings >( restPath( '/settings' ) ),
-        } );
+        dispatch( { type: 'LOADING' } );
+        await writes.load().then(
+          ( settings ) => dispatch( { type: 'SET_SETTINGS', settings } ),
+          ( { message }: ApiError ) =>
+            dispatch( { type: 'FAILED', error: message } )
+        );
       };
     },
     /**
@@ -217,10 +233,14 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
      */
     save( values: Values ) {
       return async ( { dispatch }: Thunk ): Promise< void > => {
-        const settings = await request< Settings >( restPath( '/settings' ), {
-          method: 'POST',
-          data: { values },
-        } );
+        const settings = await writes.save(
+          () =>
+            request< Settings >( restPath( '/settings' ), {
+              method: 'POST',
+              data: { values },
+            } ),
+          ( stored ) => dispatch( { type: 'SET_SETTINGS', settings: stored } )
+        );
         dispatch( { type: 'SET_SETTINGS', settings, saved: values } );
       };
     },
@@ -284,6 +304,7 @@ export const settingsStore = createReduxStore( 'wedocs/settings', {
   },
   selectors: {
     getSettings: ( state: State ) => state.settings,
+    getError: ( state: State ) => state.error,
     getDraft: ( state: State ) => state.draft,
     getModels: ( state: State, provider: string ) => state.models[ provider ],
   },

@@ -11,16 +11,20 @@ interface LoadErrorProps {
   readonly title: string;
   /** What the server said. */
   readonly message: string;
-  readonly onRetry: () => void;
+  readonly onRetry?: () => void;
+  /** `compact` for a small panel inside a screen. */
+  readonly size?: 'page' | 'compact';
 }
 
 export function LoadError( {
   title,
   message,
   onRetry,
+  size,
 }: LoadErrorProps ): JSX.Element {
   return (
     <EmptyState
+      size={ size }
       role="alert"
       icon={ CircleAlert }
       title={ title }

@@ -2,7 +2,7 @@
 
 import { toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { JSX } from 'react';
 
 import type { ApiError } from '@/shared/utils/request';
@@ -14,19 +14,18 @@ import type { EntryActions, MoveSection } from './types';
 const messageOf = ( error: unknown ) => ( error as ApiError ).message;
 
 export default function DocsPage(): JSX.Element {
-  const docs = useSelect( ( select ) => select( docsStore ).getDocs(), [] );
+  const { docs, error } = useSelect( ( select ) => {
+    const store = select( docsStore );
+    return { docs: store.getDocs(), error: store.getError() };
+  }, [] );
   const { load, moveSection, saveEntry, trashEntry, setPrivate, orderEntries } =
     useDispatch( docsStore );
-  const [ error, setError ] = useState< string >();
 
   // On every visit: the docs may have been edited since. The ones the store
   // still has stay on screen meanwhile.
-  const reload = useCallback( () => {
-    setError( undefined );
-    load().catch( ( reason ) => setError( messageOf( reason ) ) );
+  useEffect( () => {
+    void load();
   }, [ load ] );
-
-  useEffect( reload, [ reload ] );
 
   const onMoveSection: MoveSection = ( ...move ) => {
     moveSection( ...move ).catch( ( reason ) =>
@@ -48,7 +47,7 @@ export default function DocsPage(): JSX.Element {
     <DocsScreen
       docs={ docs }
       error={ error }
-      onRetry={ reload }
+      onRetry={ load }
       onMoveSection={ onMoveSection }
       actions={ actions }
     />

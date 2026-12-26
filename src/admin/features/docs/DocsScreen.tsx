@@ -5,14 +5,7 @@
 
 import { Button, Card } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
-import {
-  BookOpen,
-  CircleAlert,
-  Funnel,
-  Plus,
-  SearchX,
-  Trash2,
-} from 'lucide-react';
+import { BookOpen, Funnel, Plus, SearchX, Trash2 } from 'lucide-react';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
@@ -23,6 +16,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { HEADER_PILL, HeaderMenu } from '@/shared/components/HeaderMenu';
 import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { LinkButton } from '@/shared/components/LinkButton';
+import { LoadError } from '@/shared/components/LoadError';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { Pager, usePages } from '@/shared/components/Pager';
@@ -169,16 +163,10 @@ function Screen( {
         <PageHeader title={ __( 'Docs', 'wedocs' ) } />
         <PageBody>
           <Card className="shadow-card ring-0">
-            <EmptyState
-              role="alert"
-              icon={ CircleAlert }
+            <LoadError
               title={ __( 'The docs could not be loaded', 'wedocs' ) }
-              description={ error }
-              action={
-                <Button data-testid="wedocs-retry" onClick={ onRetry }>
-                  { __( 'Try again', 'wedocs' ) }
-                </Button>
-              }
+              message={ error }
+              onRetry={ onRetry }
             />
           </Card>
         </PageBody>
