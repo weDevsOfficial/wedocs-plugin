@@ -4,8 +4,8 @@ Donate link: https://wedocs.co/
 Tags: docs, documentation, knowledge base, wiki, ai-powered knowledgebase
 Requires at least: 6.6
 Tested up to: 7.2
-Requires PHP: 7.4
-Stable tag: 2.6.6
+Requires PHP: 8.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -247,6 +247,12 @@ Yes. weDocs Pro includes a Glossary feature that lets you define terms once and 
 
 = Can I connect weDocs with AI assistants? =
 Yes. weDocs Pro can connect with AI assistants like Claude and ChatGPT via MCP to create and update articles, tags, changelogs, glossary entries, and FAQs.
+
+= Where is the source code of the compiled JavaScript and CSS files? =
+The files in `assets/dist` are built from the `src` folder of the public repository at [github.com/weDevsOfficial/wedocs-plugin](https://github.com/weDevsOfficial/wedocs-plugin). To build them yourself, run `pnpm install` and `pnpm run build` there.
+
+= Which icons does weDocs use? =
+The icons of docs and sections come from two sets. [Lucide](https://lucide.dev): ISC License, Copyright (c) Lucide Contributors; some of its icons come from Feather, MIT License, Copyright (c) 2013-present Cole Bemis. The free set of [Hugeicons](https://hugeicons.com): MIT License, Copyright (c) 2025 Hugeicons.
 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the weDocs plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fb989-3152-4a11-af81-183404529e50). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.

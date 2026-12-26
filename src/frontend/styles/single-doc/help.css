@@ -1,0 +1,77 @@
+/* ─── Help form ─── */
+
+.wedocs-frontend.wedocs-docpage .wedocs-contact-modal {
+  top: 50%;
+  left: 50%;
+  width: min(560px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: 0;
+  padding: 28px;
+  border-radius: 12px;
+  overflow-y: auto;
+  background: var(--wedocs-fe-surface);
+  color: var(--doc-text);
+  font-size: 16px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 24px 60px rgb(17 24 39 / 0.25);
+
+  .wedocs-modal-header {
+    margin: 0 0 20px;
+    padding: 0;
+    padding-inline-end: 48px;
+    text-align: start;
+
+    h3 {
+      margin: 0;
+      color: var(--doc-title);
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+  }
+
+  .wedocs-modal-body {
+    padding: 0;
+
+    #wedocs-modal-errors .wedocs-alert,
+    .wedocs-alert {
+      padding: 12px 14px;
+      text-align: start;
+    }
+  }
+
+  .wedocs-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 20px auto auto;
+    inset-inline-end: 20px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--wedocs-fe-muted);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--wedocs-fe-hover);
+      color: var(--doc-title);
+    }
+  }
+
+  .wedocs-form-row {
+    margin: 0 0 16px;
+
+    label {
+      display: block;
+      margin: 0 0 6px;
+      padding: 0;
+      color: var(--doc-heading);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 22px;
+    }
+  }
+}

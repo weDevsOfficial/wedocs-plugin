@@ -1,4 +1,19 @@
-<div class="wedocs-sidebar wedocs-hide-mobile">
+<?php
+// On a phone the list opens as a drawer. Only the stylesheet of single-docs.php can show a popover beside the text.
+$wedocs_drawer = wp_style_is( 'wedocs-single-doc' );
+
+if ( $wedocs_drawer ) {
+    ?>
+    <button type="button" class="wedocs-docpage__open wedocs-hide-print" popovertarget="wedocs-docpage-menu" data-testid="wedocs-doc-menu-open">
+        <?php esc_html_e( 'Browse this doc', 'wedocs' ); ?>
+    </button>
+    <?php
+}
+?>
+<div class="wedocs-sidebar wedocs-hide-mobile"<?php echo $wedocs_drawer ? ' id="wedocs-docpage-menu" popover' : ''; ?> data-testid="wedocs-doc-menu">
+    <?php if ( $wedocs_drawer ) { ?>
+        <button type="button" class="wedocs-docpage__close" popovertarget="wedocs-docpage-menu" popovertargetaction="hide" data-testid="wedocs-doc-menu-close" aria-label="<?php esc_attr_e( 'Close', 'wedocs' ); ?>"></button>
+    <?php } ?>
     <?php
     $ancestors = [];
     $root      = $parent = false;
@@ -25,7 +40,11 @@
     ] );
     ?>
 
-    <h3 class="widget-title"><?php echo get_post_field( 'post_title', $parent, 'display' ); ?></h3>
+    <?php if ( $wedocs_drawer ) { ?>
+        <?php wedocs_get_template_part( 'doc', 'picker', [ 'doc_id' => (int) $parent ] ); ?>
+    <?php } else { ?>
+        <h3 class="widget-title"><?php echo wp_kses_post( get_post_field( 'post_title', $parent, 'display' ) ); ?></h3>
+    <?php } ?>
 
     <div class='wedocs-single-search-input'>
         <input
@@ -34,10 +53,11 @@
             type='search'
             class='search-field'
             value='<?php get_search_query(); ?>'
-            title='<?php echo esc_attr_x( 'Search for:', 'label', 'wedocs' ); ?>'
+            aria-label='<?php echo esc_attr_x( 'Search the documentation', 'aria-label', 'wedocs' ); ?>'
             placeholder='<?php echo esc_attr_x( 'Quick search...', 'placeholder', 'wedocs' ); ?>'
+            data-testid='wedocs-doc-search-field'
         />
-        <button type='button' class='search-submit'>
+        <button type='button' class='search-submit' aria-label='<?php esc_attr_e( 'Search', 'wedocs' ); ?>' data-testid='wedocs-doc-search-submit'>
             <svg width='15' height='16' fill='#95a4b9'>
                 <path
                     fill='#95a4b9'
@@ -50,7 +70,7 @@
     </div>
 
     <?php if ( $children ) { ?>
-        <ul class="doc-nav-list">
+        <ul class="doc-nav-list" data-testid="wedocs-doc-menu-list">
             <?php echo $children; ?>
         </ul>
     <?php } ?>

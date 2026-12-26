@@ -2,6 +2,34 @@
   let pending_ajax = false;
   const anchestorItem = document.querySelector( 'ul.doc-nav-list > li.page_item.current_page_ancestor' ) || null;
 
+  let countTimer;
+
+  // Tell the server what was searched for once the reader has stopped typing.
+  // `getResults` gives the number of docs found, null when the search failed,
+  // and undefined while it is still going.
+  const countSearch = ( query, getResults, triesLeft = 10 ) => {
+    clearTimeout( countTimer );
+
+    if ( ! weDocs_Vars.countSearchUrl || ! query.trim() || ! triesLeft ) {
+      return;
+    }
+
+    countTimer = setTimeout( () => {
+      const results = getResults();
+
+      if ( results === undefined ) {
+        countSearch( query, getResults, triesLeft - 1 );
+      } else if ( results !== null ) {
+        fetch( weDocs_Vars.countSearchUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify( { query: query.trim(), results } ),
+          keepalive: true,
+        } ).catch( () => {} );
+      }
+    }, 1500 );
+  };
+
   const weDocs = {
     initialize() {
       $( '.wedocs-feedback-wrap' ).on( 'click', 'a', this.feedback );
@@ -25,8 +53,12 @@
       $( 'ul.wedocs-doc-sections > li svg' ).on( 'click', this.showSectionArticles );
 
       // Single documentation page search modal actions.
-      $( '#wedocs-single-doc-search-modal' ).on( 'click', this.handleDocSearchModalBackDrop );
-      $( '.doc-search-container #doc-search-input' ).on( 'keyup', this.detectDocSearchInput.bind( this ) );
+      $( '#wedocs-single-doc-search-modal' )
+        .on( 'click', this.handleDocSearchModalBackDrop )
+        .on( 'keydown', this.walkSearchResults )
+        // Enter in the field: the results are there already.
+        .on( 'submit', ( e ) => e.preventDefault() );
+      $( '.doc-search-container #doc-search-input' ).on( 'input', this.detectDocSearchInput.bind( this ) );
       $( '.doc-search-container .doc-search-field .search-clean' ).on( 'click', this.cleanDocSearchInput );
       $( '#wedocs-single-doc-search-modal .doc-search-cancel' ).on( 'click', this.closeSinglePageSearchModal );
       $( '.wedocs-single-search-input' ).on( 'click', '.search-field, .search-submit, .short-key', this.showSinglePageSearchModal );
@@ -53,7 +85,7 @@
 
       $.post( weDocs_Vars.ajaxurl, data, function ( resp ) {
         wrap.html( resp.data );
-
+      } ).always( () => {
         pending_ajax = false;
       } );
     },
@@ -92,7 +124,19 @@
       }
 
       const mywindow = window.open( '', 'my div', 'height=600,width=800' );
-      mywindow.document.write( '<html><head><title>Print Article</title>' );
+
+      // The browser blocked the window: print the page itself.
+      if ( ! mywindow ) {
+        window.print();
+        return;
+      }
+
+      const { lang, dir } = document.documentElement;
+      const pageTitle = $( '.wp-block-post-title, .entry-title' ).first().text().trim();
+
+      // The title is the name of the file when somebody saves it as a PDF.
+      mywindow.document.write( $( '<html></html>' ).attr( { lang, dir } ).prop( 'outerHTML' ).replace( '</html>', '' ) );
+      mywindow.document.write( '<head>' + $( '<title></title>' ).text( pageTitle || document.title ).prop( 'outerHTML' ) );
       mywindow.document.write(
         '<link rel="stylesheet" href="' +
           weDocs_Vars.style +
@@ -104,14 +148,14 @@
       // into the sentence, and anything marked as not for print.
       const printable = article.first().clone();
       printable.find( '.wedocs-glossary__tooltip, [role="tooltip"], .wedocs-hide-print, script, style' ).remove();
+      // On paper nobody can open a box or scroll to a picture.
+      printable.find( 'details' ).attr( 'open', '' );
+      printable.find( 'img' ).removeAttr( 'loading' );
 
       // On a block theme the title is a separate Post Title block outside the
       // content, so the printout did not say which article it was.
-      if ( ! printable.find( 'h1' ).length ) {
-        const pageTitle = $( '.wp-block-post-title, .entry-title' ).first().text().trim();
-        if ( pageTitle ) {
-          mywindow.document.write( $( '<h1 class="entry-title"></h1>' ).text( pageTitle ).prop( 'outerHTML' ) );
-        }
+      if ( ! printable.find( 'h1' ).length && pageTitle ) {
+        mywindow.document.write( $( '<h1 class="entry-title"></h1>' ).text( pageTitle ).prop( 'outerHTML' ) );
       }
 
       mywindow.document.write( printable.html() );
@@ -171,15 +215,11 @@
         mywindow.print();
       };
       
-      // Wait for window to load before printing
-      if (mywindow.addEventListener) {
-        mywindow.addEventListener('load', initiatePrint, false);
-      } else if (mywindow.attachEvent) {
-        // IE8 and older support
-        mywindow.attachEvent('onload', initiatePrint);
+      // Print once the window has loaded. Without a picture to wait for it can be ready already.
+      if ( mywindow.document.readyState === 'complete' ) {
+        initiatePrint();
       } else {
-        // Fallback for very old browsers
-        mywindow.onload = initiatePrint;
+        mywindow.addEventListener( 'load', initiatePrint, false );
       }
 
       return true;
@@ -207,20 +247,23 @@
       const self = $( this ),
         submit = self.find( 'input[type=submit]' ),
         body = self.closest( '.wedocs-modal-body' ),
-        data = self.serialize() + '&_wpnonce=' + weDocs_Vars.nonce;
-
-      submit.prop( 'disabled', true );
-
-      $.post( weDocs_Vars.ajaxurl, data, function ( resp ) {
-        if ( resp.success === false ) {
+        data = self.serialize() + '&_wpnonce=' + weDocs_Vars.nonce,
+        showError = ( message ) => {
           submit.prop( 'disabled', false );
           $( '#wedocs-modal-errors', body )
             .empty()
             .append(
               '<div class="wedocs-alert wedocs-alert-danger">' +
-                resp.data +
+                message +
                 '</div>'
             );
+        };
+
+      submit.prop( 'disabled', true );
+
+      $.post( weDocs_Vars.ajaxurl, data, function ( resp ) {
+        if ( resp.success === false ) {
+          showError( resp.data );
         } else {
           body
             .empty()
@@ -230,7 +273,7 @@
                 '</div>'
             );
         }
-      } );
+      } ).fail( () => showError( weDocs_Vars.sendErrorMsg ) );
     },
 
     toggleSidebar ( e ) {
@@ -253,28 +296,15 @@
         return;
       }
 
-      const data = {
-        action   : weDocs_Vars.isVendorDashboard ? 'wedocs_get_vendor_docs' : 'wedocs_get_docs',
-        _wpnonce : weDocs_Vars.nonce,
-      };
-
-      $.ajax({
-        data,
-        url      : weDocs_Vars.ajaxurl,
-        type     : 'POST',
-        error    : ( e ) => console.log( e ),
-        complete : ( response ) => {
-          if ( response?.responseJSON?.data ) {
-            this.docs = response?.responseJSON?.data;
-          }
-        },
-      });
-
       // Mount doc single page search modal.
       if ( weDocs_Vars.searchModal ) {
-        const mountDiv = document.createElement( 'div' );
+        // The browser's own dialog closes on Escape, keeps the focus inside and gives it back.
+        const mountDiv = document.createElement( 'dialog' );
         mountDiv.setAttribute( 'id', 'wedocs-single-doc-search-modal' );
+        // For the colours, and for the look the single doc page gives it.
+        mountDiv.setAttribute( 'class', 'wedocs-frontend' );
         mountDiv.innerHTML = weDocs_Vars.searchModal;
+        mountDiv.setAttribute( 'aria-label', mountDiv.querySelector( '#doc-search-input' )?.getAttribute( 'aria-label' ) ?? '' );
         document.body.appendChild( mountDiv );
       }
 
@@ -292,11 +322,6 @@
             this.showSinglePageSearchModal();
           }
         }
-
-        // Bind single page search modal hiding option with escape button.
-        if ( event.keyCode === 27 && event.key === 'Escape' ) {
-          this.closeSinglePageSearchModal();
-        }
       } );
     },
 
@@ -312,6 +337,11 @@
     },
 
     detectDocSearchInput ( e ) {
+      // It is done again when the list is there.
+      if ( ! this.docs && e.target.value ) {
+        return;
+      }
+
       const searchValue = e.target.value,
         searchDocs = this.getSearchDocs( searchValue ),
         searchEmpty = `<div class='doc-empty-search'>${ weDocs_Vars.searchEmptyMsg }</div>`,
@@ -319,6 +349,8 @@
 
       // Searched docs list.
       const $ulNode = this.getListTemplate( searchDocs );
+
+      countSearch( searchValue, () => this.docs ? this.getSearchDocs( searchValue ).length : undefined );
 
       // Render search cleaner icon.
       $( e.target ).next( '.search-clean' )[0].style.display = `${ searchValue ? 'block' : 'none' }`;
@@ -525,19 +557,55 @@
       return searchDocs;
     },
 
+    // The list of all docs, which can be long: only for a reader who searches.
+    loadSearchDocs () {
+      if ( this.docsRequest ) {
+        return;
+      }
+
+      this.docsRequest = $.post( weDocs_Vars.ajaxurl, {
+        action   : weDocs_Vars.isVendorDashboard ? 'wedocs_get_vendor_docs' : 'wedocs_get_docs',
+        _wpnonce : weDocs_Vars.nonce,
+      } )
+        .done( ( response ) => {
+          this.docs = response?.data;
+          // What was typed while it was on its way.
+          $( '#wedocs-single-doc-search-modal #doc-search-input' ).filter( ( index, input ) => input.value ).trigger( 'input' );
+        } )
+        .fail( () => {
+          this.docsRequest = null;
+        } );
+    },
+
     showSinglePageSearchModal ( e ) {
       const modal = $( '#wedocs-single-doc-search-modal' );
       if ( modal.length ) {
-        modal.addClass( 'active' );
+        weDocs.loadSearchDocs();
+        if ( ! modal[0].open ) {
+          // First, so that the focus goes back to the button that opens the list on a phone.
+          document.querySelector( '.wedocs-sidebar[popover]' )?.hidePopover?.();
+          modal[0].showModal();
+        }
         modal.find( '#doc-search-input' ).focus();
       }
     },
 
     closeSinglePageSearchModal ( e ) {
-      const modal = $( '#wedocs-single-doc-search-modal' );
-      if ( modal.length ) {
-        modal.removeClass( 'active' );
+      document.getElementById( 'wedocs-single-doc-search-modal' )?.close();
+    },
+
+    // The arrow keys go from the field through the results.
+    walkSearchResults ( e ) {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[ e.key ];
+
+      if ( ! step ) {
+        return;
       }
+
+      const stops = [ ...this.querySelectorAll( '#doc-search-input, .doc-search-hit-result' ) ];
+
+      e.preventDefault();
+      stops[ stops.indexOf( e.target ) + step ]?.focus();
     },
 
     extractedTitle ( title, length = 190 ) {
@@ -550,7 +618,7 @@
 
     handleDocSearchModalBackDrop ( e ) {
       if ( !e.target.closest( '.doc-search-modal' ) ) {
-        $( this ).removeClass( 'active' );
+        weDocs.closeSinglePageSearchModal();
       }
     },
 
@@ -568,6 +636,21 @@
         // No additional initialization is needed here as each block handles its own functionality
         // Both search systems can coexist without conflicts
       }
+
+      // The block searches by itself. What it shows says how many docs it found.
+      $( document ).on( 'input', '.wedocs-quick-search-modal input[type="text"]', ( { target } ) => {
+        const results = target.closest( '.wedocs-quick-search-modal' ).querySelector( '#search-results' );
+
+        countSearch( target.value, () => {
+          if ( ! results || results.querySelector( '.animate-spin' ) ) {
+            return undefined;
+          }
+
+          // Only an answer has a list; the hint and the error do not.
+          const list = results.querySelector( '.space-y-2' );
+          return list ? list.children.length - ( list.querySelector( ':scope > p' ) ? 1 : 0 ) : null;
+        } );
+      } );
     },
   };
 

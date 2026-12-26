@@ -1,0 +1,125 @@
+/* ─── Docs home ─── */
+
+.wedocs-fe-grid {
+  /* Beside a long list a short card would be mostly empty. */
+  align-items: start;
+  --columns: 1;
+  --gap: 20px;
+
+  display: grid;
+  gap: var(--gap);
+  /* As many columns as asked for, and fewer where one would get too narrow. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(min(260px, 100%), (100% - (var(--columns) - 1) * var(--gap)) / var(--columns)), 1fr)
+  );
+  transition: opacity 0.15s;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.wedocs-fe-grid--2 {
+  --columns: 2;
+}
+
+.wedocs-fe-grid--3 {
+  --columns: 3;
+}
+
+.wedocs-fe-grid--4 {
+  --columns: 4;
+}
+
+.wedocs-fe-sections {
+  @apply my-5 flex flex-col gap-1;
+  /* A doc can have hundreds of articles. The rest of them is a scroll away. */
+  max-height: 640px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  /* A shade at the edge says so. The first two layers scroll along and cover it at both ends. */
+  background:
+    linear-gradient(var(--wedocs-fe-surface) 30%, transparent) top / 100% 40px local,
+    linear-gradient(transparent, var(--wedocs-fe-surface) 70%) bottom / 100% 40px local,
+    linear-gradient(rgb(17 24 39 / 0.09), transparent) top / 100% 12px scroll,
+    linear-gradient(transparent, rgb(17 24 39 / 0.09)) bottom / 100% 12px scroll;
+  background-repeat: no-repeat;
+}
+
+/* The arrow sits beside the section's link, and the articles go below both. */
+.wedocs-fe-section {
+  @apply relative;
+}
+
+.wedocs-fe-section__link,
+.wedocs-fe-articles__link {
+  @apply block rounded-sm px-2 py-1 text-sm;
+  /* Room for the ring inside the list that scrolls. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.wedocs-fe-section__link {
+  @apply font-medium text-text;
+  padding-inline-end: 40px;
+
+  &:hover {
+    @apply bg-hover text-accent;
+  }
+}
+
+.wedocs-fe-section__toggle {
+  @apply absolute top-0 flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted;
+  inset-inline-end: 4px;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    @apply bg-hover text-text;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  > .wedocs-fe-icon {
+    transition: transform 0.2s;
+  }
+}
+
+.wedocs-fe-section__fold[open] > .wedocs-fe-section__toggle > .wedocs-fe-icon {
+  transform: rotate(180deg);
+}
+
+.wedocs-fe-articles {
+  @apply mb-2 mt-1;
+  margin-inline-start: 12px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--wedocs-fe-border);
+
+  .wedocs-fe-articles {
+    @apply mb-1 mt-0;
+  }
+}
+
+.wedocs-fe-articles__link {
+  @apply text-muted;
+
+  &:hover {
+    @apply bg-hover text-accent;
+  }
+}
+
+/* A heading that is switched off is an empty one, on the site and in React alike. */
+.wedocs-frontend h2[class$='__heading']:empty {
+  display: none;
+}

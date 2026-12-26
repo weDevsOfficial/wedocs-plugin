@@ -43,6 +43,18 @@
 	"style": "file:./style-index.css",
 	"render": "file:./render.php",
 	"attributes": {
+    "template": {
+      "type": "string",
+      "default": ""
+    },
+    "heading": {
+      "type": "string",
+      "default": ""
+    },
+    "showHeading": {
+      "type": "boolean",
+      "default": true
+    },
     "docStyle": {
       "type": "string",
       "default": "1x1"

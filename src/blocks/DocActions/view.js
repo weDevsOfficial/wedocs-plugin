@@ -45,6 +45,9 @@ document.addEventListener('DOMContentLoaded', function() {
 					case 'open-claude':
 						handleOpenClaude(promptTemplate);
 						break;
+					case 'open-gemini':
+						await handleOpenGemini(button, promptTemplate);
+						break;
 				}
 			});
 		});
@@ -100,6 +103,21 @@ document.addEventListener('DOMContentLoaded', function() {
 		const url = `https://claude.ai/new?q=${encodedPrompt}`;
 
 		window.open(url, '_blank');
+	}
+
+	// Gemini has no address that takes a question, so the reader brings it along.
+	async function handleOpenGemini(button, promptTemplate) {
+		const copied = await copyToClipboard(
+			promptTemplate
+				.replace(/{title}/g, document.title)
+				.replace(/{url}/g, window.location.href)
+		);
+
+		if (copied) {
+			showNotification(button, button.dataset.copied, 'success');
+		}
+
+		window.open('https://gemini.google.com/app', '_blank');
 	}
 
 	// Clipboard helper with fallback for unsupported browsers

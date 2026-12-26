@@ -1,0 +1,101 @@
+/**
+ * The list of docs as a drawer beside the text, and the button that opens it:
+ * on a phone, and at any width in the template Reader.
+ */
+.wedocs-frontend.wedocs-docpage .wedocs-docpage__open {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--wedocs-fe-field-border);
+  border-radius: 8px;
+  background: var(--wedocs-fe-surface);
+  color: var(--doc-heading);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  box-shadow: none;
+  cursor: pointer;
+
+  /* Three lines. */
+  &::before {
+    content: '';
+    width: 14px;
+    height: 10px;
+    background: linear-gradient(currentcolor 0 2px, transparent 2px 4px, currentcolor 4px 6px, transparent 6px 8px, currentcolor 8px);
+  }
+}
+
+.wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
+  position: fixed;
+  inset: 0;
+  inset-inline-end: auto;
+  width: min(340px, 100vw - 48px);
+  height: 100dvh;
+  max-height: none;
+  padding: 64px 20px 24px;
+  background: var(--wedocs-fe-surface);
+  box-shadow: 0 0 60px rgb(17 24 39 / 0.3);
+
+  &::backdrop {
+    background: rgb(17 24 39 / 0.5);
+  }
+
+  .wedocs-single-search-input .short-key {
+    display: none;
+  }
+
+  ul.doc-nav-list li > a {
+    padding-block: 9px;
+  }
+
+  ul.doc-nav-list li > a > .wedocs-caret {
+    width: 40px;
+    height: 40px;
+    margin-block: -9px;
+    margin-inline: -36px -4px;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage > .wedocs-sidebar:not(:popover-open) {
+  display: none;
+}
+
+.wedocs-frontend.wedocs-docpage .wedocs-docpage__close {
+  position: absolute;
+  inset: 12px auto auto;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--doc-quiet);
+  box-shadow: none;
+  cursor: pointer;
+
+  /* A cross. */
+  &:empty::before {
+    content: '\2715';
+    font-size: 16px;
+    line-height: 1;
+  }
+}
+
+/* A browser that knows no popover ignores the button. The list was hidden on phones before, too. */
+@supports not selector(:popover-open) {
+  .wedocs-frontend.wedocs-docpage .wedocs-docpage__open {
+    display: none;
+  }
+}

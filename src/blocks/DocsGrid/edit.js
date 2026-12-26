@@ -10,8 +10,10 @@ import {
     FormTokenField
 } from '@wordpress/components';
 import StyleControls from './StyleControls';
+import TemplateEdit from './TemplateEdit';
+import TemplatePicker from '../components/TemplatePicker';
 
-const Edit = ({ attributes, setAttributes }) => {
+const GridEdit = ({ attributes, clientId, setAttributes }) => {
     const blockProps = useBlockProps();
     const { useSelect } = wp.data;
     const [currentPage, setCurrentPage] = useState(1);
@@ -481,6 +483,7 @@ const Edit = ({ attributes, setAttributes }) => {
 
     return (
         <Fragment>
+            <TemplatePicker kind="home" none={__('Block grid', 'wedocs')} noneThumb="cards" attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
             <InspectorControls>
                 <PanelBody
                     title={__('Doc Grid Settings', 'wedocs')}
@@ -576,6 +579,9 @@ const Edit = ({ attributes, setAttributes }) => {
                             ) : (
                                 displayDocs.map((doc) => renderGridItem(doc, applyStyles()))
                             )}
+                            {!loading && !displayDocs.length && (
+                                <p data-testid="wedocs-grid-empty">{__('No docs to show. Publish a doc, or see which ones this block excludes.', 'wedocs')}</p>
+                            )}
                         </div>
                         {renderPagination(processDocsData())}
                     </div>
@@ -584,5 +590,9 @@ const Edit = ({ attributes, setAttributes }) => {
         </Fragment>
     );
 };
+
+// The grid of the block itself, until somebody chooses a template.
+const Edit = (props) =>
+    props.attributes.template ? <TemplateEdit {...props} /> : <GridEdit {...props} />;
 
 export default Edit;

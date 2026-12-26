@@ -5,6 +5,12 @@ on:
       - "*"
 permissions:
   contents: write
+# A package that comes from GitHub (@wedevs/plugin-ui) is built when it is
+# installed, and its build leaves out every path with node_modules in it. The
+# store of pnpm/action-setup is in such a path.
+env:
+  npm_config_store_dir: /home/runner/.pnpm-store
+
 jobs:
   tag:
     name: Deploy plugin for new Tag
@@ -26,7 +32,7 @@ jobs:
       - name: Use desired version of PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
+          php-version: '8.0'
 
       # setup-php's `tools: wp-cli` is flaky (wp: not found -> POT step 127); install the phar.
       - name: Install WP-CLI
@@ -36,34 +42,15 @@ jobs:
           sudo mv wp-cli.phar /usr/local/bin/wp
           wp --info
 
-      - name: Install and build
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run build
+      - name: Install node dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Generate POT
-        run: pnpm run make-pot:local
-
-      - name: Composer install (no dev)
-        run: composer install --no-dev --optimize-autoloader
-
-      # assets/build is gitignored (NOT committed) — built in CI above. Appsero's
-      # automatic wp.org release is OFF, so this 10up deploy is the sole publisher.
-      # The default 10up flow rsyncs the working tree (with the freshly built
-      # assets/build) to SVN, applying .distignore — exactly like
-      # wedevs-project-manager ships its gitignored /views/assets/dist. Hard gate:
-      # if the build didn't land on disk the package would ship with no blocks.
-      - name: Verify built assets exist on disk
-        run: |
-          test -f assets/build/index.js \
-            || { echo "::error::assets/build/index.js missing — build failed"; exit 1; }
-          test -f assets/build/blocks/DocsGrid/render.php \
-            || { echo "::error::assets/build/blocks/DocsGrid/render.php missing"; exit 1; }
-          echo "OK: built assets present on disk ($(find assets/build -type f | wc -l) files)"
-
-      # Distributable zip via weDocs' own flow (bin/zip.js -> wedocs.vX.Y.Z.zip)
-      - name: Generate weDocs zip
-        run: pnpm run zip:create
+      # bin/build.sh builds assets/dist, installs the production Composer packages
+      # and generates the POT, all in a temporary copy. It stops here when the
+      # versions differ, when a built file, a block or a package is missing, or
+      # when development files would ship.
+      - name: Build the zip (dist-zip/wedocs.vX.Y.Z.zip)
+        run: bash bin/build.sh --release
 
       # Pull this version's changelog block out of readme.txt for the release notes.
       - name: Extract changelog
@@ -76,12 +63,15 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           name: ${{ github.ref_name }}
-          files: wedocs.v*.zip
+          files: dist-zip/wedocs.v*.zip
           body_path: RELEASE_NOTES.md
 
       # wp.org SVN deploy last — the zip/Release above survive a deploy retry.
-      # NO BUILD_DIR: it makes 10up sync the git-tracked set instead of the working
-      # tree, which strips the gitignored assets/build. Do not reintroduce it.
+      # BUILD_DIR is the unpacked zip, so wp.org gets the very files checked above.
+      # The action copies that folder as it is and does not read .distignore.
+      - name: Unpack the zip for wp.org
+        run: unzip -q dist-zip/wedocs.v*.zip -d release
+
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
         with:
@@ -90,3 +80,18 @@ jobs:
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SLUG: wedocs
+          BUILD_DIR: release/wedocs
+
+      # 2.2.5 and 2.2.6 looked fine here and reached the sites without their
+      # blocks. This looks at what wordpress.org gives out.
+      - name: Compare the package of wordpress.org with ours
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for try in $(seq 1 30); do
+            curl -sfL -o org.zip "https://downloads.wordpress.org/plugin/wedocs.$version.zip" && break
+            echo "not there yet ($try)"; sleep 30
+          done
+          test -s org.zip || { echo "::error::wordpress.org has no wedocs.$version.zip after 15 minutes. Download it by hand and compare it with the zip of the GitHub release."; exit 1; }
+          unzip -q org.zip -d org
+          php bin/check-package.php org/wedocs
+          diff -r org/wedocs release/wedocs && echo "OK: wordpress.org gives out the very files of our zip"

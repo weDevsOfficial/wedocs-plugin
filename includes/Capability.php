@@ -2,14 +2,20 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+
 /**
- * Post type class
+ * Who may delete docs.
  */
-class Capability {
+class Capability implements Hookable {
     /**
-     * Initialize the class
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         add_filter( 'user_has_cap', array( $this, 'grant_delete_capability_to_specific_roles' ), 10, 4 );
     }
 
@@ -29,7 +35,6 @@ class Capability {
         // they are granted wherever they are checked: the Trash list's row
         // links, bulk Restore and Delete Permanently, and Empty Trash, not
         // only a single ?post= request.
-        $permitted_roles = array( 'administrator', 'editor' );
         $delete_caps     = array(
             'delete_published_docs' => true,
 			'delete_docs' => true,
@@ -41,11 +46,15 @@ class Capability {
             return $all_caps;
         }
 
-        if ( wedocs_pro_exists() ) {
-            $permitted_roles = wedocs_get_permission_settings( 'global_permission', [ 'administrator', 'editor' ] );
-        }
-
-        $has_role = array_intersect( $user->roles, $permitted_roles );
+        /**
+         * Filters the roles that may delete docs.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param string[] $roles Role names.
+         */
+        $permitted_roles = (array) apply_filters( 'wedocs_doc_delete_roles', array( 'administrator', 'editor' ) );
+        $has_role        = array_intersect( $user->roles, $permitted_roles );
         
         if ( ! empty( $user->roles ) && ! empty( $has_role ) ) {
             $all_caps = array_merge( $all_caps, $delete_caps );

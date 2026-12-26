@@ -2,6 +2,10 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\Settings;
+
 /**
  * WeDocs Admin Menu class.
  *
@@ -9,28 +13,18 @@ namespace WeDevs\WeDocs\Admin;
  *
  * @since 2.0.0
  */
-class Menu {
+class Menu implements Hookable {
 
     /**
-     * Menu Capability
+     * Add the service's actions and filters.
      *
-     * @since 2.0.0
+     * @since WEDOCS_SINCE
      *
-     * @var string
+     * @return void
      */
-    protected $capability;
-
-    /**
-     * WeDocs Admin menu Constructor.
-     *
-     * @since 2.0.0
-     */
-    public function __construct() {
-        $this->capability = wedocs_get_publish_cap();
-
+    public function register_hooks(): void {
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
         add_action( 'admin_menu', array( $this, 'add_admin_submenu' ) );
-        add_action( 'admin_head', array( $this, 'cleanup_admin_notices' ), 1 );
         add_action( 'admin_head', array( $this, 'premium_menu_styles' ) );
     }
 
@@ -42,20 +36,15 @@ class Menu {
      * @return void
      */
     public function add_admin_menu() {
-        $parent_slug = 'wedocs';
         add_menu_page(
             __( 'weDocs', 'wedocs' ),
             __( 'weDocs', 'wedocs' ),
-            $this->capability,
-            $parent_slug,
-            array( $this, 'display_wedocs' ),
+            wedocs_get_publish_cap(),
+            App::SLUG,
+            array( wedocs_get_container()->get( App::class ), 'render' ),
             $this->get_menu_icon(),
             $this->get_menu_position()
         );
-
-        $faq = add_submenu_page( $parent_slug, __( 'FAQ', 'wedocs' ), __( 'FAQ', 'wedocs' ), $this->capability, 'wedocs-faq', array( $this, 'display_faq' ) );
-
-        add_action( 'load-' . $faq, [ $this, 'faq_menu_action' ] );
     }
 
     /**
@@ -128,32 +117,6 @@ class Menu {
     }
 
     /**
-     * Fire the FAQ page load hook.
-     *
-     * @since 2.5.0
-     *
-     * @return void
-     */
-    public function faq_menu_action() {
-        /**
-         * Backdoor for calling the menu hook.
-         * This hook won't get translated even the site language is changed
-         */
-        do_action( 'wedocs_load_faq_page' );
-    }
-
-    /**
-     * Display FAQ page.
-     *
-     * @since 2.5.0
-     *
-     * @return void
-     */
-    public function display_faq() {
-        wedocs_get_template_part( 'admin/faq' );
-    }
-
-    /**
      * Add submenu to Admin Dashboard.
      *
      * @since 2.0.0
@@ -167,46 +130,64 @@ class Menu {
             return;
         }
 
-        $base         = admin_url( 'admin.php?page=wedocs' );
+        $settings_cap = apply_filters( 'wedocs_settings_management_capabilities', wedocs_get_publish_cap() );
+
+        // The routes of the settings decide who gets in; the capability can only keep more users out.
+        if ( ! wedocs_get_container()->get( Settings::class )->current_user_can_manage() ) {
+            $settings_cap = 'do_not_allow';
+        }
+
+        // First what is written, then what runs the site: the order of the app, in src/admin/shared/nav.
+        // The capability of the menu can let in more users than these screens do.
         $all_submenus = array(
             array(
                 __( 'Dashboard', 'wedocs' ),
-                $this->capability,
-                $base . '#/dashboard',
+                current_user_can( 'edit_docs' ) ? 'edit_docs' : 'manage_categories',
+                App::url( '/dashboard' ),
             ),
             array(
                 __( 'Docs', 'wedocs' ),
-                $this->capability,
-                $base . '#/',
+                wedocs_get_container()->get( DocAccess::class )->can_list() ? wedocs_get_publish_cap() : 'do_not_allow',
+                App::url(),
             ),
             array(
                 __( 'Tags', 'wedocs' ),
-                $this->capability,
+                'manage_categories',
                 'edit-tags.php?taxonomy=doc_tag&post_type=docs',
             ),
             array(
                 __( 'FAQ', 'wedocs' ),
-                $this->capability,
-                'wedocs-faq',
-                __( 'FAQ', 'wedocs' ),
-            ),
-            array(
-                __( 'Settings', 'wedocs' ),
-                apply_filters( 'wedocs_settings_management_capabilities', $this->capability ),
-                $base . '#/settings',
+                'edit_docs',
+                App::url( '/faq' ),
             ),
             array(
                 __( 'Migration', 'wedocs' ),
                 apply_filters( 'wedocs_migration_management_capabilities', 'manage_options' ),
-                $base . '#/migrate',
+                App::url( '/migrate' ),
+            ),
+            array(
+                __( 'Settings', 'wedocs' ),
+                $settings_cap,
+                App::url( '/settings' ),
             ),
         );
 
         if ( ! wedocs_is_pro_active() ) {
+            // Where Pro has them, with a preview of each.
+            array_splice(
+                $all_submenus,
+                4,
+                0,
+                array(
+                    array( __( 'Glossaries', 'wedocs' ) . $this->get_pro_badge(), wedocs_get_publish_cap(), App::url( '/glossaries' ) ),
+                    array( __( 'Changelogs', 'wedocs' ) . $this->get_pro_badge(), wedocs_get_publish_cap(), App::url( '/changelogs' ) ),
+                )
+            );
+
             $all_submenus[] = array(
                 $this->get_premium_menu_title(),
-                $this->capability,
-                $base . '#/premium',
+                wedocs_get_publish_cap(),
+                App::url( '/premium' ),
             );
         }
 
@@ -248,7 +229,18 @@ class Menu {
     }
 
     /**
-     * Print the glow styles for the Premium submenu item.
+     * Get the badge of an entry that needs weDocs Pro.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string
+     */
+    private function get_pro_badge() {
+        return ' <span class="wedocs-pro-badge">' . esc_html__( 'Pro', 'wedocs' ) . '</span>';
+    }
+
+    /**
+     * Print the styles of the Premium entry and the Pro badges.
      *
      * Lives in admin_head because the admin menu renders on every screen, while
      * the plugin stylesheet is only enqueued on weDocs pages.
@@ -269,6 +261,20 @@ class Menu {
                 gap: 6px;
                 font-weight: 600;
                 color: #ffb900;
+            }
+
+            #adminmenu .wedocs-pro-badge {
+                display: inline-block;
+                margin-inline-start: 6px;
+                padding: 0 7px;
+                border-radius: 9999px;
+                background: #4f46e5;
+                color: #fff;
+                font-size: 9px;
+                font-weight: 600;
+                line-height: 16px;
+                text-transform: uppercase;
+                vertical-align: middle;
             }
 
             #adminmenu .wedocs-premium-menu__crown {
@@ -308,17 +314,6 @@ class Menu {
     }
 
     /**
-     * Display documentations dashboard.
-     *
-     * @since 2.0.0
-     *
-     * @return void
-     */
-    public function display_wedocs() {
-        wedocs_get_template_part( 'admin/docs' );
-    }
-
-    /**
      * Get the admin menu position.
      *
      * @since 2.0.0
@@ -327,18 +322,5 @@ class Menu {
      */
     public function get_menu_position() {
         return apply_filters( 'wedocs_menu_position', 48 );
-    }
-
-    /**
-     * Cleans admin notice.
-     *
-     * @since 2.0.0
-     *
-     * @return void
-     */
-    public function cleanup_admin_notices() {
-        if ( 'toplevel_page_wedocs' === get_current_screen()->id ) {
-            remove_all_actions( 'admin_notices' );
-        }
     }
 }

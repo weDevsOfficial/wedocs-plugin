@@ -405,6 +405,7 @@ if ( !function_exists('render_wedocs_contributors_block')){
 
         return $output;
     }
-    echo render_wedocs_contributors_block($attributes, $content, $block);
 }
+
+echo render_wedocs_contributors_block($attributes, $content, $block);
 

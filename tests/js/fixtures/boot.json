@@ -1,0 +1,30 @@
+{
+  "restRoot": "https://example.test/wp-json/",
+  "nonce": "test-nonce",
+  "version": "3.0.0",
+  "isPro": false,
+  "siteName": "Example Site",
+  "user": {
+    "id": 1,
+    "name": "Admin",
+    "caps": [
+      "wedocs_manage_docs",
+      "wedocs_create_docs",
+      "wedocs_edit_docs",
+      "wedocs_publish_docs",
+      "wedocs_view_dashboard",
+      "wedocs_manage_settings",
+      "wedocs_administer",
+      "wedocs_manage_migration"
+    ]
+  },
+  "urls": {
+    "admin": "https://example.test/wp-admin/",
+    "docsHome": "https://example.test/docs/",
+    "assets": "https://example.test/wp-content/plugins/wedocs/assets"
+  },
+  "offer": null,
+  "upgrade": null,
+  "locale": "en_US",
+  "isRtl": false
+}

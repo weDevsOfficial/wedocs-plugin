@@ -1,0 +1,162 @@
+/* ─── Search window, which stands at the end of the page ─── */
+
+.wedocs-frontend#wedocs-single-doc-search-modal {
+  z-index: 100000;
+  background: rgb(17 24 39 / 0.45);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+
+  .doc-search-container {
+    display: block;
+    height: auto;
+    padding: 12vh 16px 16px;
+    cursor: default;
+
+    .doc-search-modal {
+      max-width: 640px;
+      max-height: 76vh;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--wedocs-fe-surface);
+      box-shadow: 0 24px 60px rgb(17 24 39 / 0.25);
+
+      .modal-header {
+        padding: 0 16px;
+        border-bottom: 1px solid #e5e7eb;
+
+        .doc-search-form .doc-search-field {
+          #doc-search-input {
+            height: 60px;
+            margin: 0;
+            padding: 0 12px;
+            color: #16181d;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 400;
+          }
+
+          .search-clean {
+            color: var(--wedocs-fe-muted);
+          }
+        }
+
+        .doc-search-cancel {
+          width: auto;
+          height: 28px;
+          padding: 0 8px;
+          border: 1px solid var(--wedocs-fe-field-border);
+          border-radius: 6px;
+          background: var(--wedocs-fe-surface);
+          color: var(--wedocs-fe-muted);
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+      }
+
+      .modal-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+
+        .doc-search-dropdown-container .doc-search-hits {
+          max-height: none;
+          padding: 8px;
+          overflow: visible;
+          color: var(--wedocs-fe-muted);
+          font-size: 15px;
+
+          .doc-empty-search {
+            padding: 40px 16px;
+          }
+
+          #doc-search-list {
+            gap: 2px;
+
+            .doc-search-hit .doc-search-hit-result {
+              padding: 12px;
+              border-radius: 8px;
+              box-shadow: none;
+              font-size: 15px;
+
+              /* The script of the window paints a result under the pointer in the picked colour. */
+              &:is(:hover, :focus-visible) {
+                background: var(--wedocs-fe-hover) !important;
+
+                .doc-search-hit-title {
+                  color: var(--wedocs-fe-accent) !important;
+                }
+
+                :is(.parent-doc-nav, .section-doc-nav, .doc-search-hit-path) {
+                  color: var(--wedocs-fe-muted) !important;
+                }
+
+                :is(.doc-search-hit-icon, .doc-search-hit-path) {
+                  background: none !important;
+                }
+              }
+
+              .doc-search-hit-container .doc-search-hit-icon {
+                align-self: start;
+                flex-shrink: 0;
+                width: 20px;
+                height: 22px;
+                margin: 0;
+                margin-inline-end: 12px;
+                border-radius: 0;
+                background: none !important;
+                box-shadow: none;
+
+                path {
+                  stroke: var(--wedocs-fe-muted) !important;
+                  stroke-width: 1.5;
+                }
+              }
+
+              .doc-search-hit-container .doc-search-hit-content-wrapper {
+                hr {
+                  display: none;
+                }
+
+                .doc-search-hit-title {
+                  color: #23272f;
+                  font-weight: 500;
+                  line-height: 22px;
+                  text-align: start;
+                }
+
+                .wd-docs-navigation {
+                  flex-wrap: wrap;
+                  gap: 0 16px;
+
+                  :is(.parent-doc-nav, .section-doc-nav) {
+                    gap: 4px;
+                    color: var(--wedocs-fe-muted);
+                    font-size: 13px;
+                    font-weight: 400;
+
+                    .doc-search-hit-path {
+                      padding: 0;
+                      background: none !important;
+                      font-size: 13px;
+                      font-weight: 400;
+                      line-height: 20px;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  :is(a, button):focus-visible {
+    outline: 2px solid var(--wedocs-fe-accent);
+    outline-offset: -2px;
+  }
+}

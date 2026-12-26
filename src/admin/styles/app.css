@@ -1,0 +1,281 @@
+/**
+ * weDocs admin app: Tailwind 4 entry.
+ *
+ * plugin-ui's ThemeProvider writes the design tokens (`--primary`,
+ * `--background` and the rest) on its `.pui-root` element. The `@theme inline`
+ * block maps them to Tailwind utilities (`bg-primary`, `text-foreground`).
+ *
+ * Everything here is scoped to `.pui-root`, which is the app root and the
+ * wrapper plugin-ui puts around what it renders at the end of <body> (sheets,
+ * dialogs, tooltips). No rule reaches wp-admin outside it; `tests/js/css-scope.js`
+ * checks the built file. The font faces and the full-screen rules, which cannot
+ * be scoped, are in files of their own beside this one.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+
+/* Classes are read from this app and from plugin-ui's bundle, nothing else: the
+ * blocks have stylesheets of their own. */
+@source "../**/*.{ts,tsx}";
+@source "../../../node_modules/@wedevs/plugin-ui/dist/index.js";
+/* Icons in the count of an avatar group, which no screen has. For these the
+ * browser checks every icon of the page each time an element comes or goes,
+ * which a drag on a full board does all the time. See also postcss.config.js. */
+@source not inline("group-has-data-[size={xs,sm,md,lg}]/avatar-group:[&>svg]:size-{3,4,5}");
+
+/* Tailwind's `dark:` follows the operating system by default. plugin-ui marks
+ * dark mode with a `.dark` class, so `dark:` follows that class instead and a
+ * dark OS does not repaint a light app. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-info: var(--info);
+	--color-info-foreground: var(--info-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	--color-lifted: var(--lifted);
+	--color-dashes: var(--dashes);
+	--color-status-publish: var(--status-publish);
+	--color-status-draft: var(--status-draft);
+	--color-status-private: var(--status-private);
+	--color-status-pending: var(--status-pending);
+
+	/* One corner for controls, buttons, cards and menus; the entries inside
+	 * them are a step tighter, the content panel is twice as round. */
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: var(--radius);
+	--radius-lg: var(--radius);
+	--radius-xl: var(--radius);
+	--radius-3xl: calc(var(--radius) * 2);
+
+	--shadow-card: 0 6px 18px rgb(17 17 17 / 0.06);
+}
+
+.pui-root {
+	@import "tailwindcss/preflight.css" layer(base);
+	/* `important`: wp-admin's stylesheets are not layered, and an unlayered
+	 * rule beats a layered one whatever its specificity. */
+	@import "tailwindcss/utilities.css" source(none) important;
+
+	font-family: var(--font-sans);
+	line-height: 1.5;
+	color: var(--foreground);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ─── wp-admin element rules, undone inside the app ───
+ * Preflight sits in `@layer base`, so wp-admin's bare-element rules
+ * (`p { margin: 1em 0; font-size: 13px }`, `h2 { font-size: 1.3em }`,
+ * `a { color: #2271b1 }`, `li { margin-bottom: 6px }`) win over it. These
+ * repeat the parts of preflight the app relies on, unlayered and at the
+ * lowest specificity that still beats a bare element, so every utility
+ * still wins over them. `@layer base` itself stays layered. */
+.pui-root :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, dd, figure, blockquote, pre) {
+	margin: 0;
+}
+
+/* `:is()`, not `:where()`: right to left, wp-admin sets Arial with `.rtl h1`. */
+.pui-root :is(h1, h2, h3, h4, h5, h6) {
+	padding: 0;
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	color: inherit;
+}
+
+.pui-root :where(p) {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.pui-root :where(ul, ol) {
+	padding: 0;
+	list-style: none;
+}
+
+.pui-root a,
+.pui-root a:hover,
+.pui-root a:active,
+.pui-root a:focus {
+	color: inherit;
+	text-decoration: inherit;
+	box-shadow: none;
+}
+
+/* wp-admin styles form controls by element and type, with its own font, size,
+ * height and frame, and a second set below 783px. */
+.pui-root :is(button, input, select, textarea, optgroup) {
+	font-family: inherit;
+}
+
+.pui-root
+	:is(
+		input[type='search'],
+		input[type='text'],
+		input[type='password'],
+		input[type='number']
+	) {
+	min-height: 0;
+	line-height: inherit;
+	color: inherit;
+}
+
+/* plugin-ui draws its hairlines with a bare `border` and counts on the border
+ * token being the default colour. Tailwind 4's own default is the text colour. */
+.pui-root *,
+.pui-root ::before,
+.pui-root ::after {
+	border-color: var(--border);
+}
+
+/* A button is clickable; a disabled one is not. */
+.pui-root :where(button, [role='button']):not(:disabled, [aria-disabled='true']) {
+	cursor: pointer;
+}
+
+/* The page behind an open sheet or dialog is dimmed, not blurred. */
+.pui-root
+	:is(
+		[data-slot='sheet-overlay'],
+		[data-slot='dialog-overlay'],
+		[data-slot='alert-dialog-overlay']
+	) {
+	background: rgb(0 0 0 / 0.55) !important;
+	backdrop-filter: none !important;
+}
+
+/* ─── The answer of a question ───
+ * What the editor writes has no classes to style it with. */
+.pui-root .wedocs-answer .tiptap {
+	min-height: 11rem;
+	padding: 0.75rem 0.875rem;
+	font-size: 15px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	outline: none;
+}
+
+.pui-root .wedocs-answer .tiptap > * + * {
+	margin-block-start: 0.6em;
+}
+
+.pui-root .wedocs-answer :is(h2, h3, h4) {
+	font-size: 1em;
+	font-weight: 600;
+}
+
+.pui-root .wedocs-answer h2 {
+	font-size: 1.3em;
+}
+
+.pui-root .wedocs-answer h3 {
+	font-size: 1.15em;
+}
+
+.pui-root .wedocs-answer :is(ul, ol) {
+	padding-inline-start: 1.5em;
+	list-style: disc;
+}
+
+.pui-root .wedocs-answer ol {
+	list-style: decimal;
+}
+
+.pui-root .wedocs-answer blockquote {
+	padding-inline-start: 1em;
+	border-inline-start: 3px solid var(--border);
+	color: var(--muted-foreground);
+}
+
+.pui-root .wedocs-answer :is(code, pre) {
+	padding: 0.15em 0.35em;
+	border-radius: 6px;
+	background: var(--muted);
+	font-size: 0.9em;
+}
+
+.pui-root .wedocs-answer pre {
+	padding: 0.75em 1em;
+	white-space: pre-wrap;
+}
+
+.pui-root .wedocs-answer pre code {
+	padding: 0;
+	font-size: 1em;
+}
+
+.pui-root .wedocs-answer a {
+	color: var(--primary);
+	text-decoration: underline;
+}
+
+.pui-root .wedocs-answer mark {
+	background: #fef08a;
+	color: inherit;
+}
+
+.pui-root .wedocs-answer .is-editor-empty:first-child::before {
+	content: attr(data-placeholder);
+	float: inline-start;
+	height: 0;
+	color: var(--muted-foreground);
+	pointer-events: none;
+}
+
+/* ─── Screen entrance ───
+ * A screen fades up when its route opens. */
+.pui-root .wedocs-screen {
+	animation: wedocs-screen-in 180ms ease-out;
+}
+
+@keyframes wedocs-screen-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+/* Asked for reduced motion: nothing slides, fades or tilts, plugin-ui's parts
+ * included. `:not(#_)` matches everything and only lifts the specificity over
+ * their utilities, which are `!important` too. */
+@media (prefers-reduced-motion: reduce) {
+	.pui-root :not(#_),
+	.pui-root :not(#_)::before,
+	.pui-root :not(#_)::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

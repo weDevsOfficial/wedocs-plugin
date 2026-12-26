@@ -5,7 +5,7 @@ description: Release weDocs (free) to wp.org. Bump version + changelog, then pus
 
 # weDocs (Free) Release
 
-Orchestrator: `~/wedocs-release.sh`. Pushing tag `vX.Y.Z` triggers `.github/workflows/deploy-org.yml` (Node 24 + npm + Composer + PHP 7.4): build → POT → composer → disk-gate → **zip + GitHub Release** → **wp.org SVN deploy** (10up). SVN secrets `SVN_USERNAME`/`SVN_PASSWORD` are set on the upstream repo only.
+Orchestrator: `~/wedocs-release.sh`. Pushing tag `vX.Y.Z` triggers `.github/workflows/deploy-org.yml` (Node 24 + pnpm + Composer + PHP 8.0): `bin/build.sh --release` (build, Composer, POT, checks, zip in `dist-zip/`) → **GitHub Release** → **wp.org SVN deploy** (10up) of that same zip. SVN secrets `SVN_USERNAME`/`SVN_PASSWORD` are set on the upstream repo only.
 
 ## 🚨 Who actually publishes to wp.org — read this first (learned from the 2.2.5→2.2.7 triple-blunder)
 
@@ -15,32 +15,33 @@ There were historically **two** publishers racing on each tag:
 
 **As of 10 Jun 2026, Appsero automatic release is DISABLED.** `deploy-org.yml` (10up) is now the **sole publisher**. This changed how the build must ship — see below.
 
-### The current model (post-2.2.7, commit d960a5a)
-- **`assets/build/` is UNTRACKED (gitignored).** Do NOT commit it. A guard workflow (`guard-build-untracked.yml`) fails any PR/push that tracks it.
-- CI runs `pnpm run build`; the **default 10up deploy ships the on-disk working tree** (minus `.distignore`) to SVN — exactly like `wedevs-project-manager` ships its gitignored `/views/assets/dist`.
-- **NEVER set `BUILD_DIR`** on the 10up action. It makes 10up sync the git-tracked set instead of the working tree, which **strips the untracked `assets/build`** → package ships with no blocks (this broke 2.2.5/2.2.6).
-- `.distignore` is honored by 10up now — it excludes `.claude`, `FILTERS.md`, `src`, `bin`, `tests`, build/tooling config, etc.
+### The current model
+- **Everything `pnpm run build` makes goes to `assets/dist/`** (blocks in `assets/dist/blocks/`), and zips go to `dist-zip/`. Both are gitignored: do NOT commit them. A guard workflow (`guard-build-untracked.yml`) fails any PR/push that tracks them.
+- **`bin/check-package.php <folder>` decides whether a package is complete:** every block registered and with all its files, every file the code names. `bin/build.sh` runs it before it zips, and the last step of `deploy-org.yml` runs it on what wordpress.org gives out and compares that with our zip. It refuses the real 2.2.2, 2.2.3, 2.2.5 and 2.2.6, and accepts 2.2.1, 2.2.4, 2.2.7 and 2.6.6. Never release with `--skip-build`.
+- **`bin/build.sh` makes the zip**, on this Mac and in CI, from the fixed `FILES` list in the script. It works on a temporary copy, so the checkout's `vendor/` stays as it is, and it refuses to build when the four versions differ, when a built file, a block or a package is missing, or when source maps, dot-files, tests or `node_modules` would ship.
+- **wp.org gets the contents of that zip:** `deploy-org.yml` unpacks it and gives the folder to the 10up action as `BUILD_DIR`. With `BUILD_DIR` the action copies the folder exactly as it is on disk (see its `deploy.sh`) and does not read `.distignore`.
+- **The JS and CSS sources are not in the package.** wp.org asks for them or for a link in the readme; `readme.txt` links the public repository in its FAQ. Keep that entry.
 
 ### What went wrong (so it never repeats)
-- **2.2.5** (dark-mode CSS fix, #322) shipped broken: `assets/build` had just been untracked (BUILD_DIR experiment), but **Appsero** (git-tracked deployer) published → package had **no built blocks** (`assets/build/index.js` 404) and **leaked `.claude`** (tracked, not in `appsero.json` exclude).
+- **2.2.5** (dark-mode CSS fix, #322) shipped broken: the built files had just been untracked (BUILD_DIR experiment), but **Appsero** (git-tracked deployer) published → package had **no built blocks** (`index.js` 404) and **leaked `.claude`** (tracked, not in `appsero.json` exclude).
 - **2.2.6** hotfix *also* broken — the BUILD_DIR/`.distignore`/10up changes were **moot** because Appsero, not 10up, was deploying.
-- **2.2.7** finally fixed it by **re-tracking** `assets/build` (so Appsero shipped it) + adding `.claude`/`FILTERS.md` to `appsero.json` exclude.
-- Then Appsero auto-release was turned **off**, and `assets/build` was **untracked again** (10up now ships it from CI). The untracked→10up pipeline is validated at the **next** release.
+- **2.2.7** finally fixed it by **re-tracking** the built files (so Appsero shipped it) + adding `.claude`/`FILTERS.md` to `appsero.json` exclude.
+- Then Appsero auto-release was turned **off**, and the built files were **untracked again**: CI builds and ships them.
 
 ## 🚨 MANDATORY pre-release verification (run in the tmp clone, STOP if any fails)
 
 ```bash
 LAST=$(git ls-remote --tags origin | awk -F/ '{print $NF}' | grep -E '^v[0-9]' | grep -v '\^' | sort -V | tail -1)
 PREV=${LAST#v}
-# 1. assets/build must be UNTRACKED now (10up builds + ships it from CI).
-git ls-files assets/build | grep -q . && echo "FAIL: assets/build is tracked — untrack it (git rm -r --cached assets/build)"
+# 1. built files must be UNTRACKED (CI builds and ships them).
+git ls-files assets/dist dist-zip | grep -q . && echo "FAIL: built files are tracked: git rm -r --cached --ignore-unmatch assets/dist dist-zip"
 # 2. register_blocks() must still have the full block list (security cleanups love to delete it)
-grep -q 'block_directories' wedocs.php || echo "FAIL: register_blocks gutted"
-grep -c 'assets/build/blocks/' wedocs.php   # expect ~17-19 entries, not 1
+grep -q 'block_directories' includes/Core/Blocks.php || echo "FAIL: register_blocks gutted"
+grep -c 'assets/dist/blocks/' includes/Core/Blocks.php   # expect ~17-19 entries, not 1
 # 3. the block-styles helper require must be intact
 grep -q "blocks/helpers/block-styles.php" wedocs.php || echo "FAIL: block-styles require missing"
-# 4. NO BUILD_DIR in the deploy workflow
-grep -q 'BUILD_DIR' .github/workflows/deploy-org.yml && echo "FAIL: BUILD_DIR present — it strips the untracked build"
+# 4. the deploy sends the unpacked zip to wp.org, never the checkout
+grep -q 'BUILD_DIR: release/wedocs' .github/workflows/deploy-org.yml || echo "FAIL: BUILD_DIR is not the unpacked zip"
 # 5. build configs must be free of the PolinRider payload. (Since Tailwind 4, #348,
 #    tailwind.config.js is CJS loaded via @config, so the old "ESM import form" check no longer applies.)
 grep -lE "global\[|fromCharCode|rmcej|eval\(|Function\(|child_process|config\.bat" tailwind*.js postcss.config.js && echo "FAIL: payload signature"
@@ -51,18 +52,19 @@ git --no-pager diff "v$PREV" -- wedocs.php tailwind.config.js
 
 ## ✅ MANDATORY post-release verification — green workflow ≠ working package
 
-**The dry-run on the fork CANNOT test the SVN deploy** (no SVN secrets there → the 10up step aborts before the sync; the *zip* still looks perfect because `bin/zip.js` builds it separately). So a green fork run / clean zip proves NOTHING about wp.org. Always check the **real published package** after going live:
+**The dry-run on the fork CANNOT test the SVN deploy** (no SVN secrets there → the 10up step aborts before the sync; the *zip* still looks perfect because it is made before that step). So a green fork run / clean zip proves NOTHING about wp.org. Always check the **real published package** after going live:
 
 ```bash
 V=X.Y.Z
-# Official downloadable zip (what users install). ~1.5MB with blocks, NOT ~470KB.
+# Official downloadable zip (what users install). About 3.3MB with both admin apps and the blocks.
 curl -sL "https://downloads.wordpress.org/plugin/wedocs.$V.zip" -o /tmp/w.zip
-unzip -l /tmp/w.zip | grep -c 'assets/build/index.js'   # want 1
+rm -rf /tmp/w && unzip -q /tmp/w.zip -d /tmp/w && php bin/check-package.php /tmp/w/wedocs   # want "package ok"
+unzip -l /tmp/w.zip | grep -cE 'assets/dist/(index|app)\.js'   # want 2
 unzip -l /tmp/w.zip | grep -c '\.claude'                # want 0
 # SVN source of truth
 curl -s  "https://plugins.svn.wordpress.org/wedocs/trunk/readme.txt" | grep 'Stable tag'             # == $V
-curl -sI "https://plugins.svn.wordpress.org/wedocs/trunk/assets/build/index.js" | head -1            # 200
-curl -sI "https://plugins.svn.wordpress.org/wedocs/tags/$V/assets/build/index.js" | head -1          # 200
+curl -sI "https://plugins.svn.wordpress.org/wedocs/trunk/assets/dist/index.js" | head -1            # 200
+curl -sI "https://plugins.svn.wordpress.org/wedocs/tags/$V/assets/dist/index.js" | head -1          # 200
 curl -sI "https://plugins.svn.wordpress.org/wedocs/trunk/.claude/skills/wedocs-release/SKILL.md" | head -1  # 404
 ```
 The canonical `wedocs.zip` CDN cache lags (~minutes to an hour) — the versioned `wedocs.$V.zip` + SVN are authoritative.
@@ -70,10 +72,10 @@ The canonical `wedocs.zip` CDN cache lags (~minutes to an hour) — the versione
 ## ✅ How 2.6.0 actually shipped (24 Sep 2026): follow this, the golden path below is the old direct-push form
 
 1. **Bump on a fork branch, PR to org `develop`** (never push `develop` to the org): `release/X.Y.Z` with the 4 version fields + changelog, open PR, merge when green.
-2. **Replace `@since WEDOCS_SINCE` in that bump.** Neither `deploy-org.yml` nor `pnpm run build` runs `version:replace`, so placeholders ship literally (14 did in 2.5.0). Blame each one: code first shipped in an earlier tag gets that version, new code gets X.Y.Z.
+2. **Replace `@since WEDOCS_SINCE` in that bump.** `bin/build.sh --release` turns what is left into X.Y.Z in the zip only, not in the repository. Blame each one: code first shipped in an earlier tag gets that version, new code gets X.Y.Z.
 3. **`Tested up to`**: latest stable from `https://api.wordpress.org/core/version-check/1.7/` (major.minor, e.g. 7.1 for 7.1.2).
 4. **QA gate before tagging** (this caught 4 release bugs in 2.6.0/1.4.0):
-   - fresh `git clone --depth 1 --branch develop` of both repos, build the CI way (`pnpm install --frozen-lockfile && pnpm run build && pnpm run make-pot:local`, `composer install --no-dev -o`, `pnpm run zip:create`)
+   - fresh `git clone --depth 1 --branch develop` of both repos, build the CI way (`pnpm install --frozen-lockfile && bash bin/build.sh --release`; the zip is in `dist-zip/`)
    - install both zips on a clean WP site ([[wedocs-fresh-verification-site]] recipe), license Pro from the `we_docs` DB
    - crawl front end + admin for fatals on **PHP 7.4 and the latest PHP** (`herd isolate php@7.4`), with WP_DEBUG_LOG on; the log must be empty apart from vendor deprecations
    - every settings tab: open, Save (expect 200), **with Pro on and Pro off**, and diff `wedocs_settings` before/after (nothing lost, no `undefined` key)
@@ -96,7 +98,7 @@ EOF
 rm -rf /tmp/wedocs-rel
 git clone --branch develop git@github.com:weDevsOfficial/wedocs-plugin.git /tmp/wedocs-rel
 cd /tmp/wedocs-rel
-~/wedocs-release.sh X.Y.Z --no-clone --skip-build --skip-push --wp-tested 7.0 --changelog-file /tmp/wedocs-cl.md -y
+~/wedocs-release.sh X.Y.Z --no-clone --skip-push --wp-tested 7.0 --changelog-file /tmp/wedocs-cl.md -y
 # NOTE: --wp-tested is REQUIRED in non-interactive runs (else the script prompts and exits 1).
 
 # 3. (optional) fork dry-run only confirms build/zip/Release — NOT the SVN deploy:
@@ -108,7 +110,7 @@ gh run watch --repo arifulhoque7/wedocs-plugin   # WordPress Plugin Deploy WILL 
 git push origin develop && git push origin vX.Y.Z
 gh run watch --repo weDevsOfficial/wedocs-plugin
 
-# 5. POST-RELEASE: run the verification block above. If assets/build is 404, it FAILED.
+# 5. POST-RELEASE: run the verification block above. If assets/dist is 404, it FAILED.
 # 6. sync fork: git push fork develop
 ```
 
@@ -127,11 +129,11 @@ gh run watch --repo weDevsOfficial/wedocs-plugin
 The workflow extracts this block into the GitHub Release body. **User-facing only — never put dev/chore/refactor commits in the changelog.**
 
 ## Workflow facts (`.github/workflows/deploy-org.yml`)
-- Trigger: any tag push. Order: build → POT → composer `--no-dev` → **disk-gate (`test -f assets/build/index.js`)** → zip → GitHub Release → wp.org deploy (LAST, so zip/Release survive a deploy retry).
+- Trigger: any tag push. Order: `bin/build.sh --release` → GitHub Release → unpack the zip → wp.org deploy (LAST, so zip/Release survive a deploy retry).
 - **Installs WP-CLI explicitly** (phar) — `setup-php` `tools: wp-cli` is unreliable (POT step 127). Keep it.
-- 10up deploy has **NO `BUILD_DIR`** and **NO `dry-run`**. It rsyncs the working tree (with CI-built, gitignored `assets/build`) minus `.distignore`.
+- 10up deploy has `BUILD_DIR: release/wedocs` (the unpacked zip) and **NO `dry-run`**.
 - Release step: `body_path: RELEASE_NOTES.md` + `name: ${{ github.ref_name }}`. Do NOT add `generate_release_notes`.
-- `guard-build-untracked.yml` fails any PR/push that tracks `assets/build`.
+- `guard-build-untracked.yml` fails any PR/push that tracks `assets/dist` or `dist-zip`.
 - `main.yml` separately updates wp.org readme/assets on `master` push.
 
 ## Gotchas learned the hard way
@@ -143,6 +145,6 @@ The workflow extracts this block into the GitHub Release body. **User-facing onl
 
 ## Repo facts
 - Repo `weDevsOfficial/wedocs-plugin` · branch `develop` · wp.org slug `wedocs` · fork `arifulhoque7/wedocs-plugin`
-- Main file `wedocs.php` · tag `vX.Y.Z` · build Node 24 + npm + Composer + PHP 7.4
-- `assets/build/` is **gitignored** (built in CI). Package excludes via `.distignore`.
-- Last verified release: **v2.6.0** (24 Sep 2026): untracked build + 10up sole publisher, wp.org zip 2.4 MB with `assets/build/index.js`, no `.claude`, trunk + `tags/2.6.0` index.js 200, Stable tag 2.6.0.
+- Main file `wedocs.php` · tag `vX.Y.Z` · build Node 24 + pnpm + Composer + PHP 8.0
+- `assets/dist/` and `dist-zip/` are **gitignored** (built in CI). What ships is the `FILES` list of `bin/build.sh`.
+- Last verified release: **v2.6.0** (24 Sep 2026): untracked build + 10up sole publisher, wp.org zip 2.4 MB with the built files, no `.claude`, trunk + `tags/2.6.0` index.js 200, Stable tag 2.6.0.

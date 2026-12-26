@@ -2,12 +2,14 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+
 /**
  * Theme Support Class.
  *
  * @since 1.4
  */
-class Theme_Support {
+class Theme_Support implements Hookable {
 
     /**
      * Theme wrapper class
@@ -31,9 +33,13 @@ class Theme_Support {
     public $astra;
 
     /**
-     * Initialize the class
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         $this->theme_support();
     }
 
@@ -48,14 +54,17 @@ class Theme_Support {
         switch ( $current_theme ) {
             case 'twentyseventeen':
                 $this->twenty17 = new Theme\Twenty_Seventeen();
+                $this->twenty17->register_hooks();
                 break;
 
             case 'twentyfifteen':
                 $this->twenty15 = new Theme\Twenty_Fifteen();
+                $this->twenty15->register_hooks();
                 break;
 
             case 'astra':
                 $this->astra = new Theme\Astra();
+                $this->astra->register_hooks();
                 break;
         }
     }

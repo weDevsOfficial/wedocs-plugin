@@ -6,6 +6,11 @@
 	convertErrorsToExceptions="true"
 	convertNoticesToExceptions="true"
 	convertWarningsToExceptions="true"
+	convertDeprecationsToExceptions="true"
+	failOnEmptyTestSuite="true"
+	failOnRisky="true"
+	failOnSkipped="true"
+	failOnWarning="true"
 	>
 	<testsuites>
 		<testsuite name="weDocs Test Suite">
@@ -13,4 +18,8 @@
 			<exclude>./tests/test-sample.php</exclude>
 		</testsuite>
 	</testsuites>
+	<extensions>
+		<!-- Fails the run when PHP ends before PHPUnit has printed its result. The class is loaded by the bootstrap. -->
+		<extension class="WeDocs_Process_Guard"/>
+	</extensions>
 </phpunit>

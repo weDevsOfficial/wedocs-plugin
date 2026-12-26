@@ -1,6 +1,14 @@
 import { __ } from '@wordpress/i18n';
 import { Button, Notice, Card, CardBody, CardHeader, __experimentalHStack as HStack, __experimentalVStack as VStack } from '@wordpress/components';
 
+// The text in a page of its own, in the look of the editor. The frame has no
+// rights: no script runs in it, and it reaches nothing around it.
+const pageOf = (content) => {
+    const { dir, lang } = document.documentElement;
+
+    return `<!DOCTYPE html><html dir="${dir}" lang="${lang}"><head><style>body{margin:0;padding:16px;background:#f9f9f9;color:#1e1e1e;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;overflow-wrap:anywhere}</style></head><body>${content}</body></html>`;
+};
+
 const AiDocWriterPreview = ({ content, truncated = false, onAccept, onReject, onClose }) => {
     return (
         <VStack spacing={4}>
@@ -14,15 +22,17 @@ const AiDocWriterPreview = ({ content, truncated = false, onAccept, onReject, on
             ) }
             <Card>
                 <CardBody>
-                    <div 
-                        dangerouslySetInnerHTML={{ __html: content }}
+                    <iframe
+                        sandbox=""
+                        srcDoc={pageOf(content)}
+                        title={__('Preview of the generated content', 'wedocs')}
+                        data-testid="wedocs-ai-preview"
                         style={{
+                            boxSizing: 'border-box',
+                            width: '100%',
+                            height: '400px',
                             border: '1px solid #ddd',
-                            padding: '16px',
-                            borderRadius: '4px',
-                            backgroundColor: '#f9f9f9',
-                            maxHeight: '400px',
-                            overflowY: 'auto'
+                            borderRadius: '4px'
                         }}
                     />
                 </CardBody>
@@ -37,7 +47,7 @@ const AiDocWriterPreview = ({ content, truncated = false, onAccept, onReject, on
 
             <HStack justify="flex-end" spacing={2}>
                 <Button
-                    variant="tertiary"
+                    variant="secondary"
                     onClick={onClose}
                 >
                     {__('Cancel', 'wedocs')}

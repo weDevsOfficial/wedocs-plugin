@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wedocs/doc-page",
+	"version": "1.0.0",
+	"title": "weDocs Doc Page",
+	"category": "wedocs",
+	"description": "The whole doc page in one block: the list of docs, the article, the contents and the feedback, in the template you choose.",
+	"keywords": ["docs", "article", "single", "template"],
+	"attributes": {
+		"template": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"usesContext": ["postId", "postType"],
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": {
+			"margin": ["top", "bottom"],
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

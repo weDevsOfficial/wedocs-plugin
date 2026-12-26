@@ -1,5 +1,7 @@
+import './components/docsOnly';
 import './Search';
 import './DocsGrid';
+import './DocPage';
 import './Breadcrumb';
 import './HelpfulFeedback';
 import './TableOfContents';

@@ -177,10 +177,42 @@ if ( ! function_exists( 'wedocs_generate_connector_line' ) ) {
         return '<div class="wedocs-connector-line" style="position: absolute; left: -' . esc_attr( $connector_width ) . 'px; top: 0; bottom: 0; width: ' . esc_attr( $line_width ) . '; background-color: ' . esc_attr( $connector_color ) . ';"></div>';
     }
 }
+/**
+ * Get the icon in front of a doc: the one that was picked for it, else the one of its kind.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param int    $doc_id  Post ID.
+ * @param int    $size    Width and height in pixels.
+ * @param string $outline Path of the icon of its kind.
+ *
+ * @return string
+ */
+if ( ! function_exists( 'wedocs_sidebar_icon' ) ) {
+    function wedocs_sidebar_icon( $doc_id, $size, $outline ) {
+        $shapes = \WeDevs\WeDocs\Frontend\Icons::shapes( (string) get_post_meta( $doc_id, '_wedocs_icon', true ) );
+
+        return (string) \WeDevs\WeDocs\Frontend\Html::el(
+            'svg',
+            [
+                'xmlns'           => 'http://www.w3.org/2000/svg',
+                'fill'            => 'none',
+                'viewBox'         => '0 0 24 24',
+                'stroke-width'    => '1.5',
+                'stroke'          => 'currentColor',
+                'stroke-linecap'  => 'round',
+                'stroke-linejoin' => 'round',
+                'style'           => "display: block; width: {$size}px; height: {$size}px;",
+            ],
+            // The tag is from our own list, never from data.
+            array_map( static fn( $shape ) => \WeDevs\WeDocs\Frontend\Html::el( $shape[0], $shape[1] ), $shapes ? $shapes : [ [ 'path', [ 'd' => $outline ] ] ] )
+        );
+    }
+}
 if ( ! function_exists( 'render_wedocs_sidebar' ) ) {
     function render_wedocs_sidebar( $attributes, $content ) {
         // Extract attributes with defaults
-        $exclude_sections       = $attributes['excludeSections'] ?? [];
+        $exclude_sections       = wp_parse_id_list( $attributes['excludeSections'] ?? [] );
         $sections_order_by      = $attributes['sectionsOrderBy'] ?? 'menu_order';
         $sections_order         = $attributes['sectionsOrder'] ?? 'asc';
         $article_order_by       = $attributes['articleOrderBy'] ?? 'menu_order';
@@ -539,10 +571,7 @@ if ( ! function_exists( 'render_wedocs_sidebar' ) ) {
         // Get articles for this section
         $articles       = isset( $articles_by_section[ $section->ID ] ) ? $articles_by_section[ $section->ID ] : [];
         $children_count = count( $articles );
-        // Section icon SVG
-        $section_icon = $level === 0 ?
-            '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 20px; height: 20px;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg>' :
-            '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg>';
+        $section_icon = wedocs_sidebar_icon( $section->ID, $level === 0 ? 20 : 16, 'M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z' );
         // Expand/collapse button (only for top-level sections)
         $expand_button = '';
         if ( $level === 0 && $children_count > 0 ) {
@@ -674,13 +703,13 @@ if ( ! function_exists( 'render_wedocs_sidebar' ) ) {
         $output .= '<div class="flex items-center space-x-2" style="' . esc_attr( $article_style ) . '">';
         $output .= '<span class="wedocs-article-icon" style="' . esc_attr(
                 $icon_style
-            ) . '" aria-hidden="true">📄</span>';
+            ) . '" aria-hidden="true">' . wedocs_sidebar_icon( $article->ID, 16, 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z' ) . '</span>';
         $output .= '<' . esc_attr( $article_title_tag ) . ' class="wedocs-article-title ' . esc_attr(
                 $article_title_tag
             ) . ' m-0 flex-1" style="' . esc_attr( $text_style ) . '">';
         $output .= '<a href="' . esc_url(
                 get_permalink( $article->ID )
-            ) . '" class="hover:underline transition-colors duration-200" style="color: ' . esc_attr(
+            ) . '"' . ( get_queried_object_id() === $article->ID && is_singular( 'docs' ) ? ' aria-current="page"' : '' ) . ' class="hover:underline transition-colors duration-200" style="color: ' . esc_attr(
                        wedocs_get_color_value( $doc_list_styles['textColor'] ?? '' )
                    ) . '; text-decoration: none;">' . esc_html( $article->post_title ) . '</a>';
         $output .= '</' . esc_attr( $article_title_tag ) . '>';

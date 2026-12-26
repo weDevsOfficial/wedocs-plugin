@@ -2,10 +2,15 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\DocTree;
+use WeDevs\WeDocs\Stores\DocStore;
+use WeDevs\WeDocs\Stores\FaqStore;
+
 /**
  * Post type class
  */
-class Post_Types {
+class Post_Types implements Hookable {
 
     /**
      * The post type name.
@@ -15,9 +20,40 @@ class Post_Types {
     private $post_type = 'docs';
 
     /**
-     * Initialize the class
+     * Doc tree.
+     *
+     * @var DocTree
      */
-    public function __construct() {
+    private $tree;
+
+    /**
+     * FAQ store.
+     *
+     * @var FaqStore
+     */
+    private $faqs;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the services.
+     *
+     * @param DocTree  $tree Doc tree.
+     * @param FaqStore $faqs FAQ store.
+     */
+    public function __construct( DocTree $tree, FaqStore $faqs ) {
+        $this->tree = $tree;
+        $this->faqs = $faqs;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         add_action( 'init', [ $this, 'register_post_type' ] );
         add_action( 'init', [ $this, 'register_taxonomy' ] );
         add_action( 'init', [ $this, 'register_post_meta' ] );
@@ -26,7 +62,7 @@ class Post_Types {
         add_action( 'rest_after_insert_docs', [ $this, 'inherit_vendor_doc_meta' ], 10, 2 );
         // added_postmeta fires the first time the flag is written (new row);
         // updated_postmeta fires on subsequent changes. Listen to both.
-        add_action( 'added_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
+        add_action( 'added_post_meta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
         add_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
         add_action( 'init', [ $this, 'register_faq_post_type' ] );
         add_action( 'init', [ $this, 'register_faq_taxonomy' ] );
@@ -171,21 +207,7 @@ class Post_Types {
      * @return void
      */
     public function inherit_vendor_doc_meta( $post, $request ) {
-        if ( empty( $post->post_parent ) ) {
-            return;
-        }
-
-        $ancestors = get_post_ancestors( $post->ID );
-        $root_id   = ! empty( $ancestors ) ? end( $ancestors ) : $post->post_parent;
-        $is_vendor = get_post_meta( $root_id, '_is_vendor_doc', true );
-
-        if ( '1' === $is_vendor ) {
-            update_post_meta( $post->ID, '_is_vendor_doc', '1' );
-        } else {
-            // Root is not a vendor doc: clear any stale flag left from a
-            // previous parent so reparented docs don't keep vendor visibility.
-            update_post_meta( $post->ID, '_is_vendor_doc', '0' );
-        }
+        $this->tree->take_vendor_flag( (int) $post->ID );
     }
 
     /**
@@ -204,28 +226,9 @@ class Post_Types {
      * @return void
      */
     public function propagate_vendor_doc_meta( $meta_id, $post_id, $meta_key, $meta_value ) {
-        if ( '_is_vendor_doc' !== $meta_key ) {
-            return;
+        if ( DocStore::VENDOR_META === $meta_key ) {
+            $this->tree->spread_vendor_flag( (int) $post_id, (string) $meta_value );
         }
-
-        if ( 'docs' !== get_post_type( $post_id ) ) {
-            return;
-        }
-
-        $descendants = wedocs_get_posts_children( $post_id, 'docs' );
-
-        if ( empty( $descendants ) ) {
-            return;
-        }
-
-        // Temporarily unhook to prevent recursive triggers.
-        remove_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10 );
-
-        foreach ( $descendants as $descendant ) {
-            update_post_meta( $descendant->ID, '_is_vendor_doc', $meta_value );
-        }
-
-        add_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
     }
 
     /**
@@ -268,12 +271,12 @@ class Post_Types {
             // The delete_*_docs caps are never granted to any role, and the
             // user_has_cap filter in Capability only covers the docs post type
             // on classic edit screens, so REST deletes would always 403.
-            // Deleting a FAQ needs the same access as creating one.
+            // Who may edit a FAQ may delete it, and nobody else.
             'capabilities'        => [
                 'delete_posts'           => 'edit_docs',
-                'delete_others_posts'    => 'edit_docs',
-                'delete_published_posts' => 'edit_docs',
-                'delete_private_posts'   => 'edit_docs',
+                'delete_others_posts'    => 'edit_others_docs',
+                'delete_published_posts' => 'edit_published_docs',
+                'delete_private_posts'   => 'edit_private_docs',
             ],
         ];
 
@@ -397,18 +400,6 @@ class Post_Types {
             return $terms;
         }
 
-        usort( $terms, function ( $a, $b ) {
-            $order_a = (int) get_term_meta( $a->term_id, 'order', true );
-            $order_b = (int) get_term_meta( $b->term_id, 'order', true );
-
-            // Fall back to the term ID so groups sharing an order stay stable.
-            if ( $order_a === $order_b ) {
-                return $a->term_id <=> $b->term_id;
-            }
-
-            return $order_a <=> $order_b;
-        } );
-
-        return $terms;
+        return $this->faqs->sort_groups( $terms );
     }
 }

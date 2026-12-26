@@ -7,6 +7,13 @@
     display: none;
     height: 100vh;
     position: fixed;
+    // What the browser gives a dialog.
+    margin: 0;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    max-width: none;
+    max-height: none;
     flex-direction: column;
     background-color: #0000004D;
 
@@ -226,8 +233,12 @@
         }
     }
 
-    &.active {
+    &[open] {
         display: flex;
+    }
+
+    &::backdrop {
+        background: none;
     }
 }
 

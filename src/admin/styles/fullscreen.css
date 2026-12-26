@@ -1,0 +1,27 @@
+/**
+ * Full screen: the only rules of the app that reach wp-admin outside it.
+ * `useMenuMode` puts the class on <body> while the app shows its own menu; the
+ * WordPress side menu gives way to the app's own navigation. `body` in the
+ * selector outranks wp-admin's `.folded` and `.auto-fold` margins.
+ *
+ * The app covers the place of the footer with either menu.
+ *
+ * `tests/js/css-scope.js` allows exactly these selectors.
+ */
+
+body.wedocs-fullscreen #adminmenumain,
+body:has(#wedocs-app) #wpfooter {
+	display: none;
+}
+
+/* The menu button in the admin bar opens it over the page. */
+@media (max-width: 782px) {
+	body.wedocs-fullscreen .wp-responsive-open #adminmenumain {
+		display: block;
+	}
+}
+
+body.wedocs-fullscreen #wpcontent {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+}

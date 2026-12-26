@@ -1,4 +1,4 @@
-<div role='button' class='doc-search doc-search-container'>
+<div class='doc-search doc-search-container'>
     <div class='doc-search-modal'>
         <div class='modal-header doc-search-bar'>
             <form class='doc-search-form'>
@@ -31,7 +31,9 @@
                     <input
                         type='text'
                         id='doc-search-input'
-                        placeholder='<?php _e( 'Search documentation', 'wedocs' ); ?>'
+                        aria-label='<?php echo esc_attr_x( 'Search the documentation', 'aria-label', 'wedocs' ); ?>'
+                        autocomplete='off'
+                        placeholder='<?php esc_attr_e( 'Search documentation', 'wedocs' ); ?>'
                     />
                     <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="search-clean">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -39,14 +41,14 @@
                 </div>
             </form>
             <button class='doc-search-cancel' type='reset'>
-                <?php _e( 'ESC', 'wedocs' ); ?>
+                <?php esc_html_e( 'ESC', 'wedocs' ); ?>
             </button>
         </div>
         <div class='modal-body doc-search-dropdown'>
             <div class='doc-search-dropdown-container'>
                 <section class='doc-search-hits'>
                     <div class='doc-empty-search'>
-                        <?php _e( 'Search field cannot be blank', 'wedocs' ); ?>
+                        <?php esc_html_e( 'Search field cannot be blank', 'wedocs' ); ?>
                     </div>
                 </section>
             </div>

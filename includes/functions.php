@@ -29,6 +29,25 @@ function wedocs_get_template_part( $slug, $name = '', $args = array() ) {
         extract( $args ); // phpcs:ignore
     }
 
+    $template = wedocs_locate_template_part( $slug, $name, $args );
+
+    if ( $template ) {
+        include $template;
+    }
+}
+
+/**
+ * Find the file that wedocs_get_template_part() includes.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $slug
+ * @param string $name
+ * @param array  $args
+ *
+ * @return string Path, '' when there is none.
+ */
+function wedocs_locate_template_part( $slug, $name = '', $args = array() ) {
     $wedocs   = ! empty( $args['pro'] ) && true === $args['pro'] ? WeDocs_Pro::init() : WeDocs::init();
     $template = '';
 
@@ -50,9 +69,7 @@ function wedocs_get_template_part( $slug, $name = '', $args = array() ) {
     // Allow 3rd party plugin filter template file from their plugin
     $template = apply_filters( 'wedocs_get_template_part', $template, $slug, $name );
 
-    if ( $template ) {
-        include $template;
-    }
+    return (string) $template;
 }
 
 /**
@@ -66,24 +83,36 @@ function wedocs_get_template_part( $slug, $name = '', $args = array() ) {
  * @return void
  */
 function wedocs_get_template( $template_name, $args = [] ) {
-    $wedocs = ! empty( $args['pro'] ) && true === $args['pro'] ? WeDocs_Pro::init() :WeDocs::init();
+    $wedocs_template = wedocs_locate_template( $template_name, $args );
 
     if ( $args && is_array( $args ) ) {
         extract( $args );
     }
+
+    if ( file_exists( $wedocs_template ) ) {
+        include $wedocs_template;
+    }
+}
+
+/**
+ * Find the file that wedocs_get_template() includes.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $template_name
+ * @param array  $args
+ *
+ * @return string Path, which may not exist.
+ */
+function wedocs_locate_template( $template_name, $args = [] ) {
+    $wedocs = ! empty( $args['pro'] ) && true === $args['pro'] ? WeDocs_Pro::init() : WeDocs::init();
 
     $template = locate_template( [
         $wedocs->theme_dir_path . $template_name,
         $template_name,
     ] );
 
-    if ( !$template ) {
-        $template = $wedocs->template_path() . $template_name;
-    }
-
-    if ( file_exists( $template ) ) {
-        include $template;
-    }
+    return $template ? $template : $wedocs->template_path() . $template_name;
 }
 
 /**
@@ -345,23 +374,7 @@ if ( !function_exists( 'wedocs_get_breadcrumb_item' ) ) {
  * @return int Root doc ID (returns $post_id itself if already top-level).
  */
 function wedocs_get_doc_root_id( $post_id ) {
-    $post_id = (int) $post_id;
-    $visited = [];
-
-    while ( $post_id ) {
-        if ( isset( $visited[ $post_id ] ) ) {
-            return 0;
-        }
-        $visited[ $post_id ] = true;
-
-        $parent = (int) wp_get_post_parent_id( $post_id );
-        if ( ! $parent ) {
-            break;
-        }
-        $post_id = $parent;
-    }
-
-    return $post_id;
+    return $post_id ? wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocTree::class )->root_id( (int) $post_id ) : 0;
 }
 
 /**
@@ -379,58 +392,7 @@ function wedocs_get_doc_root_id( $post_id ) {
  * @return array List of post objects ( ID, post_title ) in reading order.
  */
 function wedocs_get_doc_tree_order( $root_id ) {
-    global $wpdb;
-
-    $root_id = (int) $root_id;
-    if ( ! $root_id ) {
-        return [];
-    }
-
-    // Pull every published doc once, then assemble the tree in PHP.
-    // No user input in this query; table name comes from $wpdb.
-    //
-    // Order must mirror the sidebar exactly. The sidebar renders via
-    // wp_list_pages( order=menu_order ), whose effective sort is
-    // ( menu_order ASC, post_title ASC ). Matching that here keeps next/prev
-    // perfectly in step with the visible nav at every nesting level — equal
-    // menu_order values (e.g. all 0, never drag-reordered) fall back to
-    // alphabetical title, just like the sidebar.
-    $rows = $wpdb->get_results(
-        "SELECT ID, post_title, post_parent, menu_order
-         FROM {$wpdb->posts}
-         WHERE post_type = 'docs' AND post_status = 'publish'
-         ORDER BY menu_order ASC, post_title ASC"
-    );
-
-    // Group children by parent.
-    $children = [];
-    foreach ( $rows as $row ) {
-        $children[ (int) $row->post_parent ][] = $row;
-    }
-
-    $order = [];
-
-    $walk = function ( $id ) use ( &$walk, &$order, $children ) {
-        if ( empty( $children[ $id ] ) ) {
-            return;
-        }
-        foreach ( $children[ $id ] as $child ) {
-            $order[] = $child;
-            $walk( (int) $child->ID );
-        }
-    };
-
-    // Seed with the root node itself, then descend.
-    $root_post = get_post( $root_id );
-    if ( $root_post && 'docs' === $root_post->post_type && 'publish' === $root_post->post_status ) {
-        $order[] = (object) [
-            'ID'         => $root_post->ID,
-            'post_title' => $root_post->post_title,
-        ];
-    }
-    $walk( $root_id );
-
-    return $order;
+    return wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocTree::class )->reading_order( (int) $root_id );
 }
 
 /**
@@ -445,32 +407,7 @@ function wedocs_get_doc_tree_order( $root_id ) {
  * @return array Array with 'next' and 'prev' keys containing post objects or null
  */
 function wedocs_get_doc_navigation_posts( $post ) {
-    if ( ! $post || $post->post_type !== 'docs' ) {
-        return [ 'next' => null, 'prev' => null ];
-    }
-
-    $root_id = wedocs_get_doc_root_id( $post->ID );
-    $order   = wedocs_get_doc_tree_order( $root_id );
-
-    $next_post = null;
-    $prev_post = null;
-
-    foreach ( $order as $index => $node ) {
-        if ( (int) $node->ID === (int) $post->ID ) {
-            if ( $index > 0 ) {
-                $prev_post = $order[ $index - 1 ];
-            }
-            if ( $index < count( $order ) - 1 ) {
-                $next_post = $order[ $index + 1 ];
-            }
-            break;
-        }
-    }
-
-    return [
-        'next' => $next_post,
-        'prev' => $prev_post,
-    ];
+    return wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocTree::class )->neighbours( $post ? (int) $post->ID : 0 );
 }
 
 /**
@@ -487,15 +424,16 @@ function wedocs_doc_nav() {
     $prev_post = $navigation_posts['prev'];
 
     if ( $next_post || $prev_post ) {
-        echo '<nav class="wedocs-doc-nav wedocs-hide-print">';
+        echo '<nav class="wedocs-doc-nav wedocs-hide-print" data-testid="wedocs-doc-nav">';
         echo '<h3 class="assistive-text screen-reader-text">' . __( 'Doc navigation', 'wedocs' ) . '</h3>';
 
+        // The stylesheet of the single doc page shows the label, and hides the arrow.
         if ( $prev_post ) {
-            echo '<span class="nav-prev"><a href="' . get_permalink( $prev_post->ID ) . '">&larr; ' . apply_filters( 'wedocs_translate_text', $prev_post->post_title ) . '</a></span>';
+            echo '<span class="nav-prev" data-label="' . esc_attr__( 'Previous', 'wedocs' ) . '"><a data-testid="wedocs-doc-nav-prev" href="' . esc_url( get_permalink( $prev_post->ID ) ) . '"><span class="wedocs-doc-nav__arrow">&larr; </span>' . wp_kses_post( apply_filters( 'wedocs_translate_text', $prev_post->post_title ) ) . '</a></span>';
         }
 
         if ( $next_post ) {
-            echo '<span class="nav-next"><a href="' . get_permalink( $next_post->ID ) . '">' . apply_filters( 'wedocs_translate_text', $next_post->post_title ) . ' &rarr;</a></span>';
+            echo '<span class="nav-next" data-label="' . esc_attr__( 'Next', 'wedocs' ) . '"><a data-testid="wedocs-doc-nav-next" href="' . esc_url( get_permalink( $next_post->ID ) ) . '">' . wp_kses_post( apply_filters( 'wedocs_translate_text', $next_post->post_title ) ) . '<span class="wedocs-doc-nav__arrow"> &rarr;</span></a></span>';
         }
 
         echo '</nav>';
@@ -677,37 +615,16 @@ function wedocs_get_ip_address() {
  * @return bool Whether the mail was sent.
  */
 function wedocs_doc_feedback_email( $doc_id, $author, $email, $subject, $message ) {
-    $wp_email = 'wordpress@' . preg_replace( '#^www\.#', '', strtolower( $_SERVER['SERVER_NAME'] ) );
-    $blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-    $document = get_post( $doc_id );
-
-    // Collect feedback sending email address & prepare body.
-    $email_to = wedocs_get_general_settings( 'email_to', get_option( 'admin_email' ) );
-    $subject  = sprintf( __( '[%1$s] New Doc Feedback: "%2$s"', 'wedocs' ), $blogname, $subject );
-
-    $doc_title  = $document ? $document->post_title : '';
-    // translators: %s: doc title.
-    $email_body = sprintf( __( 'New feedback on your doc "%s"', 'wedocs' ), apply_filters( 'wedocs_translate_text', $doc_title ) ) . "\r\n";
-    $email_body .= sprintf( __( 'Author: %1$s (IP: %2$s)', 'wedocs' ), $author, wedocs_get_ip_address() ) . "\r\n";
-    $email_body .= sprintf( __( 'Email: %s', 'wedocs' ), $email ) . "\r\n";
-    $email_body .= sprintf( __( 'Feedback: %s', 'wedocs' ), "\r\n" . $message ) . "\r\n\r\n";
-    $email_body .= sprintf( __( 'Doc Permalink: %s', 'wedocs' ), get_permalink( $document ) ) . "\r\n";
-    $email_body .= sprintf( __( 'Edit Doc: %s', 'wedocs' ), admin_url( 'post.php?action=edit&post=' . $doc_id ) ) . "\r\n";
-
-    $from     = "From: $author <$wp_email>";
-    $reply_to = "Reply-To: $email <$email>";
-
-    $message_headers = "$from\n"
-            . 'Content-Type: text/plain; charset ="' . get_option( 'blog_charset' ) . "\"\n";
-    $message_headers .= $reply_to . "\n";
-
-    $email_to        = apply_filters( 'wedocs_email_feedback_to', $email_to, $doc_id, $document );
-    $subject         = apply_filters( 'wedocs_email_feedback_subject', $subject, $doc_id, $document, $_POST );
-    $email_body      = apply_filters( 'wedocs_email_feedback_body', $email_body, $doc_id, $document, $_POST );
-    $message_headers = apply_filters( 'wedocs_email_feedback_headers', $message_headers, $doc_id, $document, $_POST );
+    $sent = wedocs_get_container()->get( \WeDevs\WeDocs\Services\FeedbackMail::class )->mail_feedback(
+        (int) $doc_id,
+        sanitize_text_field( $author ),
+        sanitize_text_field( $email ),
+        (string) $subject,
+        (string) $message
+    );
 
     // Return the result so callers can tell the reader when nothing was sent.
-    return (bool) wp_mail( $email_to, wp_specialchars_decode( $subject ), $email_body, $message_headers );
+    return true === $sent;
 }
 
 /**
@@ -732,7 +649,7 @@ if ( ! function_exists( 'wedocs_template_wrapper_start' ) ) {
      */
     function wedocs_template_wrapper_start() {
         echo '<div id="primary" class="content-area">';
-        echo '<main id="main" class="site-main" role="main">';
+        echo 'main' === wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->main_tag() ? '<main id="main" class="site-main" role="main">' : '<div class="site-main">';
     }
 }
 
@@ -746,7 +663,7 @@ if ( !function_exists( 'wedocs_template_wrapper_end' ) ) {
      * @return void
      */
     function wedocs_template_wrapper_end() {
-        echo '</main><!-- .site-main -->';
+        echo '</' . wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\Renderer::class )->main_tag() . '><!-- .site-main -->'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- `main` or `div`.
         echo '</div><!-- .content-area -->';
     }
 }
@@ -826,6 +743,19 @@ function wedocs_user_documentation_handling_capabilities() {
 }
 
 /**
+ * Get the files of the active plugins, with those that are on for a whole network.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @return string[] Relative to the plugins folder.
+ */
+function wedocs_active_plugins(): array {
+    $network = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', [] ) ) : [];
+
+    return array_merge( (array) get_option( 'active_plugins', [] ), $network );
+}
+
+/**
  * Check premium version
  * availability.
  *
@@ -834,13 +764,12 @@ function wedocs_user_documentation_handling_capabilities() {
  * @return bool
  */
 function wedocs_pro_exists() {
-    if ( ! class_exists( 'WeDocs_Pro' ) ) {
+    if ( ! class_exists( 'WeDocs_Pro' ) || \WeDevs\WeDocs\Core\ProGuard::pro_needs_update() ) {
         return false;
     }
 
     // Check weDocs pro plugin domain availability.
-    $active_plugins = get_option( 'active_plugins' );
-    foreach ( $active_plugins as $plugin ) {
+    foreach ( wedocs_active_plugins() as $plugin ) {
         $plugin_data        = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
         $plugin_text_domain = ! empty( $plugin_data[ 'TextDomain' ] ) ? sanitize_key( $plugin_data[ 'TextDomain' ] ) : '';
 
@@ -1024,38 +953,7 @@ function wedocs_get_ai_provider_configs() {
  * @return bool True if the model supports vision, false otherwise.
  */
 function wedocs_model_supports_vision( $provider, $model ) {
-	$configs = wedocs_get_ai_provider_configs();
-
-	// 1. Check the static config first — cheapest path.
-	if ( isset( $configs[ $provider ]['models'][ $model ] ) ) {
-		$model_config = $configs[ $provider ]['models'][ $model ];
-		if ( is_array( $model_config ) ) {
-			return ! empty( $model_config['vision'] );
-		}
-		return false;
-	}
-
-	// 2. Model not in the static list — check the transient cached by the dynamic
-	//    model endpoint (wedocs_ai_models_{provider}_{key_hash}).
-	$all_settings = get_option( 'wedocs_settings', [] );
-	$ai_settings  = is_array( $all_settings['ai'] ?? null ) ? $all_settings['ai'] : [];
-	$api_key      = $ai_settings['providers'][ $provider ]['api_key'] ?? '';
-
-	if ( $api_key ) {
-		$cache_key     = 'wedocs_ai_models_' . $provider . '_' . substr( md5( $api_key ), 0, 8 );
-		$cached_models = get_transient( $cache_key );
-
-		if ( is_array( $cached_models ) ) {
-			foreach ( $cached_models as $m ) {
-				if ( ( $m['id'] ?? '' ) === $model ) {
-					return ! empty( $m['vision'] );
-				}
-			}
-		}
-	}
-
-	// 3. Pattern-based fallback for models unknown to both sources.
-	return wedocs_model_has_vision_by_pattern( $provider, $model );
+	return wedocs_get_container()->get( \WeDevs\WeDocs\Services\Ai\Models::class )->supports_vision( (string) $provider, (string) $model );
 }
 
 /**
@@ -1159,6 +1057,22 @@ function wedocs_get_ai_settings_for_frontend() {
 }
 
 /**
+ * Escape the brackets in links that repeat the address of the request: WordPress,
+ * or a page builder, looks for shortcodes in them afterwards.
+ *
+ * Not as HTML entities, which Elementor decodes before WordPress looks.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $links An address, or HTML whose only brackets are in addresses.
+ *
+ * @return string
+ */
+function wedocs_escape_shortcodes( $links ) {
+	return str_replace( [ '[', ']' ], [ '%5B', '%5D' ], (string) $links );
+}
+
+/**
  * Check if weDocs Pro is active.
  *
  * @since 2.1.15
@@ -1166,7 +1080,8 @@ function wedocs_get_ai_settings_for_frontend() {
  * @return bool True if Pro is active, false otherwise.
  */
 function wedocs_is_pro_active() {
-	return defined( 'WEDOCS_PRO_VERSION' );
+	// A Pro that weDocs did not start has defined its constant all the same.
+	return defined( 'WEDOCS_PRO_VERSION' ) && ! \WeDevs\WeDocs\Core\ProGuard::pro_needs_update();
 }
 
 /**
@@ -1177,18 +1092,7 @@ function wedocs_is_pro_active() {
  * @return array
  */
 function wedocs_exclude_vendor_doc_meta_query() {
-    return array(
-        'relation' => 'OR',
-        array(
-            'key'     => '_is_vendor_doc',
-            'value'   => '1',
-            'compare' => '!=',
-        ),
-        array(
-            'key'     => '_is_vendor_doc',
-            'compare' => 'NOT EXISTS',
-        ),
-    );
+    return \WeDevs\WeDocs\Stores\DocStore::without_vendor_docs();
 }
 
 /**
@@ -1353,7 +1257,7 @@ function wedocs_get_single_doc_renderer() {
     if ( wedocs_elementor_can_render_single_doc() && wedocs_has_elementor_single_doc_template() ) {
         $renderer = 'elementor';
     } elseif ( wp_is_block_theme() ) {
-        $renderer = 'block';
+        $renderer = wedocs_usable_single_doc_renderer( 'block' );
     } else {
         // Pre-2.1.19 classic installs default to legacy.
         $current_version = get_option( 'wedocs_version', '2.0.0' );
@@ -1376,7 +1280,8 @@ function wedocs_get_single_doc_renderer() {
  * @return string
  */
 function wedocs_usable_single_doc_renderer( $renderer ) {
-    if ( 'block' === $renderer && ! wp_is_block_theme() && ! current_theme_supports( 'block-templates' ) ) {
+    // WordPress 6.6 cannot register a plugin's block template.
+    if ( 'block' === $renderer && ( ! function_exists( 'register_block_template' ) || ( ! wp_is_block_theme() && ! current_theme_supports( 'block-templates' ) ) ) ) {
         return 'legacy';
     }
 
@@ -1445,27 +1350,7 @@ if ( ! function_exists( 'wedocs_rate_limit_ok' ) ) {
      * @return bool True when the request is within the limit.
      */
     function wedocs_rate_limit_ok( $bucket, $max, $window ) {
-        $ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-        $key  = 'wedocs_rl_' . $bucket . '_' . md5( $ip );
-        $data = get_transient( $key );
-
-        // First request in the window — start a fresh fixed window.
-        if ( false === $data || ! is_array( $data ) ) {
-            set_transient( $key, array( 'count' => 1, 'start' => time() ), $window );
-            return true;
-        }
-
-        $count = (int) ( isset( $data['count'] ) ? $data['count'] : 0 );
-        if ( $count >= $max ) {
-            return false;
-        }
-
-        // Preserve the original window expiry instead of sliding the TTL forward.
-        $start     = (int) ( isset( $data['start'] ) ? $data['start'] : time() );
-        $remaining = max( 1, $window - ( time() - $start ) );
-        set_transient( $key, array( 'count' => $count + 1, 'start' => $start ), $remaining );
-
-        return true;
+        return null === wedocs_get_container()->get( \WeDevs\WeDocs\Services\RateLimiter::class )->hit( (string) $bucket, (int) $max, (int) $window );
     }
 }
 
@@ -1600,27 +1485,7 @@ if ( ! function_exists( 'wedocs_get_client_ip' ) ) {
  * @return int[]
  */
 function wedocs_get_doc_descendant_ids( $doc_id ) {
-    $descendants = [];
-    $parents     = [ absint( $doc_id ) ];
-
-    while ( ! empty( $parents ) ) {
-        $children = get_posts(
-            [
-                'post_type'       => 'docs',
-                'post_status'     => 'any',
-                'post_parent__in' => $parents,
-                'posts_per_page'  => -1,
-                'fields'          => 'ids',
-                'no_found_rows'   => true,
-            ]
-        );
-
-        $children    = array_diff( array_map( 'intval', $children ), $descendants );
-        $descendants = array_merge( $descendants, $children );
-        $parents     = $children;
-    }
-
-    return $descendants;
+    return wedocs_get_container()->get( \WeDevs\WeDocs\Stores\DocStore::class )->descendant_ids( [ absint( $doc_id ) ] );
 }
 
 /**

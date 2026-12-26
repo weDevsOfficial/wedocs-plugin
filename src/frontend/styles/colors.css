@@ -1,0 +1,24 @@
+/*
+ * The colours. `Frontend\Colors` sets the last four from the ones picked in
+ * the settings. Each pair that carries text has a contrast of 4.5:1 or more:
+ * text, muted and accent on surface, hover and soft; primary-text on primary.
+ *
+ * Only for site.css and single-doc.css, which have the picked colours printed
+ * after them: a template's own stylesheet comes later and would undo the pick.
+ */
+.wedocs-frontend {
+  --wedocs-fe-surface: #fff;
+  --wedocs-fe-text: #1c2230;
+  --wedocs-fe-muted: #5a6373;
+  --wedocs-fe-border: #e7e9ee;
+  --wedocs-fe-control-border: #858d9d;
+  --wedocs-fe-field-border: #d5d9e0;
+  --wedocs-fe-hover: #f5f6f8;
+  --wedocs-fe-error: #b42318;
+  --wedocs-fe-radius: 12px;
+  --wedocs-fe-shadow: 0 0 0 1px rgb(17 24 39 / 0.06), 0 6px 18px rgb(17 24 39 / 0.06);
+  --wedocs-fe-primary: #2563eb;
+  --wedocs-fe-primary-text: #fff;
+  --wedocs-fe-accent: #1d58d8;
+  --wedocs-fe-soft: #e9effd;
+}

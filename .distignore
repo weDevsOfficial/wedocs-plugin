@@ -32,11 +32,12 @@ phpunit.xml
 phpunit.xml.dist
 
 # Build / tooling config
-tailwind.config.js
 tailwind.blocks.config.js
 tailwind.scoped-forms.js
 postcss.config.js
 webpack.config.js
+webpack.admin.config.js
+tsconfig.json
 package.json
 pnpm-lock.yaml
 .npmrc
@@ -50,6 +51,7 @@ README.md
 CHANGELOG.md
 CLAUDE.md
 FILTERS.md
+REST-API.md
 RELEASE_NOTES.md
 glossary-list.png
 *.zip
@@ -57,7 +59,7 @@ glossary-list.png
 
 # Agent skills — keep the release-automation skill out of the wp.org package
 # (it is tracked in git for the team, but must never ship). The 2.2.5 deploy
-# leaked .claude because BUILD_DIR bypassed .distignore; the default 10up flow
-# applies this file, so .claude/ + the skill stay out of the package.
+# leaked .claude. The release takes its files from the list in bin/build.sh; this
+# file is only read by tools that pack the checkout itself.
 .claude
 .claude/skills/wedocs-release/SKILL.md

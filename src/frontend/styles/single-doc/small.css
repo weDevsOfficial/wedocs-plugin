@@ -1,0 +1,124 @@
+/* ─── Without the list ─── */
+
+.wedocs-frontend.wedocs-docpage:not(:has(> .wedocs-sidebar)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1040px;
+
+  > .wedocs-single-content {
+    grid-column: 1;
+    padding-inline-start: 0;
+    border: 0;
+  }
+}
+
+/* ─── Phone ─── */
+
+@media (max-width: 1023px) {
+  .wedocs-frontend.wedocs-docpage {
+    grid-template-columns: 260px minmax(0, 1fr);
+
+    > .wedocs-single-content {
+      padding-inline-start: 32px;
+
+      .wedocs-docpage__top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      ol.wedocs-breadcrumb {
+        max-width: 100%;
+      }
+
+      ol.wedocs-breadcrumb a {
+        display: block;
+        padding-block: 8px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .wedocs-docpage__meta {
+        min-height: 40px;
+      }
+    }
+  }
+}
+
+@media (max-width: 860px) {
+  .wedocs-frontend.wedocs-docpage {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 20px 0;
+
+    > .wedocs-single-content {
+      grid-column: 1;
+      padding: 16px 0 40px;
+      border: 0;
+
+      .wedocs-docpage__top {
+        margin-bottom: 20px;
+      }
+
+      > article > .entry-header {
+        margin-bottom: 24px;
+
+        .wedocs-docpage__label {
+          margin-bottom: 8px;
+        }
+      }
+    }
+  }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content .wedocs-print-article:not(.wedocs-print-button) {
+    display: none;
+  }
+
+  /* Large enough for a finger. */
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content .entry-content > .tags-links a {
+    padding-block: 9px;
+  }
+
+  .wedocs-frontend.wedocs-docpage .wedocs-doc-nav a,
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content footer.entry-footer.wedocs-entry-footer .help-content .help-panel #wedocs-stuck-modal {
+    display: inline-block;
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wedocs-frontend.wedocs-docpage .wedocs-doc-nav {
+    gap: 16px;
+  }
+
+  .wedocs-frontend.wedocs-docpage footer.entry-footer.wedocs-entry-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* The script opens the section around the open article. */
+@media (scripting: none) {
+  .wedocs-frontend.wedocs-docpage > .wedocs-sidebar ul.doc-nav-list li.current_page_ancestor > ul.children {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedocs-frontend.wedocs-docpage * {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .wedocs-frontend.wedocs-docpage {
+    display: block;
+    padding: 0;
+  }
+
+  .wedocs-frontend.wedocs-docpage :is(.wedocs-hide-print, .wedocs-sidebar, .wedocs-docpage__open, .wedocs-doc-nav, .wedocs-entry-footer, .wedocs-print-article, .post-password-form, .wedocs-comments-wrap) {
+    display: none !important;
+  }
+
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+    padding: 0;
+    border: 0;
+  }
+}

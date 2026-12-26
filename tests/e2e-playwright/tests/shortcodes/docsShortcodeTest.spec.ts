@@ -76,14 +76,14 @@ test.describe('[wedocs] shortcode attribute patterns', () => {
     expect(docs.wraps).toBe(1);
     expect(faq.sections).toBe(1);
 
-    // Each shortcode enqueues its own assets, and only when it actually renders.
+    // Both are drawn by one runtime with one stylesheet.
     const assets = await page.evaluate(() => ({
       styles: [...document.styleSheets].map((s) => s.href || '').filter((h) => /wedocs/i.test(h)),
       scripts: [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src),
     }));
 
-    expect(assets.styles.some((h) => /faq/i.test(h)), 'faq.css enqueued').toBe(true);
-    expect(assets.scripts.some((s) => /faq/i.test(s)), 'faq.js enqueued').toBe(true);
+    expect(assets.styles.some((h) => /\/dist\/site\.css/.test(h)), 'site.css enqueued').toBe(true);
+    expect(assets.scripts.some((s) => /\/dist\/site\.js/.test(s)), 'site.js enqueued').toBe(true);
   });
 
   test('SD-NOERR : no shortcode page emits a PHP error', async () => {

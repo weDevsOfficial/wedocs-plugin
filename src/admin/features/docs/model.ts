@@ -1,0 +1,109 @@
+/** The Docs screen without its looks: which docs show, and as what columns. */
+
+import type { BoardColumn } from '@/shared/board/layout';
+
+import type { Doc, DocStatus, EntryIconData, Section } from './types';
+
+/** A doc as a column of the board, and its sections as the cards. */
+export type DocColumn = Doc & BoardColumn< Section >;
+
+const columns = new WeakMap< Doc, DocColumn >();
+
+function toColumn( doc: Doc ): DocColumn {
+  const column = columns.get( doc ) ?? { ...doc, cards: doc.sections };
+  columns.set( doc, column );
+
+  return column;
+}
+
+/**
+ * A doc that did not change keeps its column, so a move draws two of them again and not all.
+ * @param docs
+ */
+export const toColumns = ( docs: readonly Doc[] ): readonly DocColumn[] =>
+  docs.map( toColumn );
+
+export function articleCount( doc: Doc ): number {
+  return doc.sections.reduce(
+    ( count, section ) => count + section.articles.length,
+    0
+  );
+}
+
+export type StatusFilter = 'any' | DocStatus;
+export type DocSort = 'site' | 'title' | 'modified';
+
+const COMPARE: Readonly<
+  Record< Exclude< DocSort, 'site' >, ( a: Doc, b: Doc ) => number >
+> = {
+  title: ( a, b ) => a.title.localeCompare( b.title ),
+  // ISO dates in one time zone sort as text, and a missing one goes last.
+  modified: ( a, b ) => b.modified.localeCompare( a.modified ),
+};
+
+/**
+ * The docs to show. A search keeps a doc whole when its own title matches,
+ * and otherwise only its sections that match by title or by an article title.
+ * @param docs
+ * @param search
+ * @param status
+ * @param sort
+ */
+export function visibleDocs(
+  docs: readonly Doc[],
+  search: string,
+  status: StatusFilter,
+  sort: DocSort
+): readonly Doc[] {
+  const words = search.trim().toLocaleLowerCase();
+  const matches = ( { title }: { readonly title: string } ) =>
+    title.toLocaleLowerCase().includes( words );
+  const matchesSection = ( section: Section ) =>
+    matches( section ) || section.articles.some( matches );
+
+  const shown = docs
+    .filter( ( doc ) => status === 'any' || doc.status === status )
+    .map( ( doc ) =>
+      matches( doc )
+        ? doc
+        : { ...doc, sections: doc.sections.filter( matchesSection ) }
+    )
+    .filter( ( doc ) => matches( doc ) || doc.sections.length > 0 );
+
+  return sort === 'site' ? shown : shown.sort( COMPARE[ sort ] );
+}
+
+export type IconSet = 'lucide' | 'hugeicons';
+
+// What stands before the name of an icon of Hugeicons, as in Frontend\Icons.
+const HUGEICONS = 'hugeicons:';
+
+/**
+ * Who draws an icon.
+ * @param name
+ */
+export const setOf = ( name: string ): IconSet =>
+  name.startsWith( HUGEICONS ) ? 'hugeicons' : 'lucide';
+
+/**
+ * The icons of a set that have every word of a search in their name or their words.
+ * @param icons
+ * @param set
+ * @param search
+ */
+export function findIcons(
+  icons: readonly EntryIconData[],
+  set: IconSet,
+  search: string
+): readonly EntryIconData[] {
+  // A name is written with hyphens, and people type a space.
+  const wanted = search.toLowerCase().split( /[\s-]+/ );
+
+  return icons.filter(
+    ( { name, words } ) =>
+      setOf( name ) === set &&
+      wanted.every( ( word ) =>
+        `${ name.replace( HUGEICONS, '' ) } ${ words }`.includes( word )
+      )
+  );
+}

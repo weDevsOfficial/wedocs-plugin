@@ -4,15 +4,40 @@
 
 namespace WeDevs\WeDocs\Dokan;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\DocAccess;
+
 /**
  * Dokan vendor dashboard integration for weDocs.
  */
-class VendorDashboard {
+class VendorDashboard implements Hookable {
 
     /**
-     * Initialize the class
+     * Doc access.
+     *
+     * @var DocAccess
      */
-    public function __construct() {
+    private $access;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the service.
+     *
+     * @param DocAccess $access Doc access.
+     */
+    public function __construct( DocAccess $access ) {
+        $this->access = $access;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         add_filter( 'dokan_settings_general_site_options', [ $this, 'add_vendor_docs_setting' ] );
         add_filter( 'dokan_get_dashboard_nav', [ $this, 'add_docs_vendor_dashboard_menu' ] );
         add_filter( 'dokan_query_var_filter', [ $this, 'register_docs_query_var' ] );
@@ -117,26 +142,19 @@ class VendorDashboard {
         if ( $doc_id > 0 ) {
             $doc = get_post( $doc_id );
 
-            if ( $doc && 'docs' === $doc->post_type && 'publish' === $doc->post_status ) {
-                // _is_vendor_doc is set only on the root doc. For sections and articles,
-                // walk up to the root ancestor and check the meta there.
-                $ancestors = $doc->post_parent ? get_post_ancestors( $doc->ID ) : [];
-                $root_id   = ! empty( $ancestors ) ? end( $ancestors ) : $doc->ID;
+            if ( $doc && 'docs' === $doc->post_type && 'publish' === $doc->post_status && $this->access->is_for_vendors( $doc_id ) && $this->access->can_read( $doc_id ) ) {
+                // Set up the global post so template tags and the_content
+                // filters run in the correct context inside the template.
+                global $post;
+                // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+                $post = $doc;
+                setup_postdata( $post );
 
-                if ( '1' === get_post_meta( $root_id, '_is_vendor_doc', true ) ) {
-                    // Set up the global post so template tags and the_content
-                    // filters run in the correct context inside the template.
-                    global $post;
-                    // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-                    $post = $doc;
-                    setup_postdata( $post );
+                require WEDOCS_PATH . '/templates/vendor-single-doc.php';
 
-                    require WEDOCS_PATH . '/templates/vendor-single-doc.php';
+                wp_reset_postdata();
 
-                    wp_reset_postdata();
-
-                    return;
-                }
+                return;
             }
         }
 

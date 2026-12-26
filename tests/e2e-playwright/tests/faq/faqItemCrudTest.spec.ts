@@ -33,66 +33,54 @@ test.afterAll(async () => {
 test.describe('FAQ item CRUD', () => {
   configureSpecFailFast();
 
-  test('FI0001 : Groups start collapsed and mount no editors', async () => {
-    // Every FAQ carries a Tiptap instance. Mounting them all on load made the
-    // page most of the DOM, so a collapsed group must mount none.
+  test('FI0001 : The list of questions mounts no editors', async () => {
+    // One rich text editor per question once made the page most of the DOM.
     expect(await faq.mountedEditorCount()).toBe(0);
   });
 
-  test('FI0002 : Admin adds a FAQ to the group', async () => {
+  test('FI0002 : Admin adds a question to the group', async () => {
     await faq.addFaq(group.title, item.question, item.answer);
-    await expect(page.locator(`text=${item.question}`).first()).toBeVisible();
+    await expect(faq.group(group.title).filter({ has: faq.question(item.question) })).toBeVisible();
   });
 
-  test('FI0003 : Adding a FAQ reports through a toast', async () => {
-    // The add form stays open after a save, so the toast is still on screen.
+  test('FI0003 : Adding a question reports through a toast', async () => {
     expect(await faq.lastToast()).toBeTruthy();
   });
 
-  test('FI0004 : Collapsing then expanding the group re-reads its FAQs', async () => {
-    await faq.collapseGroup(group.title);
-    await faq.expandGroup(group.title);
-    await expect(page.locator(`text=${item.question}`).first()).toBeVisible();
+  test('FI0004 : The question and its answer are still there after a reload', async () => {
+    await faq.reloadAndWait();
+    await faq.editFaq(item.question);
+
+    await expect(page.getByTestId(Selectors.admin.field('question'))).toHaveValue(item.question);
+    await expect(page.getByTestId(Selectors.admin.form).locator(Selectors.faq.editor)).toHaveText(item.answer);
+
+    // Nothing was changed, so closing asks nothing.
+    await page.getByTestId(Selectors.admin.panelClose).click();
+    await expect(page.getByTestId(Selectors.admin.form)).toHaveCount(0);
   });
 
-  test('FI0005 : An expanded group never shows the loading state forever', async () => {
-    await faq.reloadAndWait();
-    await faq.expandGroup(group.title);
+  test('FI0005 : A question without its text is refused at the field', async () => {
+    await faq.group(group.title).getByTestId(Selectors.faq.addQuestion).click();
+    await page.getByTestId(Selectors.admin.save).click();
 
-    // "Loading FAQs…" must be replaced by content, not left on screen. It stuck
-    // once because the gate ignored whether the group was expanded at all.
-    await expect(page.locator('text=Loading FAQs')).toHaveCount(0);
-    await expect(page.locator(`text=${item.question}`).first()).toBeVisible();
+    const field = page.getByTestId(Selectors.admin.field('question'));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toBeFocused();
+
+    await page.getByTestId(Selectors.admin.panelClose).click();
+    await expect(page.getByTestId(Selectors.admin.form)).toHaveCount(0);
   });
 
   test('FI0006 : The question survives a round trip without entity corruption', async () => {
+    // Editing seeded from `rendered` instead of `raw` once wrote wptexturize
+    // output back into the post, so "&" came back as "&#038;".
     const tricky = `Tom & Jerry ${Date.now()}`;
     await faq.addFaq(group.title, tricky, 'Answer for the entity probe.');
     await faq.reloadAndWait();
-    await faq.expandGroup(group.title);
+    await expect(faq.question(tricky)).toBeVisible();
 
-    // Editing seeded from `rendered` instead of `raw` wrote wptexturize output
-    // back into the post, so "&" came back as "&#038;".
-    // Poll rather than read once: the row list renders asynchronously after the
-    // expand, so a single read can land before the new FAQ is on screen.
-    await expect
-      .poll(
-        async () => {
-          const titles = await page
-            .locator(Selectors.faq.faqItemTitles)
-            .evaluateAll((els) => els.map((e) => e.textContent?.trim() || ''));
-          return titles.find((t) => t.includes('Tom &')) ?? null;
-        },
-        { message: 'question should still be in the FAQ list', timeout: 20000 },
-      )
-      .not.toBeNull();
-
-    const titles = await page
-      .locator(Selectors.faq.faqItemTitles)
-      .evaluateAll((els) => els.map((e) => e.textContent?.trim() || ''));
-    const stored = titles.find((t) => t.includes('Tom &'))!;
-
-    expect(stored).not.toContain('&#038;');
-    expect(stored).toBe(tricky);
+    await faq.editFaq(tricky);
+    await expect(page.getByTestId(Selectors.admin.field('question'))).toHaveValue(tricky);
+    await page.getByTestId(Selectors.admin.panelClose).click();
   });
 });

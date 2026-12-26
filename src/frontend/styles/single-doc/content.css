@@ -1,0 +1,393 @@
+/* ─── What was written in the doc ─── */
+
+.wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+  .entry-content {
+    margin: 0;
+    padding: 0;
+
+    /* Themes center the blocks of a post. Here they line up with the title. */
+    > :not(.alignleft, .alignright, .aligncenter) {
+      max-width: 100%;
+      margin-inline: 0;
+    }
+
+    /* About 80 characters on a line. Pictures and tables take the whole column. */
+    > :is(p, ul, ol, dl, blockquote):not(.has-background) {
+      max-width: 704px;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6) {
+      margin: 32px 0 14px;
+      padding: 0;
+      border: 0;
+      color: var(--doc-heading);
+      font-family: inherit;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+      scroll-margin-top: calc(32px + var(--wp-admin--admin-bar--height, 0px));
+    }
+
+    :is(h1, h2):not([class*='-font-size']) {
+      font-size: 24px;
+    }
+
+    h3:not([class*='-font-size']) {
+      font-size: 19px;
+    }
+
+    :is(h4, h5, h6):not([class*='-font-size']) {
+      font-size: 16px;
+    }
+
+    > h2 ~ h2 {
+      margin-top: 44px;
+      padding-top: 44px;
+      border-top: 1px solid var(--doc-line);
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :is(p, ul, ol, dl, figure, blockquote, table, pre, div, details) {
+      margin-block: 0 24px;
+    }
+
+    :is(p:not([class*='-font-size']), li, dd, .wp-block-file) {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    :is(strong, b) {
+      color: var(--doc-heading);
+      font-weight: 600;
+    }
+
+    :is(ul, ol) {
+      padding-inline-start: 28px;
+
+      :is(ul, ol) {
+        margin-block: 8px 0;
+      }
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    li {
+      margin: 0 0 8px;
+      padding: 0;
+      padding-inline-start: 6px;
+    }
+
+    ol > li {
+      margin-bottom: 18px;
+
+      &::marker {
+        color: var(--doc-quiet);
+        font-weight: 600;
+      }
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul > li::marker {
+      color: #9aa2b0;
+    }
+
+    dl :is(dt, dd) {
+      float: none;
+      top: auto;
+      display: block;
+      margin: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-size: 16px;
+      line-height: 1.7;
+      text-align: start;
+      white-space: normal;
+    }
+
+    dl dt {
+      color: var(--doc-heading);
+      font-weight: 600;
+    }
+
+    dl dd {
+      margin-bottom: 12px;
+    }
+
+    a:not(.wp-block-button__link, .anchorjs-link, .wp-element-button, .wedocs-glossary *) {
+      color: var(--wedocs-fe-accent);
+      font-weight: inherit;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    a :is(strong, b),
+    :is(strong, b) a {
+      color: inherit;
+    }
+
+    a.anchorjs-link {
+      color: var(--wedocs-fe-muted);
+      font-weight: 400;
+    }
+
+    /* ─ Pictures ─ */
+
+    :is(figure, img, table) {
+      box-shadow: none;
+    }
+
+    img {
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--doc-line);
+      border-radius: 12px;
+      background: none;
+    }
+
+    :is(.is-style-rounded img, img.emoji, img.avatar) {
+      border: 0;
+    }
+
+    img.is-style-rounded,
+    .is-style-rounded img {
+      border-radius: 9999px;
+    }
+
+    figcaption {
+      margin: 10px 0 0;
+      color: var(--wedocs-fe-muted);
+      font-size: 14px;
+      line-height: 20px;
+      text-align: start;
+    }
+
+    .wp-block-gallery {
+      --wp--style--unstable-gallery-gap: 20px;
+
+      gap: 20px;
+
+      figcaption {
+        color: inherit;
+      }
+
+      .blocks-gallery-caption,
+      > figcaption {
+        color: var(--wedocs-fe-muted);
+      }
+    }
+
+    /* On the picture, in white. */
+    .wp-block-gallery .wp-block-image figcaption {
+      margin: 0;
+      border-radius: 0 0 12px 12px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .wp-block-columns {
+      gap: 20px;
+      margin-block: 0 24px;
+
+      &:not(.has-background) {
+        padding: 0;
+      }
+    }
+
+    .wp-block-column > :last-child {
+      margin-bottom: 0;
+    }
+
+    .wp-block-embed iframe,
+    video {
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    /* ─ Quote, code, table, line ─ */
+
+    blockquote {
+      margin-inline: 0;
+      padding: 2px 0;
+      padding-inline-start: 20px;
+      border: 0;
+      border-inline-start: 3px solid var(--doc-line);
+      background: none;
+      color: var(--doc-quiet);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+
+      &::before,
+      &::after {
+        content: none;
+      }
+
+      p {
+        margin: 0 0 8px;
+      }
+
+      :is(p, cite):last-child {
+        margin-bottom: 0;
+      }
+
+      cite {
+        color: var(--wedocs-fe-muted);
+        font-size: 14px;
+        font-style: normal;
+      }
+    }
+
+    :is(code, kbd, pre, samp) {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+
+    :is(code, kbd, samp) {
+      padding: 2px 6px;
+      border: 0;
+      border-radius: 5px;
+      background: #f1f3f5;
+      color: var(--doc-heading);
+      font-size: 0.88em;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      padding: 16px 18px;
+      border: 1px solid var(--doc-line);
+      border-radius: 12px;
+      background: #f8f9fa;
+      color: var(--doc-heading);
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre;
+      word-break: normal;
+      /* Code reads from the left in every language. */
+      unicode-bidi: plaintext;
+
+      code {
+        display: block;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        white-space: inherit;
+        overflow-wrap: normal;
+      }
+    }
+
+    .wp-block-table {
+      overflow-x: auto;
+    }
+
+    /* Without the block around it, the table scrolls by itself. */
+    > table {
+      display: block;
+      overflow-x: auto;
+    }
+
+    table.has-fixed-layout {
+      min-width: 480px;
+    }
+
+    table {
+      width: 100%;
+      border: 0;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.55;
+
+      :is(th, td) {
+        min-width: 90px;
+        padding: 12px 14px;
+        border: 0;
+        border-bottom: 1px solid var(--doc-line);
+        text-align: start;
+        vertical-align: top;
+        overflow-wrap: break-word;
+        word-break: normal;
+      }
+
+      thead {
+        border: 0;
+      }
+
+      th {
+        background: #f8f9fa;
+        color: var(--doc-heading);
+        font-weight: 600;
+      }
+    }
+
+    hr {
+      width: auto;
+      max-width: 100%;
+      height: 0;
+      margin: 40px 0;
+      border: 0;
+      border-top: 1px solid var(--doc-line);
+      background: none;
+      opacity: 1;
+    }
+
+    /* A line already stands above each part. */
+    > hr + h2 {
+      margin-top: 0;
+      padding-top: 0;
+      border: 0;
+    }
+
+    /* ─ Buttons ─ */
+
+    .wp-block-buttons {
+      gap: 12px;
+    }
+
+    :is(.wp-block-button__link, .wp-block-file__button) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 9px 18px;
+      border: 1px solid var(--wedocs-fe-accent);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 24px;
+      text-decoration: none;
+
+      &:not(.has-background) {
+        background: var(--wedocs-fe-surface);
+      }
+
+      &:not(.has-text-color) {
+        color: var(--wedocs-fe-accent);
+      }
+
+      &:not(.has-background):hover {
+        background: var(--wedocs-fe-soft);
+      }
+    }
+  }
+}

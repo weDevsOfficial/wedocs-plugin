@@ -4,6 +4,9 @@
 
 namespace WeDevs\WeDocs\Templates;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Stores\TemplateStore;
+
 /**
  * TemplateManager class.
  *
@@ -11,7 +14,7 @@ namespace WeDevs\WeDocs\Templates;
  * This class serves as the central point for template system integration.
  * Follows WooCommerce's template registry pattern.
  */
-class TemplateManager {
+class TemplateManager implements Hookable {
 
 	/**
 	 * The array of registered templates.
@@ -35,22 +38,33 @@ class TemplateManager {
 	const PLUGIN_SLUG = 'wedocs';
 
 	/**
-	 * Class constructor.
+	 * Template store.
+	 *
+	 * @var TemplateStore
 	 */
-	public function __construct() {
-		add_action( 'init', [ $this, 'init' ], 10 );
+	private $store;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since WEDOCS_SINCE Takes the store.
+	 *
+	 * @param TemplateStore $store Template store.
+	 */
+	public function __construct( TemplateStore $store ) {
+		$this->store = $store;
 	}
 
 	/**
-	 * Required wedocs blocks that must be present in the template.
-	 * If a DB-stored template is missing any of these, it will be reset.
+	 * Add the service's actions and filters.
 	 *
-	 * @var string[]
+	 * @since WEDOCS_SINCE
+	 *
+	 * @return void
 	 */
-	private $required_blocks = [
-		'wedocs/sidebar',
-		'wedocs/quick-search',
-	];
+	public function register_hooks(): void {
+		add_action( 'init', [ $this, 'init' ], 10 );
+	}
 
 	/**
 	 * Initialization method.
@@ -100,8 +114,9 @@ class TemplateManager {
 	}
 
 	/**
-	 * Check if a DB-stored template is missing required wedocs blocks
-	 * and delete it so the plugin's version takes over.
+	 * Put a DB-stored template without any block of weDocs into the Trash, so
+	 * that the plugin's version takes over. One with a block of ours is a layout
+	 * somebody made, whatever they left out of it.
 	 *
 	 * Only runs once per plugin version to avoid unnecessary DB queries.
 	 *
@@ -110,57 +125,20 @@ class TemplateManager {
 	 * @return void
 	 */
 	private function maybe_reset_db_template( $slug, $plugin_content ) {
-		$option_key       = 'wedocs_template_version_' . $slug;
-		$current_version  = defined( 'WEDOCS_VERSION' ) ? WEDOCS_VERSION : '0';
-		$stored_version   = get_option( $option_key, '' );
-
 		// Only check once per plugin version
-		if ( $stored_version === $current_version ) {
+		if ( $this->store->checked_version( $slug ) === WEDOCS_VERSION ) {
 			return;
 		}
 
-		$db_template = $this->get_db_template( $slug );
+		$db_template = $this->store->find( $slug );
 
 		if ( $db_template ) {
-			$is_missing_blocks = false;
-
-			foreach ( $this->required_blocks as $block_name ) {
-				if ( strpos( $db_template->post_content, $block_name ) === false ) {
-					$is_missing_blocks = true;
-					break;
-				}
-			}
-
-			if ( $is_missing_blocks ) {
-				wp_delete_post( $db_template->ID, true );
+			if ( false === strpos( $db_template->post_content, '<!-- wp:wedocs/' ) ) {
+				$this->store->delete( $db_template->ID );
 			}
 		}
 
-		update_option( $option_key, $current_version );
-	}
-
-	/**
-	 * Get a DB-stored wp_template post by slug.
-	 *
-	 * @param string $slug Template slug.
-	 * @return \WP_Post|null
-	 */
-	private function get_db_template( $slug ) {
-		$posts = get_posts( [
-			'post_type'      => 'wp_template',
-			'post_status'    => [ 'publish', 'draft', 'auto-draft' ],
-			'posts_per_page' => 1,
-			'post_name__in'  => [ $slug ],
-			'tax_query'      => [
-				[
-					'taxonomy' => 'wp_theme',
-					'field'    => 'name',
-					'terms'    => get_stylesheet(),
-				],
-			],
-		] );
-
-		return ! empty( $posts ) ? $posts[0] : null;
+		$this->store->set_checked_version( $slug, WEDOCS_VERSION );
 	}
 
 	/**
@@ -169,7 +147,8 @@ class TemplateManager {
 	 * @return bool True if block templates are supported.
 	 */
 	private function supports_block_templates() {
-		return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
+		// WordPress 6.6 has block themes but not register_block_template().
+		return function_exists( 'register_block_template' ) && wp_is_block_theme();
 	}
 
 	/**

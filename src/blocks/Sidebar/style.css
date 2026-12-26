@@ -9,14 +9,12 @@
    the utilities the blocks use. (`source(none)` + `@source` would be the
    tidier form, but it drops the `important` scope from the JS config, and the
    utilities then lose their `.wedocs-document` prefix.) */
+@source not "../../../src/admin";
 @source not "../../../src/assets";
-@source not "../../../src/components";
 @source not "../../../src/data";
 @source not "../../../src/editor";
-@source not "../../../src/faq";
-@source not "../../../src/hooks";
+@source not "../../../src/frontend";
 @source not "../../../src/icons";
-@source not "../../../src/utils";
 @source not "../../../src/*.js";
 @source not "../../../templates/admin";
 @source not "../../../includes";
@@ -194,6 +192,11 @@
     transition: all 0.2s ease;
 }
 
+/* The doc that is open. */
+.wedocs-article-title a[aria-current="page"] {
+    font-weight: 700;
+}
+
 .wedocs-article-title a:hover {
     color: var(--doc-list-text-color-hover, var(--doc-list-text-color, #111111));
     text-decoration: underline;
@@ -260,4 +263,10 @@
     .wedocs-article-children {
         display: block !important;
     }
+}
+
+/* The font of the theme, as the text around it. The reset above sets one of its own. */
+.wedocs-document.wedocs-sidebar-block,
+.wedocs-sidebar-block > .wedocs-document {
+    font-family: inherit;
 }

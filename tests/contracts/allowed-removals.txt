@@ -1,0 +1,95 @@
+ajax: hide_wedocs_beta_notice logged-in  # nothing has sent it since the notice went
+ajax: hide_wedocs_pro_notice logged-in  # nothing has sent it since the notice went
+ajax: hide_wedocs_pro_notice visitors  # nothing has sent it since the notice went
+ajax: wedocs_check_need_betterdocs_migration logged-in  # the migration is wedocs/v1/migration
+ajax: wedocs_migrate_betterdocs_to_wedocs logged-in  # the migration is wedocs/v1/migration
+handles: script wedocs-app-script  # file of the old admin app
+handles: script wedocs-faq-script  # file of the old admin app
+handles: script wedocs-shared-script  # file of the old admin app
+handles: script wedocs-store-js  # only the old assistant widget of weDocs Pro used it
+handles: script wedocs-upsell-script  # the previews are screens of the admin app
+handles: style wedocs-app-style  # file of the old admin app
+handles: style wedocs-faq-style  # file of the old admin app
+js-hooks: addFilter wedocs_admin_article_restriction_action  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: addFilter wedocs_ai_provider_configs  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: addFilter wedocs_settings_menu  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: addFilter wedocs_settings_page_templates  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_admin_article_action_menu_width  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_admin_article_restriction_action  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_admin_documentation_action_menu_width  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_ai_provider_configs  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_ai_settings_after_model  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_article_children_component  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_article_contributors  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_article_privacy_action  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_check_is_admin_restricted_article  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_dashboard_pro_section  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_documentation_contributors  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_documentation_fetching_path  # only the old assistant widget of weDocs Pro asked it
+js-hooks: applyFilters wedocs_documentation_footer_left  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_documentation_listing_path  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_documentation_privacy_action  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_filter_parent_documentations  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_general_settings_after_fields  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_general_settings_docs_url_structure_field  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_register_menu_routes  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_settings_menu  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_settings_page_footer  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_settings_page_templates  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_shortcodes  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_show_documentation_actions  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_show_documentation_empty_label  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_show_parent_documentation_addition_actions  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: applyFilters wedocs_validate_listing_params  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: doAction wedocs_after_create_new_doc  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: doAction wedocs_after_filter_documentations  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+js-hooks: doAction wedocs_settings_saved  # only the old admin app had it; the app of 3.0 has src/admin/shared/filters
+meta-keys: post _is_vendor_doc  # still used, by its constant DocStore::VENDOR_META
+meta-keys: post _wedocs_ai_summary  # still used, named by a constant of AiSummaryStore
+meta-keys: post _wedocs_helpful_feedback  # still used, by its constant FeedbackStore::COMMENTS_META
+meta-keys: post wedocs_contributors  # belongs to weDocs Pro, was read by the old contributors route
+meta-keys: term order  # still used, by FaqStore::GROUP_META
+meta-keys: term status  # still used, by FaqStore::GROUP_META
+meta-keys: user wedocs_hide_pro_notice  # goes with its ajax action
+meta-keys: user wedocs_response  # still used, by its constant FeedbackStore::VOTED_DOCS
+options: assistant  # was a key of wedocs_settings read by the old settings route
+options: blog_charset  # an option of WordPress, read with get_bloginfo()
+options: blogname  # an option of WordPress, read with get_bloginfo()
+options: wedocs_admin_footer_text_rated  # still used, by its constant HousekeepingStore::RATED_OPTION
+options: wedocs_migrated_article_ids  # still used, by its constant MigrationStore::ARTICLES_OPTION
+options: wedocs_migrated_categories  # still used, by its constant MigrationStore::SECTIONS_OPTION
+options: wedocs_migrated_default_parent_doc  # still used, by its constant MigrationStore::PARENT_OPTION
+options: wedocs_need_migration  # still used, by its constant MigrationStore::STATE_OPTION
+options: wedocs_need_reset_documentation_page  # still used, by its constant MigrationStore::ADDRESSES_OPTION
+options: wedocs_need_sortable_status  # order switch of the old docs list, the docs keep their menu_order
+options: wedocs_sortable_status  # order switch of the old docs list, the docs keep their menu_order
+options: wedocs_upgrader_runner  # still used, by its constant HousekeepingStore::UPGRADE_OPTION
+rest-routes: DELETE /wp/v2/docs/(?P<id>[\d]+)/ai-summary  # now wedocs/v1/ai/summaries
+rest-routes: GET /wp/v2/docs/(?P<id>[\d]+)/ai-summary  # now wedocs/v1/ai/summaries
+rest-routes: GET /wp/v2/docs/(?P<id>[\d]+)/parents  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: GET /wp/v2/docs/ai/models/(?P<provider>[a-z0-9_-]+)  # now wedocs/v1/ai/models
+rest-routes: GET /wp/v2/docs/children  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: GET /wp/v2/docs/contributors open  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: GET /wp/v2/docs/dashboard-stats  # now wedocs/v1/analytics
+rest-routes: GET /wp/v2/docs/helpfulness open  # nothing in weDocs calls it; the assistant widget of weDocs Pro asks Voting::most_helpful()
+rest-routes: GET /wp/v2/docs/listing  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: GET /wp/v2/docs/need_sorting_status  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: GET /wp/v2/docs/promotion-notice  # now wedocs/v1/promotion
+rest-routes: GET /wp/v2/docs/search open  # now wedocs/v1/search
+rest-routes: GET /wp/v2/docs/settings  # now wedocs/v1/settings, which gives no API key away
+rest-routes: GET /wp/v2/docs/settings/turnstile-site-key open  # nothing called it, the page has the key
+rest-routes: GET /wp/v2/docs/sorting_status  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: GET /wp/v2/docs/upgrade  # now wedocs/v1/upgrade
+rest-routes: POST /wp/v2/docs/(?P<id>[\d]+)/ai-summary  # now wedocs/v1/ai/summaries
+rest-routes: POST /wp/v2/docs/(?P<id>[\d]+)/ai-summary/generate  # now wedocs/v1/ai/summaries
+rest-routes: POST /wp/v2/docs/(?P<id>[\d]+)/feedback  # now wedocs/v1/feedback/{id}/mail
+rest-routes: POST /wp/v2/docs/ai/generate  # now wedocs/v1/ai/generate
+rest-routes: POST /wp/v2/docs/ai/upload-image  # now wedocs/v1/ai/images
+rest-routes: POST /wp/v2/docs/hide-promotion-notice  # now wedocs/v1/promotion
+rest-routes: POST /wp/v2/docs/need_sorting_status  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: POST /wp/v2/docs/settings  # now wedocs/v1/settings, which gives no API key away
+rest-routes: POST /wp/v2/docs/sorting_status  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: POST /wp/v2/docs/update_docs_status  # only the old admin app called it, the new one has wedocs/v1/docs
+rest-routes: POST /wp/v2/docs/upgrade  # now wedocs/v1/upgrade
+rest-routes: POST /wp/v2/docs/upgrade/done  # now wedocs/v1/upgrade
+rest-routes: POST,PUT,PATCH /wp/v2/docs/(?P<id>[\d]+)/helpfullness  # now POST /wedocs/v1/feedback/{id}/vote

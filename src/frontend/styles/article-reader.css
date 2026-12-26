@@ -1,0 +1,154 @@
+/**
+ * The single doc page as one calm column: `Frontend\Templates\Reader`. It
+ * loads after single-doc.css.
+ */
+@import './tokens.css';
+@import './doc-drawer.css';
+
+.wedocs-article--reader .wedocs-frontend.wedocs-docpage {
+  --reader-width: 700px;
+
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  padding: 0;
+
+  > .wedocs-docpage__open {
+    position: sticky;
+    top: var(--wp-admin--admin-bar--height, 0px);
+    z-index: 5;
+    justify-self: stretch;
+    justify-content: flex-start;
+    min-height: 56px;
+    padding-inline: max(20px, 50% - var(--reader-width) / 2);
+    border: 0;
+    border-block: 1px solid var(--doc-line);
+    border-radius: 0;
+    background: var(--wedocs-fe-surface);
+    font-weight: 600;
+
+    &:hover {
+      color: var(--wedocs-fe-accent);
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+      box-shadow: none;
+    }
+
+    /* How far the reader is. A browser without scroll timelines shows no line. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      background: var(--wedocs-fe-primary);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+  }
+
+  > .wedocs-single-content {
+    grid-column: 1;
+    width: 100%;
+    max-width: calc(var(--reader-width) + 40px);
+    margin-inline: auto;
+    padding: 48px 20px 72px;
+    border: 0;
+
+    > article {
+      max-width: none;
+    }
+
+    .entry-title {
+      font-size: clamp(32px, 5vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .entry-content {
+      font-size: 18px;
+      line-height: 1.75;
+    }
+  }
+}
+
+/* The headings of the doc, which weDocs Pro has: above the text, and in the margin where that is wide enough. */
+.wedocs-article--reader .wedocs-frontend.wedocs-docpage:has(> .right-sidebar li) {
+  > .right-sidebar {
+    grid-area: auto;
+    justify-self: center;
+    width: 100%;
+    max-width: calc(var(--reader-width) + 40px);
+    padding: 12px 20px 0;
+    border: 0;
+    border-block-end: 0;
+  }
+
+  > :is(.wedocs-docpage__open, .wedocs-single-content) {
+    grid-area: auto;
+  }
+
+  > .wedocs-single-content {
+    padding-block-start: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .wedocs-article--reader .wedocs-frontend.wedocs-docpage:has(> .right-sidebar li) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--reader-width) + 40px)) minmax(0, 1fr);
+
+    > .wedocs-docpage__open {
+      grid-area: 1 / 1 / auto / -1;
+    }
+
+    > .wedocs-single-content {
+      grid-area: 2 / 2;
+      padding-block-start: 48px;
+    }
+
+    > .right-sidebar {
+      grid-area: 2 / 3;
+      justify-self: start;
+      max-width: 280px;
+      padding: 44px 0 0;
+      padding-inline-start: 24px;
+
+      > div {
+        /* Under the bar. */
+        top: calc(var(--wp-admin--admin-bar--height, 0px) + 76px);
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+      }
+    }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .wedocs-article--reader .wedocs-frontend.wedocs-docpage > .wedocs-docpage__open::after {
+    animation: wedocs-reader-progress linear;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes wedocs-reader-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 860px) {
+  .wedocs-article--reader .wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+    padding-block: 28px 48px;
+
+    .entry-content {
+      font-size: 17px;
+    }
+  }
+}
+
+@media print {
+  .wedocs-article--reader .wedocs-frontend.wedocs-docpage > .wedocs-docpage__open {
+    display: none;
+  }
+}

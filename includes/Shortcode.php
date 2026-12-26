@@ -2,15 +2,25 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Frontend\Renderer;
+use WeDevs\WeDocs\Services\DocsHome;
+use WeDevs\WeDocs\Services\DocTemplates;
+use WeDevs\WeDocs\Services\Faqs;
+
 /**
  * Shortcode.
  */
-class Shortcode {
+class Shortcode implements Hookable {
 
     /**
-     * Initialize the class
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         add_shortcode( 'wedocs', [ $this, 'shortcode' ] );
         add_shortcode( 'wedocs_faq', [ $this, 'faq_shortcode' ] );
     }
@@ -24,8 +34,6 @@ class Shortcode {
      * @return string
      */
     public function shortcode( $atts, $content = '' ) {
-        Frontend::enqueue_assets();
-
         ob_start();
         self::wedocs( $atts );
         $content .= ob_get_clean();
@@ -48,77 +56,23 @@ class Shortcode {
             'items'    => 10,
             'more'     => __( 'View Details', 'wedocs' ),
             'paginate' => '',
-            'new_tab'  => 'yes',
+            'template' => '',
+            'heading'  => '',
+            // '' is what the settings say.
+            'new_tab'      => '',
+            'show_heading' => '',
         ];
+
+        // The other templates show every section, or how many articles there are in all.
+        if ( 'cards' !== wedocs_get_container()->get( DocTemplates::class )->home( (string) ( ( (array) $args )['template'] ?? '' ) )->id() ) {
+            $defaults['items'] = -1;
+        }
 
         $args     = wp_parse_args( $args, $defaults );
-        $arranged = [];
-
-        $parent_args = [
-            'parent'      => 0,
-            'post_type'   => 'docs',
-            'sort_column' => 'menu_order',
-        ];
-
-        if ( 'any' != $args['include'] ) {
-            $parent_args['include'] = $args['include'];
-        }
-
-        if ( !empty( $args['exclude'] ) ) {
-            $parent_args['exclude'] = $args['exclude'];
-        }
-
-        $parent_args = apply_filters( 'wedocs_shortcode_page_parent_args', $parent_args );
-        $parent_docs = get_pages( $parent_args );
-
-        // Exclude docs marked as vendor-only docs so they don't appear in the public shortcode.
-        if ( $parent_docs ) {
-            $parent_docs = array_filter(
-                $parent_docs,
-                function ( $doc ) {
-                    return '1' !== get_post_meta( $doc->ID, '_is_vendor_doc', true );
-                }
-            );
-        }
-
-        // Pagination support.
-        $per_page     = ! empty( $args['paginate'] ) ? absint( $args['paginate'] ) : 0;
-        $total_docs   = is_array( $parent_docs ) ? count( $parent_docs ) : 0;
-        $total_pages  = 1;
-        $current_page = 1;
-
-        if ( $per_page > 0 && $total_docs > $per_page ) {
-            $raw_page     = isset( $_GET['wedocs_page'] ) && is_scalar( $_GET['wedocs_page'] )
-                                ? wp_unslash( $_GET['wedocs_page'] )
-                                : 1;
-            $current_page = max( 1, absint( $raw_page ) );
-            $total_pages  = (int) ceil( $total_docs / $per_page );
-            $current_page = min( $current_page, $total_pages );
-            $offset       = ( $current_page - 1 ) * $per_page;
-            $parent_docs  = array_slice( $parent_docs, $offset, $per_page );
-        }
-
-        // Arrange the section docs.
-        if ( $parent_docs ) {
-            foreach ( $parent_docs as $root ) {
-                $section_args = [
-                    'post_parent' => $root->ID,
-                    'post_type'   => 'docs',
-                    'post_status' => 'publish',
-                    'orderby'     => 'menu_order',
-                    'order'       => 'ASC',
-                    'numberposts' => (int) $args['items'],
-                ];
-
-                $section_args = apply_filters( 'wedocs_shortcode_page_section_args', $section_args );
-	            $section_docs = get_children( $section_args );
-
-                $arranged[] = [
-                    'doc'      => $root,
-                    'sections' => $section_docs,
-                ];
-            }
-        }
+        $raw_page = isset( $_GET['wedocs_page'] ) && is_scalar( $_GET['wedocs_page'] ) ? wp_unslash( $_GET['wedocs_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a page number, cast on the next line.
+        $page     = wedocs_get_container()->get( DocsHome::class )->page( $args, absint( $raw_page ) );
+        $arranged = $page['docs'];
+        $new_tab  = '' === $args['new_tab'] ? wedocs_get_container()->get( DocTemplates::class )->part( 'new_tab', 'off' ) : $args['new_tab'];
 
         // Count documentation length.
         $docs_length = ! empty( $arranged ) ? count( $arranged ) : 0;
@@ -151,23 +105,50 @@ class Shortcode {
                 'col'           => (int) ( $docs_length === 1 ? $docs_length : $args['col'] ),
                 'enable_search' => wedocs_get_general_settings( 'enable_search', 'on' ),
                 'show_faq'      => wedocs_get_general_settings( 'show_faq', 'off' ),
-                'current_page'  => $current_page,
-                'total_pages'   => $total_pages,
+                'current_page'  => $page['page'],
+                'total_pages'   => $page['pages'],
+                'template'      => (string) $args['template'],
+                'heading'       => sanitize_text_field( $args['heading'] ),
+                'show_heading'  => (string) $args['show_heading'],
                 /**
                  * Filters whether docs home links open in a new tab.
                  *
-                 * Defaults to the shortcode's new_tab attribute ("yes").
+                 * Defaults to the shortcode's new_tab attribute, and without it to the settings.
                  *
                  * @since 2.6.2
+                 * @since WEDOCS_SINCE The same tab, unless the settings or the attribute say otherwise.
                  *
                  * @param bool $open_in_new_tab Whether links open in a new tab.
                  */
                 'open_in_new_tab' => (bool) apply_filters(
                     'wedocs_docs_home_open_in_new_tab',
-                    ! in_array( strtolower( (string) $args['new_tab'] ), [ 'no', 'false', '0', 'off' ], true )
+                    ! in_array( strtolower( (string) $new_tab ), [ 'no', 'false', '0', 'off' ], true )
                 ),
             )
         );
+
+        $renderer  = wedocs_get_container()->get( Renderer::class );
+        $templates = [ 'shortcode.php' => wedocs_locate_template( $template_dir, $template_args ) ];
+
+        if ( 'on' === ( $template_args['enable_search'] ?? '' ) ) {
+            $templates['doc-search-form.php'] = wedocs_locate_template_part( 'doc-search', 'form', [ 'pro' => false ] );
+        }
+
+        // An address other than the docs' own is for the vendor dashboard, which has its own look.
+        if ( empty( $template_args['base_url'] ) && $renderer->replaces( $templates ) ) {
+            $html = $renderer->docs_home( $template_args );
+
+            echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value.
+
+            if ( $arranged && 'on' === ( $template_args['show_faq'] ?? '' ) ) {
+                // As wide as the docs above it.
+                self::wedocs_faq( [], str_contains( $html, 'wedocs-shortcode-wrap alignwide' ) ? 'alignwide' : '' );
+            }
+
+            return;
+        }
+
+        Frontend::enqueue_assets();
 
         // Render single documentation template.
         wedocs_get_template( $template_dir, $template_args );
@@ -196,11 +177,12 @@ class Shortcode {
      *
      * @since 2.5.0
      *
-     * @param array $args Shortcode attributes.
+     * @param array  $args      Shortcode attributes.
+     * @param string $css_class Another class for the element around the questions.
      *
      * @return void
      */
-    public static function wedocs_faq( $args = [] ) {
+    public static function wedocs_faq( $args = [], $css_class = '' ) {
         // A FAQ answer containing the shortcode again would otherwise recurse.
         static $rendering = false;
 
@@ -215,75 +197,7 @@ class Shortcode {
             'order'   => 'ASC',
         ];
 
-        $args = wp_parse_args( $args, $defaults );
-
-        $group_query_args = [
-            'taxonomy'   => 'wedocs_faq_group',
-            'hide_empty' => true,
-        ];
-
-        // Filter by specific group slug(s).
-        if ( ! empty( $args['group'] ) ) {
-            $group_query_args['slug'] = array_map( 'trim', explode( ',', $args['group'] ) );
-        }
-
-        $faq_groups = get_terms( $group_query_args );
-
-        if ( empty( $faq_groups ) || is_wp_error( $faq_groups ) ) {
-            return;
-        }
-
-        // Build FAQ data keyed by group.
-        $faq_data = [];
-
-        foreach ( $faq_groups as $group ) {
-            // WP deletes the meta row when storing boolean false, so an empty
-            // get_term_meta result can mean either "never set" (treat as active)
-            // or "explicitly disabled". Use metadata_exists() to tell them apart.
-            $has_status = metadata_exists( 'term', $group->term_id, 'status' );
-            $status     = get_term_meta( $group->term_id, 'status', true );
-
-            // Skip groups that were explicitly disabled.
-            if ( $has_status && ! $status ) {
-                continue;
-            }
-
-            $faq_query_args = [
-                'post_type'      => 'wedocs_faq',
-                'posts_per_page' => (int) $args['limit'],
-                'orderby'        => $args['orderby'],
-                'order'          => $args['order'],
-                'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-                    [
-                        'taxonomy' => 'wedocs_faq_group',
-                        'field'    => 'term_id',
-                        'terms'    => $group->term_id,
-                    ],
-                ],
-            ];
-
-            /**
-             * Filter the FAQ query arguments for a specific group.
-             *
-             * @since 2.5.0
-             *
-             * @param array    $faq_query_args WP_Query arguments.
-             * @param \WP_Term $group          The FAQ group term.
-             * @param array    $args           Shortcode attributes.
-             */
-            $faq_query_args = apply_filters( 'wedocs_faq_shortcode_query_args', $faq_query_args, $group, $args );
-
-            $faqs = get_posts( $faq_query_args );
-
-            if ( empty( $faqs ) ) {
-                continue;
-            }
-
-            $faq_data[] = [
-                'group' => $group,
-                'faqs'  => $faqs,
-            ];
-        }
+        $faq_data = wedocs_get_container()->get( Faqs::class )->for_page( wp_parse_args( $args, $defaults ) );
 
         if ( empty( $faq_data ) ) {
             return;
@@ -312,13 +226,18 @@ class Shortcode {
             ]
         );
 
-        // Only load the assets once there is markup that needs them.
-        wp_enqueue_style( 'wedocs-faq' );
-        wp_enqueue_script( 'wedocs-faq' );
-
+        $renderer  = wedocs_get_container()->get( Renderer::class );
         $rendering = true;
 
-        wedocs_get_template( $template_dir, $template_args );
+        if ( $renderer->replaces( [ 'shortcode-faq.php' => wedocs_locate_template( $template_dir, $template_args ) ] ) ) {
+            echo empty( $template_args['faq_data'] ) ? '' : $renderer->faq( $template_args['faq_data'], $css_class ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Html escapes every value, and the answers are the_content.
+        } else {
+            // Only load the assets once there is markup that needs them.
+            wp_enqueue_style( 'wedocs-faq' );
+            wp_enqueue_script( 'wedocs-faq' );
+
+            wedocs_get_template( $template_dir, $template_args );
+        }
 
         $rendering = false;
     }

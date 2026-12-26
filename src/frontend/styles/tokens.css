@@ -1,0 +1,34 @@
+/**
+ * The scale of the site frontend, for `@apply`. In pixels, because themes
+ * change what a rem is. Nothing here reaches the page: the values that a site
+ * can change are the `--wedocs-fe-*` properties of colors.css.
+ */
+@theme inline reference {
+  --*: initial;
+
+  --spacing: 4px;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --radius-sm: 8px;
+  --radius-md: var(--wedocs-fe-radius);
+
+  --color-surface: var(--wedocs-fe-surface);
+  --color-text: var(--wedocs-fe-text);
+  --color-muted: var(--wedocs-fe-muted);
+  --color-line: var(--wedocs-fe-border);
+  --color-control: var(--wedocs-fe-control-border);
+  --color-hover: var(--wedocs-fe-hover);
+  --color-primary: var(--wedocs-fe-primary);
+  --color-primary-text: var(--wedocs-fe-primary-text);
+  --color-accent: var(--wedocs-fe-accent);
+  --color-soft: var(--wedocs-fe-soft);
+}

@@ -1,0 +1,21 @@
+/**
+ * The look of the single doc page: templates/single-docs.php here and the two
+ * of weDocs Pro. Its elements are old and stay as they are, so this goes on top
+ * of assets/dist/frontend.css. What only Pro's page has is in Pro.
+ *
+ * Flat and white, with one line between the list of docs and the text. The font
+ * is the theme's.
+ */
+@import './tokens.css';
+@import './colors.css';
+@import './single-doc/page.css';
+@import './single-doc/list.css';
+@import './single-doc/text.css';
+@import './single-doc/content.css';
+@import './single-doc/below-text.css';
+@import './single-doc/forms.css';
+@import './single-doc/around-text.css';
+@import './single-doc/comments.css';
+@import './single-doc/help.css';
+@import './single-doc/search.css';
+@import './single-doc/small.css';

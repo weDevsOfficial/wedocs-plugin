@@ -1,0 +1,130 @@
+<?php
+/**
+ * Pages of docs without the header, footer and title of the theme.
+ *
+ * @package WeDocs
+ */
+
+use WeDevs\WeDocs\Frontend\PageFrame;
+use WeDevs\WeDocs\Services\DocTemplates;
+use WeDevs\WeDocs\Services\Settings;
+
+/**
+ * What the settings hide, and where.
+ */
+class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
+
+	/**
+	 * Open a page with some settings and start what a request starts.
+	 *
+	 * @param string $url    Address.
+	 * @param array  $values Settings of the group.
+	 *
+	 * @return PageFrame
+	 */
+	private function open( $url, array $values ) {
+		update_option( 'wedocs_settings', [ 'templates' => $values ] );
+		$this->go_to( $url );
+
+		$frame = new PageFrame( new DocTemplates( wedocs_get_container()->get( Settings::class ) ) );
+		$frame->start();
+
+		return $frame;
+	}
+
+	private function drops( PageFrame $frame, $slug ) {
+		$this->assertNull( $frame->drop_part( null, [ 'blockName' => 'core/group', 'attrs' => [ 'slug' => $slug ] ] ), 'Only a part of the template.' );
+
+		return '' === $frame->drop_part( null, [ 'blockName' => 'core/template-part', 'attrs' => [ 'slug' => $slug ] ] );
+	}
+
+	/**
+	 * WooCommerce prints its cart into the footer as soon as the block for it is built.
+	 */
+	public function test_a_header_that_is_left_out_is_not_built() {
+		$built = 0;
+		$count = static function ( $html ) use ( &$built ) {
+			$built++;
+
+			return $html;
+		};
+		$page  = '<!-- wp:group --><div><!-- wp:template-part {"slug":"header"} /--></div><!-- /wp:group -->';
+		add_filter( 'render_block_core/site-title', $count );
+
+		do_blocks( $page );
+		$this->assertSame( 1, $built, 'The header of the theme has the title of the site.' );
+
+		$this->open( get_permalink( $this->make_doc( 'Doc' ) ), [ 'site_header' => 'off' ] );
+		$this->assertStringNotContainsString( '<header', do_blocks( $page ) );
+		$this->assertSame( 1, $built );
+	}
+
+	private function style( PageFrame $frame ) {
+		return get_echo( [ $frame, 'print_style' ] );
+	}
+
+	public function test_nothing_is_hidden_until_somebody_says_so() {
+		$doc = $this->make_doc( 'Doc' );
+
+		foreach ( [ [], [ 'site_header' => 'on' ], [ 'site_header' => '1' ] ] as $values ) {
+			$this->open( get_permalink( $doc ), $values );
+			$this->assertFalse( has_filter( 'render_block_core/post-title' ) );
+		}
+	}
+
+	public function test_header_and_footer_go_from_docs_and_the_docs_home_and_stay_on_other_pages() {
+		$off   = [ 'site_header' => 'off', 'site_footer' => 'on' ];
+		$doc   = $this->make_doc( 'Doc' );
+		$short = self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => 'Hi [wedocs]' ] );
+		$block = self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => '<!-- wp:wedocs/wedocs-docs-grid /-->' ] );
+		$other = self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => 'About' ] );
+
+		foreach ( [ $doc, $short, $block ] as $id ) {
+			$frame = $this->open( get_permalink( $id ), $off );
+
+			$this->assertTrue( $this->drops( $frame, 'header' ) );
+			$this->assertFalse( $this->drops( $frame, 'footer' ) );
+			$this->assertNull( $frame->drop_template( new WP_Block_Template(), get_stylesheet() . '//header' ) );
+			$this->assertNotNull( $frame->drop_template( new WP_Block_Template(), get_stylesheet() . '//footer' ) );
+		}
+
+		$this->assertFalse( $this->drops( $this->open( get_permalink( $other ), $off ), 'header' ) );
+		$this->assertFalse( $this->drops( $this->open( home_url( '/' ), $off ), 'header' ) );
+	}
+
+	public function test_the_title_goes_from_the_docs_home_and_never_from_a_doc() {
+		$off  = [ 'page_title' => 'off' ];
+		$home = self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => '[wedocs]' ] );
+		$doc  = $this->make_doc( 'Doc' );
+		$of   = static fn( $id ) => (object) [ 'context' => [ 'postId' => $id ] ];
+
+		$frame = $this->open( get_permalink( $home ), $off );
+		$this->assertSame( '', $frame->drop_title( 'x', [], $of( $home ) ) );
+		$this->assertSame( 'x', $frame->drop_title( 'x', [], $of( $doc ) ), 'That of a post in a list.' );
+		$this->assertSame( wp_is_block_theme(), '' === $this->style( $frame ) );
+
+		$this->assertSame( 'x', $this->open( get_permalink( $doc ), $off )->drop_title( 'x', [], $of( $doc ) ) );
+	}
+
+	public function test_the_heading_of_a_template_can_be_off_for_all_or_for_one_page() {
+		$this->make_doc( 'Doc' );
+
+		$heading = static fn( $html ) => preg_match( '/<h2[^>]*__heading"[^>]*>([^<]*)</', $html, $found ) ? $found[1] : null;
+		$draw    = static function ( $more, $values = [] ) {
+			update_option( 'wedocs_settings', [ 'templates' => $values ] );
+
+			return do_shortcode( "[wedocs template=\"directory\" $more]" );
+		};
+
+		$this->assertSame( 'All docs from A to Z', $heading( $draw( '' ) ) );
+		$this->assertSame( '', $heading( $draw( 'show_heading="off"' ) ) );
+		$this->assertSame( '', $heading( $draw( '', [ 'show_heading' => 'off' ] ) ) );
+		$this->assertSame( 'Mine', $heading( $draw( 'show_heading="on" heading="Mine"', [ 'show_heading' => 'off' ] ) ) );
+		$this->assertSame( 'All docs from A to Z', $heading( $draw( 'show_heading="<b>"' ) ) );
+
+		$block = static fn( $show ) => do_blocks( '<!-- wp:wedocs/wedocs-docs-grid {"template":"directory","showHeading":' . $show . '} /-->' );
+		update_option( 'wedocs_settings', [] );
+		$this->assertSame( '', $heading( $block( 'false' ) ) );
+		$this->assertSame( 'All docs from A to Z', $heading( $block( 'true' ) ) );
+	}
+}

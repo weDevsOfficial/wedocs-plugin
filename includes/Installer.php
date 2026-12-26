@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Stores\StatsStore;
 use WP_Query;
 
 /**
@@ -17,6 +18,7 @@ class Installer {
     public function run() {
         $this->maybe_create_docs_page();
         $this->add_post_types();
+        wedocs_get_container()->get( StatsStore::class )->create_tables();
         $this->timestamps();
         wedocs_user_documentation_handling_capabilities();
     }
@@ -27,7 +29,7 @@ class Installer {
      * @return void
      */
     public function add_post_types() {
-        $post_type = new Post_Types();
+        $post_type = wedocs_get_container()->get( Post_Types::class );
 
         $post_type->register_post_type();
         $post_type->register_taxonomy();

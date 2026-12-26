@@ -361,7 +361,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
                         border-radius: 4px;
                         border: 1px solid #ddd;
                         padding: 2px 4px;
-                        font-family: sans-serif;
+                        font-family: inherit;
                         font-size: 12px;
                         color: <?php echo esc_attr( $search_box_styles['iconColor'] ?? '#6B7280' ); ?>;
                     ">

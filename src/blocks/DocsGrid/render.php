@@ -31,7 +31,8 @@ if (! function_exists('get_pagination_style_tag')) {
         $typography_vars = '';
         if ($font_size)       $typography_vars .= sprintf('--wedocs-pagination-font-size: %s;',       esc_attr($font_size));
         if ($font_weight)     $typography_vars .= sprintf('--wedocs-pagination-font-weight: %s;',     esc_attr($font_weight));
-        if ($font_family)     $typography_vars .= sprintf('--wedocs-pagination-font-family: %s;',     esc_attr($font_family));
+        // In a stylesheet an escaped quote would end the value, and most names of fonts have quotes.
+        if ($font_family)     $typography_vars .= sprintf('--wedocs-pagination-font-family: %s;',     preg_replace('/[^\p{L}\p{N} ,"\'()._-]/u', '', $font_family));
         if ($line_height)     $typography_vars .= sprintf('--wedocs-pagination-line-height: %s;',     esc_attr($line_height));
         if ($letter_spacing)  $typography_vars .= sprintf('--wedocs-pagination-letter-spacing: %s;',  esc_attr($letter_spacing));
         if ($text_decoration) $typography_vars .= sprintf('--wedocs-pagination-text-decoration: %s;', esc_attr($text_decoration));
@@ -230,7 +231,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
             'post_parent' => 0,
             'orderby' => $order_by,
             'order' => $order,
-            'post__not_in' => array_map('intval', $exclude_docs)
+            'post__not_in' => wp_parse_id_list($exclude_docs)
         );
 
         // Handle pagination
@@ -277,6 +278,9 @@ if (! function_exists('render_wedocs_docs_grid')) {
         echo $hover_styles;
 ?>
         <div <?php echo get_block_wrapper_attributes(['class' => 'wedocs-block-wrapper']); ?>>
+            <?php if ( ! $docs && current_user_can( 'edit_docs' ) ) : // A reader has no use for it. ?>
+                <p data-testid="wedocs-grid-empty"><?php esc_html_e( 'No docs to show. Publish a doc, or see which ones this block excludes.', 'wedocs' ); ?></p>
+            <?php endif; ?>
             <div class="wedocs-docs-grid wedocs-docs-grid--<?php echo esc_attr($doc_style); ?>">
                 <?php foreach ($docs as $doc) :
                     // Get sections for this doc with limit
@@ -393,7 +397,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
                     // avoid add_query_arg() URL-encoding the %#% placeholder.
                     $_paged_base = add_query_arg( 'wedocs_paged', 'WEDOCS_PAGE_NUM', get_permalink() );
                     $_paged_base = str_replace( 'WEDOCS_PAGE_NUM', '%#%', $_paged_base );
-                    echo paginate_links(array(
+                    echo wedocs_escape_shortcodes( paginate_links(array(
                         'base'      => $_paged_base,
                         'format'    => '',
                         'total'     => $total_pages,
@@ -401,7 +405,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
                         'prev_text' => '&larr;',
                         'next_text' => '&rarr;',
                         'type'      => 'list',
-                    ));
+                    )) );
                     ?>
                 </nav>
             <?php endif; ?>
@@ -414,5 +418,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
 // Only render when included as a block template (WP sets $attributes in scope).
 // Skip when this file is required for its function definitions at plugin load.
 if ( isset( $attributes ) ) {
-    echo render_wedocs_docs_grid($attributes);
+    echo empty( $attributes['template'] ) || ! is_string( $attributes['template'] )
+        ? render_wedocs_docs_grid($attributes)
+        : \WeDevs\WeDocs\Frontend\DocsGridBlock::render( $attributes );
 }
