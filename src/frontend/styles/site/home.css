@@ -118,3 +118,8 @@
     @apply bg-hover text-accent;
   }
 }
+
+/* A heading that is switched off is an empty one, on the site and in React alike. */
+.wedocs-frontend h2[class$='__heading']:empty {
+  display: none;
+}

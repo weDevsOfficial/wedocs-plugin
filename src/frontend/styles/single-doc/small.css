@@ -67,7 +67,7 @@
     }
   }
 
-  .wedocs-frontend.wedocs-docpage > .wedocs-single-content .wedocs-print-article {
+  .wedocs-frontend.wedocs-docpage > .wedocs-single-content .wedocs-print-article:not(.wedocs-print-button) {
     display: none;
   }
 

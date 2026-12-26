@@ -59,6 +59,8 @@ class Shortcode implements Hookable {
             'new_tab'  => 'yes',
             'template' => '',
             'heading'  => '',
+            // '' is what the settings say.
+            'show_heading' => '',
         ];
 
         // The other templates show every section, or how many articles there are in all.
@@ -106,6 +108,7 @@ class Shortcode implements Hookable {
                 'total_pages'   => $page['pages'],
                 'template'      => (string) $args['template'],
                 'heading'       => sanitize_text_field( $args['heading'] ),
+                'show_heading'  => (string) $args['show_heading'],
                 /**
                  * Filters whether docs home links open in a new tab.
                  *

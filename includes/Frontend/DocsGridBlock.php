@@ -115,6 +115,7 @@ class DocsGridBlock implements Hookable {
             [
                 'template' => (string) $attributes['template'],
                 'heading'  => (string) ( $attributes['heading'] ?? '' ),
+                'show_heading' => false === ( $attributes['showHeading'] ?? true ) ? 'off' : '',
                 'exclude'  => implode( ',', array_map( 'absint', (array) ( $attributes['excludeDocs'] ?? [] ) ) ),
                 'items'    => $number( 'sectionsPerDoc' ) ? $number( 'sectionsPerDoc' ) : -1,
                 'paginate' => $number( 'docsPerPage' ) ? $number( 'docsPerPage' ) : '',

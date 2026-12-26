@@ -56,6 +56,30 @@
     margin-bottom: 4%;
 }
 
+// The block of today. What the block or the theme sets wins over all of :where().
+.wedocs-search-form .wedocs-search-input {
+    margin: 0;
+}
+
+:where(.wedocs-search-form .wedocs-search-input) {
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+    font-size: 16px;
+}
+
+:where(.wedocs-search-form .wedocs-search-button) {
+    background: var(--field-btn-bg-color);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.15;
+}
+
 .wedocs-search-toggle {
     margin-bottom: 0 !important;
 

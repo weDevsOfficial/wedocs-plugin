@@ -7,6 +7,7 @@ use WeDevs\WeDocs\Frontend\DocPageBlock;
 use WeDevs\WeDocs\Frontend\DocsGridBlock;
 use WeDevs\WeDocs\Frontend;
 use WeDevs\WeDocs\Frontend\MarkdownPages;
+use WeDevs\WeDocs\Frontend\PageFrame;
 use WeDevs\WeDocs\Frontend\Prerender;
 use WeDevs\WeDocs\Frontend\Renderer;
 use WeDevs\WeDocs\Services\Analytics;
@@ -52,6 +53,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
         TemplateManager::class,
         DocPageBlock::class,
         SiteTemplates::class,
+        PageFrame::class,
     ];
 
     /**
@@ -70,6 +72,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( DocsGridBlock::class );
         $this->share_with_implements_tags( DocPageBlock::class )->addArguments( [ DocTemplates::class, Renderer::class ] );
         $this->share_with_implements_tags( SiteTemplates::class );
+        $this->share_with_implements_tags( PageFrame::class )->addArgument( DocTemplates::class );
         $this->share_with_implements_tags( Prerender::class )->addArgument( Analytics::class );
         $this->share_with_implements_tags( MarkdownPages::class )->addArguments( [ DocAccess::class, DocVisibility::class, SingleDoc::class, DocsHome::class, Analytics::class ] );
 

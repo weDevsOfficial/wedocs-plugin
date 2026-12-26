@@ -44,7 +44,9 @@ class TemplateFields {
         ];
 
         foreach ( self::options() as $name => $field ) {
-            $users = array_keys( array_filter( $homes, static fn( $template ) => in_array( $name, $template->options(), true ) ) );
+            // The heading and the switch for it go together.
+            $option = 'show_heading' === $name ? 'heading' : $name;
+            $users  = array_keys( array_filter( $homes, static fn( $template ) => in_array( $option, $template->options(), true ) ) );
 
             if ( $users ) {
                 $fields[ "templates.$name" ] = $field + $home + [
@@ -65,6 +67,13 @@ class TemplateFields {
             ],
             [ self::class, 'article_preview' ]
         ) + [ 'section' => __( 'Single doc page', 'wedocs' ) ];
+
+        foreach ( self::parts() as $name => $field ) {
+            $fields[ "templates.$name" ] = $field + [
+                'section' => __( 'Page around the docs', 'wedocs' ),
+                'default' => 'on',
+            ];
+        }
 
         $fields['templates.theme_color'] = self::on_off(
             __( 'Use the colour of your theme', 'wedocs' ),
@@ -186,6 +195,21 @@ class TemplateFields {
     }
 
     /**
+     * The parts of the page around the docs, see PageFrame.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array[] Fields by name.
+     */
+    private static function parts(): array {
+        return [
+            'page_title'  => self::on_off( __( 'Page title on the docs home', 'wedocs' ), __( 'The title your theme shows above the list of docs. Most templates have a heading of their own.', 'wedocs' ) ),
+            'site_header' => self::on_off( __( 'Site header', 'wedocs' ), __( 'The header of your theme on the docs home and on every doc.', 'wedocs' ) ),
+            'site_footer' => self::on_off( __( 'Site footer', 'wedocs' ), __( 'The footer of your theme on the docs home and on every doc.', 'wedocs' ) ),
+        ];
+    }
+
+    /**
      * The options, without what they have in common.
      *
      * @since WEDOCS_SINCE
@@ -194,6 +218,7 @@ class TemplateFields {
      */
     private static function options(): array {
         return [
+            'show_heading' => self::on_off( __( 'Show the heading', 'wedocs' ), __( 'The line of the template above your docs.', 'wedocs' ) ),
             'heading'   => [
                 'type'        => 'text',
                 'label'       => __( 'Heading', 'wedocs' ),

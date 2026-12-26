@@ -126,6 +126,10 @@ class Renderer {
             $options['heading'] = $args['heading'];
         }
 
+        if ( in_array( $args['show_heading'] ?? '', [ 'on', 'off' ], true ) ) {
+            $options['show_heading'] = $args['show_heading'];
+        }
+
         $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );
 
         if ( isset( $tried['general.collapse_articles'] ) ) {

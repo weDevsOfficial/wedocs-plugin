@@ -38,15 +38,16 @@ class DocTemplates implements Hookable {
      * @var array<string, string|int>
      */
     const OPTIONS = [
-        'heading'   => '',
-        'popular'   => 'on',
-        'pattern'   => 'on',
-        'columns'   => 3,
-        'articles'  => 3,
-        'icons'     => 'on',
-        'text'      => 'on',
-        'count'     => 'on',
-        'one_color' => 'off',
+        'show_heading' => 'on',
+        'heading'      => '',
+        'popular'      => 'on',
+        'pattern'      => 'on',
+        'columns'      => 3,
+        'articles'     => 3,
+        'icons'        => 'on',
+        'text'         => 'on',
+        'count'        => 'on',
+        'one_color'    => 'off',
     ];
 
     /**
@@ -247,6 +248,19 @@ class DocTemplates implements Hookable {
         $setting   = (string) $this->value( 'article', '' );
 
         return $templates[ isset( $this->preview()['article'] ) ? $setting : $this->chosen ] ?? $templates[ $setting ] ?? reset( $templates );
+    }
+
+    /**
+     * Whether the pages of docs show a part of the page around them.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $name `site_header`, `site_footer` or `page_title`.
+     *
+     * @return string on or off.
+     */
+    public function part( string $name ): string {
+        return 'off' === $this->value( $name, 'on' ) ? 'off' : 'on';
     }
 
     /**

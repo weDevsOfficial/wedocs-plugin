@@ -165,7 +165,8 @@ abstract class HomeTemplate {
         }
 
         if ( isset( $uses['heading'] ) ) {
-            $data['heading'] = Html::plain( '' === $options['heading'] ? $this->heading() : $options['heading'] );
+            $heading         = '' === $options['heading'] ? $this->heading() : $options['heading'];
+            $data['heading'] = 'off' === $options['show_heading'] ? '' : Html::plain( $heading );
         }
 
         if ( isset( $uses['popular'] ) ) {

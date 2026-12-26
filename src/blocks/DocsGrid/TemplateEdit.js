@@ -6,6 +6,7 @@ import {
     PanelBody,
     SelectControl,
     TextControl,
+    ToggleControl,
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
@@ -21,7 +22,7 @@ const COUNTS = [
 ];
 
 const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
-    const { docsPerPage, excludeDocs, heading, order, orderBy, sectionsPerDoc, template } = attributes;
+    const { docsPerPage, excludeDocs, heading, showHeading, order, orderBy, sectionsPerDoc, template } = attributes;
     const set = (name) => (value) => setAttributes({ [name]: value });
     const docs = useSelect(
         (select) =>
@@ -50,7 +51,15 @@ const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
             <TemplatePicker kind="home" none={__('Block grid', 'wedocs')} noneThumb="cards" attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
             <InspectorControls>
                 <PanelBody title={__('Docs', 'wedocs')}>
-                    {'cards' === template ? null : (
+                    {'cards' === template || 'panel' === template ? null : (
+                        <ToggleControl
+                            label={__('Show heading', 'wedocs')}
+                            checked={showHeading}
+                            onChange={set('showHeading')}
+                            __nextHasNoMarginBottom
+                        />
+                    )}
+                    {'cards' === template || 'panel' === template || !showHeading ? null : (
                         <TextControl
                             label={__('Heading', 'wedocs')}
                             help={__('Left empty, the one of the weDocs settings shows.', 'wedocs')}
@@ -117,7 +126,7 @@ const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
                 <Disabled>
                     <ServerSideRender
                         block="wedocs/wedocs-docs-grid"
-                        attributes={{ template, heading, docsPerPage, sectionsPerDoc, excludeDocs, order, orderBy }}
+                        attributes={{ template, heading, showHeading, docsPerPage, sectionsPerDoc, excludeDocs, order, orderBy }}
                         httpMethod="POST"
                     />
                 </Disabled>

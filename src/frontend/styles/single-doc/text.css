@@ -121,7 +121,12 @@
     }
   }
 
-  .wedocs-print-article {
+  /* The block has a look of its own, and its place is where it stands. */
+  .wedocs-print-button {
+    position: static;
+  }
+
+  .wedocs-print-article:not(.wedocs-print-button) {
     position: static;
     display: flex;
     align-items: center;
