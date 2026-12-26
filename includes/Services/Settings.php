@@ -33,7 +33,7 @@ class Settings {
      *
      * @var string[]
      */
-    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'link', 'show_if', 'choices_if', 'sets', 'locked', 'light_only', 'advice' ];
+    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'link', 'show_if', 'choices_if', 'sets', 'locked', 'light_only' ];
 
     /**
      * Settings store.
@@ -307,7 +307,8 @@ class Settings {
                     'choices'     => $this->choices( $field['choices'] ?? [] ),
                     'readonly'    => $readonly,
                 ] + array_intersect_key( $field, array_flip( self::OPTIONAL_KEYS ) )
-                    + ( isset( $field['preview'] ) ? [ 'preview' => call_user_func( $field['preview'] ) ] : [] );
+                    // Worked out here: the fields are read on every REST request.
+                    + array_map( 'call_user_func', array_intersect_key( $field, array_flip( [ 'preview', 'advice' ] ) ) );
             }
 
             $groups[] = [
