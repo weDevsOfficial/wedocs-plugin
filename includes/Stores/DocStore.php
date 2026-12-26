@@ -361,11 +361,11 @@ class DocStore implements DataStoreInterface {
         }
 
         $passed_over = implode( ', ', array_map( 'intval', $exclude + [ 0 ] ) );
-        $place       = $after ? 'menu_order > %d' : 'menu_order < %d';
+        $compare     = $after ? '>' : '<';
         $order       = $after ? 'ASC' : 'DESC';
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers and the words above.
-        $sibling_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND post_parent = %d AND $place AND ID NOT IN ( $passed_over ) ORDER BY menu_order $order LIMIT 1", Doc::POST_TYPE, $doc->get_parent(), $doc->get_prop( 'menu_order' ) ) );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers, a sign and a word from above.
+        $sibling_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND post_parent = %d AND menu_order $compare %d AND ID NOT IN ( $passed_over ) ORDER BY menu_order $order LIMIT 1", Doc::POST_TYPE, $doc->get_parent(), $doc->get_menu_order() ) );
 
         return $this->find( (int) $sibling_id );
     }
