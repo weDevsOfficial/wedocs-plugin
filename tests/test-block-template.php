@@ -32,7 +32,7 @@ class WeDocs_Block_Template_Test extends WP_UnitTestCase {
 		}
 		wedocs()->templates->init();
 
-		return null !== get_post( $id );
+		return 'publish' === get_post_status( $id );
 	}
 
 	/**
@@ -44,23 +44,30 @@ class WeDocs_Block_Template_Test extends WP_UnitTestCase {
 			return;
 		}
 
-		$whole = '<!-- wp:wedocs/sidebar /--><!-- wp:wedocs/quick-search /-->';
-
 		delete_option( 'wedocs_template_version_single-docs' );
-		$this->assertTrue( $this->is_kept( $whole ) );
+		$this->assertTrue( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ) );
 		$this->assertSame( WEDOCS_VERSION, get_option( 'wedocs_template_version_single-docs' ) );
-		$this->assertTrue( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ), 'Looked at already.' );
+		$this->assertTrue( $this->is_kept( '<!-- wp:paragraph /-->' ), 'Looked at already.' );
 	}
 
-	public function test_a_saved_template_of_an_older_version_is_replaced() {
+	public function test_an_update_keeps_every_layout_with_a_block_of_ours() {
+		foreach ( [ '<!-- wp:wedocs/sidebar /-->', '<!-- wp:wedocs/doc-page {"template":"reader"} /-->', '<!-- wp:group --><!-- wp:wedocs/breadcrumbs /--><!-- /wp:group -->' ] as $layout ) {
+			update_option( 'wedocs_template_version_single-docs', '2.6.6' );
+
+			$this->assertTrue( $this->is_kept( $layout ), $layout );
+		}
+	}
+
+	public function test_a_saved_template_without_a_block_of_ours_goes_to_the_trash() {
 		update_option( 'wedocs_template_version_single-docs', '2.0.0' );
 
 		if ( ! function_exists( 'register_block_template' ) ) {
-			$this->assertTrue( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ) );
+			$this->assertTrue( $this->is_kept( '<!-- wp:paragraph /-->' ) );
 			return;
 		}
 
-		$this->assertFalse( $this->is_kept( '<!-- wp:wedocs/sidebar /-->' ) );
+		$this->assertFalse( $this->is_kept( '<!-- wp:paragraph /-->' ) );
+		$this->assertCount( 1, get_posts( [ 'post_type' => 'wp_template', 'post_status' => 'trash' ] ), 'Not deleted for good.' );
 		$this->assertStringContainsString( 'wedocs/quick-search', WP_Block_Templates_Registry::get_instance()->get_registered( 'wedocs//single-docs' )->content );
 	}
 }

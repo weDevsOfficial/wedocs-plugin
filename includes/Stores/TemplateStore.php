@@ -73,7 +73,7 @@ class TemplateStore {
     }
 
     /**
-     * Delete a saved template for good: the one of weDocs takes its place.
+     * Put a saved template into the Trash: the one of weDocs takes its place.
      *
      * @since WEDOCS_SINCE
      *
@@ -82,6 +82,6 @@ class TemplateStore {
      * @return void
      */
     public function delete( int $id ): void {
-        wp_delete_post( $id, true );
+        wp_trash_post( $id );
     }
 }

@@ -67,17 +67,6 @@ class TemplateManager implements Hookable {
 	}
 
 	/**
-	 * Required wedocs blocks that must be present in the template.
-	 * If a DB-stored template is missing any of these, it will be reset.
-	 *
-	 * @var string[]
-	 */
-	private $required_blocks = [
-		'wedocs/sidebar',
-		'wedocs/quick-search',
-	];
-
-	/**
 	 * Initialization method.
 	 * Registers all templates and their corresponding block template files.
 	 *
@@ -125,8 +114,9 @@ class TemplateManager implements Hookable {
 	}
 
 	/**
-	 * Check if a DB-stored template is missing required wedocs blocks
-	 * and delete it so the plugin's version takes over.
+	 * Put a DB-stored template without any block of weDocs into the Trash, so
+	 * that the plugin's version takes over. One with a block of ours is a layout
+	 * somebody made, whatever they left out of it.
 	 *
 	 * Only runs once per plugin version to avoid unnecessary DB queries.
 	 *
@@ -143,16 +133,7 @@ class TemplateManager implements Hookable {
 		$db_template = $this->store->find( $slug );
 
 		if ( $db_template ) {
-			$is_missing_blocks = false;
-
-			foreach ( $this->required_blocks as $block_name ) {
-				if ( strpos( $db_template->post_content, $block_name ) === false ) {
-					$is_missing_blocks = true;
-					break;
-				}
-			}
-
-			if ( $is_missing_blocks ) {
+			if ( false === strpos( $db_template->post_content, '<!-- wp:wedocs/' ) ) {
 				$this->store->delete( $db_template->ID );
 			}
 		}
