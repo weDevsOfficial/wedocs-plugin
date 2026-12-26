@@ -72,7 +72,7 @@ class LegacyServices implements Hookable {
 
         // Initialize Elementor integration if Elementor is active
         if ( did_action( 'elementor/loaded' ) ) {
-            $this->services['elementor'] = $container->get( \WeDevs\WeDocs\Elementor::class );
+            $this->start( 'elementor', \WeDevs\WeDocs\Elementor::class );
         }
 
         // Initialize Dokan vendor dashboard integration if Dokan is active

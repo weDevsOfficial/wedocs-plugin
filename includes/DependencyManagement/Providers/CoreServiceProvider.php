@@ -11,6 +11,7 @@ use WeDevs\WeDocs\Core\Localization;
 use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Elementor;
 use WeDevs\WeDocs\Services\Upgrader as UpgraderService;
 use WeDevs\WeDocs\Upgrader\Upgrader;
 
@@ -36,6 +37,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         Assets::class,
         Upgrader::class,
         Capability::class,
+        Elementor::class,
     ];
 
     /**
@@ -59,5 +61,6 @@ class CoreServiceProvider extends BaseServiceProvider {
         $this->share_for_later( Assets::class );
         $this->share_for_later( Upgrader::class )->addArgument( UpgraderService::class );
         $this->share_for_later( Capability::class );
+        $this->share_for_later( Elementor::class );
     }
 }
