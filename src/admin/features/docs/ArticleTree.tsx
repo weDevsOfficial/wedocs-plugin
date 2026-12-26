@@ -151,7 +151,7 @@ function Row( {
                   __( 'Drag %s', 'wedocs' ),
                   title
                 ) }
-                className="mt-1 w-5 shrink-0 cursor-grab text-muted-foreground opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
+                className="mt-1 w-5 shrink-0 cursor-grab text-muted-foreground opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
               >
                 <GripVertical aria-hidden="true" />
               </Button>

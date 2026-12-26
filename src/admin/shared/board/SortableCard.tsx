@@ -144,7 +144,7 @@ const DragHandle = memo(
           __( 'Drag %s', 'wedocs' ),
           title
         ) }
-        className="cursor-grab opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
+        className="cursor-grab opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       >
         <GripVertical aria-hidden="true" />
       </Button>
