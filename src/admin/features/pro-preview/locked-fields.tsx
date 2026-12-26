@@ -144,8 +144,8 @@ export function lockedFields(
       <div
         key={ key }
         data-testid={ `wedocs-setting-${ key }-locked` }
-        className={ `grid items-start gap-x-8 gap-y-3 ${
-          stacked ? 'py-4' : 'py-5 md:grid-cols-[minmax(0,1fr)_20rem]'
+        className={ `grid items-start gap-x-6 gap-y-2 py-3 ${
+          stacked ? '' : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
         } ${
           stacked && typeof shown === 'boolean'
             ? 'grid-cols-[minmax(0,1fr)_auto]'
@@ -153,7 +153,7 @@ export function lockedFields(
         }` }
       >
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-medium leading-6 text-foreground">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium leading-6 text-foreground">
             { label }
             <ProBadge />
           </p>
@@ -161,10 +161,7 @@ export function lockedFields(
             { help }
           </p>
         </div>
-        <div
-          aria-hidden="true"
-          className="flex select-none opacity-60 md:justify-end"
-        >
+        <div aria-hidden="true" className="flex select-none opacity-60">
           { shown === undefined ? (
             <span className="grid w-full grid-cols-3 gap-2">
               { [ 'light', 'dark', 'auto' ].map( ( look ) => (

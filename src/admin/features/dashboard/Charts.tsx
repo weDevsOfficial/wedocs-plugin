@@ -306,7 +306,7 @@ export default function Charts( {
     : __( 'Votes per day', 'wedocs' );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       <Panel
         id="views-chart"
         title={ __( 'Views', 'wedocs' ) }

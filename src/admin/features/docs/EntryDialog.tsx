@@ -77,7 +77,7 @@ function Field( {
   );
 }
 
-const FIELD = 'h-11 rounded-xl px-3.5 text-sm';
+const FIELD = 'h-10 rounded-md px-3.5 text-sm';
 
 interface Place {
   readonly id: number;

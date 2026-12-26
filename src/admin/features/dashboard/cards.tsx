@@ -133,8 +133,10 @@ function Change( {
   }
 
   return (
-    <span className={ `mt-1 flex items-start gap-1.5 text-[13px] ${ colour }` }>
-      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+    <span
+      className={ `mt-1.5 flex items-start gap-1.5 text-xs leading-4.5 ${ colour }` }
+    >
+      <Icon aria-hidden="true" className="mt-px size-4 shrink-0" />
       { text }
     </span>
   );
@@ -145,69 +147,38 @@ function StatCard( {
   icon: Icon,
   label,
   value,
-  change,
+  change = null,
   help,
 }: {
   readonly id: string;
   readonly icon: LucideIcon;
   readonly label: string;
   readonly value: string;
-  readonly change: JSX.Element | null;
+  readonly change?: JSX.Element | null;
   readonly help: string;
 } ): JSX.Element {
   return (
     <Card
       data-testid={ `wedocs-dashboard-card-${ id }` }
-      className="gap-0 p-4 shadow-card ring-0 sm:p-5"
+      className="flex-row items-start gap-4 p-4 shadow-card ring-0 sm:p-6"
     >
-      <dt className="flex items-center gap-2.5 text-[15px] font-medium">
-        <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-        { label }
-      </dt>
-      <dd className="mt-3">
-        <span className="block text-2xl leading-10 font-semibold text-success sm:text-3xl sm:leading-10">
-          { value }
-        </span>
-        { change }
-        <span className="mt-1 block text-[13px] text-muted-foreground">
-          { help }
-        </span>
-      </dd>
-    </Card>
-  );
-}
-
-function SmallCard( {
-  id,
-  icon: Icon,
-  label,
-  value,
-  help,
-}: {
-  readonly id: string;
-  readonly icon: LucideIcon;
-  readonly label: string;
-  readonly value: number;
-  readonly help: string;
-} ): JSX.Element {
-  return (
-    <Card
-      data-testid={ `wedocs-dashboard-card-${ id }` }
-      className="gap-0 px-4 py-3.5 shadow-card ring-0 sm:px-5"
-    >
-      <dt className="flex items-center gap-2.5 font-medium">
-        <Icon
-          aria-hidden="true"
-          className="size-4.5 shrink-0 text-muted-foreground"
-        />
-        { label }
-      </dt>
-      <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
-        <span className="text-xl leading-8 font-semibold text-success">
-          { count( value ) }
-        </span>
-        <span className="text-[13px] text-muted-foreground">{ help }</span>
-      </dd>
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-accent text-primary max-sm:hidden">
+        <Icon aria-hidden="true" className="size-6 stroke-[1.75]" />
+      </span>
+      <div className="min-w-0">
+        <dt className="text-xs leading-4 font-medium tracking-wide text-muted-foreground uppercase">
+          { label }
+        </dt>
+        <dd className="mt-0.5">
+          <span className="block text-2xl leading-8 font-bold text-foreground">
+            { value }
+          </span>
+          <span className="block text-xs leading-4 text-muted-foreground">
+            { help }
+          </span>
+          { change }
+        </dd>
+      </div>
     </Card>
   );
 }
@@ -241,7 +212,7 @@ export function StatCards( {
   const missed = share( none.now, search.now );
 
   return (
-    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-4">
       <StatCard
         id="views"
         icon={ Eye }
@@ -323,30 +294,30 @@ export function StatCards( {
  */
 export function DocCards( { totals }: Pick< Stats, 'totals' > ): JSX.Element {
   return (
-    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <SmallCard
+    <dl className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-4">
+      <StatCard
         id="docs"
         icon={ BookOpen }
         label={ __( 'Docs', 'wedocs' ) }
-        value={ totals.docs }
+        value={ count( totals.docs ) }
         help={ sprintf(
           /* translators: %s: number of published docs. */
           __( '%s published', 'wedocs' ),
           count( totals.published )
         ) }
       />
-      <SmallCard
+      <StatCard
         id="sections"
         icon={ Layers }
         label={ __( 'Sections', 'wedocs' ) }
-        value={ totals.sections }
+        value={ count( totals.sections ) }
         help={ __( 'In all docs', 'wedocs' ) }
       />
-      <SmallCard
+      <StatCard
         id="articles"
         icon={ FileText }
         label={ __( 'Articles', 'wedocs' ) }
-        value={ totals.articles }
+        value={ count( totals.articles ) }
         help={ sprintf(
           /* translators: %s: number of people who wrote docs. */
           _n(
@@ -358,11 +329,11 @@ export function DocCards( { totals }: Pick< Stats, 'totals' > ): JSX.Element {
           count( totals.contributors )
         ) }
       />
-      <SmallCard
+      <StatCard
         id="drafts"
         icon={ PencilLine }
         label={ __( 'Drafts', 'wedocs' ) }
-        value={ totals.unpublished }
+        value={ count( totals.unpublished ) }
         help={ __( 'Not published yet', 'wedocs' ) }
       />
     </dl>

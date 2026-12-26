@@ -73,15 +73,15 @@
 	--color-status-private: var(--status-private);
 	--color-status-pending: var(--status-pending);
 
-	/* One corner for controls, buttons, cards and menus; the entries inside
-	 * them are a step tighter, the content panel is twice as round. */
-	--radius-sm: calc(var(--radius) - 4px);
+	/* Controls and menus have the corner of the theme; cards, and the entries
+	 * inside them, are a step tighter. */
+	--radius-sm: calc(var(--radius) - 2px);
 	--radius-md: var(--radius);
 	--radius-lg: var(--radius);
-	--radius-xl: var(--radius);
+	--radius-xl: calc(var(--radius) - 2px);
 	--radius-3xl: calc(var(--radius) * 2);
 
-	--shadow-card: 0 6px 18px rgb(17 17 17 / 0.06);
+	--shadow-card: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 
 .pui-root {

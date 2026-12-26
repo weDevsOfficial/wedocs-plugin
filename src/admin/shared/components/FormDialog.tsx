@@ -161,7 +161,7 @@ export function FormDialog( {
     >
       <DialogContent
         showCloseButton={ false }
-        className="max-h-[calc(100dvh-2*var(--wp-admin--admin-bar--height,0px)-1rem)] max-w-[calc(100%-2rem)] overflow-y-auto bg-card text-[15px] sm:max-w-lg"
+        className="max-h-[calc(100dvh-2*var(--wp-admin--admin-bar--height,0px)-1rem)] max-w-[calc(100%-2rem)] overflow-y-auto bg-card text-sm sm:max-w-lg"
       >
         <DialogHeader>
           <DialogTitle className="text-xl [overflow-wrap:anywhere]">

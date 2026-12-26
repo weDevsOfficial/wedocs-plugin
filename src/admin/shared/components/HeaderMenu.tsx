@@ -17,7 +17,10 @@ import { SEARCH_FROM, SearchSelect } from './SearchSelect';
 
 /** The look of a pill, for a header control that is not a menu. */
 export const HEADER_PILL =
-  'h-12 border-0 bg-muted px-5 text-[15px] font-medium text-foreground hover:bg-border focus-visible:ring-ring';
+  'h-9.5 border border-input bg-card px-4 text-sm font-normal text-foreground hover:bg-muted focus-visible:ring-ring';
+
+/** The look of the action beside the title. */
+export const HEADER_ACTION = 'h-9.5 px-4 text-sm font-normal';
 
 interface HeaderMenuProps< Value extends string > {
   /** Name for tests; the options add their value to it. */

@@ -54,7 +54,7 @@ export function ProLocked( {
       { children }
       { offer?.features?.length ? (
         <div className="border-t border-border px-6 py-6">
-          <p className="mx-auto mb-4 max-w-3xl text-[15px] leading-7 font-semibold">
+          <p className="mx-auto mb-4 max-w-3xl text-sm leading-7 font-semibold">
             { offer.title } weDocs Pro { offer.subtitle }
           </p>
           <ul className="mx-auto grid max-w-3xl gap-x-8 gap-y-3 text-sm leading-6 md:grid-cols-2">

@@ -10,7 +10,7 @@ export function PageBody( {
   return (
     <div
       data-scroll-area
-      className="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-7.5"
+      className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-6.5"
     >
       { children }
     </div>

@@ -137,7 +137,7 @@ export function ProvidersControl( {
               <span className="size-2.5 rounded-full" />
             </span>
             <Mark provider={ provider } />
-            <span className="text-[15px] font-medium leading-6 text-foreground">
+            <span className="text-sm font-medium leading-6 text-foreground">
               { label }
             </span>
             <Badge

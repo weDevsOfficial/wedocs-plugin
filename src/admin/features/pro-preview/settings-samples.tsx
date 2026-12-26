@@ -321,7 +321,7 @@ export function SettingsSample( {
               key={ label }
               className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4"
             >
-              <span className="text-[15px] font-medium">{ label }</span>
+              <span className="text-sm font-medium">{ label }</span>
               <Value value={ value } />
             </div>
           ) ) }

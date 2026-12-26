@@ -26,6 +26,7 @@ test( 'window.wedocs keeps its key set', () => {
     'ConfirmDialog',
     'EmptyState',
     'FormDialog',
+    'HEADER_ACTION',
     'HEADER_PILL',
     'HeaderMenu',
     'LinkButton',

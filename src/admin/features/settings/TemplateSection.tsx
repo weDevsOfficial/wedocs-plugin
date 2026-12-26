@@ -23,13 +23,11 @@ export function TemplateSection( {
       <div
         className={
           options.length
-            ? 'grid items-start gap-x-8 gap-y-4 xl:grid-cols-[17rem_minmax(0,1fr)]'
+            ? 'grid grid-cols-1 items-start gap-x-8 gap-y-4 xl:grid-cols-[17rem_minmax(0,1fr)]'
             : ''
         }
       >
-        { options.length ? (
-          <div className="divide-y divide-border">{ options }</div>
-        ) : null }
+        { options.length ? <div className="min-w-0">{ options }</div> : null }
         <PagePreview url={ url } note={ note } panel="templates" />
       </div>
     </div>

@@ -22,9 +22,7 @@ function Row( {
     <div className="flex items-center gap-3 px-5 py-4">
       <GripVertical className="size-4.5 shrink-0 text-muted-foreground/60" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold leading-6">
-          { title }
-        </p>
+        <p className="truncate text-sm font-semibold leading-6">{ title }</p>
         <p className="truncate text-sm leading-6 text-muted-foreground">
           { text }
         </p>
@@ -154,7 +152,7 @@ function Permissions(): JSX.Element {
           key={ role }
           className="flex items-center justify-between gap-4 px-5 py-3"
         >
-          <span className="text-[15px] font-medium">{ role }</span>
+          <span className="text-sm font-medium">{ role }</span>
           <span className="w-36 rounded-xl border border-border px-3.5 py-2 text-sm">
             { can }
           </span>

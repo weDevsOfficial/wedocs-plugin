@@ -135,7 +135,7 @@ function Row( {
           <div
             data-testid={ `wedocs-docs-article-${ id }` }
             { ...listeners }
-            className={ `group/row flex items-start rounded-sm pe-1 hover:bg-card ${
+            className={ `group/row flex items-start rounded-sm pe-1 hover:bg-muted ${
               movable ? 'cursor-grab touch-manipulation select-none' : ''
             }` }
           >
@@ -182,11 +182,14 @@ interface ArticleTreeProps {
   readonly articles: readonly Article[];
   /** Left out, those right below the section. */
   readonly inside?: Article;
+  /** With a line between them, on the page of a doc. */
+  readonly rows?: boolean;
 }
 
 export function ArticleTree( {
   articles,
   inside,
+  rows: isRows = false,
 }: ArticleTreeProps ): JSX.Element | null {
   const editing = useEditing();
   // The new order, until it is saved and the articles are loaded again.
@@ -250,7 +253,11 @@ export function ArticleTree( {
         items={ [ ...rows ] }
         strategy={ verticalListSortingStrategy }
       >
-        <ul className={ inside ? 'ps-5' : undefined }>
+        <ul
+          className={ `${ inside ? 'ps-5' : '' } ${
+            isRows ? 'divide-y divide-border' : ''
+          }` }
+        >
           { rows.map( ( article, place ) => {
             const { comments, editUrl, id, status, title } = article;
             const item: DocItem = {

@@ -285,7 +285,7 @@ export function Board<
           drag ? '' : 'max-md:snap-x max-md:snap-mandatory'
         }` }
       >
-        <div className="flex min-h-full w-max gap-4 px-5 pb-6 md:gap-10.5 md:px-7.5">
+        <div className="flex min-h-full w-max gap-4 px-5 pb-6 md:gap-10.5 md:px-6.5">
           { columns.map( ( column ) => {
             const ids = layout[ column.id ] ?? [];
             const items = ids.map( ( id ) => {

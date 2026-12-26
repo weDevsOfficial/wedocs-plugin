@@ -32,10 +32,10 @@ export const CardFace = memo(
         lifted={ lifted }
         onOpen={ onOpen && ( () => onOpen( section ) ) }
       >
-        <p className="mt-3 text-[15px] leading-5.5 font-semibold">
+        <p className="mt-3 text-sm leading-5.5 font-semibold">
           <ArticleCount
             count={ articles.length }
-            className={ lifted ? '' : 'text-success' }
+            className={ lifted ? '' : 'text-foreground' }
           />
         </p>
         <hr
@@ -43,7 +43,7 @@ export const CardFace = memo(
             lifted ? 'border-foreground/20' : ''
           }` }
         />
-        <div className="min-h-5.5 text-[15px] leading-5.5">
+        <div className="min-h-5.5 text-sm leading-5.5">
           { articles.length ? (
             articles.slice( 0, 2 ).map( ( article ) => (
               <p key={ article.id } className="truncate">

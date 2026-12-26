@@ -9,6 +9,7 @@ import type { Field, Value } from '@/stores/settings';
 
 import { Advice } from './Advice';
 import { ProvidersControl } from './AiControls';
+import { Info } from './Info';
 import { ChoicesControl, OrderControl, PostsControl } from './ListControls';
 import { PageCheck } from './PageCheck';
 import { ColorControl, ColorsControl, ImageControl } from './RichControls';
@@ -57,39 +58,54 @@ export function SettingsField( {
   // A group of controls takes its name from the text; a label names one control.
   const isGroup = GROUPS.includes( field.type );
 
+  // A switch has its explanation behind a sign; others have it under the control.
+  const isSwitch = field.type === 'switch';
+  const help = (
+    <p
+      id={ `${ id }-help` }
+      className={
+        isSwitch && ! stacked
+          ? 'sr-only'
+          : 'mt-1.5 break-words text-sm leading-5.5 text-muted-foreground empty:hidden'
+      }
+    >
+      { field.description }
+    </p>
+  );
+
   return (
     <div
       className={
         stacked
-          ? `grid items-start gap-x-4 gap-y-3 py-4 ${
-              field.type === 'switch'
+          ? `grid items-start gap-x-4 gap-y-2 py-3 ${
+              isSwitch
                 ? 'grid-cols-[minmax(0,1fr)_auto]'
                 : '@lg/options:grid-cols-[minmax(0,1fr)_17rem]'
             }`
-          : `grid items-start gap-x-8 gap-y-3 py-5 ${
+          : `grid items-start gap-x-6 gap-y-2 py-3 ${
               // Its cards need all the room.
               field.type === 'providers'
                 ? ''
-                : 'md:grid-cols-[minmax(0,1fr)_20rem]'
+                : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
             }`
       }
     >
-      <div className="min-w-0">
-        { isGroup ? (
-          <span id={ `${ id }-label` } className={ LABEL }>
-            { field.label }
-          </span>
-        ) : (
-          <label htmlFor={ id } className={ LABEL }>
-            { field.label }
-          </label>
-        ) }
-        <p
-          id={ `${ id }-help` }
-          className="mt-0.5 break-words text-sm leading-6 text-muted-foreground empty:hidden"
-        >
-          { field.description }
-        </p>
+      <div className={ `min-w-0 ${ stacked || isSwitch ? '' : 'md:pt-2' }` }>
+        <div className="flex items-center gap-2">
+          { isGroup ? (
+            <span id={ `${ id }-label` } className={ LABEL }>
+              { field.label }
+            </span>
+          ) : (
+            <label htmlFor={ id } className={ LABEL }>
+              { field.label }
+            </label>
+          ) }
+          { isSwitch && ! stacked && field.description ? (
+            <Info text={ field.description } />
+          ) : null }
+        </div>
+        { stacked || isSwitch ? help : null }
         { field.link ? (
           <a
             href={ field.link }
@@ -102,7 +118,7 @@ export function SettingsField( {
           </a>
         ) : null }
       </div>
-      <div className="min-w-0 md:justify-self-stretch">
+      <div className="min-w-0">
         <Control
           { ...props }
           aria={ {
@@ -113,6 +129,7 @@ export function SettingsField( {
             disabled: field.readonly,
           } }
         />
+        { stacked || isSwitch ? null : help }
         <p
           id={ `${ id }-error` }
           className="mt-1.5 text-sm text-destructive empty:hidden"
@@ -136,7 +153,7 @@ export function SettingsField( {
   );
 }
 
-const LABEL = 'text-[15px] font-medium leading-6 text-foreground';
+const LABEL = 'text-sm font-medium leading-6 text-card-foreground';
 
 const CONTROLS: Readonly<
   Record< Field[ 'type' ], ( props: ControlProps ) => JSX.Element >

@@ -17,7 +17,7 @@ function Part( {
 } ): JSX.Element {
   return (
     <div className="min-w-0 rounded-xl border border-border p-4">
-      <p className="mb-3 text-[15px] font-semibold">{ title }</p>
+      <p className="mb-3 text-sm font-semibold">{ title }</p>
       { children }
     </div>
   );
@@ -60,7 +60,7 @@ export function DashboardSample(): JSX.Element {
         className="grid select-none gap-4 opacity-60 lg:grid-cols-3"
       >
         <Part title={ __( 'Votes of all time', 'wedocs' ) }>
-          <p className="text-2xl font-semibold text-success">
+          <p className="text-2xl font-semibold text-foreground">
             { percent( 86 ) }
           </p>
           <span className="mt-3 flex h-3 overflow-hidden rounded-full bg-destructive/60">

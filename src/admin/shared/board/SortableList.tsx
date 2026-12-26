@@ -35,6 +35,10 @@ interface SortableListProps< Item extends Row > {
   readonly onSort?: ( items: readonly Item[] ) => void;
   /** What a row holds. While it is dragged, the same is drawn as a picture of it. */
   readonly children: ( item: Item, index: number ) => ReactNode;
+  /** Each row is a card of its own. The list then needs no card around it. */
+  readonly spaced?: boolean;
+  /** Under a row, for example what it opens. It does not drag the row. */
+  readonly below?: ( item: Item ) => ReactNode;
 }
 
 /**
@@ -87,9 +91,13 @@ function ListRow( {
   id,
   title,
   movable,
+  spaced,
+  below,
   children,
 }: Row & {
   readonly movable: boolean;
+  readonly spaced: boolean;
+  readonly below: ReactNode;
   readonly children: ReactNode;
 } ): JSX.Element {
   const {
@@ -107,7 +115,11 @@ function ListRow( {
       data-testid={ `wedocs-card-${ id }` }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
-      className="border-b border-border bg-card first:rounded-t-xl last:rounded-b-xl last:border-b-0"
+      className={
+        spaced
+          ? 'rounded-xl bg-card shadow-card'
+          : 'border-b border-border bg-card first:rounded-t-xl last:rounded-b-xl last:border-b-0'
+      }
     >
       { isDragging ? (
         <DashedPlace>
@@ -145,6 +157,7 @@ function ListRow( {
           { children }
         </div>
       ) }
+      { isDragging ? null : below }
     </li>
   );
 }
@@ -154,6 +167,8 @@ export function SortableList< Item extends Row >( {
   pageKey,
   onSort,
   children,
+  spaced = false,
+  below,
 }: SortableListProps< Item > ): JSX.Element {
   const pages = usePages( items, pageKey );
   const [ heldId, setHeldId ] = useState< number >();
@@ -186,13 +201,15 @@ export function SortableList< Item extends Row >( {
           items={ [ ...pages.rows ] }
           strategy={ verticalListSortingStrategy }
         >
-          <ul>
+          <ul className={ spaced ? 'flex flex-col gap-3' : undefined }>
             { pages.rows.map( ( item, index ) => (
               <ListRow
                 key={ item.id }
                 id={ item.id }
                 title={ item.title }
                 movable={ Boolean( onSort ) && items.length > 1 }
+                spaced={ spaced }
+                below={ below?.( item ) }
               >
                 { children( item, pages.start + index ) }
               </ListRow>
@@ -213,7 +230,9 @@ export function SortableList< Item extends Row >( {
       <Pager
         { ...pages }
         label={ __( 'Pages of the list', 'wedocs' ) }
-        className="border-t border-border px-4 py-3 md:px-5"
+        className={
+          spaced ? 'pt-4' : 'border-t border-border px-4 py-3 md:px-5'
+        }
       />
     </>
   );

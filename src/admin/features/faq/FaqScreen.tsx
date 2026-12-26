@@ -11,6 +11,7 @@ import type { JSX, ReactNode } from 'react';
 
 import type { Move } from '@/shared/board/layout';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { HEADER_ACTION } from '@/shared/components/HeaderMenu';
 import { LoadError } from '@/shared/components/LoadError';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -87,7 +88,7 @@ export function FaqScreen( {
   onLoadQuestion,
 }: FaqScreenProps ): JSX.Element {
   const [ search, setSearch ] = useState( '' );
-  const [ view, setView ] = useView( 'faq' );
+  const [ view, setView ] = useView( 'faq', 'list' );
   const [ announcer, announce ] = useAnnounce();
   // The subject stays while its dialog closes; a new key starts a fresh form.
   const [ dialog, setDialog ] = useState< {
@@ -108,14 +109,13 @@ export function FaqScreen( {
   const columns = toColumns( shown );
   const pages = usePages( columns, search );
 
-  const newGroup = ( variant?: 'outline' ) => (
+  const newGroup = () => (
     <Button
       data-testid="wedocs-faq-new"
-      variant={ variant }
       onClick={ () => show( { kind: 'group' } ) }
-      className={ variant && 'h-12 px-5 text-[15px] font-semibold' }
+      className={ HEADER_ACTION }
     >
-      <Plus aria-hidden="true" className={ variant && 'size-5' } />
+      <Plus aria-hidden="true" />
       { __( 'New group', 'wedocs' ) }
     </Button>
   );
@@ -221,7 +221,7 @@ export function FaqScreen( {
               }
             : undefined
         }
-        actions={ groups?.length ? newGroup( 'outline' ) : null }
+        actions={ groups?.length ? newGroup() : null }
       >
         { groups?.length ? (
           <>
@@ -244,6 +244,20 @@ export function FaqScreen( {
           allColumns={ columns }
           onMove={ still ? undefined : move }
           onShiftGroup={ still ? undefined : shiftGroup }
+          onSortGroups={
+            still
+              ? undefined
+              : ( ids ) => {
+                  // The page is a part of the list: the others keep their places.
+                  const next = [ ...ids ];
+
+                  onOrderGroups(
+                    ( groups ?? [] ).map( ( { id } ) =>
+                      ids.includes( id ) ? next.shift()! : id
+                    )
+                  );
+                }
+          }
           onSetActive={ onSetActive }
           onEditGroup={ ( group ) => show( { kind: 'group', group } ) }
           onDuplicateGroup={ ( { id } ) => onDuplicateGroup( id ) }
@@ -261,7 +275,7 @@ export function FaqScreen( {
       <Pager
         { ...pages }
         label={ __( 'Pages of FAQ groups', 'wedocs' ) }
-        className="shrink-0 border-t px-5 py-2.5 md:px-7.5"
+        className="shrink-0 border-t px-5 py-2.5 md:px-6.5"
       />
       { subject?.kind === 'group' ? (
         <GroupDialog

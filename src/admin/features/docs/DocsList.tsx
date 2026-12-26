@@ -73,7 +73,7 @@ const DocRow = memo(
                     type="button"
                     title={ section.title }
                     onClick={ () => onOpen( section ) }
-                    className="min-w-0 flex-1 truncate rounded-sm py-2 text-start text-[15px] font-medium outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-w-0 flex-1 truncate rounded-sm py-2 text-start text-sm font-medium outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     { section.title }
                   </button>
@@ -83,7 +83,7 @@ const DocRow = memo(
                   <span className="shrink-0 text-[13px] text-muted-foreground lg:w-24">
                     <ArticleCount
                       count={ section.articles.length }
-                      className="font-semibold text-success"
+                      className="font-semibold text-foreground"
                     />
                   </span>
                   <span className="hidden w-36 text-[13px] lg:block">

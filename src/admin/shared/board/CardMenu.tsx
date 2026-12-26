@@ -75,7 +75,7 @@ function MoveDialog( {
     <Dialog open={ open } onOpenChange={ ( next ) => next || onClose() }>
       <DialogContent
         showCloseButton={ false }
-        className="max-w-[calc(100%-2rem)] bg-card text-[15px] sm:max-w-md"
+        className="max-w-[calc(100%-2rem)] bg-card text-sm sm:max-w-md"
       >
         <DialogHeader>
           <DialogTitle className="text-start text-xl leading-7 [overflow-wrap:anywhere]">

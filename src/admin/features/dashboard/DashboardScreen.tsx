@@ -63,14 +63,14 @@ function RangeSwitch( {
         next && onRange( Number( next ) as Range )
       }
       spacing={ 1 }
-      className={ `${ HEADER_PILL } shrink-0 px-1.5 hover:bg-muted` }
+      className={ `${ HEADER_PILL } shrink-0 px-1 hover:bg-card` }
       data-testid="wedocs-dashboard-range"
     >
       { RANGES.map( ( days ) => (
         <ToggleGroupItem
           key={ days }
           value={ String( days ) }
-          className="h-9 rounded-sm px-3.5 text-[15px] text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-card"
+          className="h-7.5 rounded-sm px-3 text-sm text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
           data-testid={ `wedocs-dashboard-range-${ days }` }
         >
           { sprintf(
@@ -86,7 +86,7 @@ function RangeSwitch( {
 
 function ChartsLoading(): JSX.Element {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       { [ 1, 2 ].map( ( card ) => (
         <Card key={ card } className="gap-5 p-5 shadow-card ring-0">
           <Skeleton className="h-5 w-40" />
@@ -128,7 +128,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
   const { since } = stats.period;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       { since ? null : (
         <p
           data-testid="wedocs-dashboard-since"

@@ -1,4 +1,4 @@
-/** The docs as a board or as cards: a column or a group per doc, a card per section. */
+/** The docs as a board: a column per doc, a card per section. */
 
 import { Badge } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
@@ -7,10 +7,8 @@ import type { JSX } from 'react';
 
 import { Board } from '@/shared/board/Board';
 import type { BoardProps } from '@/shared/board/Board';
-import { CardGrid } from '@/shared/board/CardGrid';
 import type { Move } from '@/shared/board/layout';
 import { StatusDot } from '@/shared/components/StatusDot';
-import type { View } from '@/shared/components/ViewSwitch';
 
 import { useEditing } from './editing';
 import { AddButton, EntryItems, TrashItem } from './EntryMenu';
@@ -23,7 +21,6 @@ import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
 
 interface DocsBoardProps {
-  readonly view: Exclude< View, 'list' >;
   readonly docs: readonly DocColumn[];
   readonly onOpen: ( section: Section ) => void;
   /** Left out, the cards stay where they are. */
@@ -32,55 +29,40 @@ interface DocsBoardProps {
   readonly onAnnounce: ( message: string ) => void;
 }
 
-const Head = memo(
-  ( {
-    doc,
-    wide,
-  }: {
-    readonly doc: DocColumn;
-    /** Whether there is room for the marks beside the title. A column of the board has none. */
-    readonly wide: boolean;
-  } ): JSX.Element => {
-    const count = articleCount( doc );
-    const item = docItem( doc );
+const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
+  const count = articleCount( doc );
+  const item = docItem( doc );
 
-    return (
-      <>
-        <StatusDot status={ doc.status } />
-        <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
-        <h2
-          title={ doc.title }
-          className={ `min-w-0 truncate text-xl leading-7.5 font-medium ${
-            wide ? '' : 'flex-1'
-          }` }
-        >
-          { doc.title }
-        </h2>
-        { wide ? <DocBadges item={ item } /> : null }
-        <Badge variant="secondary" className="ms-auto h-7.5 px-3.5 text-sm">
-          <span aria-hidden="true">{ count }</span>
-          <span className="sr-only">
-            <ArticleCount count={ count } className="" />
-          </span>
-        </Badge>
-        <DocMenu
-          item={ item }
-          after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
-        >
-          <EntryItems type="doc" entry={ doc } />
-        </DocMenu>
-        { wide ? null : (
-          <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
-            <DocBadges item={ item } />
-          </div>
-        ) }
-      </>
-    );
-  }
-);
+  return (
+    <>
+      <StatusDot status={ doc.status } />
+      <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
+      <h2
+        title={ doc.title }
+        className="min-w-0 flex-1 truncate text-lg leading-7.5 font-medium"
+      >
+        { doc.title }
+      </h2>
+      <Badge variant="secondary" className="ms-auto h-6 px-2.5 text-[13px]">
+        <span aria-hidden="true">{ count }</span>
+        <span className="sr-only">
+          <ArticleCount count={ count } className="" />
+        </span>
+      </Badge>
+      <DocMenu
+        item={ item }
+        after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
+      >
+        <EntryItems type="doc" entry={ doc } />
+      </DocMenu>
+      <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
+        <DocBadges item={ item } />
+      </div>
+    </>
+  );
+} );
 
 export function DocsBoard( {
-  view,
   docs,
   onOpen,
   onMove,
@@ -94,7 +76,7 @@ export function DocsBoard( {
   >(
     () => ( {
       columns: docs,
-      head: ( doc ) => <Head doc={ doc } wide={ view === 'cards' } />,
+      head: ( doc ) => <Head doc={ doc } />,
       face: ( section, { lifted, live } ) => (
         <CardFace
           section={ section }
@@ -106,12 +88,10 @@ export function DocsBoard( {
       foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
       emptyLabel: __( 'No sections yet', 'wedocs' ),
     } ),
-    [ docs, onOpen, view ]
+    [ docs, onOpen ]
   );
 
-  return view === 'cards' ? (
-    <CardGrid { ...shared } />
-  ) : (
+  return (
     <Board
       { ...shared }
       dragHelp={ __(

@@ -2,6 +2,7 @@
 
 export {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   BotMessageSquare,
   Check,
@@ -11,6 +12,8 @@ export {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
+  Folder,
   Funnel,
   GripVertical,
   History,
@@ -29,6 +32,7 @@ export {
   Send,
   ShieldCheck,
   SlidersHorizontal,
+  SquarePen,
   Tags,
   Trash2,
   TriangleAlert,

@@ -271,25 +271,23 @@ export function SettingsForm( {
     >
       { preview ? (
         // Beside each other where the panel has the room, whatever is around it.
-        <div className="@container px-6">
+        <div className="@container px-6 md:px-8">
           { /* A drawn preview has a size of its own, and the options take what is left. A page can use all the room there is. */ }
           <div className="grid items-start gap-x-8 @2xl:grid-cols-[minmax(17rem,1fr)_minmax(0,27rem)] @2xl:has-[iframe]:grid-cols-[17rem_minmax(0,1fr)]">
-            <div className="@container/options min-w-0 divide-y divide-border">
-              { parts }
-            </div>
+            <div className="@container/options min-w-0 py-3">{ parts }</div>
             <div className="min-w-0 py-6 @2xl:sticky @2xl:top-0">
               { preview }
             </div>
           </div>
         </div>
       ) : (
-        <div className="divide-y divide-border px-6">
+        <div className="px-6 py-4 md:px-8">
           { isPro ? null : lockedFields( group ) }
           { parts }
         </div>
       ) }
       { /* Down to the edge, over the padding of PageBody. */ }
-      <div className="sticky -bottom-6 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4">
+      <div className="sticky -bottom-6 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4 md:px-8">
         { dirty ? (
           <Button
             data-testid="wedocs-settings-discard"

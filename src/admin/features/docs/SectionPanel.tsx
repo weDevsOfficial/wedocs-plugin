@@ -63,7 +63,7 @@ export function SectionPanel( {
         <p className="font-semibold">
           <ArticleCount
             count={ section.articles.length }
-            className="block text-xl leading-8 text-success"
+            className="block text-xl leading-8 text-foreground"
           />
         </p>
         { section.articles.length ? (
@@ -106,7 +106,7 @@ export function SectionPanel( {
               variant="outline"
               size="lg"
               href={ section.editUrl }
-              className="h-12 px-5 text-[15px] font-semibold"
+              className="h-9.5 px-4 text-sm font-normal"
             >
               <Pencil aria-hidden="true" />
               { __( 'Edit section', 'wedocs' ) }
@@ -117,7 +117,7 @@ export function SectionPanel( {
                 variant="outline"
                 size="lg"
                 onClick={ () => editing.changeIcon( section ) }
-                className="h-12 px-5 text-[15px] font-semibold"
+                className="h-9.5 px-4 text-sm font-normal"
               >
                 <Shapes aria-hidden="true" />
                 { iconLabel( section ) }

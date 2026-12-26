@@ -4,6 +4,7 @@ import { toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useMemo } from 'react';
 import type { JSX } from 'react';
+import { useParams } from 'react-router-dom';
 
 import type { ApiError } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
@@ -18,6 +19,7 @@ export default function DocsPage(): JSX.Element {
     const store = select( docsStore );
     return { docs: store.getDocs(), error: store.getError() };
   }, [] );
+  const { id } = useParams();
   const { load, moveSection, saveEntry, trashEntry, setPrivate, orderEntries } =
     useDispatch( docsStore );
 
@@ -46,6 +48,7 @@ export default function DocsPage(): JSX.Element {
   return (
     <DocsScreen
       docs={ docs }
+      docId={ Number( id ) || undefined }
       error={ error }
       onRetry={ load }
       onMoveSection={ onMoveSection }

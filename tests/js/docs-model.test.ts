@@ -1,7 +1,7 @@
 /** Which docs show, in what order, where a moved section ends up, and how long ago something was. */
 
 import { placesFor } from '@/features/docs/EntryDialog';
-import { findIcons, visibleDocs } from '@/features/docs/model';
+import { findIcons, matching, visibleDocs } from '@/features/docs/model';
 import { moveTo } from '@/shared/board/layout';
 import { timeSince } from '@/shared/utils/dates';
 
@@ -164,4 +164,30 @@ test( 'an icon is found by its name, with a space or a hyphen, and by its words'
   expect( found( ' MONEY ' ) ).toEqual( [ 'credit-card', 'wallet' ] );
   expect( found( 'money wall' ) ).toEqual( [ 'wallet' ] );
   expect( found( 'money rocket' ) ).toEqual( [] );
+} );
+
+test( 'a search in one doc keeps a section whole by its title, and else only the articles that match', () => {
+  const billing = DOCS[ 1 ]!;
+  const [ first ] = billing.sections;
+  const article = billing.sections.flatMap(
+    ( { articles } ) => articles
+  )[ 0 ]!;
+
+  expect( matching( billing, ' ' ).sections ).toHaveLength(
+    billing.sections.length
+  );
+  expect(
+    matching( billing, first!.title.toUpperCase() ).sections[ 0 ]
+  ).toEqual( first );
+
+  const found = matching( billing, article.title ).sections;
+  expect(
+    found.every(
+      ( { articles, title } ) =>
+        title.includes( article.title ) ||
+        articles.every( ( one ) => one.title.includes( article.title ) )
+    )
+  ).toBe( true );
+  expect( found.length ).toBeGreaterThan( 0 );
+  expect( matching( billing, 'no such word' ).sections ).toEqual( [] );
 } );

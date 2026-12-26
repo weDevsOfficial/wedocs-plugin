@@ -18,7 +18,6 @@ import { SettingsSample } from '@/features/pro-preview/settings-samples';
 import { HEADER_PILL } from '@/shared/components/HeaderMenu';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { PageBody } from '@/shared/components/PageBody';
-import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { NavMenu } from '@/shared/nav/NavMenu';
@@ -26,12 +25,9 @@ import { settingsStore } from '@/stores/settings';
 
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
+import { Info } from './Info';
 import { SettingsForm } from './SettingsForm';
 import { ShortcodeHelp } from './ShortcodeHelp';
-
-// `NavMenu` is drawn for the dark frame. On a card its colours are the light ones.
-const ON_LIGHT =
-  '[--sidebar-accent-foreground:var(--foreground)] [--sidebar-accent:var(--muted)] [--sidebar-border:var(--border)] [--sidebar-foreground:var(--foreground)] [--sidebar-ring:var(--ring)]';
 
 // The list scrolls by itself when it is higher than the screen, and an address can open a panel far down in it.
 const showCurrent = ( list: HTMLElement | null ): void =>
@@ -58,15 +54,14 @@ export default function SettingsPage( {
 
   return (
     <>
-      <PageHeader
-        title={ __( 'Settings', 'wedocs' ) }
-        description={ __( 'How weDocs works on this site.', 'wedocs' ) }
-      />
+      <h1 data-testid="wedocs-admin-title" className="sr-only">
+        { __( 'Settings', 'wedocs' ) }
+      </h1>
       <PageBody>
-        <div className="grid items-start gap-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 pt-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
           <Card
-            // It stays beside a long panel. 14.25rem: the header, and the space above and below.
-            className={ `gap-0 p-3 shadow-card ring-0 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-14.25rem)] lg:overflow-y-auto ${ ON_LIGHT } ${
+            // It stays beside a long panel. 6rem: the admin bar, and the space above and below.
+            className={ `gap-0 px-2 py-4 shadow-card ring-0 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto ${
               onList ? '' : 'hidden lg:flex'
             }` }
           >
@@ -133,18 +128,12 @@ export function SettingsPanelPage( {
     <div ref={ card }>
       { /* plugin-ui's card cuts off what is outside it, and Save could not stay in view. */ }
       <Card className="gap-0 overflow-visible py-0 shadow-card ring-0">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold leading-7 text-foreground">
-                { panel.label }
-              </h2>
-              { locked ? <ProBadge /> : null }
-            </div>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              { panel.description }
-            </p>
-          </div>
+        <div className="flex min-h-15 flex-wrap items-center gap-2 border-b border-border px-6 py-4 md:px-8">
+          <h2 className="text-lg font-medium leading-7 text-foreground">
+            { panel.label }
+          </h2>
+          <Info text={ panel.description } />
+          { locked ? <ProBadge /> : null }
         </div>
         { locked ? (
           <ProLocked label={ panel.label }>

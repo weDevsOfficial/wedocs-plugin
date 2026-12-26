@@ -5,10 +5,7 @@ const fs = require( 'fs' );
 const os = require( 'os' );
 const path = require( 'path' );
 
-const FULL_SCREEN = `
-body.wedocs-fullscreen #adminmenumain, body:has(#wedocs-app) #wpfooter { display: none }
-@media (max-width: 782px) { body.wedocs-fullscreen .wp-responsive-open #adminmenumain { display: block } }
-body.wedocs-fullscreen #wpcontent { margin-inline-start: 0 }`;
+const FULL_SCREEN = 'body:has(#wedocs-app) #wpfooter { display: none }';
 
 function check( css ) {
   const file = path.join(
@@ -34,8 +31,8 @@ test( 'the app root and the full-screen rules pass', () => {
 
 test.each( [
   '#wpcontent',
-  'body.wedocs-fullscreen #wpadminbar',
-  'body.wedocs-fullscreen',
+  'body:has(#wedocs-app) #wpadminbar',
+  'body.wedocs-fullscreen #adminmenumain',
   '.pui-root + #wpfooter',
 ] )( '%s does not', ( selector ) => {
   const { status, stdout } = check(

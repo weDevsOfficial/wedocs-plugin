@@ -77,7 +77,7 @@ const SettingsPanelPage = lazy( () =>
 function ScreenSkeleton(): JSX.Element {
   return (
     <>
-      <div className="flex min-h-22 shrink-0 items-center border-b border-border bg-card px-5 md:px-7.5">
+      <div className="flex shrink-0 items-center px-5 pt-7 pb-1 md:px-6.5">
         <Skeleton className="h-8 w-48" />
       </div>
       <PageBody>
@@ -170,6 +170,7 @@ function HomePage(): JSX.Element {
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
     { path: '/', element: HomePage },
+    { path: '/section/:id', element: DocsPage, caps: [ CAPS.MANAGE_DOCS ] },
     { path: '/trash', element: TrashPage, caps: [ CAPS.EDIT_DOCS ] },
     {
       path: '/dashboard',

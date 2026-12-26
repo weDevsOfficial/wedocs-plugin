@@ -1,6 +1,6 @@
 /**
- * The top of every screen: the title, a search field, the screen's action and
- * under them a row of pills. A screen passes only the parts it needs; a part
+ * The top of every screen: the title with the screen's action beside it, a
+ * search field and under them a row of controls. A screen passes only the parts it needs; a part
  * left out is not drawn.
  */
 
@@ -14,6 +14,8 @@ import type { JSX, ReactNode } from 'react';
 
 interface PageHeaderProps {
   readonly title: string;
+  /** The way back to the screen above it, in the place of the title. */
+  readonly back?: ReactNode;
   readonly description?: string;
   /** Shown beside the title, for example a `ProBadge`. */
   readonly badge?: ReactNode;
@@ -23,7 +25,9 @@ interface PageHeaderProps {
     readonly value: string;
     readonly onChange: ( value: string ) => void;
   };
-  /** The screen's action: an outline Button or LinkButton of size `lg`. */
+  /** Before the search field, for example a link. */
+  readonly aside?: ReactNode;
+  /** The screen's action: a Button or LinkButton with the `HEADER_ACTION` classes. */
   readonly actions?: ReactNode;
   /** The pills: `HeaderMenu`s, or controls with the `HEADER_PILL` classes. */
   readonly children?: ReactNode;
@@ -31,35 +35,38 @@ interface PageHeaderProps {
 
 export function PageHeader( {
   title,
+  back,
   description,
   badge,
   search,
   actions,
+  aside,
   children,
 }: PageHeaderProps ): JSX.Element {
   return (
-    <header className="shrink-0 border-b border-border bg-card px-5 py-5 md:px-7.5">
-      <div className="flex flex-wrap items-center gap-x-4.5 gap-y-4">
-        <div className="flex min-w-0 basis-full flex-wrap items-center gap-2.5 sm:min-h-12 sm:flex-1 sm:basis-0">
+    <header className="shrink-0 px-5 pt-7 pb-1 md:px-6.5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:min-h-10">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <h1
             data-testid="wedocs-admin-title"
-            className="min-w-0 text-2xl font-semibold leading-8 text-foreground [overflow-wrap:anywhere]"
+            className={
+              back
+                ? 'sr-only'
+                : 'min-w-0 text-[23px] font-normal leading-8 text-foreground [overflow-wrap:anywhere]'
+            }
           >
             { title }
           </h1>
+          { back }
           { badge }
         </div>
-        { description ? (
-          // Under the title: on a phone before the search field, else after the row.
-          <p className="-mt-3 basis-full text-sm leading-6 text-muted-foreground sm:order-last">
-            <span className="block max-w-2xl">{ description }</span>
-          </p>
+        { actions }
+        { aside || search ? (
+          <span className="hidden sm:me-auto sm:block" />
         ) : null }
+        { aside }
         { search ? (
-          <InputGroup className="h-12 min-w-0 flex-1 border-transparent bg-muted shadow-none sm:max-w-67 sm:min-w-50">
-            <InputGroupAddon className="ps-3.5 pe-1">
-              <Search aria-hidden="true" className="size-5" />
-            </InputGroupAddon>
+          <InputGroup className="h-10 min-w-0 basis-full bg-card shadow-none sm:max-w-80 sm:flex-1 sm:basis-50">
             <InputGroupInput
               data-testid="wedocs-admin-search"
               type="search"
@@ -67,16 +74,23 @@ export function PageHeader( {
               placeholder={ search.label }
               value={ search.value }
               onChange={ ( event ) => search.onChange( event.target.value ) }
-              className="h-full text-sm"
+              className="h-full ps-4 text-sm"
             />
+            <InputGroupAddon align="inline-end" className="pe-3.5">
+              <Search aria-hidden="true" className="size-5" />
+            </InputGroupAddon>
           </InputGroup>
         ) : null }
-        { actions }
+        { description ? (
+          <p className="-mt-2 basis-full text-sm leading-6 text-muted-foreground">
+            <span className="block max-w-2xl">{ description }</span>
+          </p>
+        ) : null }
       </div>
       { children ? (
         // Negative margins: the row scrolls to the edge of a phone, and a
         // focus ring is not cut off.
-        <div className="-mx-5 -mb-1 mt-4 flex items-center gap-3 overflow-x-auto px-5 py-1 md:-mx-7.5 md:px-7.5">
+        <div className="-mx-5 mt-4 flex items-center gap-2.5 overflow-x-auto px-5 py-1 md:-mx-6.5 md:px-6.5">
           { children }
         </div>
       ) : null }

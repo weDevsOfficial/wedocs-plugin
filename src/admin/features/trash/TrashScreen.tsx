@@ -82,10 +82,7 @@ function Row( {
       className="flex flex-col gap-3 border-b px-4 py-4 last:border-b-0 md:px-5 lg:flex-row lg:items-center lg:gap-5"
     >
       <div className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
-        <h2
-          id={ title }
-          className="inline text-[15px] font-medium text-foreground"
-        >
+        <h2 id={ title } className="inline text-sm font-medium text-foreground">
           { entry.title }
         </h2>{ ' ' }
         { entries ? (
@@ -308,7 +305,7 @@ export function TrashScreen( {
             <Button
               data-testid="wedocs-trash-empty"
               variant="outline-destructive"
-              className="h-12 px-5 text-[15px] font-semibold"
+              className="h-9.5 px-4 text-sm font-normal"
               onClick={ () => setDialog( { open: true } ) }
             >
               <Trash2 aria-hidden="true" className="size-5" />
@@ -360,7 +357,7 @@ export function TrashScreen( {
       <Pager
         { ...pages }
         label={ __( 'Pages of the Trash', 'wedocs' ) }
-        className="shrink-0 border-t px-5 py-2.5 md:px-7.5"
+        className="shrink-0 border-t px-5 py-2.5 md:px-6.5"
       />
       <DeleteDialog
         open={ dialog.open && Boolean( isThere ) }

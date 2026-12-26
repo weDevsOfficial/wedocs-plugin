@@ -73,6 +73,31 @@ export function visibleDocs(
   return sort === 'site' ? shown : shown.sort( COMPARE[ sort ] );
 }
 
+/**
+ * A doc with what a search finds in it: a section whole when its own title
+ * matches, and otherwise only its articles that do.
+ * @param doc
+ * @param search
+ */
+export function matching( doc: Doc, search: string ): Doc {
+  const words = search.trim().toLocaleLowerCase();
+  const matches = ( { title }: { readonly title: string } ) =>
+    title.toLocaleLowerCase().includes( words );
+
+  return {
+    ...doc,
+    sections: doc.sections
+      .map( ( section ) =>
+        matches( section )
+          ? section
+          : { ...section, articles: section.articles.filter( matches ) }
+      )
+      .filter(
+        ( section ) => matches( section ) || section.articles.length > 0
+      ),
+  };
+}
+
 export type IconSet = 'lucide' | 'hugeicons';
 
 // What stands before the name of an icon of Hugeicons, as in Frontend\Icons.

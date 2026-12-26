@@ -93,7 +93,7 @@ export function SidePanel( {
         showCloseButton={ false }
         // Inset like the content panel, under the WordPress admin bar.
         // plugin-ui places a sheet with physical sides; the RTL sheet mirrors them.
-        className={ `gap-0 overflow-hidden rounded-3xl border-0 transition-[max-width] bg-card text-[15px] text-foreground data-[side=right]:inset-y-3.5 data-[side=right]:top-[calc(var(--wp-admin--admin-bar--height,0px)+0.875rem)] data-[side=right]:right-3.5 data-[side=right]:h-auto data-[side=right]:w-[calc(100%-1.75rem)] data-[side=right]:border-0 ${
+        className={ `gap-0 overflow-hidden rounded-3xl border-0 transition-[max-width] bg-card text-sm text-foreground data-[side=right]:inset-y-3.5 data-[side=right]:top-[calc(var(--wp-admin--admin-bar--height,0px)+0.875rem)] data-[side=right]:right-3.5 data-[side=right]:h-auto data-[side=right]:w-[calc(100%-1.75rem)] data-[side=right]:border-0 ${
           isBig ? 'data-[side=right]:sm:max-w-6xl' : width
         }` }
       >

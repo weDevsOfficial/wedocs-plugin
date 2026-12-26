@@ -33,7 +33,7 @@ function Bar( {
     <section
       data-testid="wedocs-notice"
       aria-label={ title }
-      className="flex shrink-0 items-start gap-3 border-b border-border bg-accent px-5 py-3 md:px-7.5"
+      className="flex shrink-0 items-start gap-3 border-b border-border bg-accent px-5 py-3 md:px-6.5"
     >
       <Icon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">

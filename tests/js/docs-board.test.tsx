@@ -75,6 +75,7 @@ const announced = () =>
 let pickedUp: DOMRect;
 
 beforeEach( () => {
+  window.localStorage.setItem( 'wedocs-view-docs', 'board' );
   jest
     .spyOn( Element.prototype, 'getBoundingClientRect' )
     .mockImplementation( function ( this: Element ) {
@@ -368,7 +369,7 @@ const docsShown = ( app: HTMLElement ) =>
     ( { textContent } ) => textContent
   );
 
-test.each( [ 'Board', 'List' ] )(
+test.each( [ 'Board', 'List', 'Cards' ] )(
   '%s: a search looks through every page',
   async ( view ) => {
     const app = await show( MANY, jest.fn() );

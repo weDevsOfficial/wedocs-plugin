@@ -2,16 +2,36 @@
 
 import { Card } from '@wedevs/plugin-ui';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { ExternalLink } from 'lucide-react';
+import {
+  ChartNoAxesColumn,
+  Clock,
+  ExternalLink,
+  Eye,
+  Flame,
+  PencilLine,
+  SearchX,
+  ThumbsUp,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LastChange } from '@/shared/components/LastChange';
 import { LinkButton } from '@/shared/components/LinkButton';
-import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
+import { STATUS_LABELS } from '@/shared/components/StatusDot';
 import { timeSince } from '@/shared/utils/dates';
 import { count, percent } from '@/shared/utils/numbers';
 import type { DocLink, Stats } from '@/stores/analytics';
+
+const ICONS: Readonly< Record< string, LucideIcon > > = {
+  'views-chart': Eye,
+  'votes-chart': ThumbsUp,
+  viewed: Flame,
+  helpful: ThumbsUp,
+  'needs-work': PencilLine,
+  'not-found': SearchX,
+  recent: Clock,
+};
 
 /**
  * A card with a title. It fills its place in the grid, and says what will be
@@ -43,28 +63,40 @@ export function Panel( {
   /** Null when there is nothing. */
   readonly children: ReactNode;
 } ): JSX.Element {
+  const Icon = ICONS[ id ] ?? ChartNoAxesColumn;
+
   return (
     <Card
       data-testid={ `wedocs-dashboard-${ id }` }
-      className="min-w-0 gap-0 p-5 shadow-card ring-0"
+      className="min-w-0 gap-0 py-0 shadow-card ring-0"
     >
-      <h2
-        id={ `wedocs-dashboard-${ id }-title` }
-        className="text-base font-semibold"
-      >
-        { title }
-      </h2>
-      { note ? (
-        <p className="mt-0.5 text-[13px] text-muted-foreground">{ note }</p>
-      ) : null }
-      { children ?? (
-        <div
-          data-testid={ `wedocs-dashboard-${ id }-empty` }
-          className="mx-auto flex max-w-sm flex-1 flex-col justify-center"
+      <div className="flex min-h-15 flex-wrap items-center gap-x-2.5 border-b border-border px-5 py-3.5 md:px-8">
+        <Icon
+          aria-hidden="true"
+          className="size-5 shrink-0 stroke-[1.75] text-primary"
+        />
+        <h2
+          id={ `wedocs-dashboard-${ id }-title` }
+          className="text-lg leading-7 font-medium"
         >
-          <EmptyState size="compact" title={ empty } description={ hint } />
-        </div>
-      ) }
+          { title }
+        </h2>
+        { note ? (
+          <p className="text-[13px] text-muted-foreground sm:ms-auto">
+            { note }
+          </p>
+        ) : null }
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col px-5 py-4 md:px-8">
+        { children ?? (
+          <div
+            data-testid={ `wedocs-dashboard-${ id }-empty` }
+            className="mx-auto flex max-w-sm flex-1 flex-col justify-center"
+          >
+            <EmptyState size="compact" title={ empty } description={ hint } />
+          </div>
+        ) }
+      </div>
     </Card>
   );
 }
@@ -78,7 +110,7 @@ function List( {
   return (
     <Panel { ...panel }>
       { children.length ? (
-        <ul className="mt-3 divide-y divide-border">{ children }</ul>
+        <ul className="-my-1 divide-y divide-border">{ children }</ul>
       ) : null }
     </Panel>
   );
@@ -92,7 +124,7 @@ function DocTitle( { doc }: { readonly doc: DocLink } ): JSX.Element {
       // Null: text without a link.
       href={ doc.edit ?? undefined }
       title={ title }
-      className="min-w-0 flex-1 truncate rounded-sm text-[15px] font-medium outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+      className="min-w-0 flex-1 truncate rounded-sm text-sm font-medium outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
     >
       { title }
     </a>
@@ -130,7 +162,7 @@ function Ranked( {
             { detail }
           </span>
         ) : null }
-        <span className="shrink-0 font-semibold text-success">{ value }</span>
+        <span className="shrink-0 font-medium">{ value }</span>
       </div>
       <div
         aria-hidden="true"
@@ -164,7 +196,7 @@ export function PeriodLists( {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       <List
         id="viewed"
         title={ __( 'Most viewed', 'wedocs' ) }
@@ -283,11 +315,11 @@ export function PeriodLists( {
           <li
             key={ term }
             data-testid={ `wedocs-dashboard-not-found-${ index + 1 }` }
-            className="flex min-h-13 items-center gap-3 last:-mb-3"
+            className="flex min-h-13 items-center gap-3"
           >
             <span
               title={ term }
-              className="min-w-0 flex-1 truncate text-[15px] font-medium"
+              className="min-w-0 flex-1 truncate text-sm font-medium"
             >
               { term }
             </span>
@@ -323,13 +355,11 @@ export function ChangedLast( {
         <li
           key={ doc.id }
           data-testid={ `wedocs-dashboard-recent-${ doc.id }` }
-          className="flex min-h-13 items-center gap-3 last:-mb-3"
+          className="flex min-h-13 items-center gap-3"
         >
           <DocTitle doc={ doc } />
           <span className="flex shrink-0 items-center gap-2 text-[13px] sm:w-32">
-            <StatusDot status={ doc.status } />
-            { /* The dot says it to screen readers. */ }
-            <span aria-hidden="true" className="hidden sm:inline">
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
               { STATUS_LABELS[ doc.status ] }
             </span>
           </span>

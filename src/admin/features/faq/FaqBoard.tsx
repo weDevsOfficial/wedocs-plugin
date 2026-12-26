@@ -26,6 +26,8 @@ interface FaqBoardProps {
   /** Left out, the questions and the groups stay where they are. */
   readonly onMove?: Move< QuestionCard >;
   readonly onShiftGroup?: ( group: Group, by: -1 | 1 ) => void;
+  /** The groups of this page in their new order. */
+  readonly onSortGroups?: ( ids: readonly number[] ) => void;
   readonly onSetActive: ( id: number, active: boolean ) => void;
   readonly onEditGroup: ( group: Group ) => void;
   readonly onDuplicateGroup: ( group: Group ) => void;
@@ -43,6 +45,7 @@ export function FaqBoard( {
   allColumns,
   onMove,
   onShiftGroup,
+  onSortGroups,
   onSetActive,
   onEditGroup,
   onDuplicateGroup,
@@ -106,7 +109,7 @@ export function FaqBoard( {
           __( 'Add question to %s', 'wedocs' ),
           group.name
         ) }
-        className="mt-3 h-11 w-full justify-start px-4 text-[15px] font-medium"
+        className="mt-3 h-11 w-full justify-start px-4 text-sm font-medium"
       >
         <Plus aria-hidden="true" />
         { __( 'Add question', 'wedocs' ) }
@@ -136,7 +139,15 @@ export function FaqBoard( {
   const views: Readonly< Record< View, () => JSX.Element > > = {
     list: () => (
       <FaqList
-        { ...shared }
+        columns={ columns }
+        menu={ shared.menu }
+        emptyLabel={ shared.emptyLabel }
+        onAdd={ onAddQuestion }
+        onEdit={ onEditGroup }
+        onDuplicate={ onDuplicateGroup }
+        onDelete={ onDeleteGroup }
+        onSetActive={ onSetActive }
+        onSort={ onSortGroups }
         onOpen={ ( question, { group } ) => onEditQuestion( question, group ) }
       />
     ),

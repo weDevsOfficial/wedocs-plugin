@@ -181,7 +181,7 @@ export function IconDialog( {
               </ToggleGroupItem>
             ) ) }
           </ToggleGroup>
-          <InputGroup className="h-11 rounded-xl">
+          <InputGroup className="h-10 rounded-md">
             <InputGroupAddon className="ps-3.5 pe-1">
               <Search aria-hidden="true" className="size-4.5" />
             </InputGroupAddon>

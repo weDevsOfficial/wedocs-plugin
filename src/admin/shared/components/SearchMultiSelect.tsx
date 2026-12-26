@@ -124,7 +124,7 @@ export function SearchMultiSelect( {
         closeText={ __( 'Close', 'wedocs' ) }
         invalid={ invalid }
         disabled={ disabled }
-        className="min-h-11 rounded-xl px-2.5 py-1.5 [&_[data-slot=badge]]:h-7 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:text-[13px]"
+        className="min-h-10 rounded-md px-2.5 py-1.5 [&_[data-slot=badge]]:h-7 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:text-[13px]"
         contentClassName={ `${ LIST } ${ TICKS }` }
       />
     </div>

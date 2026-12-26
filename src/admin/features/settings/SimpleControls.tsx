@@ -23,24 +23,30 @@ import type { Post, Values } from '@/stores/settings';
 import { AskProvider } from './AiControls';
 import type { ControlProps } from './SettingsField';
 
-export const INPUT = 'h-11 w-full rounded-xl px-3.5 text-sm';
+export const INPUT = 'h-10 w-full rounded-md px-3.5 text-sm';
 
 export function SwitchControl( {
   value,
   aria,
   onChange,
 }: ControlProps ): JSX.Element {
+  const isOn = value === true || value === 'on';
+
   return (
-    <div className="flex md:justify-end">
+    <div className="flex min-h-6 items-center gap-3 text-sm text-foreground">
       <Switch
         { ...aria }
-        checked={ value === true || value === 'on' }
+        checked={ isOn }
         onCheckedChange={ ( checked ) => {
           // Stored as on and off, except for the few that are true and false.
           const word = checked ? 'on' : 'off';
           onChange( typeof value === 'boolean' ? checked : word );
         } }
       />
+      { /* The switch itself says it to a screen reader. */ }
+      <span aria-hidden="true">
+        { isOn ? __( 'Enabled', 'wedocs' ) : __( 'Disabled', 'wedocs' ) }
+      </span>
     </div>
   );
 }
@@ -120,7 +126,7 @@ function ChoiceControl( {
     >
       <SelectTrigger
         { ...aria }
-        className={ `${ INPUT } data-[size=default]:h-11` }
+        className={ `${ INPUT } data-[size=default]:h-10` }
       >
         <SelectValue />
       </SelectTrigger>

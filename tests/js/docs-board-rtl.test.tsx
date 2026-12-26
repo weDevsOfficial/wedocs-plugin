@@ -46,6 +46,7 @@ function leftOf( column: number ): number {
 }
 
 beforeEach( async () => {
+  window.localStorage.setItem( 'wedocs-view-docs', 'board' );
   jest
     .spyOn( Element.prototype, 'getBoundingClientRect' )
     .mockImplementation( function ( this: Element ) {

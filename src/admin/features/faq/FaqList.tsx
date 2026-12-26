@@ -1,77 +1,251 @@
-/** The FAQ as a list: a card per group with a row per question, for sites with many of them. */
+/** The FAQ as rows: one for each group, which opens to its questions. */
 
-import { Card } from '@wedevs/plugin-ui';
+import { Badge, Button, Switch } from '@wedevs/plugin-ui';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { ChevronDown, CircleHelp, Copy, SquarePen, Trash2 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
-import { EmptyState } from '@/shared/components/EmptyState';
+import { SortableList } from '@/shared/board/SortableList';
 import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
 
-import type { GroupColumn, Question, QuestionCard } from './model';
+import type { Group, GroupColumn, Question, QuestionCard } from './model';
 
 interface FaqListProps {
   readonly columns: readonly GroupColumn[];
-  readonly head: ( column: GroupColumn ) => ReactNode;
   readonly menu: ( card: QuestionCard, column: GroupColumn ) => ReactNode;
-  readonly foot: ( column: GroupColumn ) => ReactNode;
   readonly emptyLabel: string;
   readonly onOpen: ( question: Question, column: GroupColumn ) => void;
+  readonly onAdd: ( group: Group ) => void;
+  readonly onEdit: ( group: Group ) => void;
+  readonly onDuplicate: ( group: Group ) => void;
+  readonly onDelete: ( group: Group ) => void;
+  readonly onSetActive: ( id: number, active: boolean ) => void;
+  /** The IDs of these groups in their new order. Left out, they stay where they are. */
+  readonly onSort?: ( ids: readonly number[] ) => void;
+}
+
+function Action( {
+  id,
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  readonly id: string;
+  readonly icon: LucideIcon;
+  readonly label: string;
+  readonly onClick: () => void;
+} ): JSX.Element {
+  return (
+    <Button
+      data-testid={ id }
+      variant="ghost"
+      size="icon-sm"
+      aria-label={ label }
+      title={ label }
+      onClick={ onClick }
+      className="text-muted-foreground"
+    >
+      <Icon aria-hidden="true" className="stroke-[1.75]" />
+    </Button>
+  );
 }
 
 export function FaqList( {
   columns,
-  head,
   menu,
-  foot,
   emptyLabel,
   onOpen,
+  onAdd,
+  onEdit,
+  onDuplicate,
+  onDelete,
+  onSetActive,
+  onSort,
 }: FaqListProps ): JSX.Element {
+  const [ opened, setOpened ] = useState< readonly number[] >( [] );
+  const isOpen = ( { group }: GroupColumn ) => opened.includes( group.id );
+  const toggle = ( { group: { id } }: GroupColumn ) =>
+    setOpened(
+      opened.includes( id )
+        ? opened.filter( ( one ) => one !== id )
+        : [ ...opened, id ]
+    );
+  // The list sorts by number; the columns of the board can have other ids.
+  const rows = columns.map( ( column ) => ( {
+    id: column.group.id,
+    title: column.group.name,
+    column,
+  } ) );
+
   return (
     <PageBody>
-      <ul className="flex flex-col gap-3">
-        { columns.map( ( column ) => (
-          <li data-testid={ `wedocs-column-${ column.id }` } key={ column.id }>
-            <Card className="gap-0 py-0 shadow-card ring-0">
-              <div className="flex min-h-15 items-center gap-2 px-4 md:px-5">
-                { head( column ) }
-              </div>
-              <ul className="border-y">
-                { column.cards.map( ( card ) => (
-                  <li
-                    data-testid={ `wedocs-card-${ card.id }` }
-                    key={ card.id }
-                    className="flex min-h-13 items-center gap-3 border-b px-4 last:border-b-0 md:px-5"
+      <SortableList
+        spaced
+        items={ rows }
+        onSort={
+          onSort && ( ( next ) => onSort( next.map( ( { id } ) => id ) ) )
+        }
+        below={ ( { id, column } ) =>
+          isOpen( column ) ? (
+            <ul
+              id={ `wedocs-faq-group-${ id }` }
+              className="mx-5 mb-5 divide-y divide-border rounded-md border border-border"
+            >
+              { column.cards.map( ( card ) => (
+                <li
+                  key={ card.id }
+                  data-testid={ `wedocs-faq-question-${ card.id }` }
+                  className="flex min-h-12 items-center gap-3 ps-4 pe-2"
+                >
+                  <CircleHelp
+                    aria-hidden="true"
+                    className="size-4.5 shrink-0 stroke-[1.75] text-muted-foreground"
+                  />
+                  <button
+                    type="button"
+                    title={ card.title }
+                    disabled={ ! card.question.editable }
+                    onClick={ () => onOpen( card.question, column ) }
+                    className="min-w-0 flex-1 truncate rounded-sm py-2 text-start text-sm outline-none enabled:hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <button
-                      type="button"
-                      title={ card.title }
-                      disabled={ ! card.question.editable }
-                      onClick={ () => onOpen( card.question, column ) }
-                      className="min-w-0 flex-1 truncate rounded-sm py-2 text-start text-[15px] font-medium outline-none enabled:hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      { card.title }
-                    </button>
-                    { card.question.status === 'publish' ? null : (
-                      <StatusDot status={ card.question.status } />
+                    { card.title }
+                  </button>
+                  { card.question.status === 'publish' ? null : (
+                    <StatusDot status={ card.question.status } />
+                  ) }
+                  <span className="hidden text-[13px] text-muted-foreground sm:block">
+                    <LastChange date={ card.question.modified ?? '' } />
+                  </span>
+                  { menu( card, column ) }
+                </li>
+              ) ) }
+              { column.cards.length ? null : (
+                <li className="px-4 py-3 text-muted-foreground">
+                  { emptyLabel }
+                </li>
+              ) }
+            </ul>
+          ) : null
+        }
+      >
+        { ( { id, title, column } ) => {
+          const { active, icon_url: icon, questions } = column.group;
+
+          return (
+            <div className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+              { icon ? (
+                <img
+                  src={ icon }
+                  alt=""
+                  className="size-6 shrink-0 object-contain"
+                />
+              ) : null }
+              <button
+                type="button"
+                data-testid={ `wedocs-faq-open-${ id }` }
+                aria-expanded={ isOpen( column ) }
+                aria-controls={ `wedocs-faq-group-${ id }` }
+                onClick={ () => toggle( column ) }
+                className={ `flex min-w-40 flex-1 items-center gap-2.5 rounded-sm py-1 text-start text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  active ? '' : 'text-muted-foreground'
+                }` }
+              >
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  { title }
+                </span>
+                <Badge
+                  variant="secondary"
+                  className="h-5.5 min-w-5.5 rounded-full px-1.5 text-xs"
+                >
+                  <span aria-hidden="true">{ questions.length }</span>
+                  <span className="sr-only">
+                    { sprintf(
+                      /* translators: %d: number of questions. */
+                      _n(
+                        '%d question',
+                        '%d questions',
+                        questions.length,
+                        'wedocs'
+                      ),
+                      questions.length
                     ) }
-                    <span className="hidden w-20 text-[13px] text-muted-foreground sm:block">
-                      <LastChange date={ card.question.modified ?? '' } />
-                    </span>
-                    { menu( card, column ) }
-                  </li>
-                ) ) }
-                { column.cards.length ? null : (
-                  <li>
-                    <EmptyState size="compact" title={ emptyLabel } />
-                  </li>
+                  </span>
+                </Badge>
+              </button>
+              <Button
+                data-testid={ `wedocs-faq-add-${ id }` }
+                size="sm"
+                onClick={ () => onAdd( column.group ) }
+                aria-label={ sprintf(
+                  /* translators: %s: name of a FAQ group. */
+                  __( 'Add question to %s', 'wedocs' ),
+                  title
                 ) }
-              </ul>
-              <div className="pb-3">{ foot( column ) }</div>
-            </Card>
-          </li>
-        ) ) }
-      </ul>
+                className="h-8 px-3 text-[13px]"
+              >
+                { __( 'Add question', 'wedocs' ) }
+              </Button>
+              <Action
+                id={ `wedocs-faq-edit-${ id }` }
+                icon={ SquarePen }
+                label={ sprintf(
+                  /* translators: %s: name of a FAQ group. */
+                  __( 'Edit the group %s', 'wedocs' ),
+                  title
+                ) }
+                onClick={ () => onEdit( column.group ) }
+              />
+              <Action
+                id={ `wedocs-faq-duplicate-${ id }` }
+                icon={ Copy }
+                label={ sprintf(
+                  /* translators: %s: name of a FAQ group. */
+                  __( 'Duplicate the group %s', 'wedocs' ),
+                  title
+                ) }
+                onClick={ () => onDuplicate( column.group ) }
+              />
+              <Action
+                id={ `wedocs-faq-delete-${ id }` }
+                icon={ Trash2 }
+                label={ sprintf(
+                  /* translators: %s: name of a FAQ group. */
+                  __( 'Delete the group %s', 'wedocs' ),
+                  title
+                ) }
+                onClick={ () => onDelete( column.group ) }
+              />
+              <Switch
+                data-testid={ `wedocs-faq-active-${ id }` }
+                checked={ active }
+                onCheckedChange={ ( next ) => onSetActive( id, next ) }
+                aria-label={ sprintf(
+                  /* translators: %s: name of a FAQ group. */
+                  __( 'Show the group %s on the site', 'wedocs' ),
+                  title
+                ) }
+              />
+              <button
+                type="button"
+                tabIndex={ -1 }
+                aria-hidden="true"
+                onClick={ () => toggle( column ) }
+                className="flex size-8 shrink-0 items-center justify-center text-muted-foreground"
+              >
+                <ChevronDown
+                  className={ `size-4 transition-transform ${
+                    isOpen( column ) ? 'rotate-180' : ''
+                  }` }
+                />
+              </button>
+            </div>
+          );
+        } }
+      </SortableList>
     </PageBody>
   );
 }

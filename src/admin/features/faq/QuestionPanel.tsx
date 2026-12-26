@@ -152,7 +152,7 @@ export function QuestionPanel( {
                 onChange={ ( event ) =>
                   change( { question: event.target.value } )
                 }
-                className="mt-2 h-11 rounded-xl px-3.5 text-sm"
+                className="mt-2 h-10 rounded-md px-3.5 text-sm"
               />
               <p
                 id={ `${ field }-question-error` }

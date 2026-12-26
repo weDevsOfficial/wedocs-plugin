@@ -42,12 +42,14 @@ export function QuestionFace( {
           lifted ? 'border-foreground/20' : ''
         }` }
       />
-      <p className="line-clamp-2 min-h-5.5 text-[15px] leading-5.5 [overflow-wrap:anywhere]">
+      <p className="line-clamp-2 min-h-5.5 text-sm leading-5.5 [overflow-wrap:anywhere]">
         { excerpt }
       </p>
       <div className="mt-3.5 flex min-h-6 items-center gap-3 text-[13px]">
         { open ? (
-          <span className={ `font-semibold ${ lifted ? '' : 'text-success' }` }>
+          <span
+            className={ `font-semibold ${ lifted ? '' : 'text-foreground' }` }
+          >
             { __( 'Open by default', 'wedocs' ) }
           </span>
         ) : null }

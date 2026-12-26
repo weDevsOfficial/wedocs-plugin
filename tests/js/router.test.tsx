@@ -49,51 +49,41 @@ function signInWith( caps: string[] ): void {
   dispatch( meStore ).setMe( { id: 1, name: 'Tester', caps } );
 }
 
-beforeEach( () =>
+beforeEach( () => {
+  document.body.append( menu );
   signInWith( [
     CAPS.MANAGE_DOCS,
     CAPS.CREATE_DOCS,
     CAPS.MANAGE_SETTINGS,
     CAPS.MANAGE_MIGRATION,
-  ] )
-);
+  ] );
+} );
 
 afterEach( () => removeAllFilters( FILTERS.ROUTES ) );
 
-test( 'without Pro a card leads to it, and nobody without docs or with Pro sees one', async () => {
-  const boot = window.wedocsBoot!;
-  const card = ( app: HTMLElement ) =>
-    app.querySelector( '[data-testid="wedocs-pro-card"]' );
+// The menu of WordPress, as PHP prints it beside the app.
+const menu = document.createElement( 'ul' );
+menu.id = 'toplevel_page_wedocs';
+menu.innerHTML = `<div class="wp-submenu">
+  <li><a href="admin.php?page=wedocs#/">Docs</a></li>
+  <li><a href="admin.php?page=wedocs#/settings">Settings</a></li>
+</div>`;
 
-  let app = await open( '/' );
-  await waitForText( app, 'No docs yet' );
-  expect( card( app )!.querySelector( 'a' )!.getAttribute( 'href' ) ).toBe(
-    '/premium'
+const lit = () =>
+  [ ...menu.querySelectorAll( 'li.current a[aria-current="page"]' ) ].map(
+    ( { textContent } ) => textContent
   );
-  // One way to a screen, not two.
-  expect( app.querySelectorAll( 'a[href="/premium"]' ) ).toHaveLength( 1 );
 
-  await unmountAll();
-  window.wedocsBoot = { ...boot, isPro: true };
-  app = await open( '/' );
-  await waitForText( app, 'No docs yet' );
-  expect( card( app ) ).toBeNull();
-
-  await unmountAll();
-  window.wedocsBoot = boot;
-  signInWith( [] );
-  expect( card( await open( '/' ) ) ).toBeNull();
-} );
-
-test( 'a route opens its screen inside the shell', async () => {
+test( 'a route opens its screen inside the shell and lights its entry in the menu of WordPress', async () => {
   const app = await open( '/' );
 
   await waitForText( app, 'No docs yet' );
-  expect(
-    app.querySelector( 'nav[aria-label="weDocs"] a[aria-current="page"]' )
-      ?.textContent
-  ).toBe( 'Docs' );
+  expect( lit() ).toEqual( [ 'Docs' ] );
   expect( app.querySelector( 'main' ) ).not.toBeNull();
+
+  await unmountAll();
+  await open( '/settings/general' );
+  expect( lit() ).toEqual( [ 'Settings' ] );
 } );
 
 test( 'the migration screen shows to a user who holds its capability', async () => {
@@ -105,10 +95,7 @@ test( 'the Trash opens to who edits docs, with Docs lit in the menu', async () =
   const app = await open( '/trash' );
 
   await waitForText( app, 'Trash is empty' );
-  expect(
-    app.querySelector( 'nav[aria-label="weDocs"] a[aria-current="page"]' )
-      ?.textContent
-  ).toBe( 'Docs' );
+  expect( lit() ).toEqual( [ 'Docs' ] );
 
   unmountAll();
   signInWith( [ CAPS.MANAGE_DOCS ] );
@@ -146,12 +133,13 @@ test( 'a changed option marks its panel and the menu, and the page asks before i
 
   await change( 'other' );
   expect( isStopped() ).toBe( true );
-  expect( marks( app ) ).toEqual( [ 'SettingsUnsaved changes' ] );
+  // The menu of WordPress has no room for a mark; the list of the settings has.
+  expect( marks( app ) ).toEqual( [] );
 
   unmountAll();
   app = await open( '/settings/ai' );
   await waitForText( app, 'AI ControlUnsaved changes' );
-  expect( marks( app ) ).toHaveLength( 2 );
+  expect( marks( app ) ).toEqual( [ 'AI ControlUnsaved changes' ] );
 
   await change();
   expect( marks( app ) ).toEqual( [] );
@@ -170,10 +158,6 @@ test( 'a route the user has no capability for shows "no access", not the screen'
 
   await waitForText( app, NO_ACCESS );
   expect( app.textContent ).not.toContain( 'No migration to run' );
-  // The entry is gone from the navigation too.
-  expect(
-    app.querySelector( 'nav[aria-label="weDocs"]' )?.textContent
-  ).not.toContain( 'Migration' );
 } );
 
 test( 'a user with no weDocs capability sees "no access" instead of a blank page', async () => {
@@ -182,10 +166,6 @@ test( 'a user with no weDocs capability sees "no access" instead of a blank page
 
   await waitForText( app, NO_ACCESS );
   expect( app.querySelector( 'nav' ) ).toBeNull();
-  // The WordPress menu is hidden, so the way back has to be here for everybody.
-  expect(
-    app.querySelector( 'a[href="https://example.test/wp-admin/"]' )?.textContent
-  ).toBe( 'Back to WordPress' );
 } );
 
 test( 'an error thrown by a screen is caught and the shell stays', async () => {
@@ -200,7 +180,7 @@ test( 'an error thrown by a screen is caught and the shell stays', async () => {
   const app = await open( '/broken' );
 
   await waitForText( app, 'Something went wrong' );
-  expect( app.querySelector( 'nav[aria-label="weDocs"]' ) ).not.toBeNull();
+  expect( app.querySelector( 'main' ) ).not.toBeNull();
   // React reports the error it caught; that report is the expected one.
   expect( console ).toHaveErrored();
 } );
@@ -224,7 +204,10 @@ test( 'a route an add-on registers gets the same capability gate', async () => {
 
 test( 'a settings panel has its own address, and a Pro panel is locked while Pro is absent', async () => {
   const general = await open( '/settings/general' );
-  await waitForText( general, 'The docs home page and what readers can do' );
+  await waitForText( general, 'All settings' );
+  expect(
+    general.querySelector( 'button[aria-label^="The docs home page"]' )
+  ).not.toBeNull();
   expect(
     general.querySelector( 'nav[aria-label="Settings"] a[aria-current="page"]' )
       ?.textContent
@@ -244,22 +227,4 @@ test( 'a Pro screen is a locked preview while Pro is absent', async () => {
   expect(
     app.querySelector( 'a[href^="https://wedocs.co/pricing/"]' )
   ).not.toBeNull();
-} );
-
-test( 'the full-screen class is on <body> while the app is mounted, and only then', async () => {
-  document.body.className = 'wp-admin';
-  await open( '/' );
-  expect( document.body.className ).toBe( 'wp-admin wedocs-fullscreen' );
-
-  unmountAll();
-  expect( document.body.className ).toBe( 'wp-admin' );
-} );
-
-test( 'the menu is one list, the Pro screens included', async () => {
-  const nav = ( await open( '/' ) ).querySelector(
-    'nav[aria-label="weDocs"]'
-  )!;
-
-  expect( nav.querySelectorAll( 'ul' ) ).toHaveLength( 1 );
-  expect( nav.querySelector( 'a[href$="/changelogs"]' ) ).not.toBeNull();
 } );

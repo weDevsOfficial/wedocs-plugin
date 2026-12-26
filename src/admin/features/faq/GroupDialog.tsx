@@ -88,7 +88,7 @@ export function GroupDialog( {
               aria-describedby={ `${ field }-name-error` }
               value={ name }
               onChange={ ( event ) => setName( event.target.value ) }
-              className="mt-2 h-11 rounded-xl px-3.5 text-sm"
+              className="mt-2 h-10 rounded-md px-3.5 text-sm"
             />
             <p
               id={ `${ field }-name-error` }

@@ -61,7 +61,7 @@ export function SearchSelect( {
   onSearch,
   nothing = __( 'Nothing found.', 'wedocs' ),
   placeholder = __( 'Choose one', 'wedocs' ),
-  className = 'h-11 rounded-xl px-3.5 text-sm',
+  className = 'h-10 rounded-md px-3.5 text-sm',
 }: SearchSelectProps ): JSX.Element {
   const box = useRef< HTMLDivElement >( null );
   const { id } = attributes;

@@ -5,7 +5,14 @@
 
 import { Button, Card } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
-import { BookOpen, Funnel, Plus, SearchX, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Funnel,
+  Plus,
+  SearchX,
+  Trash2,
+} from 'lucide-react';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
@@ -13,7 +20,11 @@ import { MovesProvider } from '@/shared/board/CardMenu';
 import { layoutOf, moveTo } from '@/shared/board/layout';
 import type { Move } from '@/shared/board/layout';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { HEADER_PILL, HeaderMenu } from '@/shared/components/HeaderMenu';
+import {
+  HEADER_ACTION,
+  HEADER_PILL,
+  HeaderMenu,
+} from '@/shared/components/HeaderMenu';
 import { HELP, HelpLink } from '@/shared/components/HelpLink';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { LoadError } from '@/shared/components/LoadError';
@@ -27,10 +38,12 @@ import { useAnnounce } from '@/shared/hooks/useAnnounce';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 
+import { DocPage, DocTitle } from './DocPage';
 import { DocsBoard } from './DocsBoard';
+import { DocsGrid } from './DocsGrid';
 import { DocsList } from './DocsList';
 import { EditingProvider, useEditing } from './editing';
-import { toColumns, visibleDocs } from './model';
+import { matching, toColumns, visibleDocs } from './model';
 import type { DocSort, StatusFilter } from './model';
 import { SectionPanel } from './SectionPanel';
 import type {
@@ -51,6 +64,8 @@ interface DocsScreenProps {
   readonly onMoveSection?: MoveSection;
   /** Left out, the docs can only be looked at. */
   readonly actions?: EntryActions;
+  /** The doc whose page is open. Left out, the screen shows all docs. */
+  readonly docId?: number;
 }
 
 const STATUS_OPTIONS: readonly ( readonly [ StatusFilter, string ] )[] = [
@@ -78,12 +93,7 @@ function NewDocButton( {
   const canCreate = useCan( CAPS.CREATE_DOCS );
   const editing = useEditing();
   const newDocUrl = `${ useBoot().urls.admin }post-new.php?post_type=docs`;
-  const looks = inHeader
-    ? ( {
-        variant: 'outline',
-        className: 'h-12 px-5 text-[15px] font-semibold',
-      } as const )
-    : {};
+  const looks = inHeader ? { className: HEADER_ACTION } : {};
   const label = (
     <>
       <Plus aria-hidden="true" className={ inHeader ? 'size-5' : undefined } />
@@ -110,6 +120,20 @@ function NewDocButton( {
   );
 }
 
+function FeedbackLink(): JSX.Element {
+  return (
+    <a
+      href="https://feedback.wedevs.com/b/wedocs"
+      target="_blank"
+      rel="noreferrer noopener"
+      className="inline-flex items-center gap-1.5 rounded-sm text-lg text-primary! outline-none hover:underline! focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span aria-hidden="true">💡</span>
+      { __( 'Feedback', 'wedocs' ) }
+    </a>
+  );
+}
+
 export function DocsScreen( {
   actions,
   ...props
@@ -126,13 +150,14 @@ function Screen( {
   error,
   onRetry,
   onMoveSection,
+  docId,
 }: Omit< DocsScreenProps, 'actions' > ): JSX.Element {
   const canCreate = useCan( CAPS.CREATE_DOCS );
   const canEdit = useCan( CAPS.EDIT_DOCS );
   const [ search, setSearch ] = useState( '' );
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
-  const [ view, setView ] = useView( 'docs' );
+  const [ view, setView ] = useView( 'docs', 'cards' );
   const [ panel, setPanel ] = useState( { id: 0, open: false } );
   const [ announcer, announce ] = useAnnounce();
   const openPanel = useCallback(
@@ -252,15 +277,89 @@ function Screen( {
     sections.some( ( { id } ) => id === panel.id )
   );
 
+  const sectionPanel = (
+    <SectionPanel
+      open={ panel.open }
+      doc={ openDoc }
+      section={ openDoc?.sections.find( ( { id } ) => id === panel.id ) }
+      onClose={ () => setPanel( { ...panel, open: false } ) }
+    />
+  );
+
+  if ( docId ) {
+    const whole = docs.find( ( { id } ) => id === docId );
+    const searching = Boolean( search.trim() );
+
+    return (
+      <>
+        <PageHeader
+          title={ __( 'Docs', 'wedocs' ) }
+          back={
+            <LinkButton
+              data-testid="wedocs-docs-back"
+              variant="link"
+              to="/"
+              className="h-8 gap-2 px-0 text-base text-foreground"
+            >
+              <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+              { __( 'All Docs', 'wedocs' ) }
+            </LinkButton>
+          }
+          search={
+            whole
+              ? {
+                  label: __( 'Search in this doc', 'wedocs' ),
+                  value: search,
+                  onChange: setSearch,
+                }
+              : undefined
+          }
+        >
+          { whole ? <DocTitle doc={ toColumns( [ whole ] )[ 0 ]! } /> : null }
+        </PageHeader>
+        { whole ? (
+          <MovesProvider columns={ toColumns( docs ) } onMove={ onMove }>
+            <DocPage
+              // What was folded by hand does not hide what a search finds.
+              key={ `${ docId }-${ searching }` }
+              doc={ toColumns( [ matching( whole, search ) ] )[ 0 ]! }
+              searching={ searching }
+              onOpen={ openPanel }
+            />
+          </MovesProvider>
+        ) : (
+          <PageBody>
+            <Card className="shadow-card ring-0">
+              <EmptyState
+                icon={ SearchX }
+                title={ __( 'This doc is not here', 'wedocs' ) }
+                description={ __(
+                  'It was deleted, or you may not open it.',
+                  'wedocs'
+                ) }
+                action={
+                  <LinkButton to="/">{ __( 'All Docs', 'wedocs' ) }</LinkButton>
+                }
+              />
+            </Card>
+          </PageBody>
+        ) }
+        { sectionPanel }
+        { announcer }
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
-        title={ __( 'Docs', 'wedocs' ) }
+        title={ __( 'All Docs', 'wedocs' ) }
         search={ {
           label: __( 'Search docs', 'wedocs' ),
           value: search,
           onChange: setSearch,
         } }
+        aside={ <FeedbackLink /> }
         actions={ <NewDocButton inHeader /> }
       >
         <HeaderMenu
@@ -311,9 +410,16 @@ function Screen( {
       <MovesProvider columns={ shown } onMove={ onMove }>
         { /* Another page starts at its first doc, not where the last one was scrolled to. */ }
         <Fragment key={ `page-${ pages.page }` }>
-          { shown.length && view !== 'list' ? (
+          { shown.length && view === 'cards' ? (
+            <DocsGrid
+              docs={ pages.rows }
+              sortable={
+                sort === 'site' && status === 'any' && ! search.trim()
+              }
+            />
+          ) : null }
+          { shown.length && view === 'board' ? (
             <DocsBoard
-              view={ view }
               docs={ pages.rows }
               onOpen={ openPanel }
               onMove={ onMove }
@@ -328,14 +434,9 @@ function Screen( {
       <Pager
         { ...pages }
         label={ __( 'Pages of docs', 'wedocs' ) }
-        className="shrink-0 border-t px-5 py-2.5 md:px-7.5"
+        className="shrink-0 border-t px-5 py-2.5 md:px-6.5"
       />
-      <SectionPanel
-        open={ panel.open }
-        doc={ openDoc }
-        section={ openDoc?.sections.find( ( { id } ) => id === panel.id ) }
-        onClose={ () => setPanel( { ...panel, open: false } ) }
-      />
+      { sectionPanel }
       { announcer }
     </>
   );

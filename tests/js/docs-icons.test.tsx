@@ -92,7 +92,10 @@ async function show( doc: Doc ): Promise< void > {
   await settle();
 }
 
-beforeEach( () => save.mockReset().mockResolvedValue( 1 ) );
+beforeEach( () => {
+  window.localStorage.setItem( 'wedocs-view-docs', 'board' );
+  save.mockReset().mockResolvedValue( 1 );
+} );
 
 test( 'the icons are asked for when the dialog opens, and again after an error', async () => {
   ( request as jest.Mock ).mockRejectedValueOnce( { message: 'Down' } );

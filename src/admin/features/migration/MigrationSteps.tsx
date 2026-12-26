@@ -112,7 +112,7 @@ function Ready( {
           { __( 'How the migration works', 'wedocs' ) }
         </HelpLink>
       </p>
-      <ul className="mt-3 max-w-2xl list-disc space-y-1.5 ps-5 text-[15px] leading-6">
+      <ul className="mt-3 max-w-2xl list-disc space-y-1.5 ps-5 text-sm leading-6">
         <li>
           { __(
             'Each category becomes a section, and its articles move into it. They keep their text and their date.',
@@ -134,7 +134,7 @@ function Ready( {
         </li>
       </ul>
       { parent ? (
-        <p className="mt-6 text-[15px] [overflow-wrap:anywhere]">
+        <p className="mt-6 text-sm [overflow-wrap:anywhere]">
           { sprintf(
             /* translators: %s: title of a doc. */
             __( 'They go into your doc “%s”.', 'wedocs' ),
@@ -143,7 +143,7 @@ function Ready( {
         </p>
       ) : (
         <div className="mt-6 max-w-md">
-          <label htmlFor={ field } className="text-[15px] font-medium">
+          <label htmlFor={ field } className="text-sm font-medium">
             { __( 'Title of the new doc', 'wedocs' ) }
           </label>
           <p
@@ -162,7 +162,7 @@ function Ready( {
             aria-describedby={ `${ field }-help` }
             value={ title }
             onChange={ ( event ) => setTitle( event.target.value ) }
-            className="mt-2 h-11 rounded-xl px-3.5 text-sm"
+            className="mt-2 h-10 rounded-md px-3.5 text-sm"
           />
         </div>
       ) }
@@ -186,7 +186,7 @@ function Ready( {
             />
             <span
               title={ category.title }
-              className="min-w-0 flex-1 truncate text-[15px] font-medium"
+              className="min-w-0 flex-1 truncate text-sm font-medium"
             >
               { category.title }
             </span>
@@ -260,7 +260,7 @@ function Running( {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-      <p role="status" className="mt-3 flex justify-between gap-4 text-[15px]">
+      <p role="status" className="mt-3 flex justify-between gap-4 text-sm">
         <span>
           { sprintf(
             /* translators: 1: number of sections and articles that were moved, 2: number of all of them. */
@@ -269,7 +269,9 @@ function Running( {
             count( total )
           ) }
         </span>
-        <span className="font-semibold text-success">{ percent( share ) }</span>
+        <span className="font-semibold text-foreground">
+          { percent( share ) }
+        </span>
       </p>
       <p className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground">
         { __(

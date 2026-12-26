@@ -15,40 +15,40 @@ import { DirectionProvider } from './direction';
  * maps each token to a Tailwind colour (`bg-lifted`, `text-success`).
  */
 const tokens: ThemeTokens = {
-  background: '#F6F7F8',
-  foreground: '#111111',
+  // The grey of wp-admin, with white cards on it.
+  background: '#F0F0F1',
+  foreground: '#101828',
   card: '#FFFFFF',
-  cardForeground: '#111111',
+  cardForeground: '#3B3F4A',
   popover: '#FFFFFF',
-  popoverForeground: '#111111',
-  primary: '#413DFA',
+  popoverForeground: '#364153',
+  primary: '#4F39F6',
   primaryForeground: '#FFFFFF',
-  // The dark pills.
-  secondary: '#282727',
+  // The round counts beside a title.
+  secondary: '#6A7282',
   secondaryForeground: '#FFFFFF',
-  // The soft grey of the search field and the header pills.
-  muted: '#F2F2F2',
-  mutedForeground: '#626262',
-  accent: '#ECEBFF',
-  accentForeground: '#2D29C7',
-  border: '#E9E9EB',
-  input: '#E9E9EB',
-  ring: '#413DFA',
-  // Numbers that matter. Darker than a status dot: it has to read as text on white.
+  muted: '#F3F4F6',
+  // A shade darker than it was: small text has to read on the grey page too.
+  mutedForeground: '#596171',
+  accent: '#EEF2FF',
+  accentForeground: '#432DD7',
+  border: '#E5E7EB',
+  input: '#D1D5DC',
+  ring: '#4F39F6',
+  // Darker than a status dot: it has to read as text on white.
   success: '#0B7F1F',
 
-  // The frame around the content panel and the navigation in it.
-  sidebar: '#111111',
-  sidebarForeground: '#C2C2C2',
-  sidebarAccent: '#282727',
-  sidebarAccentForeground: '#FFFFFF',
-  sidebarBorder: '#2D2D2D',
-  // The brand blue is too dark to see as a focus ring on the frame.
-  sidebarRing: '#9C99FF',
+  // The list of the settings is a sidebar of plugin-ui.
+  sidebar: '#FFFFFF',
+  sidebarForeground: '#101828',
+  sidebarAccent: '#F3F4F6',
+  sidebarAccentForeground: '#101828',
+  sidebarBorder: '#E5E7EB',
+  sidebarRing: '#4F39F6',
 
   // A card while it is dragged, and the dashes of where it can land.
-  lifted: '#D3D2FF',
-  dashes: '#B6B6B6',
+  lifted: '#E0E7FF',
+  dashes: '#99A1AF',
 
   statusPublish: '#55CA2E',
   statusDraft: '#BF3DF8',
@@ -59,7 +59,7 @@ const tokens: ThemeTokens = {
   // After it the system fonts, for the scripts it does not cover.
   fontSans:
     '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", sans-serif',
-  radius: '12px',
+  radius: '6px',
 };
 
 export function Providers( {
