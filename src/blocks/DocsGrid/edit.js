@@ -4,6 +4,7 @@ import { Fragment, useState } from '@wordpress/element';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {
     PanelBody,
+    Spinner,
     SelectControl,
     ToggleControl,
     PanelRow,
@@ -17,7 +18,6 @@ const GridEdit = ({ attributes, clientId, setAttributes }) => {
     const blockProps = useBlockProps();
     const { useSelect } = wp.data;
     const [currentPage, setCurrentPage] = useState(1);
-    const [loading, setLoading] = useState(false);
 
     const {
         hideDocGrid,
@@ -249,26 +249,19 @@ const GridEdit = ({ attributes, clientId, setAttributes }) => {
             order: order
         });
 
-        // Get all sections (docs children)
-        const allSections = docs ? getEntityRecords('postType', 'docs', {
+        // Sections and articles are picked out of these by their parent.
+        const all = getEntityRecords('postType', 'docs', {
             status: 'publish',
-            parent_in: docs.map(doc => doc.id),
             per_page: -1
-        }) : null;
-
-        // Get all articles (sections children)
-        const allArticles = allSections ? getEntityRecords('postType', 'docs', {
-            status: 'publish',
-            parent_in: allSections.map(section => section.id),
-            per_page: -1
-        }) : null;
+        });
 
         return {
             pages: docs,
-            sections: allSections,
-            articles: allArticles
+            sections: all,
+            articles: all
         };
     }, [orderBy, order]);
+    const loading = !pages || !articles;
 
     const processDocsData = () => {
         if (!pages || !sections || !articles) return [];
