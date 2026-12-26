@@ -374,23 +374,7 @@ if ( !function_exists( 'wedocs_get_breadcrumb_item' ) ) {
  * @return int Root doc ID (returns $post_id itself if already top-level).
  */
 function wedocs_get_doc_root_id( $post_id ) {
-    $post_id = (int) $post_id;
-    $visited = [];
-
-    while ( $post_id ) {
-        if ( isset( $visited[ $post_id ] ) ) {
-            return 0;
-        }
-        $visited[ $post_id ] = true;
-
-        $parent = (int) wp_get_post_parent_id( $post_id );
-        if ( ! $parent ) {
-            break;
-        }
-        $post_id = $parent;
-    }
-
-    return $post_id;
+    return $post_id ? wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocTree::class )->root_id( (int) $post_id ) : 0;
 }
 
 /**
@@ -408,58 +392,7 @@ function wedocs_get_doc_root_id( $post_id ) {
  * @return array List of post objects ( ID, post_title ) in reading order.
  */
 function wedocs_get_doc_tree_order( $root_id ) {
-    global $wpdb;
-
-    $root_id = (int) $root_id;
-    if ( ! $root_id ) {
-        return [];
-    }
-
-    // Pull every published doc once, then assemble the tree in PHP.
-    // No user input in this query; table name comes from $wpdb.
-    //
-    // Order must mirror the sidebar exactly. The sidebar renders via
-    // wp_list_pages( order=menu_order ), whose effective sort is
-    // ( menu_order ASC, post_title ASC ). Matching that here keeps next/prev
-    // perfectly in step with the visible nav at every nesting level — equal
-    // menu_order values (e.g. all 0, never drag-reordered) fall back to
-    // alphabetical title, just like the sidebar.
-    $rows = $wpdb->get_results(
-        "SELECT ID, post_title, post_parent, menu_order
-         FROM {$wpdb->posts}
-         WHERE post_type = 'docs' AND post_status = 'publish'
-         ORDER BY menu_order ASC, post_title ASC"
-    );
-
-    // Group children by parent.
-    $children = [];
-    foreach ( $rows as $row ) {
-        $children[ (int) $row->post_parent ][] = $row;
-    }
-
-    $order = [];
-
-    $walk = function ( $id ) use ( &$walk, &$order, $children ) {
-        if ( empty( $children[ $id ] ) ) {
-            return;
-        }
-        foreach ( $children[ $id ] as $child ) {
-            $order[] = $child;
-            $walk( (int) $child->ID );
-        }
-    };
-
-    // Seed with the root node itself, then descend.
-    $root_post = get_post( $root_id );
-    if ( $root_post && 'docs' === $root_post->post_type && 'publish' === $root_post->post_status ) {
-        $order[] = (object) [
-            'ID'         => $root_post->ID,
-            'post_title' => $root_post->post_title,
-        ];
-    }
-    $walk( $root_id );
-
-    return $order;
+    return wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocTree::class )->reading_order( (int) $root_id );
 }
 
 /**
@@ -474,32 +407,7 @@ function wedocs_get_doc_tree_order( $root_id ) {
  * @return array Array with 'next' and 'prev' keys containing post objects or null
  */
 function wedocs_get_doc_navigation_posts( $post ) {
-    if ( ! $post || $post->post_type !== 'docs' ) {
-        return [ 'next' => null, 'prev' => null ];
-    }
-
-    $root_id = wedocs_get_doc_root_id( $post->ID );
-    $order   = wedocs_get_doc_tree_order( $root_id );
-
-    $next_post = null;
-    $prev_post = null;
-
-    foreach ( $order as $index => $node ) {
-        if ( (int) $node->ID === (int) $post->ID ) {
-            if ( $index > 0 ) {
-                $prev_post = $order[ $index - 1 ];
-            }
-            if ( $index < count( $order ) - 1 ) {
-                $next_post = $order[ $index + 1 ];
-            }
-            break;
-        }
-    }
-
-    return [
-        'next' => $next_post,
-        'prev' => $prev_post,
-    ];
+    return wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocTree::class )->neighbours( $post ? (int) $post->ID : 0 );
 }
 
 /**
@@ -1660,27 +1568,7 @@ if ( ! function_exists( 'wedocs_get_client_ip' ) ) {
  * @return int[]
  */
 function wedocs_get_doc_descendant_ids( $doc_id ) {
-    $descendants = [];
-    $parents     = [ absint( $doc_id ) ];
-
-    while ( ! empty( $parents ) ) {
-        $children = get_posts(
-            [
-                'post_type'       => 'docs',
-                'post_status'     => 'any',
-                'post_parent__in' => $parents,
-                'posts_per_page'  => -1,
-                'fields'          => 'ids',
-                'no_found_rows'   => true,
-            ]
-        );
-
-        $children    = array_diff( array_map( 'intval', $children ), $descendants );
-        $descendants = array_merge( $descendants, $children );
-        $parents     = $children;
-    }
-
-    return $descendants;
+    return wedocs_get_container()->get( \WeDevs\WeDocs\Stores\DocStore::class )->descendant_ids( [ absint( $doc_id ) ] );
 }
 
 /**

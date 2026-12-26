@@ -185,7 +185,7 @@ class DocVisibility implements Hookable {
 
         if ( $wp_query->is_feed() ) {
             // WordPress has announced a feed, and what follows is the page "not found".
-            header( 'Content-Type: ' . get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' ) );
+            header( 'Content-Type: ' . get_bloginfo( 'html_type' ) . '; charset=' . get_bloginfo( 'charset' ) );
         }
 
         $wp_query->set_404();

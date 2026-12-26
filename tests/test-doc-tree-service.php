@@ -12,7 +12,7 @@ use WeDevs\WeDocs\Services\DocTree;
 use WeDevs\WeDocs\Stores\DocStore;
 
 /**
- * Reading the tree, against the helpers of includes/functions.php where one exists.
+ * Reading the tree, and the functions of includes/functions.php that answer from it.
  */
 class WeDocs_Doc_Tree_Service_Test extends WeDocs_Docs_Api_TestCase {
 
@@ -122,34 +122,82 @@ class WeDocs_Doc_Tree_Service_Test extends WeDocs_Docs_Api_TestCase {
 		);
 	}
 
-	public function test_root_ids_are_the_ones_of_the_old_helper() {
+	/**
+	 * The functions are for themes and other plugins; the service answers.
+	 */
+	public function test_root_ids() {
 		$orphan = $this->make_doc( 'ORPHAN', 'publish', 99999999 );
+		$roots  = [
+			$this->docs['ONE']    => $this->docs['ONE'],
+			$this->docs['ONE_S1'] => $this->docs['ONE'],
+			$this->docs['ONE_N']  => $this->docs['ONE'],
+			$orphan               => $this->tree->root_id( $orphan ),
+		];
 
-		foreach ( [ $this->docs['ONE'], $this->docs['ONE_S1'], $this->docs['ONE_N'], $orphan ] as $id ) {
-			$this->assertSame( wedocs_get_doc_root_id( $id ), $this->tree->root_id( $id ) );
+		foreach ( $roots as $id => $root ) {
+			$this->assertSame( $root, $this->tree->root_id( $id ) );
+			$this->assertSame( $root, wedocs_get_doc_root_id( (string) $id ) );
 		}
+
+		$GLOBALS['post'] = get_post( $this->docs['ONE_S1'] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		$this->assertSame( 0, wedocs_get_doc_root_id( 0 ), 'Not that of the global post.' );
 	}
 
-	public function test_the_reading_order_is_the_one_of_the_old_helper() {
+	/**
+	 * As in the sidebar: by position, equal ones by title, and what is below a doc right after it.
+	 */
+	public function test_the_reading_order_is_the_one_of_the_sidebar() {
 		$this->make_doc( 'ONE_Z', 'publish', $this->docs['ONE'], [ 'post_title' => 'aaa' ] );
 		$this->make_doc( 'ONE_Y', 'publish', $this->docs['ONE'], [ 'post_title' => 'AAB' ] );
 		$this->make_doc( 'ONE_B', 'publish', $this->docs['ONE_S1'], [ 'menu_order' => 3 ] );
 
-		foreach ( [ $this->docs['ONE'], $this->docs['ONE_S1'], $this->docs['ONE_S2'], 0, 99999999 ] as $root ) {
-			$this->assertEquals( wedocs_get_doc_tree_order( $root ), $this->tree->reading_order( $root ) );
+		$ids = static fn( $posts ) => array_map( 'intval', wp_list_pluck( $posts, 'ID' ) );
+
+		foreach ( [
+			'ONE'    => [ 'ONE', 'ONE_Z', 'ONE_Y', 'ONE_S1', 'ONE_A', 'ONE_B' ],
+			'ONE_S1' => [ 'ONE_S1', 'ONE_A', 'ONE_B' ],
+		] as $root => $names ) {
+			$order    = wedocs_get_doc_tree_order( $this->docs[ $root ] );
+			$expected = array_map( fn( $name ) => $this->docs[ $name ], $names );
+
+			$this->assertSame( $expected, $ids( $order ), $root );
+			$this->assertSame( get_post( $expected[1] )->post_title, $order[1]->post_title );
 		}
 
-		$this->assertCount( 6, $this->tree->reading_order( $this->docs['ONE'] ) );
+		$this->assertSame( [], wedocs_get_doc_tree_order( 0 ) );
+		$this->assertSame( [], wedocs_get_doc_tree_order( 99999999 ) );
 	}
 
-	public function test_the_neighbours_are_the_ones_of_the_old_helper() {
+	public function test_the_doc_before_and_after_another_one() {
 		$this->make_doc( 'ONE_B', 'publish', $this->docs['ONE_S1'], [ 'menu_order' => 3 ] );
 		$this->docs['PAGE'] = self::factory()->post->create( [ 'post_type' => 'page' ] );
 
-		foreach ( [ 'ONE', 'ONE_S1', 'ONE_S2', 'ONE_A', 'ONE_B', 'ONE_N', 'PAGE' ] as $name ) {
-			$this->assertEquals( wedocs_get_doc_navigation_posts( get_post( $this->docs[ $name ] ) ), $this->tree->neighbours( $this->docs[ $name ] ), $name );
+		foreach ( [
+			'ONE'    => [ 'ONE_S1', null ],
+			'ONE_S1' => [ 'ONE_A', 'ONE' ],
+			'ONE_A'  => [ 'ONE_B', 'ONE_S1' ],
+			'ONE_B'  => [ null, 'ONE_A' ],
+			'PAGE'   => [ null, null ],
+		] as $name => $around ) {
+			$found = wedocs_get_doc_navigation_posts( get_post( $this->docs[ $name ] ) );
+
+			$this->assertSame( [ 'next', 'prev' ], array_keys( $found ) );
+			$this->assertSame( array_map( fn( $next ) => $next ? $this->docs[ $next ] : null, $around ), array_map( static fn( $post ) => $post ? (int) $post->ID : null, array_values( $found ) ), $name );
 		}
 
-		$this->assertSame( $this->docs['ONE_B'], (int) $this->tree->neighbours( $this->docs['ONE_A'] )['next']->ID );
+		$this->assertSame( [ 'next' => null, 'prev' => null ], wedocs_get_doc_navigation_posts( null ) );
+	}
+
+	/**
+	 * Who may delete a doc must be asked about everything in it, vendor docs too.
+	 */
+	public function test_what_is_below_a_doc_holds_vendor_docs_for_everybody() {
+		update_post_meta( $this->docs['ONE_S1'], '_is_vendor_doc', '1' );
+		$this->act_as( 'subscriber' );
+
+		$below = wedocs_get_doc_descendant_ids( $this->docs['ONE'] );
+
+		$this->assertContains( $this->docs['ONE_S1'], $below );
+		$this->assertContains( $this->docs['ONE_A'], $below );
 	}
 }

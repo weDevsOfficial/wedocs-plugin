@@ -112,6 +112,29 @@ class WeDocs_Boot_Guards_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'wedocs()->api = WeDevs\WeDocs\API', $output );
 	}
 
+	/**
+	 * A class started from two places answers every event twice.
+	 *
+	 * @dataProvider data_requests
+	 *
+	 * @param string $request Kind of request.
+	 */
+	public function test_no_hook_is_added_twice( $request ) {
+		putenv( 'WP_TESTS_DIR=' . dirname( realpath( DIR_TESTDATA ) ) );
+
+		list( $code, $output ) = $this->run_script( 'tests/support/boot-probe.php', dirname( __DIR__ ), $request );
+
+		$hooks = explode( "\n", strstr( $output, '[facade', true ) );
+
+		$this->assertSame( 0, $code, $output );
+		$this->assertGreaterThan( 50, count( $hooks ) );
+		$this->assertSame( [], array_values( array_diff_assoc( $hooks, array_unique( $hooks ) ) ) );
+	}
+
+	public function data_requests() {
+		return [ [ 'front' ], [ 'admin' ], [ 'rest' ], [ 'ajax' ] ];
+	}
+
 	public function test_the_plugin_names_no_unprefixed_container_class() {
 		list( $code, $output ) = $this->run_script( 'tests/contracts/architecture.php' );
 
