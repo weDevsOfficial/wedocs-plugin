@@ -109,6 +109,9 @@ test.describe('Templates', () => {
       return width();
     };
 
+    await settings.open();
+    await settings.openPanel('templates');
+
     // Off, as on a site that never saved it, there is none.
     await settings.choose('templates.article', 'compact');
     await expect(frame.contentFrame().locator('body.wedocs-article--compact')).toBeAttached();
@@ -119,11 +122,13 @@ test.describe('Templates', () => {
     await expect(frame.contentFrame().getByTestId(Selectors.docPage.listHandle)).toBeAttached();
     expect(await open()).toBe(before);
 
+    // Beside a link, which comes below the pointer as the list gets wider. The browser must not drag it instead.
     const box = (await handle.boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + 60];
+    const link = (await reader.getByTestId(Selectors.docPage.menuList).getByRole('link').first().boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, link.y + link.height / 2];
     await reader.mouse.move(x, y);
     await reader.mouse.down();
-    await reader.mouse.move(x + 90, y, { steps: 5 });
+    await reader.mouse.move(x + 90, y, { steps: 3 });
     await reader.mouse.up();
     expect(await width()).toBeLessThan(before - 60);
 
