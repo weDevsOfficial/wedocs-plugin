@@ -44,6 +44,8 @@ import type {
 interface DocsScreenProps {
   /** Every doc in the order of the site. Left out while they load. */
   readonly docs?: readonly Doc[];
+  /** Post ID of the doc to show alone, until the user searches. */
+  readonly only?: number;
   /** Why they could not be loaded. Shown while there are no docs to show. */
   readonly error?: string;
   readonly onRetry?: () => void;
@@ -123,13 +125,21 @@ export function DocsScreen( {
 
 function Screen( {
   docs,
+  only,
   error,
   onRetry,
   onMoveSection,
 }: Omit< DocsScreenProps, 'actions' > ): JSX.Element {
   const canCreate = useCan( CAPS.CREATE_DOCS );
   const canEdit = useCan( CAPS.EDIT_DOCS );
-  const [ search, setSearch ] = useState( '' );
+  const [ typed, setSearch ] = useState< string >();
+  const search = typed ?? '';
+  const alone =
+    typed === undefined ? docs?.find( ( { id } ) => id === only ) : undefined;
+  const listed = useMemo(
+    () => ( alone ? [ alone ] : docs ?? [] ),
+    [ alone, docs ]
+  );
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
   const [ view, setView ] = useView( 'docs' );
@@ -140,18 +150,18 @@ function Screen( {
     []
   );
   const shown = useMemo(
-    () => toColumns( visibleDocs( docs ?? [], search, status, sort ) ),
-    [ docs, search, status, sort ]
+    () => toColumns( visibleDocs( listed, search, status, sort ) ),
+    [ listed, search, status, sort ]
   );
   const counts = useMemo(
     () =>
       Object.fromEntries(
         STATUS_OPTIONS.map( ( [ option ] ) => [
           option,
-          visibleDocs( docs ?? [], search, option, 'site' ).length,
+          visibleDocs( listed, search, option, 'site' ).length,
         ] )
       ),
-    [ docs, search ]
+    [ listed, search ]
   );
   const pages = usePages( shown, `${ status } ${ sort } ${ search }` );
 
@@ -268,7 +278,7 @@ function Screen( {
         title={ __( 'Docs', 'wedocs' ) }
         search={ {
           label: __( 'Search docs', 'wedocs' ),
-          value: search,
+          value: alone?.title ?? search,
           onChange: setSearch,
         } }
         actions={ <NewDocButton inHeader /> }

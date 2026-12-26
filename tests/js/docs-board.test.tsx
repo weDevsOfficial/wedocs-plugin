@@ -104,6 +104,40 @@ async function pickUp( title: string ): Promise< void > {
   await press( 'Space' );
 }
 
+test( 'an old address shows its doc alone, until the user searches', async () => {
+  const columns = () =>
+    document.querySelectorAll( '[data-testid^="wedocs-column-"]' ).length;
+  const open = ( only?: number ) =>
+    render(
+      <Providers>
+        <MemoryRouter>
+          <DocsScreen docs={ DOCS } only={ only } />
+        </MemoryRouter>
+      </Providers>
+    );
+
+  await open( billing.id );
+  const search = document.querySelector< HTMLInputElement >(
+    '[data-testid="wedocs-admin-search"]'
+  )!;
+  expect( columns() ).toBe( 1 );
+  expect( search.value ).toBe( billing.title );
+
+  await act( async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!.set!.call( search, '' );
+    search.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+  } );
+  expect( columns() ).toBe( DOCS.length );
+  await unmountAll();
+
+  // One that is gone.
+  await open( 999999 );
+  expect( columns() ).toBe( DOCS.length );
+} );
+
 test( 'the keyboard moves a section within its doc and says so', async () => {
   const onMove = jest.fn();
   await show( DOCS, onMove );
