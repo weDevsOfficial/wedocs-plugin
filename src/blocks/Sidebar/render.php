@@ -180,7 +180,7 @@ if ( ! function_exists( 'wedocs_generate_connector_line' ) ) {
 if ( ! function_exists( 'render_wedocs_sidebar' ) ) {
     function render_wedocs_sidebar( $attributes, $content ) {
         // Extract attributes with defaults
-        $exclude_sections       = $attributes['excludeSections'] ?? [];
+        $exclude_sections       = wp_parse_id_list( $attributes['excludeSections'] ?? [] );
         $sections_order_by      = $attributes['sectionsOrderBy'] ?? 'menu_order';
         $sections_order         = $attributes['sectionsOrder'] ?? 'asc';
         $article_order_by       = $attributes['articleOrderBy'] ?? 'menu_order';

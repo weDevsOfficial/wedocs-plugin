@@ -207,6 +207,7 @@ if (! function_exists('wedocs_render_toc_list_safe')) {
 $block_id = $attributes['blockId'] ?? 'toc-' . uniqid();
 $toc_title = $attributes['tocTitle'] ?? 'Table of Contents';
 $supported_headings = $attributes['supportedHeadings'] ?? ['h2', 'h3'];
+$supported_headings = array_values(array_filter((array) $supported_headings, 'is_string'));
 $show_hierarchy = $attributes['showHierarchy'] ?? true;
 $show_numbering = $attributes['showNumbering'] ?? false;
 $collapsible_on_mobile = $attributes['collapsibleOnMobile'] ?? true;
@@ -217,8 +218,8 @@ $additional_css_class = $attributes['additionalCssClass'] ?? '';
 // Style attributes
 $container_background_color = $attributes['containerBackgroundColor'] ?? '';
 $container_width = $attributes['containerWidth'] ?? '';
-$container_padding = $attributes['containerPadding'] ?? ['top' => '20px', 'right' => '20px', 'bottom' => '20px', 'left' => '20px'];
-$container_margin = $attributes['containerMargin'] ?? ['top' => '0px', 'right' => '0px', 'bottom' => '20px', 'left' => '0px'];
+$container_padding = (array) ($attributes['containerPadding'] ?? []) + ['top' => '20px', 'right' => '20px', 'bottom' => '20px', 'left' => '20px'];
+$container_margin = (array) ($attributes['containerMargin'] ?? []) + ['top' => '0px', 'right' => '0px', 'bottom' => '20px', 'left' => '0px'];
 $container_border_style = $attributes['containerBorderStyle'] ?? 'solid';
 $container_border_width = $attributes['containerBorderWidth'] ?? '1px';
 $container_border_color = $attributes['containerBorderColor'] ?? '#e0e0e0';
@@ -226,7 +227,7 @@ $container_border_radius = $attributes['containerBorderRadius'] ?? '5px';
 $title_color = $attributes['titleColor'] ?? '';
 $title_font_size = $attributes['titleFontSize'] ?? '18px';
 $title_font_weight = $attributes['titleFontWeight'] ?? '600';
-$title_padding = $attributes['titlePadding'] ?? ['top' => '0px', 'right' => '0px', 'bottom' => '15px', 'left' => '0px'];
+$title_padding = (array) ($attributes['titlePadding'] ?? []) + ['top' => '0px', 'right' => '0px', 'bottom' => '15px', 'left' => '0px'];
 $list_color = $attributes['listColor'] ?? '';
 $list_hover_color = $attributes['listHoverColor'] ?? '';
 $list_font_size = $attributes['listFontSize'] ?? '14px';

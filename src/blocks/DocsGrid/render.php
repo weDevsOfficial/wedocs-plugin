@@ -231,7 +231,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
             'post_parent' => 0,
             'orderby' => $order_by,
             'order' => $order,
-            'post__not_in' => array_map('intval', $exclude_docs)
+            'post__not_in' => wp_parse_id_list($exclude_docs)
         );
 
         // Handle pagination
