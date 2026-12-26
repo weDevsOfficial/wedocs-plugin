@@ -242,7 +242,7 @@ test( 'a Pro screen is a locked preview while Pro is absent', async () => {
 
   await waitForText( app, 'Changelogs is part of weDocs Pro' );
   expect(
-    app.querySelector( 'a[href^="https://wedocs.co/pricing/"]' )
+    app.querySelector( '[data-testid="wedocs-pro-upgrade"]' )
   ).not.toBeNull();
 } );
 

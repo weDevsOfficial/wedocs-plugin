@@ -265,11 +265,14 @@ interface ArticleTreeProps {
   readonly articles: readonly Article[];
   /** Left out, those right below the section. */
   readonly inside?: Article;
+  /** On which level inside the doc these are. The sections are the first. */
+  readonly level?: number;
 }
 
 export function ArticleTree( {
   articles,
   inside,
+  level = 2,
 }: ArticleTreeProps ): JSX.Element | null {
   const editing = useEditing();
   // The new order, until it is saved and the articles are loaded again.
@@ -391,7 +394,7 @@ export function ArticleTree( {
                       <EntryItems
                         type="article"
                         entry={ article }
-                        isNested={ Boolean( inside ) }
+                        level={ level }
                       />
                       { editing && editUrl ? (
                         <>
@@ -418,7 +421,11 @@ export function ArticleTree( {
                 }
               >
                 { isOpen ? (
-                  <ArticleTree articles={ articles } inside={ article } />
+                  <ArticleTree
+                    articles={ articles }
+                    inside={ article }
+                    level={ level + 1 }
+                  />
                 ) : null }
               </Row>
             );

@@ -7,10 +7,14 @@ import type { JSX, ReactNode } from 'react';
 
 import { FormDialog } from '@/shared/components/FormDialog';
 import { SearchSelect } from '@/shared/components/SearchSelect';
+import { useUpgrade } from '@/shared/components/Upgrade';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 
+import { SECOND_VENDOR_DOC } from './EntryMenu';
+import { MAX_LEVELS } from './model';
 import type {
+  Article,
   Doc,
   DocStatus,
   Entry,
@@ -86,9 +90,18 @@ interface Place {
   readonly usable: boolean;
 }
 
+const levelsBelow = ( id: number, articles: readonly Article[] ): number =>
+  Math.max(
+    0,
+    ...articles
+      .filter( ( { parent } ) => parent === id )
+      .map( ( one ) => 1 + levelsBelow( one.id, articles ) )
+  );
+
 /**
  * Where an article can go: every section, and the articles of its own doc when
- * it is given. Not itself and not what is inside it.
+ * it is given. Not itself, not what is inside it, and not where it or what is
+ * inside it would be too deep.
  * @param docs
  * @param entry
  */
@@ -96,17 +109,23 @@ export function placesFor(
   docs: readonly Doc[],
   entry?: Entry
 ): readonly Place[] {
-  return docs.flatMap( ( doc ) => {
-    const isOwn = doc.sections.some( ( { articles } ) =>
+  const own = docs
+    .flatMap( ( { sections } ) => sections )
+    .find( ( { articles } ) =>
       articles.some( ( { id } ) => id === entry?.id )
     );
+  const height = entry && own ? levelsBelow( entry.id, own.articles ) : 0;
+
+  return docs.flatMap( ( doc ) => {
+    const isOwn = doc.sections.some( ( section ) => section === own );
 
     return doc.sections.flatMap( ( section ) => {
-      const inside: Place[] = [
+      const inside: ( Place & { readonly level: number } )[] = [
         {
           id: section.id,
           name: `${ doc.title } / ${ section.title }`,
           usable: section.editUrl !== null,
+          level: 1,
         },
       ];
 
@@ -119,11 +138,19 @@ export function placesFor(
             id: article.id,
             name: `${ above.name } / ${ article.title }`,
             usable: article.editUrl !== null,
+            level: above.level + 1,
           } );
         }
       }
 
-      return inside;
+      return inside
+        .filter(
+          ( { id, level } ) =>
+            level === 1 ||
+            id === entry?.parent ||
+            level + 1 + height <= MAX_LEVELS
+        )
+        .map( ( { id, name, usable } ) => ( { id, name, usable } ) );
     } );
   } );
 }
@@ -138,6 +165,7 @@ export function EntryDialog( {
   onClose,
 }: EntryDialogProps ): JSX.Element {
   const { isDokan, isPro, urls } = useBoot();
+  const upgrade = useUpgrade();
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const storedTitle = entry && ! entry.isUntitled ? entry.title : '';
   const [ title, setTitle ] = useState( storedTitle );
@@ -314,9 +342,12 @@ export function EntryDialog( {
                 data-testid="wedocs-form-vendor"
                 id={ `${ field }-vendor` }
                 aria-describedby={ `${ field }-vendor-help` }
-                disabled={ ! isPro && vendorDocs > 0 }
                 checked={ isVendor }
-                onCheckedChange={ setIsVendor }
+                onCheckedChange={ ( next ) =>
+                  ! isPro && vendorDocs
+                    ? upgrade( SECOND_VENDOR_DOC )
+                    : setIsVendor( next )
+                }
               />
             </div>
           ) : null }

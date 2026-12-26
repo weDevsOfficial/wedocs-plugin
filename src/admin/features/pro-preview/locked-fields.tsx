@@ -8,6 +8,7 @@ import type { JSX } from 'react';
 
 import { TemplateThumb } from '@/features/settings/TemplateThumb';
 import { ProBadge } from '@/shared/components/ProBadge';
+import { ProCover } from '@/shared/components/Upgrade';
 import type { Value as Stored } from '@/stores/settings';
 
 import { Value } from './settings-samples';
@@ -144,7 +145,7 @@ export function lockedFields(
       <div
         key={ key }
         data-testid={ `wedocs-setting-${ key }-locked` }
-        className={ `grid items-start gap-x-8 gap-y-3 ${
+        className={ `relative grid items-start gap-x-8 gap-y-3 ${
           stacked ? 'py-4' : 'py-5 md:grid-cols-[minmax(0,1fr)_20rem]'
         } ${
           stacked && typeof shown === 'boolean'
@@ -180,6 +181,10 @@ export function lockedFields(
             <Value value={ shown } wide />
           ) }
         </div>
+        <ProCover
+          label={ label }
+          testId={ `wedocs-setting-${ key }-upgrade` }
+        />
       </div>
     ) );
 }

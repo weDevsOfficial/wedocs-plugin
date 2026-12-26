@@ -29,6 +29,13 @@ class Doc extends BaseModel {
     const LISTED_STATUSES = [ 'publish', 'draft', 'pending', 'future', 'private' ];
 
     /**
+     * How many levels there can be inside a doc. Its sections are the first.
+     *
+     * @since WEDOCS_SINCE
+     */
+    const MAX_LEVELS = 7;
+
+    /**
      * Get the title as it is stored.
      *
      * @since WEDOCS_SINCE

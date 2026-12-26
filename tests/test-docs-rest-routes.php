@@ -358,6 +358,62 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * The admin app, the editor of WordPress and add-ons that send what it sends.
+	 */
+	public function test_a_doc_has_seven_levels_and_no_more() {
+		$id = $this->docs['DOC'];
+
+		for ( $level = 1; $level <= 7; $level++ ) {
+			$result = $this->docs( 'POST', '', [ 'title' => "Level $level", 'parent' => $id ] );
+			$this->assertSame( 201, $result['status'], "level $level: " . $result['text'] );
+			$id = $result['data']['id'];
+		}
+
+		$refused = [ 400, 'wedocs_too_deep' ];
+		$new     = [ 'title' => 'Level 8', 'parent' => $id ];
+
+		$result = $this->docs( 'POST', '', $new );
+		$this->assertSame( $refused, [ $result['status'], $result['code'] ] );
+		$result = $this->rest_result( $this->rest( 'POST', '/wp/v2/docs', $new ) );
+		$this->assertSame( $refused, [ $result['status'], $result['code'] ] );
+
+		// What is in it counts: DOC_A has DOC_N below it, and fits under level 5, but not under level 6.
+		$sixth = wp_get_post_parent_id( $id );
+		$moved = $this->docs['DOC_A'];
+
+		foreach ( [ '/wedocs/v1/docs', '/wp/v2/docs' ] as $route ) {
+			$result = $this->rest_result( $this->rest( 'POST', "$route/$moved", [ 'parent' => $sixth ] ) );
+			$this->assertSame( $refused, [ $result['status'], $result['code'] ], $route );
+		}
+
+		$this->assertSame( $this->docs['DOC_S1'], get_post( $moved )->post_parent );
+		$this->assertSame( 200, $this->docs( 'POST', "/$moved", [ 'parent' => wp_get_post_parent_id( $sixth ) ] )['status'] );
+	}
+
+	/**
+	 * One from before this rule, or from an import.
+	 */
+	public function test_a_doc_that_is_too_deep_can_be_edited_and_moved_up() {
+		$ids = [ $this->docs['DOC'] ];
+
+		for ( $level = 1; $level <= 9; $level++ ) {
+			$ids[] = self::factory()->post->create(
+				[
+					'post_type'   => 'docs',
+					'post_parent' => end( $ids ),
+				]
+			);
+		}
+
+		foreach ( [ '/wedocs/v1/docs', '/wp/v2/docs' ] as $route ) {
+			$result = $this->rest_result( $this->rest( 'POST', "$route/{$ids[9]}", [ 'title' => 'Changed', 'parent' => $ids[8] ] ) );
+			$this->assertSame( 200, $result['status'], $result['text'] );
+		}
+
+		$this->assertSame( 200, $this->docs( 'POST', "/{$ids[9]}", [ 'parent' => $ids[7] ] )['status'] );
+	}
+
+	/**
 	 * WordPress would answer a loop by moving the doc to the top.
 	 */
 	public function test_a_doc_cannot_be_moved_under_itself_or_its_own_content() {

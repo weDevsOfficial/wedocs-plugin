@@ -25,6 +25,7 @@ import { CapabilityGate } from '@/shared/components/CapabilityGate';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { PageBody } from '@/shared/components/PageBody';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
+import { UpgradeProvider } from '@/shared/components/Upgrade';
 import { FILTERS } from '@/shared/filters';
 import { readBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
@@ -237,7 +238,11 @@ export function buildRoutes(): RouteObject[] {
 
   return [
     {
-      element: <AppShell />,
+      element: (
+        <UpgradeProvider>
+          <AppShell />
+        </UpgradeProvider>
+      ),
       children: [ ...routes.map( wrap ), { path: '*', element: <NotFound /> } ],
     },
   ];

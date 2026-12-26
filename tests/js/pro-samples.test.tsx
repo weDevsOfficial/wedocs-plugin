@@ -49,7 +49,7 @@ test.each( [
   [ 'templates', undefined, [ 'templates.scheme' ] ],
   [ 'general.print', 'on', [] ],
 ] )(
-  'after %s with %s stand the options of Pro, and none can be used',
+  'after %s with %s stand the options of Pro, and all one can do is ask for them',
   async ( after, value, keys ) => {
     const app = await render( <>{ lockedFields( after, value ) }</> );
 
@@ -57,9 +57,14 @@ test.each( [
       [ ...app.querySelectorAll( '[data-testid]' ) ].map( ( row ) =>
         row.getAttribute( 'data-testid' )
       )
-    ).toEqual( keys.map( ( key ) => `wedocs-setting-${ key }-locked` ) );
+    ).toEqual(
+      keys.flatMap( ( key ) => [
+        `wedocs-setting-${ key }-locked`,
+        `wedocs-setting-${ key }-upgrade`,
+      ] )
+    );
     expect(
-      app.querySelector( 'a, button, input, select, textarea, [tabindex]' )
-    ).toBeNull();
+      app.querySelectorAll( 'a, button, input, select, textarea, [tabindex]' )
+    ).toHaveLength( keys.length );
   }
 );

@@ -30,6 +30,11 @@ export function articleCount( doc: Doc ): number {
   );
 }
 
+/** How many levels there can be inside a doc, its sections the first. As in `Models\\Doc`. */
+export const MAX_LEVELS = 7;
+/** Without weDocs Pro. What is deeper can still be seen and edited. */
+export const FREE_LEVELS = 3;
+
 export type StatusFilter = 'any' | DocStatus;
 export type DocSort = 'site' | 'title' | 'modified';
 

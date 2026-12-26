@@ -1,12 +1,12 @@
-/** Templates to choose from, each with a small drawing. Those only Pro has lead to what Pro is. */
+/** Templates to choose from, each with a small drawing. Those only Pro has open the window about it. */
 
 import { cn } from '@wedevs/plugin-ui';
 import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import type { JSX } from 'react';
-import { Link } from 'react-router-dom';
 
 import { ProBadge } from '@/shared/components/ProBadge';
+import { useUpgrade } from '@/shared/components/Upgrade';
 import { settingsStore } from '@/stores/settings';
 
 import type { ControlProps } from './SettingsField';
@@ -27,6 +27,7 @@ export function TemplateControl( {
 }: ControlProps ): JSX.Element {
   const kind = field.key.replace( 'templates.', '' );
   const { id, disabled, ...rest } = aria;
+  const upgrade = useUpgrade();
   // An option of weDocs Pro. The pictures show the templates as they will look.
   const scheme = useSelect( ( select ) => {
     const store = select( settingsStore );
@@ -82,9 +83,10 @@ export function TemplateControl( {
         </label>
       ) ) }
       { Object.entries( field.locked ?? {} ).map( ( [ name, label ] ) => (
-        <Link
+        <button
           key={ name }
-          to="/premium"
+          type="button"
+          onClick={ () => upgrade( label ) }
           data-testid={ `${ aria[ 'data-testid' ] }-${ name }-locked` }
           className={ cn(
             CARD,
@@ -101,7 +103,7 @@ export function TemplateControl( {
           <span className="absolute end-1.5 top-1.5">
             <ProBadge />
           </span>
-        </Link>
+        </button>
       ) ) }
     </div>
   );
