@@ -81,7 +81,7 @@
 	--radius-xl: var(--radius);
 	--radius-3xl: calc(var(--radius) * 2);
 
-	--shadow-card: 0 6px 18px rgb(17 17 17 / 0.06);
+	--shadow-card: 0 6px 18px rgb(15 17 32 / 0.06);
 }
 
 .pui-root {
@@ -173,7 +173,7 @@
 		[data-slot='dialog-overlay'],
 		[data-slot='alert-dialog-overlay']
 	) {
-	background: rgb(0 0 0 / 0.55) !important;
+	background: rgb(15 17 32 / 0.55) !important;
 	backdrop-filter: none !important;
 }
 
@@ -253,6 +253,36 @@
 	height: 0;
 	color: var(--muted-foreground);
 	pointer-events: none;
+}
+
+/* ─── Loading line ───
+ * It runs almost to the end while something loads, and the rest when it is there. */
+.pui-root .wedocs-line {
+	position: absolute;
+	z-index: 50;
+	top: 0;
+	inset-inline: 0;
+	height: 3px;
+	background: var(--sidebar-ring);
+	transform: scaleX(0);
+	transform-origin: left;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.pui-root .wedocs-line:dir(rtl) {
+	transform-origin: right;
+}
+
+.pui-root .wedocs-line[data-state="busy"] {
+	transform: scaleX(0.9);
+	opacity: 1;
+	transition: transform 8s cubic-bezier(0, 0.7, 0.2, 1);
+}
+
+.pui-root .wedocs-line[data-state="done"] {
+	transform: scaleX(1);
+	transition: transform 150ms ease-out, opacity 200ms ease-in 150ms;
 }
 
 /* ─── Screen entrance ───

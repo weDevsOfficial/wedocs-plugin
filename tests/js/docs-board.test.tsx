@@ -279,6 +279,77 @@ test( 'a card opens the side panel with every article of the section', async () 
   await click( button( 'Close' ) );
 } );
 
+test( 'an article in the panel says how many are in it at any depth, and folds with them', async () => {
+  // The doc and its section are the first two of the seven levels.
+  const section = billing.sections[ 0 ]!;
+  const articles = [ 3, 4, 5, 6, 7 ].map( ( level ) => ( {
+    id: 9000 + level,
+    title: `Level ${ level }`,
+    status: 'publish' as const,
+    editUrl: '#',
+    parent: level === 3 ? section.id : 8999 + level,
+  } ) );
+  await show(
+    [ { ...billing, sections: [ { ...section, articles } ] } ],
+    jest.fn()
+  );
+  await click( button( section.title ) );
+
+  const panel = document.querySelector( '[role="dialog"]' )!;
+  const fold = ( level: number ) =>
+    panel.querySelector< HTMLElement >(
+      `[data-testid="wedocs-docs-fold-${ 9000 + level }"]`
+    );
+  expect(
+    [ 3, 4, 5, 6, 7 ].map( ( level ) => fold( level )?.textContent )
+  ).toEqual( [ '4', '3', '2', '1', undefined ] );
+
+  await click( fold( 4 )! );
+  expect( panel.querySelectorAll( 'li' ) ).toHaveLength( 2 );
+  await click( fold( 4 )! );
+  expect( panel.querySelectorAll( 'li' ) ).toHaveLength( 5 );
+} );
+
+test( 'without weDocs Pro an article of a section can hold one, and those deeper cannot', async () => {
+  const section = billing.sections[ 0 ]!;
+  const articles = [ 3, 4 ].map( ( level ) => ( {
+    id: 9000 + level,
+    title: `Level ${ level }`,
+    status: 'publish' as const,
+    editUrl: '#',
+    parent: level === 3 ? section.id : 9003,
+  } ) );
+  const create = {
+    save: jest.fn(),
+    trash: jest.fn(),
+    setPrivate: jest.fn(),
+    order: jest.fn(),
+  };
+  await render(
+    <Providers>
+      <MemoryRouter>
+        <DocsScreen
+          docs={ [ { ...billing, sections: [ { ...section, articles } ] } ] }
+          actions={ create }
+        />
+      </MemoryRouter>
+    </Providers>
+  );
+  await click( button( section.title ) );
+  const entry = ( id: string ) =>
+    document.querySelector( `[data-testid="wedocs-action-${ id }"]` );
+
+  await click( button( 'Actions for Level 3' ) );
+  expect( entry( 'add' ) ).not.toBeNull();
+  expect( entry( 'add-pro' ) ).toBeNull();
+  await click( button( 'Actions for Level 3' ) );
+  await wait( 300 );
+
+  await click( button( 'Actions for Level 4' ) );
+  expect( entry( 'add' ) ).toBeNull();
+  expect( entry( 'add-pro' ) ).not.toBeNull();
+} );
+
 test( 'the list shows the same docs, and its menu moves too', async () => {
   const onMove = jest.fn();
   const app = await show( DOCS, onMove );

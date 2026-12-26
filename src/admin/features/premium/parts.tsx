@@ -77,7 +77,7 @@ export function Banner( {
   readonly children: ReactNode;
 } ): JSX.Element {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#111111] px-6 py-10 text-white sm:px-10 sm:py-12">
+    <section className="relative overflow-hidden rounded-3xl bg-sidebar px-6 py-10 text-white sm:px-10 sm:py-12">
       <CrownIcon className="pointer-events-none absolute -end-8 -bottom-10 size-56 rotate-12 opacity-15" />
       <div className="relative max-w-2xl">
         <h2 className="text-2xl font-semibold leading-9 text-white sm:text-3xl sm:leading-11">
@@ -150,7 +150,7 @@ export function Video(): JSX.Element {
   const title = __( 'How to mark a doc as vendor docs', 'wedocs' );
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-2xl bg-[#111111]">
+    <div className="relative aspect-video overflow-hidden rounded-2xl bg-sidebar">
       { playing ? (
         <iframe
           src={ VIDEO_URL }

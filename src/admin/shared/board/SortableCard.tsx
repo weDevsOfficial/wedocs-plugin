@@ -11,7 +11,7 @@ import type { JSX, ReactNode } from 'react';
 import type { BoardCard } from './layout';
 
 /** In the hand: tilted and light violet. */
-export const LIFTED =
+const LIFTED =
   'cursor-grabbing bg-lifted motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]';
 
 interface CardSurfaceProps {

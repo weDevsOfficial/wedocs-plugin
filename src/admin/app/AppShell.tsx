@@ -40,6 +40,7 @@ import { MenuSwitch } from './MenuSwitch';
 import type { MenuSwitchProps } from './MenuSwitch';
 import { ProCard } from './ProCard';
 import { SiteSwitcher } from './SiteSwitcher';
+import { TopLine } from './TopLine';
 import { useMenuMode } from './useMenuMode';
 
 function Logo( { slim = false }: { readonly slim?: boolean } ): JSX.Element {
@@ -228,6 +229,7 @@ export function AppShell(): JSX.Element {
       style={ { insetInlineStart: offset } }
       className="fixed end-0 w-auto top-(--wp-admin--admin-bar--height,0px) bottom-0 min-h-0 bg-sidebar text-sm text-foreground md:flex-row"
     >
+      <TopLine />
       <Sidebar { ...menu } />
       <LayoutMain className="min-h-0 overflow-hidden md:my-3.5 md:me-3.5 md:rounded-3xl">
         <Notices />

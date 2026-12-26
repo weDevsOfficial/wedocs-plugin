@@ -33,11 +33,12 @@ const ADD_BELOW: Readonly< Record< EntryType, string > > = {
 };
 
 /**
- * Whether an entry can hold a new one from this user: an article only with weDocs Pro.
- * @param type
+ * Whether an entry can hold a new one from this user. An article that is in
+ * another one can only with weDocs Pro: weDocs alone goes four levels deep.
  * @param entry
+ * @param isNested The article is in another article.
  */
-function useCanAdd( type: EntryType, entry: Entry ): boolean {
+function useCanAdd( entry: Entry, isNested = false ): boolean {
   const { isPro } = useBoot();
   const canEdit = useCan( CAPS.EDIT_DOCS );
 
@@ -45,7 +46,7 @@ function useCanAdd( type: EntryType, entry: Entry ): boolean {
     Boolean( useEditing() ) &&
     canEdit &&
     entry.editUrl !== null &&
-    ( type !== 'article' || isPro )
+    ( ! isNested || isPro )
   );
 }
 
@@ -65,7 +66,7 @@ export const AddButton = memo(
   } ): JSX.Element | null => {
     const editing = useEditing();
 
-    if ( ! useCanAdd( type, entry ) ) {
+    if ( ! useCanAdd( entry ) ) {
       return null;
     }
 
@@ -97,6 +98,8 @@ export const iconLabel = ( { icon }: Entry ): string =>
 interface EntryMenuProps {
   readonly type: EntryType;
   readonly entry: Entry & { readonly isVendor?: boolean };
+  /** The article is in another article. */
+  readonly isNested?: boolean;
 }
 
 /**
@@ -104,11 +107,16 @@ interface EntryMenuProps {
  * @param root0
  * @param root0.type
  * @param root0.entry
+ * @param root0.isNested
  */
-export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
+export function EntryItems( {
+  type,
+  entry,
+  isNested = false,
+}: EntryMenuProps ): JSX.Element {
   const editing = useEditing();
   const { isDokan, isPro } = useBoot();
-  const canAdd = useCanAdd( type, entry );
+  const canAdd = useCanAdd( entry, isNested );
   const canEditDocs = useCan( CAPS.EDIT_DOCS );
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const { editUrl, isVendor, link, status } = entry;
@@ -128,7 +136,7 @@ export function EntryItems( { type, entry }: EntryMenuProps ): JSX.Element {
           { ADD_BELOW[ type ] }
         </DropdownMenuItem>
       ) : null }
-      { type === 'article' && ! isPro && editing && canEditDocs && editUrl ? (
+      { isNested && ! isPro && editing && canEditDocs && editUrl ? (
         <DropdownMenuItem
           data-testid="wedocs-action-add-pro"
           onClick={ () => void navigate( '/premium' ) }

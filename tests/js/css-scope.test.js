@@ -8,7 +8,9 @@ const path = require( 'path' );
 const FULL_SCREEN = `
 body.wedocs-fullscreen #adminmenumain, body:has(#wedocs-app) #wpfooter { display: none }
 @media (max-width: 782px) { body.wedocs-fullscreen .wp-responsive-open #adminmenumain { display: block } }
-body.wedocs-fullscreen #wpcontent { margin-inline-start: 0 }`;
+body.wedocs-fullscreen #wpcontent { margin-inline-start: 0 }
+#wedocs-app:empty::before { content: "" }
+#wedocs-app:empty:dir(rtl)::before { transform-origin: right }`;
 
 function check( css ) {
   const file = path.join(

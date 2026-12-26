@@ -16,16 +16,16 @@ import { DirectionProvider } from './direction';
  */
 const tokens: ThemeTokens = {
   background: '#F6F7F8',
-  foreground: '#111111',
+  foreground: '#0F1120',
   card: '#FFFFFF',
-  cardForeground: '#111111',
+  cardForeground: '#0F1120',
   popover: '#FFFFFF',
-  popoverForeground: '#111111',
+  popoverForeground: '#0F1120',
   primary: '#413DFA',
   primaryForeground: '#FFFFFF',
-  // The dark pills.
-  secondary: '#282727',
-  secondaryForeground: '#FFFFFF',
+  // The pills with a count, and the page that is open: a tint of the brand colour.
+  secondary: '#ECEBFF',
+  secondaryForeground: '#2D29C7',
   // The soft grey of the search field and the header pills.
   muted: '#F2F2F2',
   mutedForeground: '#626262',
@@ -37,12 +37,12 @@ const tokens: ThemeTokens = {
   // Numbers that matter. Darker than a status dot: it has to read as text on white.
   success: '#0B7F1F',
 
-  // The frame around the content panel and the navigation in it.
-  sidebar: '#111111',
+  // The deep blue frame around the content panel and the navigation in it.
+  sidebar: '#0F1120',
   sidebarForeground: '#C2C2C2',
-  sidebarAccent: '#282727',
+  sidebarAccent: '#1E2134',
   sidebarAccentForeground: '#FFFFFF',
-  sidebarBorder: '#2D2D2D',
+  sidebarBorder: '#272A3A',
   // The brand blue is too dark to see as a focus ring on the frame.
   sidebarRing: '#9C99FF',
 

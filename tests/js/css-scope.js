@@ -71,6 +71,9 @@ const FULL_SCREEN = [
   'body:has(#wedocs-app) #wpfooter',
   'body.wedocs-fullscreen .wp-responsive-open #adminmenumain',
   'body.wedocs-fullscreen #wpcontent',
+  // The line while the app is not there yet.
+  '#wedocs-app:empty::before',
+  '#wedocs-app:empty:dir(rtl)::before',
 ];
 
 const outside = [];

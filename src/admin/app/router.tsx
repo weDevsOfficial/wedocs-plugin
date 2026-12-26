@@ -15,7 +15,7 @@ import { select } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { FileQuestion } from 'lucide-react';
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import type { ComponentType, JSX, ReactNode } from 'react';
 import { createHashRouter, Navigate } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
@@ -29,6 +29,7 @@ import { FILTERS } from '@/shared/filters';
 import { readBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 import { PREMIUM, PRO_PREVIEWS, useNav, visibleGroups } from '@/shared/nav';
+import { startWaiting } from '@/shared/utils/busy';
 import { meStore } from '@/stores/me';
 
 import { AppShell } from './AppShell';
@@ -75,6 +76,8 @@ const SettingsPanelPage = lazy( () =>
 
 /** The loading state of a screen: shown while its chunk arrives. */
 function ScreenSkeleton(): JSX.Element {
+  useEffect( startWaiting, [] );
+
   return (
     <>
       <div className="flex min-h-22 shrink-0 items-center border-b border-border bg-card px-5 md:px-7.5">
