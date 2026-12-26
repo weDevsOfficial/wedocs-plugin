@@ -24,9 +24,9 @@ const tokens: ThemeTokens = {
   popoverForeground: '#364153',
   primary: '#4F39F6',
   primaryForeground: '#FFFFFF',
-  // The round counts beside a title.
-  secondary: '#6A7282',
-  secondaryForeground: '#FFFFFF',
+  // Counts, initials and the page that is open: a tint of the primary colour.
+  secondary: '#E0E7FF',
+  secondaryForeground: '#432DD7',
   muted: '#F3F4F6',
   // A shade darker than it was: small text has to read on the grey page too.
   mutedForeground: '#596171',
@@ -41,8 +41,8 @@ const tokens: ThemeTokens = {
   // The list of the settings is a sidebar of plugin-ui.
   sidebar: '#FFFFFF',
   sidebarForeground: '#101828',
-  sidebarAccent: '#F3F4F6',
-  sidebarAccentForeground: '#101828',
+  sidebarAccent: '#EEF2FF',
+  sidebarAccentForeground: '#432DD7',
   sidebarBorder: '#E5E7EB',
   sidebarRing: '#4F39F6',
 

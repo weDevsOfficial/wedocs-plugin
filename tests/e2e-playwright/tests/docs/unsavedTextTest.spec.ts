@@ -45,8 +45,8 @@ test.describe('Text that is not saved', () => {
     page = await context.newPage();
     docs = new DocsPage(page);
     await docs.openDashboard();
-    await page.getByTestId(S.nav('docs')).click();
-    await docs.assertScreen('Docs');
+    await docs.openInWordPressMenu('');
+    await docs.assertScreen('All Docs');
     await docs.startDoc(title);
   });
 
@@ -61,7 +61,7 @@ test.describe('Text that is not saved', () => {
     await page.keyboard.press('Escape');
     await page.getByTestId(S.confirmYes).click();
     await expect(page.getByTestId(S.form)).toHaveCount(0);
-    await docs.assertScreen('Docs');
+    await docs.assertScreen('All Docs');
 
     // A new form starts empty, and leaves without a question.
     await page.getByTestId(Selectors.docs.newDoc).click();
@@ -88,12 +88,11 @@ test.describe('Text that is not saved', () => {
     // The form of beforeEach, given up.
     await page.keyboard.press('Escape');
     await page.getByTestId(S.confirmYes).click();
-    await docs.switchMenu('wordpress');
 
     await docs.openInWordPressMenu('dashboard');
     await docs.assertScreen('Dashboard');
     await docs.openInWordPressMenu('');
-    await docs.assertScreen('Docs');
+    await docs.assertScreen('All Docs');
     await docs.startDoc(title);
 
     await page.goBack();
@@ -114,13 +113,10 @@ test.describe('Text that is not saved', () => {
 
     // Nothing typed: Back and Forward as always.
     await page.goForward();
-    await docs.assertScreen('Docs');
+    await docs.assertScreen('All Docs');
     await page.goBack();
     await docs.assertScreen('Dashboard');
     await expect(page.getByTestId(S.confirm)).toHaveCount(0);
     await assertNotStored();
-
-    // The browser remembers the choice for the other tests.
-    await docs.switchMenu('wedocs');
   });
 });

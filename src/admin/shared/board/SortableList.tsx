@@ -31,14 +31,23 @@ interface SortableListProps< Item extends Row > {
   readonly items: readonly Item[];
   /** What the list is filtered by: another one starts at its first page. */
   readonly pageKey?: string;
-  /** Left out, the rows stay where they are. */
-  readonly onSort?: ( items: readonly Item[] ) => void;
+  /**
+   * All items in their new order, the one that moved and its new place.
+   * Left out, the rows stay where they are.
+   */
+  readonly onSort?: (
+    items: readonly Item[],
+    item: Item,
+    place: number
+  ) => void;
   /** What a row holds. While it is dragged, the same is drawn as a picture of it. */
   readonly children: ( item: Item, index: number ) => ReactNode;
   /** Each row is a card of its own. The list then needs no card around it. */
   readonly spaced?: boolean;
   /** Under a row, for example what it opens. It does not drag the row. */
   readonly below?: ( item: Item ) => ReactNode;
+  /** Name of a row for tests. Left out, it is that of a card. */
+  readonly testId?: ( item: Item ) => string;
 }
 
 /**
@@ -93,11 +102,13 @@ function ListRow( {
   movable,
   spaced,
   below,
+  testId,
   children,
 }: Row & {
   readonly movable: boolean;
   readonly spaced: boolean;
   readonly below: ReactNode;
+  readonly testId: string;
   readonly children: ReactNode;
 } ): JSX.Element {
   const {
@@ -112,7 +123,7 @@ function ListRow( {
 
   return (
     <li
-      data-testid={ `wedocs-card-${ id }` }
+      data-testid={ testId }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
       className={
@@ -169,6 +180,7 @@ export function SortableList< Item extends Row >( {
   children,
   spaced = false,
   below,
+  testId = ( { id } ) => `wedocs-card-${ id }`,
 }: SortableListProps< Item > ): JSX.Element {
   const pages = usePages( items, pageKey );
   const [ heldId, setHeldId ] = useState< number >();
@@ -193,7 +205,7 @@ export function SortableList< Item extends Row >( {
 
           if ( from >= 0 && to >= 0 && to !== from ) {
             // The page is a part of the list: the places are those in all of it.
-            onSort?.( moved( items, from, to ) );
+            onSort?.( moved( items, from, to ), items[ from ]!, to );
           }
         } }
       >
@@ -210,6 +222,7 @@ export function SortableList< Item extends Row >( {
                 movable={ Boolean( onSort ) && items.length > 1 }
                 spaced={ spaced }
                 below={ below?.( item ) }
+                testId={ testId( item ) }
               >
                 { children( item, pages.start + index ) }
               </ListRow>

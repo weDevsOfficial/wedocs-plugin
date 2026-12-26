@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
+import type { Move } from '@/shared/board/layout';
 import { SortableList } from '@/shared/board/SortableList';
 import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
@@ -18,6 +19,8 @@ interface FaqListProps {
   readonly columns: readonly GroupColumn[];
   readonly menu: ( card: QuestionCard, column: GroupColumn ) => ReactNode;
   readonly emptyLabel: string;
+  /** With a search every group is open: what it found is to be seen. */
+  readonly searching: boolean;
   readonly onOpen: ( question: Question, column: GroupColumn ) => void;
   readonly onAdd: ( group: Group ) => void;
   readonly onEdit: ( group: Group ) => void;
@@ -26,6 +29,8 @@ interface FaqListProps {
   readonly onSetActive: ( id: number, active: boolean ) => void;
   /** The IDs of these groups in their new order. Left out, they stay where they are. */
   readonly onSort?: ( ids: readonly number[] ) => void;
+  /** Left out, the questions stay where they are. */
+  readonly onMove?: Move< QuestionCard >;
 }
 
 function Action( {
@@ -58,6 +63,7 @@ export function FaqList( {
   columns,
   menu,
   emptyLabel,
+  searching,
   onOpen,
   onAdd,
   onEdit,
@@ -65,15 +71,15 @@ export function FaqList( {
   onDelete,
   onSetActive,
   onSort,
+  onMove,
 }: FaqListProps ): JSX.Element {
-  const [ opened, setOpened ] = useState< readonly number[] >( [] );
-  const isOpen = ( { group }: GroupColumn ) => opened.includes( group.id );
-  const toggle = ( { group: { id } }: GroupColumn ) =>
-    setOpened(
-      opened.includes( id )
-        ? opened.filter( ( one ) => one !== id )
-        : [ ...opened, id ]
-    );
+  const [ toggled, setToggled ] = useState<
+    Readonly< Record< number, boolean > >
+  >( {} );
+  const isOpen = ( { group: { id } }: GroupColumn ) =>
+    toggled[ id ] ?? searching;
+  const toggle = ( column: GroupColumn ) =>
+    setToggled( { ...toggled, [ column.group.id ]: ! isOpen( column ) } );
   // The list sorts by number; the columns of the board can have other ids.
   const rows = columns.map( ( column ) => ( {
     id: column.group.id,
@@ -85,50 +91,64 @@ export function FaqList( {
     <PageBody>
       <SortableList
         spaced
+        testId={ ( { column } ) => `wedocs-column-${ column.id }` }
         items={ rows }
         onSort={
           onSort && ( ( next ) => onSort( next.map( ( { id } ) => id ) ) )
         }
         below={ ( { id, column } ) =>
           isOpen( column ) ? (
-            <ul
+            <div
               id={ `wedocs-faq-group-${ id }` }
-              className="mx-5 mb-5 divide-y divide-border rounded-md border border-border"
+              className="mx-5 mb-5 rounded-xl border border-border"
             >
-              { column.cards.map( ( card ) => (
-                <li
-                  key={ card.id }
-                  data-testid={ `wedocs-faq-question-${ card.id }` }
-                  className="flex min-h-12 items-center gap-3 ps-4 pe-2"
+              { column.cards.length ? (
+                <SortableList
+                  testId={ ( { card } ) => `wedocs-card-${ card.id }` }
+                  items={ column.cards.map( ( card ) => ( {
+                    id: card.question.id,
+                    title: card.title,
+                    card,
+                  } ) ) }
+                  onSort={
+                    onMove &&
+                    ( ( _, { card }, place ) =>
+                      onMove( card, column.id, place ) )
+                  }
                 >
-                  <CircleHelp
-                    aria-hidden="true"
-                    className="size-4.5 shrink-0 stroke-[1.75] text-muted-foreground"
-                  />
-                  <button
-                    type="button"
-                    title={ card.title }
-                    disabled={ ! card.question.editable }
-                    onClick={ () => onOpen( card.question, column ) }
-                    className="min-w-0 flex-1 truncate rounded-sm py-2 text-start text-sm outline-none enabled:hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    { card.title }
-                  </button>
-                  { card.question.status === 'publish' ? null : (
-                    <StatusDot status={ card.question.status } />
+                  { ( { card } ) => (
+                    <div className="flex min-h-8 min-w-0 flex-1 items-center gap-3">
+                      <CircleHelp
+                        aria-hidden="true"
+                        className="size-4.5 shrink-0 stroke-[1.75] text-muted-foreground"
+                      />
+                      <h3 className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          title={ card.title }
+                          disabled={ ! card.question.editable }
+                          onClick={ () => onOpen( card.question, column ) }
+                          className="w-full truncate rounded-sm py-1 text-start text-sm outline-none enabled:hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          { card.title }
+                        </button>
+                      </h3>
+                      { card.question.status === 'publish' ? null : (
+                        <StatusDot status={ card.question.status } />
+                      ) }
+                      <span className="hidden text-[13px] text-muted-foreground sm:block">
+                        <LastChange date={ card.question.modified ?? '' } />
+                      </span>
+                      { menu( card, column ) }
+                    </div>
                   ) }
-                  <span className="hidden text-[13px] text-muted-foreground sm:block">
-                    <LastChange date={ card.question.modified ?? '' } />
-                  </span>
-                  { menu( card, column ) }
-                </li>
-              ) ) }
-              { column.cards.length ? null : (
-                <li className="px-4 py-3 text-muted-foreground">
+                </SortableList>
+              ) : (
+                <p className="px-4 py-3 text-muted-foreground">
                   { emptyLabel }
-                </li>
+                </p>
               ) }
-            </ul>
+            </div>
           ) : null
         }
       >
@@ -144,19 +164,21 @@ export function FaqList( {
                   className="size-6 shrink-0 object-contain"
                 />
               ) : null }
-              <button
-                type="button"
-                data-testid={ `wedocs-faq-open-${ id }` }
-                aria-expanded={ isOpen( column ) }
-                aria-controls={ `wedocs-faq-group-${ id }` }
-                onClick={ () => toggle( column ) }
-                className={ `flex min-w-40 flex-1 items-center gap-2.5 rounded-sm py-1 text-start text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  active ? '' : 'text-muted-foreground'
-                }` }
-              >
-                <span className="min-w-0 [overflow-wrap:anywhere]">
-                  { title }
-                </span>
+              <div className="flex min-w-40 flex-1 items-center gap-2.5">
+                <h2 className="min-w-0 [overflow-wrap:anywhere]">
+                  <button
+                    type="button"
+                    data-testid={ `wedocs-faq-open-${ id }` }
+                    aria-expanded={ isOpen( column ) }
+                    aria-controls={ `wedocs-faq-group-${ id }` }
+                    onClick={ () => toggle( column ) }
+                    className={ `rounded-sm py-1 text-start text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      active ? '' : 'text-muted-foreground'
+                    }` }
+                  >
+                    { title }
+                  </button>
+                </h2>
                 <Badge
                   variant="secondary"
                   className="h-5.5 min-w-5.5 rounded-full px-1.5 text-xs"
@@ -175,11 +197,15 @@ export function FaqList( {
                     ) }
                   </span>
                 </Badge>
-              </button>
+              </div>
               <Button
                 data-testid={ `wedocs-faq-add-${ id }` }
                 size="sm"
-                onClick={ () => onAdd( column.group ) }
+                onClick={ () => {
+                  // Its new question is to be seen.
+                  setToggled( { ...toggled, [ id ]: true } );
+                  onAdd( column.group );
+                } }
                 aria-label={ sprintf(
                   /* translators: %s: name of a FAQ group. */
                   __( 'Add question to %s', 'wedocs' ),

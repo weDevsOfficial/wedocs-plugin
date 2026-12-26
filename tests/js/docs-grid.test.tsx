@@ -25,6 +25,7 @@ async function click( id: string ): Promise< void > {
 }
 
 const order = jest.fn();
+let docs = DOCS;
 
 function Page( { canEdit }: { readonly canEdit: boolean } ): JSX.Element {
   const actions = {
@@ -36,7 +37,7 @@ function Page( { canEdit }: { readonly canEdit: boolean } ): JSX.Element {
 
   return (
     <DocsScreen
-      docs={ DOCS }
+      docs={ docs }
       docId={ Number( useParams().id ) || undefined }
       actions={ canEdit ? actions : undefined }
     />
@@ -66,6 +67,7 @@ const doc = DOCS[ 1 ]!;
 const [ first, second ] = doc.sections;
 
 beforeEach( () => {
+  docs = DOCS;
   window.localStorage.removeItem( 'wedocs-view-docs' );
   order.mockReset().mockResolvedValue( undefined );
 } );
@@ -94,6 +96,47 @@ test( 'a section opens to its articles and folds again', async () => {
   expect( button().getAttribute( 'aria-expanded' ) ).not.toBe( before );
   await click( `wedocs-section-open-${ second!.id }` );
   expect( button().getAttribute( 'aria-expanded' ) ).toBe( before );
+} );
+
+test( 'a row says how many articles are in it at any depth, and stands in for its level', async () => {
+  // Doc and section are the first two of the seven levels.
+  const chain = [ 3, 4, 5, 6, 7 ].map( ( level ) => ( {
+    id: 9000 + level,
+    title: `Level ${ level }`,
+    status: level === 7 ? ( 'draft' as const ) : ( 'publish' as const ),
+    editUrl: '#',
+    parent: level === 3 ? first!.id : 9000 + level - 1,
+    modified: '2026-12-02T10:00:00+00:00',
+  } ) );
+  docs = [ { ...doc, sections: [ { ...first!, articles: chain } ] } ];
+  await open( `/section/${ doc.id }` );
+
+  const inside = ( level: number ) =>
+    find( `wedocs-docs-fold-${ 9000 + level }` )?.textContent;
+  expect( [ 3, 4, 5, 6, 7 ].map( inside ) ).toEqual( [
+    '4',
+    '3',
+    '2',
+    '1',
+    undefined,
+  ] );
+
+  const last = find( 'wedocs-docs-article-9007' )!;
+  expect( last.textContent ).toContain( 'Draft' );
+  expect( last.textContent ).toContain( 'Updated on Dec 2, 2026' );
+  // Four lists around it, one inside the other.
+  expect(
+    find( 'wedocs-docs-article-9003' )!
+      .closest( 'li' )!
+      .querySelectorAll( 'ul' )
+  ).toHaveLength( 4 );
+
+  // It folds with all that is in it.
+  await click( 'wedocs-docs-fold-9004' );
+  expect( find( 'wedocs-docs-article-9004' ) ).not.toBeNull();
+  expect( find( 'wedocs-docs-article-9005' ) ).toBeNull();
+  await click( 'wedocs-docs-fold-9004' );
+  expect( find( 'wedocs-docs-article-9007' ) ).not.toBeNull();
 } );
 
 test( 'who may only look has nothing to drag or add', async () => {

@@ -24,6 +24,16 @@ export class Base {
     await this.waitForLoading();
   }
 
+  /**
+   * Show the board of a screen, unless this browser has chosen another view.
+   * The first view of the docs is cards, that of the FAQ rows.
+   */
+  async preferBoard(screen: 'docs' | 'faq') {
+    await this.page.addInitScript((key) => {
+      window.localStorage.setItem(key, window.localStorage.getItem(key) ?? 'board');
+    }, `wedocs-view-${screen}`);
+  }
+
   async waitForLoading() {
     await this.page.waitForLoadState('domcontentloaded');
   }

@@ -19,6 +19,7 @@ import type { Group, GroupColumn, Question, QuestionCard } from './model';
 
 interface FaqBoardProps {
   readonly view: View;
+  readonly searching: boolean;
   /** The groups of this page. */
   readonly columns: readonly GroupColumn[];
   /** The groups of every page: a question can move to any of them. */
@@ -41,6 +42,7 @@ interface FaqBoardProps {
 
 export function FaqBoard( {
   view,
+  searching,
   columns,
   allColumns,
   onMove,
@@ -148,6 +150,8 @@ export function FaqBoard( {
         onDelete={ onDeleteGroup }
         onSetActive={ onSetActive }
         onSort={ onSortGroups }
+        onMove={ onMove }
+        searching={ searching }
         onOpen={ ( question, { group } ) => onEditQuestion( question, group ) }
       />
     ),

@@ -8,6 +8,7 @@ export class FaqPage extends Base {
   }
 
   async open() {
+    await this.preferBoard('faq');
     await this.navigateToURL(this.faqPage);
     await this.waitForApp();
   }

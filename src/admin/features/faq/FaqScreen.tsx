@@ -240,6 +240,7 @@ export function FaqScreen( {
           // The word tells its key from the numbers of the dialogs beside it.
           key={ `page-${ pages.page }` }
           view={ view }
+          searching={ still }
           columns={ pages.rows }
           allColumns={ columns }
           onMove={ still ? undefined : move }

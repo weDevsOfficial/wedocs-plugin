@@ -31,22 +31,18 @@ export const Selectors = {
     field: (name: string) => `wedocs-form-${name}`,
     save: 'wedocs-form-save',
     cancel: 'wedocs-form-cancel',
-    proCard: 'wedocs-pro-card',
     confirm: 'wedocs-confirm',
     confirmYes: 'wedocs-confirm-yes',
     confirmNo: 'wedocs-confirm-no',
     panelClose: 'wedocs-panel-close',
     // The screen could not be shown, or may not be.
     problem: 'wedocs-problem',
-    navEntry: /^wedocs-nav-/,
-    nav: (id: string) => `wedocs-nav-${id}`,
     columnOf: (id: number) => `wedocs-column-${id}`,
     cardMenuOf: (id: number) => `wedocs-card-menu-${id}`,
     pager: 'wedocs-pager',
     pagerPage: (page: number) => `wedocs-pager-${page}`,
     pagerNext: 'wedocs-pager-next',
     draft: 'wedocs-form-draft',
-    menuMode: (mode: 'wedocs' | 'wordpress') => `wedocs-admin-menu-${mode}`,
     // An entry of the WordPress menu that opens a screen of the app.
     wordPressMenu: (screen: string) => `#adminmenu .wp-submenu a[href$="page=wedocs#/${screen}"]`,
   },
@@ -59,6 +55,14 @@ export const Selectors = {
     icon: (name: string) => `wedocs-icon-${name}`,
     removeIcon: 'wedocs-form-remove',
     trash: 'wedocs-docs-trash',
+    // The page of one doc.
+    openDoc: (id: number) => `wedocs-doc-open-${id}`,
+    dragDoc: (id: number) => `wedocs-doc-drag-${id}`,
+    openSection: (id: number) => `wedocs-section-open-${id}`,
+    article: (id: number) => `wedocs-docs-article-${id}`,
+    dragArticle: (id: number) => `wedocs-docs-article-drag-${id}`,
+    foldArticle: (id: number) => `wedocs-docs-fold-${id}`,
+    back: 'wedocs-docs-back',
   },
 
   trash: {
@@ -90,6 +94,11 @@ export const Selectors = {
   faq: {
     newGroup: 'wedocs-faq-new',
     groupMenu: /^wedocs-faq-group-menu-/,
+    // On the row of a group.
+    rowOpen: /^wedocs-faq-open-/,
+    rowEdit: /^wedocs-faq-edit-/,
+    rowDelete: /^wedocs-faq-delete-/,
+    rowActive: /^wedocs-faq-active-/,
     addQuestion: /^wedocs-faq-add-/,
     // One per rich text editor; the class is the editor's own.
     editor: '.ProseMirror',

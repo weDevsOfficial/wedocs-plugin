@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   BookOpen,
   Funnel,
+  MessageSquareMore,
   Plus,
   SearchX,
   Trash2,
@@ -121,16 +122,21 @@ function NewDocButton( {
 }
 
 function FeedbackLink(): JSX.Element {
+  const label = __( 'Feedback', 'wedocs' );
+
   return (
-    <a
+    <LinkButton
+      external
+      data-testid="wedocs-docs-feedback"
       href="https://feedback.wedevs.com/b/wedocs"
-      target="_blank"
-      rel="noreferrer noopener"
-      className="inline-flex items-center gap-1.5 rounded-sm text-lg text-primary! outline-none hover:underline! focus-visible:ring-2 focus-visible:ring-ring"
+      variant="ghost"
+      size="icon"
+      aria-label={ label }
+      title={ label }
+      className={ `${ HEADER_PILL } size-10 px-0 text-primary` }
     >
-      <span aria-hidden="true">💡</span>
-      { __( 'Feedback', 'wedocs' ) }
-    </a>
+      <MessageSquareMore aria-hidden="true" className="size-5 stroke-[1.75]" />
+    </LinkButton>
   );
 }
 

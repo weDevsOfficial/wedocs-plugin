@@ -8,6 +8,7 @@ export class DocsPage extends Base {
   }
 
   async open() {
+    await this.preferBoard('docs');
     await this.navigateToURL(this.docsPage);
     await this.waitForApp();
   }
@@ -17,7 +18,6 @@ export class DocsPage extends Base {
     await this.waitForApp();
   }
 
-  /** On a screen of WordPress: the weDocs app has a menu of its own and hides this one. */
   async assertMenuVisible() {
     await this.navigateToURL(this.wpAdminPage);
     await this.assertVisible(Selectors.wpAdmin.menuRoot);
@@ -35,13 +35,24 @@ export class DocsPage extends Base {
     await expect(this.page.getByTestId(Selectors.admin.column).filter({ hasText: title }).first()).toBeVisible();
   }
 
-  async switchMenu(mode: 'wedocs' | 'wordpress') {
-    await this.page.getByTestId(Selectors.admin.menuMode(mode)).click();
+  /** Open a screen with its entry in the WordPress menu: '' for the docs. */
+  async openInWordPressMenu(screen: string) {
+    await this.page.locator(Selectors.admin.wordPressMenu(screen)).click();
   }
 
-  /** Open a screen with its entry in the WordPress menu: '' for the docs. */
-  async openInWordPressMenu(screen: '' | 'dashboard') {
-    await this.page.locator(Selectors.admin.wordPressMenu(screen)).click();
+  /** The addresses of the weDocs screens in the WordPress menu, from the # on. */
+  async screens(): Promise<string[]> {
+    return this.page
+      .locator(`${Selectors.wpAdmin.menuRoot} .wp-submenu a[href*="page=wedocs#/"]`)
+      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).hash));
+  }
+
+  /** Expect the entry of a screen to be lit in the WordPress menu, and no other. */
+  async assertLit(screen: string) {
+    await expect(this.page.locator(`${Selectors.wpAdmin.menuRoot} .wp-submenu a[aria-current="page"]`)).toHaveAttribute(
+      'href',
+      new RegExp(`page=wedocs#/${screen}$`),
+    );
   }
 
   /** Change the address after the # as the address bar does it. */

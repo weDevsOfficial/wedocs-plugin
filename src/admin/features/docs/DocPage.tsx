@@ -180,7 +180,12 @@ export function DocPage( {
               className="px-4 pb-5 sm:ps-11 sm:pe-5"
             >
               { section.articles.length ? (
-                <ArticleTree articles={ section.articles } rows />
+                <ArticleTree
+                  // What was folded by hand does not hide what a search finds.
+                  key={ String( searching ) }
+                  articles={ section.articles }
+                  rows
+                />
               ) : (
                 <p className="pt-1 text-muted-foreground">
                   { __( 'No articles yet', 'wedocs' ) }

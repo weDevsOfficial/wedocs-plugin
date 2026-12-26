@@ -27,7 +27,10 @@ export interface Entry {
   readonly icon?: string;
 }
 
-export type Article = Entry;
+export interface Article extends Entry {
+  /** The last change, as that of a section. */
+  readonly modified?: string;
+}
 
 export interface Section extends Entry {
   /** Every article of the section, in reading order. */

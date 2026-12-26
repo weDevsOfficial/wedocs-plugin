@@ -42,7 +42,7 @@ test.describe('Login and Setup (Free)', () => {
   test('LS0003 : Docs screen opens', { tag: ['@Basic'] }, async () => {
     const docs = new DocsPage(page);
     await docs.open();
-    await docs.assertScreen('Docs');
+    await docs.assertScreen('All Docs');
     await docs.assertNewDocButton();
   });
 

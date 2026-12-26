@@ -19,8 +19,10 @@ test.beforeAll(async () => {
   context = await browser.newContext(wedocsContextOptions());
   page = await context.newPage();
   const login = new BasicLoginPage(page);
-  await login.loginAndVisitFaq(Users.adminUsername, Users.adminPassword);
+  await login.basicLogin(Users.adminUsername, Users.adminPassword);
   faq = new FaqPage(page);
+  // These steps are those of the board; the rows have a spec of their own.
+  await faq.open();
 });
 
 test.afterAll(async () => {

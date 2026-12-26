@@ -53,7 +53,7 @@ test.describe('The Trash of the docs', () => {
   test('TR0001 : The Trash button opens our own screen, with what was trashed by itself', async () => {
     await openTrash();
     expect(page.url()).toContain('page=wedocs#/trash');
-    await expect(page.getByTestId(Selectors.admin.nav('docs'))).toHaveAttribute('aria-current', 'page');
+    await docs.assertLit('');
 
     await expect(page.getByTestId(S.row(made[title].id))).toContainText(title);
     await expect(page.getByTestId(S.row(made[article].id))).toContainText(section);
@@ -91,7 +91,7 @@ test.describe('The Trash of the docs', () => {
 
   test('TR0005 : The way back leads to the docs', async () => {
     await page.getByTestId(S.back).click();
-    await docs.assertScreen('Docs');
+    await docs.assertScreen('All Docs');
   });
 
   test('TR0006 : Empty Trash asks first', async () => {
