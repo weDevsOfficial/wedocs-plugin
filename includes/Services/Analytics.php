@@ -353,7 +353,7 @@ class Analytics implements Hookable {
 
         // All at once; each is found in memory afterwards.
         $this->docs->find_many( $listed );
-        $this->search->load_ancestors( $listed );
+        $this->search->load_ancestors( $listed, true );
 
         $data = [
             'period'       => [

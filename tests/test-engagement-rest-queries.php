@@ -14,6 +14,13 @@ use WeDevs\WeDocs\REST\Manager;
 class WeDocs_Engagement_Rest_Queries_Test extends WeDocs_Ajax_TestCase {
 
 	/**
+	 * How many docs were changed.
+	 *
+	 * @var int
+	 */
+	private $changes = 0;
+
+	/**
 	 * 10 docs with 4 sections each, and 150 articles in them. Two docs are not published.
 	 */
 	public function set_up() {
@@ -56,10 +63,29 @@ class WeDocs_Engagement_Rest_Queries_Test extends WeDocs_Ajax_TestCase {
 			$ids[] = $this->make_doc( "{$name}_A$a", 'publish', $ids[ 1 + $a % 4 ], [ 'menu_order' => $a ] );
 		}
 
+		// The last doc made is the last one changed, however many of them one second holds.
+		$this->change( $ids );
+
 		foreach ( $ids as $index => $id ) {
 			update_post_meta( $id, 'positive', $index + 1 );
 			update_post_meta( $id, 'negative', 1 );
 			update_post_meta( $id, 'wedocs_views', $index + 1 );
+		}
+	}
+
+	/**
+	 * Make docs the ones that were changed last, each a second after the one before.
+	 *
+	 * @param int[] $ids Post IDs.
+	 */
+	private function change( $ids ) {
+		global $wpdb;
+
+		foreach ( $ids as $id ) {
+			$changed = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS + ++$this->changes );
+
+			$wpdb->update( $wpdb->posts, [ 'post_modified' => $changed, 'post_modified_gmt' => $changed ], [ 'ID' => $id ] );
+			clean_post_cache( $id );
 		}
 	}
 
@@ -136,5 +162,28 @@ class WeDocs_Engagement_Rest_Queries_Test extends WeDocs_Ajax_TestCase {
 		foreach ( $requests as $name => $request ) {
 			$this->assertLessThanOrEqual( $before[ $name ] + 2, $this->queries( $request ), $name );
 		}
+	}
+
+	/**
+	 * The dashboard lists the docs changed last, and a search can name the docs
+	 * above each result. Who may read one hangs on every doc above it, and those
+	 * are read a level at a time: the posts, and their flags.
+	 */
+	public function test_docs_changed_in_many_trees_do_not_run_a_query_for_each_doc_above() {
+		$this->act_as( 'editor' );
+
+		$one_tree = $this->queries( [ 'GET', '/wedocs/v1/analytics' ] );
+
+		for ( $root = 0; $root < 8; $root++ ) {
+			$this->change( [ $this->docs[ "R{$root}_A0" ], $this->docs[ "R{$root}_A1" ], $this->docs[ "R{$root}_A2" ] ] );
+		}
+
+		$this->assertLessThanOrEqual( $one_tree + 4, $this->queries( [ 'GET', '/wedocs/v1/analytics' ] ) );
+
+		$search = [ 'GET', '/wedocs/v1/search/quick', [ 'query' => 'R0_A title', 'path' => true ] ];
+		$few    = $this->queries( $search );
+		$many   = $this->queries( array_replace( $search, [ 2 => [ 'query' => '_A0 title', 'path' => true ] ] ) );
+
+		$this->assertLessThanOrEqual( $few + 2, $many );
 	}
 }

@@ -299,6 +299,10 @@ class Search {
      * @return array[]
      */
     private function rows( array $ids, bool $with_path = false ): array {
+        if ( $with_path ) {
+            $this->store->load_ancestors( $ids, true );
+        }
+
         return array_map(
             function ( Doc $doc ) use ( $with_path ) {
                 $row = [

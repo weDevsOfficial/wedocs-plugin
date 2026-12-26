@@ -124,11 +124,12 @@ class SearchStore {
      *
      * @since WEDOCS_SINCE
      *
-     * @param int[] $ids Post IDs of docs that are loaded.
+     * @param int[] $ids   Post IDs of docs that are loaded.
+     * @param bool  $flags Whether to load the flag of vendors of each too, for DocAccess::can_read().
      *
      * @return void
      */
-    public function load_ancestors( array $ids ): void {
+    public function load_ancestors( array $ids, bool $flags = false ): void {
         $level = $ids;
 
         while ( true ) {
@@ -139,7 +140,7 @@ class SearchStore {
                 return;
             }
 
-            _prime_post_caches( $level, false, false );
+            _prime_post_caches( $level, false, $flags );
 
             $ids = array_merge( $ids, $level );
         }
