@@ -129,4 +129,19 @@ class WeDocs_Docs_Grid_Block_Test extends WeDocs_Security_TestCase {
 		$this->assertStringContainsString( 'color:#123456', $html );
 		$this->assertStringContainsString( '#votes .wedocs-feedback-yes:hover', $html );
 	}
+
+	/**
+	 * A new site: the block goes in before the first doc does.
+	 */
+	public function test_without_docs_the_owner_reads_why_it_is_empty_and_a_reader_does_not() {
+		array_map( 'wp_trash_post', $this->docs );
+
+		foreach ( [ 'administrator' => 1, 'subscriber' => 0 ] as $role => $notes ) {
+			wp_set_current_user( self::factory()->user->create( [ 'role' => $role ] ) );
+
+			foreach ( [ '', 'cards', 'help-desk', 'tiles', 'directory' ] as $template ) {
+				$this->assertSame( $notes, substr_count( $this->draw( [ 'template' => $template ] ), 'wedocs-grid-empty' ), "$role $template" );
+			}
+		}
+	}
 }

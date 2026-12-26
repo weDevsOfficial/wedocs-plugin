@@ -1,3 +1,4 @@
+import './components/docsOnly';
 import './Search';
 import './DocsGrid';
 import './DocPage';

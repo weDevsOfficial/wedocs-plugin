@@ -278,6 +278,9 @@ if (! function_exists('render_wedocs_docs_grid')) {
         echo $hover_styles;
 ?>
         <div <?php echo get_block_wrapper_attributes(['class' => 'wedocs-block-wrapper']); ?>>
+            <?php if ( ! $docs && current_user_can( 'edit_docs' ) ) : // A reader has no use for it. ?>
+                <p data-testid="wedocs-grid-empty"><?php esc_html_e( 'No docs yet. Publish a doc to see it here.', 'wedocs' ); ?></p>
+            <?php endif; ?>
             <div class="wedocs-docs-grid wedocs-docs-grid--<?php echo esc_attr($doc_style); ?>">
                 <?php foreach ($docs as $doc) :
                     // Get sections for this doc with limit
