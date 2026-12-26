@@ -476,11 +476,15 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 			return $wpdb->num_queries - $before;
 		};
 
+		$this->tree();
+		$few = $count( 'cards' );
+
 		for ( $i = 0; $i < 12; $i++ ) {
 			$this->tree();
 		}
 
-		// Each doc's sections are a query of their own, as in Cards; nothing else is.
+		// Twelve more docs with 24 below them are more rows, not more queries.
+		$this->assertLessThanOrEqual( $few + 2, $count( 'cards' ) );
 		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'help-desk' ) );
 		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'directory' ) );
 		$this->assertLessThanOrEqual( $count( 'cards' ) + 4, $count( 'tiles' ) );

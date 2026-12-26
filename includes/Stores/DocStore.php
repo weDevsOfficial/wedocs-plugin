@@ -48,6 +48,20 @@ class DocStore implements DataStoreInterface {
     ];
 
     /**
+     * Docs with the flag of Dokan vendors, as keys.
+     *
+     * @var array<int, int>
+     */
+    private $vendors = [];
+
+    /**
+     * State of the posts that $vendors was read from.
+     *
+     * @var string
+     */
+    private $vendors_at = '';
+
+    /**
      * Get one doc, in any status.
      *
      * @since WEDOCS_SINCE
@@ -392,6 +406,8 @@ class DocStore implements DataStoreInterface {
     /**
      * Whether a doc has the flag of Dokan vendors.
      *
+     * From one query for all docs: a list asks this for every doc in it.
+     *
      * @since WEDOCS_SINCE
      *
      * @param int $id Post ID.
@@ -399,7 +415,15 @@ class DocStore implements DataStoreInterface {
      * @return bool
      */
     public function is_for_vendors( int $id ): bool {
-        return '1' === get_post_meta( $id, self::VENDOR_META, true );
+        // WordPress changes this value on every change of a post or its meta.
+        $state = wp_cache_get_last_changed( 'posts' );
+
+        if ( $state !== $this->vendors_at ) {
+            $this->vendors    = array_flip( $this->vendor_ids() );
+            $this->vendors_at = $state;
+        }
+
+        return isset( $this->vendors[ $id ] );
     }
 
     /**

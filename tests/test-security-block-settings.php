@@ -129,7 +129,10 @@ class WeDocs_Security_Block_Settings_Test extends WeDocs_Security_TestCase {
 		$block = WP_Block_Type_Registry::get_instance()->get_registered( $name );
 
 		if ( ! $block ) {
-			$this->markTestSkipped( "$name is not registered." );
+			// Nobody can use it, and WordPress draws nothing for it.
+			$this->assertSame( '', $this->draw( $name, [] ) );
+
+			return;
 		}
 
 		$root    = $this->make_doc( 'DOC', 'publish', 0, [ 'post_content' => '<h2>One</h2><p>Text</p><h2>Two</h2>' ] );
@@ -200,7 +203,10 @@ class WeDocs_Security_Block_Settings_Test extends WeDocs_Security_TestCase {
 		$block = WP_Block_Type_Registry::get_instance()->get_registered( $name );
 
 		if ( ! $block ) {
-			$this->markTestSkipped( "$name is not registered." );
+			// Nobody can use it, and WordPress draws nothing for it.
+			$this->assertSame( '', $this->draw( $name, [] ) );
+
+			return;
 		}
 
 		$this->make_doc( 'SECTION', 'publish', $this->make_doc( 'DOC' ) );
