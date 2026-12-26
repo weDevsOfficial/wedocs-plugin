@@ -30,23 +30,17 @@ export function SwitchControl( {
   aria,
   onChange,
 }: ControlProps ): JSX.Element {
-  const isOn = value === true || value === 'on';
-
   return (
-    <div className="flex min-h-6 items-center gap-3 text-sm text-foreground">
+    <div className="flex min-h-6 items-center">
       <Switch
         { ...aria }
-        checked={ isOn }
+        checked={ value === true || value === 'on' }
         onCheckedChange={ ( checked ) => {
           // Stored as on and off, except for the few that are true and false.
           const word = checked ? 'on' : 'off';
           onChange( typeof value === 'boolean' ? checked : word );
         } }
       />
-      { /* The switch itself says it to a screen reader. */ }
-      <span aria-hidden="true">
-        { isOn ? __( 'Enabled', 'wedocs' ) : __( 'Disabled', 'wedocs' ) }
-      </span>
     </div>
   );
 }

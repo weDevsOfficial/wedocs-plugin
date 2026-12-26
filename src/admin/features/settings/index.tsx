@@ -18,6 +18,7 @@ import { SettingsSample } from '@/features/pro-preview/settings-samples';
 import { HEADER_PILL } from '@/shared/components/HeaderMenu';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { PageBody } from '@/shared/components/PageBody';
+import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { NavMenu } from '@/shared/nav/NavMenu';
@@ -25,7 +26,6 @@ import { settingsStore } from '@/stores/settings';
 
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
-import { Info } from './Info';
 import { SettingsForm } from './SettingsForm';
 import { ShortcodeHelp } from './ShortcodeHelp';
 
@@ -54,18 +54,26 @@ export default function SettingsPage( {
 
   return (
     <>
-      <h1 data-testid="wedocs-admin-title" className="sr-only">
-        { __( 'Settings', 'wedocs' ) }
-      </h1>
+      <PageHeader
+        title={ __( 'Settings', 'wedocs' ) }
+        description={ __(
+          'Set up your docs, the assistant widget and how it all looks.',
+          'wedocs'
+        ) }
+      />
       <PageBody>
-        <div className="grid items-start gap-6 pt-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <Card
-            // It stays beside a long panel. 6rem: the admin bar, and the space above and below.
-            className={ `gap-0 px-2 py-4 shadow-card ring-0 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto ${
-              onList ? '' : 'hidden lg:flex'
+        { /* One card holds the list and the open panel. plugin-ui's card cuts off what is outside it, and Save could not stay in view. */ }
+        <Card className="gap-0 overflow-visible py-0 shadow-card ring-0 lg:flex-row">
+          <aside
+            className={ `border-border p-2 lg:block lg:w-72 lg:shrink-0 lg:border-e ${
+              onList ? '' : 'hidden'
             }` }
           >
-            <div ref={ showCurrent }>
+            <div
+              ref={ showCurrent }
+              // It stays beside a long panel. 4rem: the admin bar, and the space above and below.
+              className="lg:sticky lg:top-0 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto"
+            >
               <NavMenu
                 label={ __( 'Settings', 'wedocs' ) }
                 groups={ groups }
@@ -77,12 +85,14 @@ export default function SettingsPage( {
                   .map( ( { id } ) => id ) }
               />
             </div>
-          </Card>
-          <div className={ `min-w-0 ${ onList ? 'hidden lg:block' : '' }` }>
+          </aside>
+          <div
+            className={ `min-w-0 flex-1 ${ onList ? 'hidden lg:block' : '' }` }
+          >
             <LinkButton
               data-testid="wedocs-settings-back"
               variant="ghost"
-              className={ `mb-4 lg:hidden ${ HEADER_PILL }` }
+              className={ `mx-4 mt-4 lg:hidden ${ HEADER_PILL }` }
               to="/settings"
             >
               <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
@@ -90,7 +100,7 @@ export default function SettingsPage( {
             </LinkButton>
             <Outlet />
           </div>
-        </div>
+        </Card>
       </PageBody>
     </>
   );
@@ -113,11 +123,11 @@ export function SettingsPanelPage( {
       <SettingsForm key={ panel.id } group={ panel.id } title={ panel.label } />
     );
 
-  const card = useRef< HTMLDivElement >( null );
+  const pane = useRef< HTMLDivElement >( null );
 
   // The list stays beside a long panel, so another one can be opened from far down in it.
   useEffect( () => {
-    const area = card.current?.closest( '[data-scroll-area]' );
+    const area = pane.current?.closest( '[data-scroll-area]' );
 
     if ( area ) {
       area.scrollTop = 0;
@@ -125,24 +135,27 @@ export function SettingsPanelPage( {
   }, [ panel.id ] );
 
   return (
-    <div ref={ card }>
-      { /* plugin-ui's card cuts off what is outside it, and Save could not stay in view. */ }
-      <Card className="gap-0 overflow-visible py-0 shadow-card ring-0">
-        <div className="flex min-h-15 flex-wrap items-center gap-2 border-b border-border px-6 py-4 md:px-8">
-          <h2 className="text-lg font-medium leading-7 text-foreground">
-            { panel.label }
-          </h2>
-          <Info text={ panel.description } />
+    <div ref={ pane }>
+      <div className="px-4 pt-5 sm:px-6">
+        <h2 className="flex flex-wrap items-center gap-2.5 text-lg font-semibold leading-7 text-foreground">
+          { panel.label }
           { locked ? <ProBadge /> : null }
+        </h2>
+        <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
+          { panel.description }
+        </p>
+      </div>
+      { locked ? (
+        <div className="px-4 py-5 sm:px-6">
+          <Card className="gap-0 border border-border py-0 shadow-none ring-0">
+            <ProLocked label={ panel.label }>
+              <SettingsSample id={ panel.id } />
+            </ProLocked>
+          </Card>
         </div>
-        { locked ? (
-          <ProLocked label={ panel.label }>
-            <SettingsSample id={ panel.id } />
-          </ProLocked>
-        ) : (
-          body
-        ) }
-      </Card>
+      ) : (
+        body
+      ) }
     </div>
   );
 }

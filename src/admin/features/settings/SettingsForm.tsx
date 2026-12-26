@@ -5,7 +5,7 @@ import { select, useDispatch, useSelect } from '@wordpress/data';
 import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { CircleAlert, Lock } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
 
 import { lockedFields } from '@/features/pro-preview/locked-fields';
@@ -19,6 +19,7 @@ import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
 
 import { SettingsField } from './SettingsField';
+import { SettingsGroup } from './SettingsRow';
 import { TemplateSection } from './TemplateSection';
 
 /**
@@ -162,35 +163,34 @@ export function SettingsForm( {
     group
   ) as ReactNode;
   const parts = sections.map( ( section ) => (
-    <Fragment key={ section[ 0 ]!.key }>
-      { section[ 0 ]!.section ? (
-        <div className="flex min-h-17 items-end justify-between gap-3 pb-3 pt-7">
-          <h3 className="text-base font-semibold leading-6 text-foreground">
-            { section[ 0 ]!.section }
-          </h3>
-          { preview && section.some( isChanged ) ? (
-            <Button
-              data-testid={ `wedocs-settings-reset-${ section[ 0 ]!.key }` }
-              type="button"
-              variant="link"
-              size="sm"
-              className="h-6 px-0"
-              aria-label={ sprintf(
-                /* translators: %s: title of a group of options, such as "Fonts". */
-                __( 'Reset to the defaults: %s', 'wedocs' ),
-                section[ 0 ]!.section
-              ) }
-              onClick={ () =>
-                section.forEach(
-                  ( field ) => void change( field.key, field.default )
-                )
-              }
-            >
-              { __( 'Reset', 'wedocs' ) }
-            </Button>
-          ) : null }
-        </div>
-      ) : null }
+    <SettingsGroup
+      key={ section[ 0 ]!.key }
+      title={ section[ 0 ]!.section }
+      bare={ ! section[ 0 ]!.section && ! preview }
+      action={
+        preview && section[ 0 ]!.section && section.some( isChanged ) ? (
+          <Button
+            data-testid={ `wedocs-settings-reset-${ section[ 0 ]!.key }` }
+            type="button"
+            variant="link"
+            size="sm"
+            className="h-6 px-0"
+            aria-label={ sprintf(
+              /* translators: %s: title of a group of options, such as "Fonts". */
+              __( 'Reset to the defaults: %s', 'wedocs' ),
+              section[ 0 ]!.section
+            ) }
+            onClick={ () =>
+              section.forEach(
+                ( field ) => void change( field.key, field.default )
+              )
+            }
+          >
+            { __( 'Reset', 'wedocs' ) }
+          </Button>
+        ) : null
+      }
+    >
       { section[ 0 ]!.preview ? (
         <TemplateSection
           choice={ draw( section[ 0 ]!, true ) }
@@ -206,8 +206,10 @@ export function SettingsForm( {
           ...locked( field, Boolean( preview ) ),
         ] )
       ) }
-    </Fragment>
+    </SettingsGroup>
   ) );
+  // What Pro puts first in the panel.
+  const lockedFirst = isPro ? [] : lockedFields( group );
 
   const changed = Object.fromEntries(
     fields.flatMap( ( { key } ) =>
@@ -268,26 +270,30 @@ export function SettingsForm( {
       ref={ form }
       onSubmit={ submit }
       noValidate
+      // The option that was refused gets the focus: with its message above the bar with Save.
+      className="[&_[aria-invalid]]:scroll-mb-32"
     >
-      { preview ? (
-        // Beside each other where the panel has the room, whatever is around it.
-        <div className="@container px-6 md:px-8">
-          { /* A drawn preview has a size of its own, and the options take what is left. A page can use all the room there is. */ }
-          <div className="grid items-start gap-x-8 @2xl:grid-cols-[minmax(17rem,1fr)_minmax(0,27rem)] @2xl:has-[iframe]:grid-cols-[17rem_minmax(0,1fr)]">
-            <div className="@container/options min-w-0 py-3">{ parts }</div>
-            <div className="min-w-0 py-6 @2xl:sticky @2xl:top-0">
-              { preview }
+      <div className="@container px-4 py-5 sm:px-6">
+        { preview ? (
+          // Beside each other where the panel has the room, whatever is around it.
+          // A drawn preview has a size of its own, and the options take what is left. A page can use all the room there is.
+          <div className="grid items-start gap-6 @2xl:grid-cols-[minmax(17rem,1fr)_minmax(0,27rem)] @2xl:has-[iframe]:grid-cols-[19rem_minmax(0,1fr)]">
+            <div className="@container/options flex min-w-0 flex-col gap-5">
+              { parts }
             </div>
+            <div className="min-w-0 @2xl:sticky @2xl:top-0">{ preview }</div>
           </div>
-        </div>
-      ) : (
-        <div className="px-6 py-4 md:px-8">
-          { isPro ? null : lockedFields( group ) }
-          { parts }
-        </div>
-      ) }
+        ) : (
+          <div className="flex flex-col gap-5">
+            { lockedFirst.length ? (
+              <SettingsGroup bare>{ lockedFirst }</SettingsGroup>
+            ) : null }
+            { parts }
+          </div>
+        ) }
+      </div>
       { /* Down to the edge, over the padding of PageBody. */ }
-      <div className="sticky -bottom-6 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-6 py-4 md:px-8">
+      <div className="sticky -bottom-5 flex items-center justify-end gap-3 rounded-b-xl border-t border-border bg-card px-4 py-4 sm:px-6 lg:rounded-es-none">
         { dirty ? (
           <Button
             data-testid="wedocs-settings-discard"

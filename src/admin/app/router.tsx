@@ -118,16 +118,18 @@ function settingsRoute(): AppRoute {
       element:
         panel.element ??
         ( () => (
-          <div className="flex flex-col gap-6">
+          <>
             <SettingsPanelPage panel={ panel } />
-            {
-              applyFilters(
-                FILTERS.SETTINGS_PANEL_AFTER,
-                [],
-                panel.id
-              ) as ReactNode[]
-            }
-          </div>
+            <div className="flex flex-col gap-5 px-4 py-5 empty:hidden sm:px-6">
+              {
+                applyFilters(
+                  FILTERS.SETTINGS_PANEL_AFTER,
+                  [],
+                  panel.id
+                ) as ReactNode[]
+              }
+            </div>
+          </>
         ) ),
     } ) );
   const first = children.find(

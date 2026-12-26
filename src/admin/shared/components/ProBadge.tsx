@@ -4,11 +4,22 @@ import { Badge, CrownIcon } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
 import type { JSX } from 'react';
 
-export function ProBadge(): JSX.Element {
+export function ProBadge( {
+  compact = false,
+}: {
+  /** The crown alone, where the word would cut off the name beside it. */
+  readonly compact?: boolean;
+} ): JSX.Element {
   return (
-    <Badge variant="warning" className="uppercase">
+    <Badge
+      variant="warning"
+      className={ compact ? 'px-1.5' : 'uppercase' }
+      title={ compact ? __( 'Part of weDocs Pro', 'wedocs' ) : undefined }
+    >
       <CrownIcon />
-      { __( 'Pro', 'wedocs' ) }
+      <span className={ compact ? 'sr-only' : undefined }>
+        { __( 'Pro', 'wedocs' ) }
+      </span>
     </Badge>
   );
 }

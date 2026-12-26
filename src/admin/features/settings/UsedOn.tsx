@@ -33,7 +33,7 @@ export function UsedOn( {
     return (
       <p
         data-testid={ `wedocs-used-on-${ tag }` }
-        className="mt-3 text-sm text-muted-foreground"
+        className="text-sm text-muted-foreground"
       >
         { __( 'Not on any page yet.', 'wedocs' ) }
       </p>
@@ -41,7 +41,7 @@ export function UsedOn( {
   }
 
   return (
-    <div data-testid={ `wedocs-used-on-${ tag }` } className="mt-4">
+    <div data-testid={ `wedocs-used-on-${ tag }` }>
       <p className="text-sm font-medium text-foreground">
         { sprintf(
           /* translators: %d: number of pages. */

@@ -306,20 +306,20 @@ export function SettingsSample( {
     <div
       aria-hidden="true"
       data-testid="wedocs-pro-sample"
-      className="@container pointer-events-none select-none border-t border-border px-6 opacity-70"
+      className="@container pointer-events-none select-none border-t border-border p-4 opacity-70"
     >
       <div
         className={
           Picture
-            ? 'grid items-start gap-x-8 @2xl:grid-cols-[minmax(0,1fr)_18rem]'
+            ? 'grid items-start gap-5 @2xl:grid-cols-[minmax(0,1fr)_18rem]'
             : ''
         }
       >
-        <div className="divide-y divide-border">
+        <div className="flex flex-col gap-3">
           { options.map( ( [ label, value ] ) => (
             <div
               key={ label }
-              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4"
+              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-lg border border-border px-4 py-3"
             >
               <span className="text-sm font-medium">{ label }</span>
               <Value value={ value } />
@@ -327,7 +327,7 @@ export function SettingsSample( {
           ) ) }
         </div>
         { Picture ? (
-          <div className="py-5">
+          <div>
             <Picture />
           </div>
         ) : null }

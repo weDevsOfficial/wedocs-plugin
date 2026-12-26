@@ -1,7 +1,5 @@
 /**
- * The list of the Settings panels, drawn with plugin-ui's sidebar parts. A group
- * with a label folds; it is a native `<details>`, which brings the keyboard and the
- * open state with it.
+ * The list of the Settings panels, drawn with plugin-ui's sidebar parts.
  *
  * Every entry is a real link, so it opens in a new tab, takes keyboard focus
  * and says `aria-current` on the open screen.
@@ -16,7 +14,6 @@ import {
   SidebarMenuItem,
 } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
-import { ChevronsUpDown, Folder } from 'lucide-react';
 import type { JSX } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -37,8 +34,6 @@ interface NavMenuProps {
   readonly unsaved?: readonly string[];
 }
 
-const ENTRY = 'min-h-11 gap-3.5 rounded-md px-4 text-sm font-medium';
-
 export function NavMenu( {
   label,
   groups,
@@ -54,13 +49,13 @@ export function NavMenu( {
 
   const entries = ( group: NavGroup ): JSX.Element => (
     <SidebarGroupContent>
-      <SidebarMenu className={ `gap-1 ${ group.label ? 'mt-1 ps-8' : '' }` }>
+      <SidebarMenu className="gap-1">
         { group.items.map( ( { id, label: text, path, icon: Icon, pro } ) => (
           <SidebarMenuItem key={ id }>
             <SidebarMenuButton
               data-testid={ `wedocs-nav-${ id }` }
               isActive={ id === activeId }
-              className={ `${ ENTRY } data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground` }
+              className="min-h-10 gap-3 rounded-md px-3 text-sm font-medium data-active:bg-primary data-active:font-medium data-active:text-primary-foreground"
               render={
                 <Link
                   to={ path }
@@ -72,7 +67,7 @@ export function NavMenu( {
               { Icon ? (
                 <span
                   aria-hidden="true"
-                  className="shrink-0 text-muted-foreground [&_svg]:size-5 [&_svg]:stroke-[1.75]"
+                  className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
                 >
                   <Icon />
                 </span>
@@ -85,7 +80,7 @@ export function NavMenu( {
                   className="bg-status-pending"
                 />
               ) : null }
-              { pro && ! isPro ? <ProBadge /> : null }
+              { pro && ! isPro ? <ProBadge compact /> : null }
             </SidebarMenuButton>
           </SidebarMenuItem>
         ) ) }
@@ -94,30 +89,18 @@ export function NavMenu( {
   );
 
   return (
-    <nav aria-label={ label } className="flex flex-col gap-1">
+    <nav aria-label={ label }>
       { groups.map( ( group ) => (
-        <SidebarGroup key={ group.id } className="p-0">
+        <SidebarGroup
+          key={ group.id }
+          className="border-border p-0 not-first:mt-2 not-first:border-t not-first:pt-2"
+        >
           { group.label ? (
-            <details open>
-              <SidebarGroupLabel
-                className={ `${ ENTRY } h-11 cursor-pointer text-sidebar-foreground hover:bg-sidebar-accent` }
-                render={ <summary /> }
-              >
-                <Folder
-                  aria-hidden="true"
-                  className="size-5! stroke-[1.75] text-muted-foreground"
-                />
-                <span className="flex-1">{ group.label }</span>
-                <ChevronsUpDown
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
-              </SidebarGroupLabel>
-              { entries( group ) }
-            </details>
-          ) : (
-            entries( group )
-          ) }
+            <SidebarGroupLabel className="h-7 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              { group.label }
+            </SidebarGroupLabel>
+          ) : null }
+          { entries( group ) }
         </SidebarGroup>
       ) ) }
     </nav>

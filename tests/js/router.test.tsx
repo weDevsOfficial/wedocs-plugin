@@ -205,9 +205,9 @@ test( 'a route an add-on registers gets the same capability gate', async () => {
 test( 'a settings panel has its own address, and a Pro panel is locked while Pro is absent', async () => {
   const general = await open( '/settings/general' );
   await waitForText( general, 'All settings' );
-  expect(
-    general.querySelector( 'button[aria-label^="The docs home page"]' )
-  ).not.toBeNull();
+  expect( general.textContent ).toContain(
+    'The docs home page and what readers can do on an article.'
+  );
   expect(
     general.querySelector( 'nav[aria-label="Settings"] a[aria-current="page"]' )
       ?.textContent

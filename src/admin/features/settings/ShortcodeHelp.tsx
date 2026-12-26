@@ -17,6 +17,7 @@ import type { Field } from '@/stores/settings';
 
 import { AddToPage } from './AddToPage';
 import { SettingsField } from './SettingsField';
+import { SettingsGroup } from './SettingsRow';
 import { FREE, PRO, writeShortcode } from './shortcodes';
 import type { Chosen, Shortcode, ShortcodeAttribute } from './shortcodes';
 import { UsedOn } from './UsedOn';
@@ -66,8 +67,8 @@ export function ShortcodeHelp(): JSX.Element {
   }, [ hasSettings, load ] );
 
   return (
-    <div className="divide-y divide-border px-6">
-      <p className="py-5 text-sm leading-6 text-muted-foreground">
+    <div className="flex flex-col gap-5 px-4 py-5 sm:px-6">
+      <p className="text-sm leading-6 text-muted-foreground">
         { __(
           'Add one to a page with a click. What it shows is chosen here, and nothing has to be typed.',
           'wedocs'
@@ -96,98 +97,99 @@ function ShortcodeCard( {
   const text = writeShortcode( shortcode, chosen );
 
   return (
-    <section data-testid={ `wedocs-shortcode-${ tag }` } className="py-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-base font-semibold leading-6 text-foreground">
-          { title }
-        </h3>
-        { plan === 'pro' ? (
-          <ProBadge />
-        ) : (
-          <Badge variant="secondary">{ __( 'Free', 'wedocs' ) }</Badge>
-        ) }
-      </div>
-      <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
-        { description }
-      </p>
-      <div className="mt-3 flex flex-wrap items-start gap-2">
-        <code
-          dir="ltr"
-          className="min-w-0 flex-1 basis-64 break-words rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-6 text-foreground"
-        >
-          { text }
-        </code>
-        <Button
-          data-testid={ `wedocs-shortcode-copy-${ tag }` }
-          type="button"
-          variant="outline"
-          className="h-11"
-          aria-label={
-            /* translators: %s: name of a shortcode. */
-            sprintf( __( 'Copy the shortcode %s', 'wedocs' ), tag )
-          }
-          onClick={ () =>
-            copy( text )
-              .then( () => toast.success( __( 'Copied.', 'wedocs' ) ) )
-              .catch( () =>
-                toast.error(
-                  __(
-                    'Your browser did not allow it. Select the text and copy it.',
-                    'wedocs'
+    <section data-testid={ `wedocs-shortcode-${ tag }` }>
+      <SettingsGroup
+        title={ title }
+        action={
+          plan === 'pro' ? (
+            <ProBadge />
+          ) : (
+            <Badge variant="secondary">{ __( 'Free', 'wedocs' ) }</Badge>
+          )
+        }
+      >
+        <p className="text-sm leading-6 text-muted-foreground">
+          { description }
+        </p>
+        <div className="flex flex-wrap items-start gap-2">
+          <code
+            dir="ltr"
+            className="min-w-0 flex-1 basis-64 break-words rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-6 text-foreground"
+          >
+            { text }
+          </code>
+          <Button
+            data-testid={ `wedocs-shortcode-copy-${ tag }` }
+            type="button"
+            variant="outline"
+            className="h-11"
+            aria-label={
+              /* translators: %s: name of a shortcode. */
+              sprintf( __( 'Copy the shortcode %s', 'wedocs' ), tag )
+            }
+            onClick={ () =>
+              copy( text )
+                .then( () => toast.success( __( 'Copied.', 'wedocs' ) ) )
+                .catch( () =>
+                  toast.error(
+                    __(
+                      'Your browser did not allow it. Select the text and copy it.',
+                      'wedocs'
+                    )
                   )
                 )
-              )
-          }
-        >
-          <Copy aria-hidden="true" />
-          { __( 'Copy', 'wedocs' ) }
-        </Button>
-        <Button
-          data-testid={ `wedocs-shortcode-add-${ tag }` }
-          type="button"
-          className="h-11"
-          onClick={ () => setAdding( true ) }
-        >
-          <Plus aria-hidden="true" />
-          { __( 'Add to a page', 'wedocs' ) }
-        </Button>
-      </div>
-      { attributes.length ? (
-        <details className="group mt-3">
-          <summary
-            data-testid={ `wedocs-shortcode-options-${ tag }` }
-            className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+            }
           >
-            { __( 'Choose what it shows', 'wedocs' ) }
-            <ChevronDown
-              aria-hidden="true"
-              className="size-4 transition-transform group-open:rotate-180"
-            />
-          </summary>
-          <div className="divide-y divide-border">
-            { attributes.map( ( attribute ) => (
-              <Option
-                key={ attribute.name }
-                tag={ tag }
-                attribute={ attribute }
-                value={ chosen[ attribute.name ] }
-                onChange={ ( value ) =>
-                  setChosen( { ...chosen, [ attribute.name ]: value } )
-                }
+            <Copy aria-hidden="true" />
+            { __( 'Copy', 'wedocs' ) }
+          </Button>
+          <Button
+            data-testid={ `wedocs-shortcode-add-${ tag }` }
+            type="button"
+            className="h-11"
+            onClick={ () => setAdding( true ) }
+          >
+            <Plus aria-hidden="true" />
+            { __( 'Add to a page', 'wedocs' ) }
+          </Button>
+        </div>
+        { attributes.length ? (
+          <details className="group">
+            <summary
+              data-testid={ `wedocs-shortcode-options-${ tag }` }
+              className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+            >
+              { __( 'Choose what it shows', 'wedocs' ) }
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 transition-transform group-open:rotate-180"
               />
-            ) ) }
-          </div>
-        </details>
-      ) : null }
-      { pages ? <UsedOn tag={ tag } pages={ pages } /> : null }
-      { isAdding ? (
-        <AddToPage
-          open
-          shortcode={ text }
-          pageTitle={ page ?? title }
-          onClose={ () => setAdding( false ) }
-        />
-      ) : null }
+            </summary>
+            <div className="mt-3 flex flex-col gap-3">
+              { attributes.map( ( attribute ) => (
+                <Option
+                  key={ attribute.name }
+                  tag={ tag }
+                  attribute={ attribute }
+                  value={ chosen[ attribute.name ] }
+                  onChange={ ( value ) =>
+                    setChosen( { ...chosen, [ attribute.name ]: value } )
+                  }
+                />
+              ) ) }
+            </div>
+          </details>
+        ) : null }
+        { pages ? <UsedOn tag={ tag } pages={ pages } /> : null }
+        { isAdding ? (
+          <AddToPage
+            open
+            shortcode={ text }
+            pageTitle={ page ?? title }
+            onClose={ () => setAdding( false ) }
+          />
+        ) : null }
+      </SettingsGroup>
     </section>
   );
 }

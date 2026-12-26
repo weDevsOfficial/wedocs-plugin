@@ -6,6 +6,8 @@
 import { __ } from '@wordpress/i18n';
 import type { JSX } from 'react';
 
+import { HELP } from '@/features/settings/SettingsField';
+import { SettingsRow } from '@/features/settings/SettingsRow';
 import { TemplateThumb } from '@/features/settings/TemplateThumb';
 import { ProBadge } from '@/shared/components/ProBadge';
 import type { Value as Stored } from '@/stores/settings';
@@ -141,26 +143,21 @@ export function lockedFields(
   return options
     .filter( ( { when } ) => ! when || when === value )
     .map( ( { key, label, help, value: shown } ) => (
-      <div
+      <SettingsRow
         key={ key }
-        data-testid={ `wedocs-setting-${ key }-locked` }
-        className={ `grid items-start gap-x-6 gap-y-2 py-3 ${
-          stacked ? '' : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
-        } ${
-          stacked && typeof shown === 'boolean'
-            ? 'grid-cols-[minmax(0,1fr)_auto]'
-            : ''
-        }` }
+        testId={ `wedocs-setting-${ key }-locked` }
+        kind={ typeof shown === 'boolean' ? 'switch' : 'field' }
+        stacked={ stacked }
+        text={
+          <>
+            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium leading-6 text-foreground">
+              { label }
+              <ProBadge />
+            </p>
+            <p className={ HELP }>{ help }</p>
+          </>
+        }
       >
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium leading-6 text-foreground">
-            { label }
-            <ProBadge />
-          </p>
-          <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
-            { help }
-          </p>
-        </div>
         <div aria-hidden="true" className="flex select-none opacity-60">
           { shown === undefined ? (
             <span className="grid w-full grid-cols-3 gap-2">
@@ -177,6 +174,6 @@ export function lockedFields(
             <Value value={ shown } wide />
           ) }
         </div>
-      </div>
+      </SettingsRow>
     ) );
 }

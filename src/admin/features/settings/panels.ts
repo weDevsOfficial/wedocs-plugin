@@ -46,6 +46,7 @@ export const DEFAULT_PANEL = 'general';
 export const SETTINGS_PANELS: readonly SettingsGroup[] = [
   {
     id: 'site',
+    label: __( 'Docs', 'wedocs' ),
     items: [
       {
         id: 'general',

@@ -18,16 +18,18 @@ export function TemplateSection( {
   readonly note: string;
 } ): JSX.Element {
   return (
-    <div className="pb-6">
+    <div>
       { choice }
       <div
         className={
           options.length
-            ? 'grid grid-cols-1 items-start gap-x-8 gap-y-4 xl:grid-cols-[17rem_minmax(0,1fr)]'
+            ? 'mt-3 grid grid-cols-1 items-start gap-x-6 gap-y-4 xl:grid-cols-[17rem_minmax(0,1fr)]'
             : ''
         }
       >
-        { options.length ? <div className="min-w-0">{ options }</div> : null }
+        { options.length ? (
+          <div className="flex min-w-0 flex-col gap-3">{ options }</div>
+        ) : null }
         <PagePreview url={ url } note={ note } panel="templates" />
       </div>
     </div>
