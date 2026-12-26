@@ -11,7 +11,9 @@ use WeDevs\WeDocs\Core\Localization;
 use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\Core\Widgets;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
+use WeDevs\WeDocs\Dokan\VendorDashboard;
 use WeDevs\WeDocs\Elementor;
+use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\Upgrader as UpgraderService;
 use WeDevs\WeDocs\Upgrader\Upgrader;
 
@@ -38,6 +40,7 @@ class CoreServiceProvider extends BaseServiceProvider {
         Upgrader::class,
         Capability::class,
         Elementor::class,
+        VendorDashboard::class,
     ];
 
     /**
@@ -62,5 +65,6 @@ class CoreServiceProvider extends BaseServiceProvider {
         $this->share_for_later( Upgrader::class )->addArgument( UpgraderService::class );
         $this->share_for_later( Capability::class );
         $this->share_for_later( Elementor::class );
+        $this->share_for_later( VendorDashboard::class )->addArgument( DocAccess::class );
     }
 }

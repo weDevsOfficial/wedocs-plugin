@@ -141,6 +141,19 @@ class DocAccess implements Hookable {
     }
 
     /**
+     * Whether a doc is for Dokan vendors: it, or one above it, has the flag.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $doc_id Post ID.
+     *
+     * @return bool
+     */
+    public function is_for_vendors( int $doc_id ): bool {
+        return (bool) array_filter( array_merge( [ $doc_id ], $this->store->ancestor_ids( $doc_id ) ), [ $this->store, 'is_for_vendors' ] );
+    }
+
+    /**
      * Whether a user may read a doc that is for Dokan vendors: vendors, and who works on the docs.
      *
      * @since WEDOCS_SINCE

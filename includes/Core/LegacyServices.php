@@ -77,7 +77,7 @@ class LegacyServices implements Hookable {
 
         // Initialize Dokan vendor dashboard integration if Dokan is active
         if ( function_exists( 'dokan' ) ) {
-            $this->services['dokan_vendor_dashboard'] = $container->get( \WeDevs\WeDocs\Dokan\VendorDashboard::class );
+            $this->start( 'dokan_vendor_dashboard', \WeDevs\WeDocs\Dokan\VendorDashboard::class );
         }
     }
 
