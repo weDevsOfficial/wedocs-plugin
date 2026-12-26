@@ -46,8 +46,9 @@ const tokens: ThemeTokens = {
   sidebarBorder: '#E5E7EB',
   sidebarRing: '#4F39F6',
 
-  // A card while it is dragged, and the dashes of where it can land.
+  // A card while it is dragged, the same where it cannot be dropped, and the dashes of where it can land.
   lifted: '#E0E7FF',
+  refused: '#FFD9D9',
   dashes: '#99A1AF',
 
   statusPublish: '#55CA2E',
@@ -61,6 +62,9 @@ const tokens: ThemeTokens = {
     '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", sans-serif',
   radius: '6px',
 };
+
+// The bar with Save and the one with the pages are at the bottom of a screen.
+const ABOVE_BOTTOM_BAR = { bottom: 80 };
 
 export function Providers( {
   children,
@@ -79,7 +83,12 @@ export function Providers( {
       <DirectionProvider direction={ isRTL() ? 'rtl' : 'ltr' }>
         { children }
       </DirectionProvider>
-      <Toaster position="top-center" />
+      <Toaster
+        position="bottom-right"
+        offset={ ABOVE_BOTTOM_BAR }
+        mobileOffset={ ABOVE_BOTTOM_BAR }
+        toastOptions={ { classNames: { error: 'text-destructive!' } } }
+      />
     </ThemeProvider>
   );
 }

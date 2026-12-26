@@ -13,6 +13,8 @@ import type { LucideIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { JSX } from 'react';
 
+import { count } from '@/shared/utils/numbers';
+
 import { SEARCH_FROM, SearchSelect } from './SearchSelect';
 
 /** The look of a pill, for a header control that is not a menu. */
@@ -29,6 +31,8 @@ interface HeaderMenuProps< Value extends string > {
   readonly label: string;
   /** Value and name of each choice. The first is the default. */
   readonly options: readonly ( readonly [ Value, string ] )[];
+  /** How many each choice would show. Not in a long list with a search. */
+  readonly counts?: Readonly< Partial< Record< Value, number > > >;
   readonly value: Value;
   readonly onChange: ( value: Value ) => void;
 }
@@ -38,6 +42,7 @@ export function HeaderMenu< Value extends string >( {
   icon: Icon,
   label,
   options,
+  counts,
   value,
   onChange,
 }: HeaderMenuProps< Value > ): JSX.Element {
@@ -101,6 +106,11 @@ export function HeaderMenu< Value extends string >( {
               closeOnClick
             >
               { name }
+              { counts ? (
+                <span className="ms-auto ps-6 text-muted-foreground tabular-nums">
+                  { count( counts[ option ] ?? 0 ) }
+                </span>
+              ) : null }
             </DropdownMenuRadioItem>
           ) ) }
         </DropdownMenuRadioGroup>

@@ -26,11 +26,16 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { __, sprintf } from '@wordpress/i18n';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
-import { dropAnimation, useDragSensors, useScrollLeft } from './drag';
-import { DashedPlace, SortableCard } from './SortableCard';
+import {
+  dropAnimation,
+  useDragSensors,
+  useScrollLeft,
+  isOutOfReach,
+} from './drag';
+import { DashedPlace, InHand, SortableCard } from './SortableCard';
 import { columnOf, layoutOf, moveTo } from './layout';
 import type { BoardCard, BoardColumn, BoardId, Layout, Move } from './layout';
 
@@ -141,7 +146,20 @@ export function Board<
   const [ drag, setDrag ] = useState< Drag | null >( null );
   const sensors = useDragSensors();
   const box = useRef< HTMLDivElement >( null );
-  const detect = useScrollLeft( box, drag !== null, closestInColumn );
+  const detect = useScrollLeft(
+    box,
+    drag !== null,
+    useCallback< CollisionDetection >(
+      ( args ) =>
+        isOutOfReach(
+          args.pointerCoordinates,
+          box.current ? [ box.current.getBoundingClientRect() ] : []
+        )
+          ? []
+          : closestInColumn( args ),
+      []
+    )
+  );
 
   const home = useMemo( () => layoutOf( columns ), [ columns ] );
   const layout = drag?.layout ?? home;
@@ -204,6 +222,12 @@ export function Board<
   }
 
   function moveOver( { active, over: hit }: DragOverEvent ): void {
+    // Off the board: a drop there puts the card back, so its place is at home again.
+    if ( drag && ! hit ) {
+      setDrag( { id: drag.id, overId: drag.id, layout: home } );
+      return;
+    }
+
     const to = hit && target( hit.id );
 
     // The first report is the card over its own place: "picked up" said that.
@@ -351,9 +375,7 @@ export function Board<
       </div>
       <DragOverlay dropAnimation={ dropAnimation() }>
         { inHand ? (
-          // dnd-kit measures this element. Measuring the tilted card itself
-          // gives a wider box, and the arrow keys then stop in the same column.
-          <div>{ face( inHand, { lifted: true } ) }</div>
+          <InHand>{ face( inHand, { lifted: true } ) }</InHand>
         ) : null }
       </DragOverlay>
     </DndContext>

@@ -1,7 +1,8 @@
-/** The thin line along the top of the app that runs while something loads. */
+/** The thin line along the top of the app that runs while a page loads, and not for what is done on it. */
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { JSX } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { isWaiting, onWaiting } from '@/shared/utils/busy';
 
@@ -11,24 +12,28 @@ const FADE = 350;
 
 export function TopLine(): JSX.Element {
   const isBusy = useSyncExternalStore( onWaiting, isWaiting );
+  const { pathname } = useLocation();
+  // From the change of the page until all it asked for is there.
+  const isOpening = useRef( true );
   // The page had a line of its own until now (`fullscreen.css`), and this one goes on from it.
   const [ state, setState ] = useState< 'idle' | 'busy' | 'done' >( 'busy' );
 
   useEffect( () => {
-    const timer = setTimeout(
-      () =>
-        setState( ( now ) => {
-          if ( isBusy ) {
-            return 'busy';
-          }
+    isOpening.current = true;
+  }, [ pathname ] );
 
-          return now === 'busy' ? 'done' : now;
-        } ),
-      PATIENCE
-    );
+  useEffect( () => {
+    const timer = setTimeout( () => {
+      if ( ! isBusy ) {
+        isOpening.current = false;
+        setState( ( now ) => ( now === 'busy' ? 'done' : now ) );
+      } else if ( isOpening.current ) {
+        setState( 'busy' );
+      }
+    }, PATIENCE );
 
     return () => clearTimeout( timer );
-  }, [ isBusy ] );
+  }, [ isBusy, pathname ] );
 
   useEffect( () => {
     if ( state !== 'done' ) {

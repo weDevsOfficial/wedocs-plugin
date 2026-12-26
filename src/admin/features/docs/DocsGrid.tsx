@@ -20,7 +20,13 @@ import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-import { dropAnimation, spoken, useDragSensors } from '@/shared/board/drag';
+import {
+  dropAnimation,
+  spoken,
+  useDragSensors,
+  withinReach,
+} from '@/shared/board/drag';
+import { HELD, InHand } from '@/shared/board/SortableCard';
 import { moved } from '@/shared/board/SortableList';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
@@ -36,6 +42,8 @@ import { EntryIcon } from './parts';
 import type { Section } from './types';
 
 const SHOWN_PEOPLE = 5;
+
+const nearest = withinReach( closestCenter );
 
 /** Who changed its sections last, each once. */
 function editorsOf( { sections }: DocColumn ) {
@@ -253,7 +261,7 @@ export function DocsGrid( {
       <DndContext
         sensors={ sensors }
         // Rows and columns: `passed` looks only up and down.
-        collisionDetection={ closestCenter }
+        collisionDetection={ nearest }
         accessibility={ spoken( rows ) }
         onDragStart={ ( { active } ) => setHeldId( Number( active.id ) ) }
         onDragCancel={ () => setHeldId( undefined ) }
@@ -289,9 +297,11 @@ export function DocsGrid( {
         </SortableContext>
         <DragOverlay dropAnimation={ dropAnimation() }>
           { held ? (
-            <Card className={ `${ CARD } cursor-grabbing bg-lifted` }>
-              <Face doc={ held } />
-            </Card>
+            <InHand>
+              <Card className={ `${ CARD } ${ HELD }` }>
+                <Face doc={ held } />
+              </Card>
+            </InHand>
           ) : null }
         </DragOverlay>
       </DndContext>

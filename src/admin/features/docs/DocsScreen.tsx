@@ -174,6 +174,16 @@ function Screen( {
     () => toColumns( visibleDocs( docs ?? [], search, status, sort ) ),
     [ docs, search, status, sort ]
   );
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        STATUS_OPTIONS.map( ( [ option ] ) => [
+          option,
+          visibleDocs( docs ?? [], search, option, 'site' ).length,
+        ] )
+      ),
+    [ docs, search ]
+  );
   const pages = usePages( shown, `${ status } ${ sort } ${ search }` );
 
   const trash = canEdit ? (
@@ -373,6 +383,7 @@ function Screen( {
           icon={ Funnel }
           label={ __( 'Filter', 'wedocs' ) }
           options={ STATUS_OPTIONS }
+          counts={ counts }
           value={ status }
           onChange={ setStatus }
         />

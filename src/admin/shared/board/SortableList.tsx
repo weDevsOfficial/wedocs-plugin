@@ -20,7 +20,7 @@ import type { JSX, ReactNode } from 'react';
 import { Pager, usePages } from '@/shared/components/Pager';
 
 import { dropAnimation, passed, spoken, useDragSensors } from './drag';
-import { DashedPlace } from './SortableCard';
+import { DashedPlace, HELD, InHand } from './SortableCard';
 
 interface Row {
   readonly id: number;
@@ -68,8 +68,7 @@ export function moved< Item >(
 }
 
 // As a card in the hand, but a row is much wider: with the tilt of a card it would hide its neighbours.
-const LIFTED =
-  'cursor-grabbing bg-lifted motion-safe:-rotate-1 rtl:motion-safe:rotate-1';
+const LIFTED = `${ HELD } motion-safe:-rotate-1 rtl:motion-safe:rotate-1`;
 
 const ROW = 'flex items-start gap-1 py-3 ps-2 pe-3 md:pe-5';
 
@@ -231,12 +230,11 @@ export function SortableList< Item extends Row >( {
         </SortableContext>
         <DragOverlay dropAnimation={ dropAnimation() }>
           { held >= 0 ? (
-            // dnd-kit measures this element, and the tilted one is wider.
-            <div>
+            <InHand>
               <div className={ `rounded-xl shadow-card ${ LIFTED }` }>
                 <Picture>{ children( items[ held ]!, held ) }</Picture>
               </div>
-            </div>
+            </InHand>
           ) : null }
         </DragOverlay>
       </DndContext>

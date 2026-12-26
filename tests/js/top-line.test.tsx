@@ -1,6 +1,7 @@
 /** The line along the top of the app: when it runs, and when it is gone. */
 
 import { act } from 'react';
+import { Link, MemoryRouter } from 'react-router-dom';
 
 import { TopLine } from '@/app/TopLine';
 import { startWaiting } from '@/shared/utils/busy';
@@ -24,8 +25,16 @@ afterEach( () => {
   jest.useRealTimers();
 } );
 
+const changePage = () =>
+  act( async () => document.querySelector( 'a' )!.click() );
+
 async function open(): Promise< void > {
-  await render( <TopLine /> );
+  await render(
+    <MemoryRouter>
+      <TopLine />
+      <Link to="/faq">FAQ</Link>
+    </MemoryRouter>
+  );
   await pass( 200 );
   await pass( 400 );
   expect( state() ).toBe( 'idle' );
@@ -36,6 +45,7 @@ test( 'the line runs until the last of what loads is there', async () => {
 
   let first = () => {};
   let second = () => {};
+  await changePage();
   await act( async () => {
     first = startWaiting();
     second = startWaiting();
@@ -60,6 +70,7 @@ test( 'what is there at once shows no line', async () => {
   await open();
 
   let stop = () => {};
+  await changePage();
   await act( async () => {
     stop = startWaiting();
   } );
@@ -67,4 +78,18 @@ test( 'what is there at once shows no line', async () => {
   await act( async () => stop() );
   await pass( 200 );
   expect( state() ).toBe( 'idle' );
+} );
+
+test( 'what is done on a page shows no line, for example a card that moves', async () => {
+  await open();
+  await changePage();
+  await pass( 200 );
+
+  let stop = () => {};
+  await act( async () => {
+    stop = startWaiting();
+  } );
+  await pass( 500 );
+  expect( state() ).toBe( 'idle' );
+  await act( async () => stop() );
 } );

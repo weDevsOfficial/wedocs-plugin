@@ -67,6 +67,7 @@
 	--color-sidebar-ring: var(--sidebar-ring);
 
 	--color-lifted: var(--lifted);
+	--color-refused: var(--refused);
 	--color-dashes: var(--dashes);
 	--color-status-publish: var(--status-publish);
 	--color-status-draft: var(--status-draft);
