@@ -38,6 +38,10 @@
 			"type": "boolean",
 			"default": true
 		},
+		"showGemini": {
+			"type": "boolean",
+			"default": false
+		},
 		"buttonStyle": {
 			"type": "string",
 			"default": "outlined"
@@ -111,6 +115,7 @@
 	},
 	"textdomain": "wedocs-plugin",
 	"editorScript": "file:./index.js",
+	"render": "file:./render.php",
 	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css",
 	"viewScript": "file:./view.js"

@@ -23,6 +23,7 @@ use WeDevs\WeDocs\Services\Promotion;
 use WeDevs\WeDocs\Services\RateLimiter;
 use WeDevs\WeDocs\Services\Search;
 use WeDevs\WeDocs\Services\Settings;
+use WeDevs\WeDocs\Services\ShortcodePages;
 use WeDevs\WeDocs\Services\Upgrader;
 use WeDevs\WeDocs\Services\Voting;
 use WeDevs\WeDocs\Settings\SettingsFields;
@@ -34,6 +35,7 @@ use WeDevs\WeDocs\Stores\FaqStore;
 use WeDevs\WeDocs\Stores\FeedbackStore;
 use WeDevs\WeDocs\Stores\HousekeepingStore;
 use WeDevs\WeDocs\Stores\MigrationStore;
+use WeDevs\WeDocs\Stores\PageStore;
 use WeDevs\WeDocs\Stores\SearchStore;
 use WeDevs\WeDocs\Stores\SettingsStore;
 use WeDevs\WeDocs\Stores\StatsStore;
@@ -69,6 +71,8 @@ class StoreServiceProvider extends BaseServiceProvider {
         StatsStore::class,
         SearchStore::class,
         WidgetStore::class,
+        PageStore::class,
+        ShortcodePages::class,
         DocAccess::class,
         Voting::class,
         FeedbackMail::class,
@@ -116,6 +120,8 @@ class StoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( StatsStore::class );
         $this->share_with_implements_tags( SearchStore::class );
         $this->share_with_implements_tags( WidgetStore::class );
+        $this->share_with_implements_tags( PageStore::class );
+        $this->share_with_implements_tags( ShortcodePages::class )->addArgument( PageStore::class );
         $this->share_with_implements_tags( DocAccess::class )->addArgument( DocStore::class );
         $this->share_with_implements_tags( Voting::class )->addArguments( [ FeedbackStore::class, DocStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( FeedbackMail::class )->addArguments( [ FeedbackStore::class, WidgetStore::class, RateLimiter::class ] );

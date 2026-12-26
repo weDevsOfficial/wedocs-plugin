@@ -160,6 +160,8 @@ class SettingsFields {
                     'minimum' => 0,
                 ],
                 'default'     => 0,
+                // The screen says so when the chosen page does not show it.
+                'shortcode'   => 'wedocs',
                 'sanitize'    => [ $this, 'sanitize_page' ],
             ],
             'general.email'               => $this->on_off( __( 'Email Feedback on Article', 'wedocs' ), __( 'Invite readers to share their thoughts through an email feedback form', 'wedocs' ), 'on' ),

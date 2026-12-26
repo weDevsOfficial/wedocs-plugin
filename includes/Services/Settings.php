@@ -33,7 +33,7 @@ class Settings {
      *
      * @var string[]
      */
-    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'link', 'show_if', 'choices_if', 'sets', 'locked', 'light_only' ];
+    const OPTIONAL_KEYS = [ 'section', 'placeholder', 'fixed', 'source', 'link', 'show_if', 'choices_if', 'sets', 'locked', 'light_only', 'shortcode' ];
 
     /**
      * Settings store.

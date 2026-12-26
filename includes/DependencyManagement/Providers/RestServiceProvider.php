@@ -19,6 +19,7 @@ use WeDevs\WeDocs\REST\MigrationController;
 use WeDevs\WeDocs\REST\PromotionController;
 use WeDevs\WeDocs\REST\SearchController;
 use WeDevs\WeDocs\REST\SettingsController;
+use WeDevs\WeDocs\REST\ShortcodePagesController;
 use WeDevs\WeDocs\REST\UpgraderController;
 use WeDevs\WeDocs\Services\Ai\DocWriter;
 use WeDevs\WeDocs\Services\Ai\Images;
@@ -35,6 +36,7 @@ use WeDevs\WeDocs\Services\Migration;
 use WeDevs\WeDocs\Services\Promotion;
 use WeDevs\WeDocs\Services\Search;
 use WeDevs\WeDocs\Services\Settings;
+use WeDevs\WeDocs\Services\ShortcodePages;
 use WeDevs\WeDocs\Services\Upgrader;
 use WeDevs\WeDocs\Services\Voting;
 
@@ -72,6 +74,7 @@ class RestServiceProvider extends BaseServiceProvider {
         FaqsController::class,
         MigrationController::class,
         IconsController::class,
+        ShortcodePagesController::class,
         Ajax::class,
         API::class,
         API\API::class,
@@ -99,6 +102,7 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( FaqGroupsController::class )->addArgument( Faqs::class );
         $this->share_with_implements_tags( FaqsController::class )->addArgument( Faqs::class );
         $this->share_with_implements_tags( IconsController::class );
+        $this->share_with_implements_tags( ShortcodePagesController::class )->addArguments( [ ShortcodePages::class, Settings::class ] );
         $this->share_with_implements_tags( MigrationController::class )->addArgument( Migration::class );
 
         // LegacyServices starts these: what weDocs has outside of its own namespace.

@@ -87,7 +87,7 @@ const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
     },
     {
       key: 'templates.ask_ai',
-      label: __( 'Open in ChatGPT and Claude', 'wedocs' ),
+      label: __( 'Open in ChatGPT, Claude and Gemini', 'wedocs' ),
       help: __(
         'Two buttons that open a new chat with a question about the doc.',
         'wedocs'

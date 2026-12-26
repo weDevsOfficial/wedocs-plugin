@@ -16,12 +16,22 @@ import {
 	BorderPanel
 } from '../commonControls/CommonControls';
 
+import marks from '../../../includes/Frontend/brand-marks.json';
+
+// The same marks render.php draws on the site. save.js keeps the icons it had, or every saved block would be invalid.
+const Mark = ({ action }) => (
+	<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+		<path fill={marks[action].fill} d={marks[action].path} />
+	</svg>
+);
+
 export default function Edit({ attributes, setAttributes, clientId }) {
 	const {
 		blockId,
 		showCopyMarkdown,
 		showChatGPT,
 		showClaude,
+		showGemini,
 		buttonStyle,
 		buttonSize,
 		alignment,
@@ -118,17 +128,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					<path d="M4 14H3C2.44772 14 2 13.5523 2 13V3C2 2.44772 2.44772 2 3 2H13C13.5523 2 14 2.44772 14 3V4" stroke="currentColor" strokeWidth="1.5"/>
 				</svg>
 			),
-			chatgpt: (
-				<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-					<path d="M10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2Z" stroke="currentColor" strokeWidth="1.5"/>
-					<circle cx="10" cy="10" r="3" fill="currentColor"/>
-				</svg>
-			),
-			claude: (
-				<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-					<path d="M10 2L13 8L19 9L14.5 13L16 19L10 16L4 19L5.5 13L1 9L7 8L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-				</svg>
-			)
+			chatgpt: <Mark action="open-chatgpt" />,
+			claude: <Mark action="open-claude" />,
+			gemini: <Mark action="open-gemini" />,
 		};
 		return icons[type];
 	};
@@ -165,6 +167,12 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						label={__('Show "Open in Claude"', 'wedocs-plugin')}
 						checked={showClaude}
 						onChange={(value) => setAttributes({ showClaude: value })}
+					/>
+					<ToggleControl
+						label={__('Show Open in Gemini', 'wedocs')}
+						help={__('Gemini takes no question by link: it is copied, and the reader pastes it.', 'wedocs')}
+						checked={showGemini}
+						onChange={(value) => setAttributes({ showGemini: value })}
 					/>
 				</PanelBody>
 
@@ -288,6 +296,12 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						<button className={getButtonClasses()} style={getButtonStyles()}>
 							{getIconSVG('claude')}
 							<span>{__('Open in Claude', 'wedocs-plugin')}</span>
+						</button>
+					)}
+					{showGemini && (
+						<button className={getButtonClasses()} style={getButtonStyles()}>
+							{getIconSVG('gemini')}
+							<span>{__('Open in Gemini', 'wedocs')}</span>
 						</button>
 					)}
 				</div>
