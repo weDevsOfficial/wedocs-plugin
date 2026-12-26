@@ -1,0 +1,226 @@
+/* ─── What follows on the text ─── */
+
+.wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+  /* The pages of a doc that is split. */
+  .page-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+
+    .post-page-numbers {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--doc-line);
+      border-radius: 8px;
+      text-decoration: none;
+
+      &.current {
+        border-color: var(--wedocs-fe-accent);
+        color: var(--wedocs-fe-accent);
+        font-weight: 600;
+      }
+    }
+  }
+
+  /* What is below this doc. */
+  .entry-content > .article-child {
+    margin: 44px 0 0;
+    padding: 32px 0 0;
+    border: 0;
+    border-top: 1px solid var(--doc-line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 19px;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul ul {
+      padding-inline-start: 20px;
+    }
+
+    li {
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      display: block;
+      padding: 6px 0;
+      font-size: 16px;
+      line-height: 28px;
+    }
+
+    /* templates/doc-children.php. A theme's own page can still have the plain list above. */
+    .wedocs-docpage__rows {
+      overflow: hidden;
+      border: 1px solid var(--doc-line);
+      border-radius: 12px;
+    }
+
+    .wedocs-docpage__row {
+      position: relative;
+      display: flex;
+      gap: 14px;
+      padding: 16px 20px;
+
+      + .wedocs-docpage__row {
+        border-top: 1px solid var(--doc-line);
+      }
+
+      &:hover {
+        background: var(--wedocs-fe-hover);
+      }
+    }
+
+    .wedocs-docpage__row-icon {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--wedocs-fe-soft);
+      color: var(--wedocs-fe-accent);
+
+      > svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentcolor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .wedocs-docpage__row-about {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wedocs-docpage__row-link {
+      padding: 0;
+      color: var(--doc-heading);
+      font-weight: 600;
+      line-height: 24px;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      /* The whole row opens it. */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:hover {
+        color: var(--wedocs-fe-accent);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: none;
+
+        &::after {
+          border-radius: 12px;
+          outline: 2px solid var(--wedocs-fe-accent);
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    .wedocs-docpage__row-text {
+      margin: 2px 0 0;
+      color: var(--doc-quiet);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    /* Above the link that covers the row. */
+    .wedocs-docpage__row-more {
+      position: relative;
+      z-index: 1;
+      width: fit-content;
+      max-width: 100%;
+      margin: 6px 0 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: 14px;
+
+      summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+        border-radius: 6px;
+        color: var(--wedocs-fe-accent);
+        font-weight: 500;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+
+        &::after {
+          content: '';
+          width: 14px;
+          height: 14px;
+          background: currentcolor;
+          mask: var(--doc-chevron) center / contain no-repeat;
+        }
+      }
+
+      &[open] summary::after {
+        rotate: 180deg;
+      }
+
+      a {
+        padding: 5px 0;
+        font-size: 15px;
+        line-height: 24px;
+      }
+    }
+  }
+
+  .entry-content > .tags-links {
+    display: flex;
+    flex-wrap: wrap;
+    /* The commas between the tags are text of their own. */
+    font-size: 0;
+    gap: 8px 4px;
+    margin: 36px 0 0;
+
+    a {
+      padding: 5px 12px;
+      border: 1px solid var(--doc-line);
+      border-radius: 9999px;
+      color: var(--doc-quiet);
+      font-size: 14px;
+      line-height: 20px;
+
+      &:hover {
+        border-color: var(--wedocs-fe-accent);
+        color: var(--wedocs-fe-accent);
+        text-decoration: none;
+      }
+    }
+  }
+}

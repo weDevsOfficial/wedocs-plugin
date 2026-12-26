@@ -1,0 +1,137 @@
+/* ─── Dialog ─── */
+
+.wedocs-fe-dialog {
+  @apply m-auto w-full rounded-md bg-surface text-text;
+  max-width: min(560px, 100vw - 32px);
+  max-height: min(720px, 100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 60px rgb(17 24 39 / 0.25);
+  font-size: 15px;
+  line-height: 1.5;
+  animation: wedocs-fe-rise 0.16s ease-out;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background: rgb(17 24 39 / 0.5);
+  }
+}
+
+@keyframes wedocs-fe-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.wedocs-fe-dialog__box {
+  @apply relative p-6;
+}
+
+.wedocs-fe-dialog__head {
+  @apply mb-5 flex items-center justify-between gap-4;
+}
+
+.wedocs-fe-dialog__title {
+  @apply text-xl font-semibold;
+  line-height: 1.3;
+}
+
+.wedocs-fe-dialog__close {
+  @apply flex size-10 flex-none cursor-pointer items-center justify-center rounded-sm bg-transparent text-muted;
+  appearance: none;
+
+  &:hover {
+    @apply bg-hover text-text;
+  }
+}
+
+/* The search starts near the top and stays there, however many results come. */
+.wedocs-fe-dialog--search {
+  @apply overflow-hidden;
+  margin-block-start: min(12vh, 96px);
+
+  .wedocs-fe-dialog__box {
+    @apply p-0;
+  }
+
+  .wedocs-fe-dialog__head {
+    @apply absolute top-3 z-10 mb-0;
+    inset-inline-end: 12px;
+  }
+}
+
+.wedocs-fe-finder {
+  @apply flex flex-col;
+  max-height: min(600px, 100dvh - 120px);
+
+  > .wedocs-fe-search {
+    @apply flex-none border-b py-3;
+    border-color: var(--wedocs-fe-border);
+    border-radius: 0;
+    padding-inline: 20px 64px;
+
+    &:has(.wedocs-fe-search__field:focus-visible) {
+      border-color: var(--wedocs-fe-border);
+    }
+  }
+
+  > .wedocs-fe-skeleton {
+    @apply px-5;
+  }
+}
+
+.wedocs-fe-finder__status {
+  @apply flex-none px-5 py-3 text-sm text-muted;
+
+  &:empty {
+    @apply p-0;
+  }
+}
+
+.wedocs-fe-finder__results {
+  @apply min-h-0 flex-1 overflow-y-auto px-3 pb-3;
+}
+
+.wedocs-fe-result {
+  @apply flex items-start gap-3 rounded-sm px-2 py-3 text-text;
+
+  > .wedocs-fe-icon {
+    @apply mt-1 text-accent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    @apply bg-soft;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.wedocs-fe-result__title {
+  @apply block font-medium;
+}
+
+.wedocs-fe-result__path {
+  @apply block text-sm text-muted;
+}
+
+/* Below 16 pixels a phone zooms the page when a field gets the focus. */
+@media (max-width: 600px) {
+  .wedocs-fe-input,
+  .wedocs-fe-search__field {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='wedocs-fe-'] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

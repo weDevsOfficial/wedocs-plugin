@@ -1,0 +1,256 @@
+/*
+ * The theme's rules for `button`, `a`, `h2`, `ul` or `input` end at the
+ * elements of the kit. The answers of the FAQs have none of its classes and
+ * look as the theme wants.
+ */
+[class*='wedocs-fe-'] {
+  all: revert;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--wedocs-fe-border);
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  list-style: none;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--wedocs-fe-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--wedocs-fe-surface);
+  }
+}
+
+.wedocs-fe-hidden {
+  @apply absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─── Part ─── */
+
+.wedocs-frontend[data-wedocs-part] {
+  /* Below a header that stays in view. */
+  scroll-margin-top: 96px;
+}
+
+.wedocs-fe-part {
+  display: flow-root;
+  margin-block-end: 24px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.wedocs-fe-title,
+.wedocs-fe-subtitle {
+  /* On the page, not on a card: the theme's colour. */
+  line-height: 1.3;
+  @apply font-semibold;
+}
+
+.wedocs-fe-title {
+  @apply mb-6 text-2xl;
+}
+
+.wedocs-fe-subtitle {
+  @apply mb-3 flex items-center gap-3 text-lg;
+}
+
+.wedocs-fe-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[dir='rtl'] .wedocs-frontend .wedocs-fe-icon--prev,
+[dir='rtl'] .wedocs-frontend .wedocs-fe-icon--next {
+  transform: scaleX(-1);
+}
+
+/* ─── Button ─── */
+
+.wedocs-fe-btn {
+  @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-sm border border-transparent bg-transparent px-4 py-2 text-center text-sm font-medium;
+  line-height: 20px;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @apply cursor-default opacity-60;
+  }
+}
+
+.wedocs-fe-btn--sm {
+  @apply min-h-8 px-3 py-1;
+}
+
+.wedocs-fe-btn--primary {
+  @apply bg-primary text-primary-text;
+
+  &:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 2px var(--wedocs-fe-accent);
+  }
+}
+
+.wedocs-fe-btn--secondary {
+  @apply border-line bg-surface text-accent;
+
+  &:hover:not(:disabled) {
+    @apply border-accent bg-soft;
+  }
+}
+
+.wedocs-fe-btn--ghost {
+  @apply text-accent;
+
+  &:hover:not(:disabled) {
+    @apply bg-soft;
+  }
+}
+
+.wedocs-fe-btn--off,
+.wedocs-fe-btn--off:hover:not(:disabled) {
+  @apply cursor-default border-line bg-hover text-muted;
+}
+
+.wedocs-fe-badge {
+  @apply rounded-sm bg-soft px-2 text-xs text-accent;
+  line-height: 20px;
+}
+
+/* ─── Card ─── */
+
+.wedocs-fe-card {
+  @apply flex flex-col rounded-md border border-transparent bg-surface p-6 text-text;
+  box-shadow: var(--wedocs-fe-shadow);
+}
+
+.wedocs-fe-card__title {
+  @apply flex items-start gap-3 text-lg font-semibold;
+  line-height: 24px;
+}
+
+.wedocs-fe-card__icon {
+  @apply flex size-9 flex-none items-center justify-center rounded-sm bg-soft text-accent;
+  margin-block: -6px;
+}
+
+.wedocs-fe-card__link {
+  @apply rounded-sm text-text;
+
+  &:hover {
+    @apply text-accent;
+  }
+}
+
+.wedocs-fe-card__foot {
+  @apply mt-auto border-t pt-5;
+}
+
+.wedocs-fe-empty {
+  @apply my-5 flex gap-2 text-sm text-muted;
+}
+
+/* ─── Input ─── */
+
+.wedocs-fe-field {
+  @apply flex flex-col gap-1;
+}
+
+.wedocs-fe-field__label {
+  @apply text-sm font-medium text-text;
+}
+
+.wedocs-fe-input {
+  @apply block min-h-10 w-full rounded-sm border bg-surface px-3 py-2 text-base text-text;
+  border-color: var(--wedocs-fe-field-border);
+  appearance: none;
+
+  &:hover:not(:disabled) {
+    @apply border-control;
+  }
+
+  &:disabled {
+    @apply bg-hover text-muted;
+    opacity: 1;
+  }
+}
+
+.wedocs-fe-input--area {
+  resize: vertical;
+}
+
+.wedocs-fe-form {
+  @apply flex flex-col gap-4;
+
+  > .wedocs-fe-btn {
+    align-self: flex-start;
+  }
+}
+
+.wedocs-fe-note {
+  @apply rounded-sm bg-soft p-4 text-sm text-text;
+}
+
+.wedocs-fe-note--error {
+  background: var(--wedocs-fe-surface);
+  border: 1px solid var(--wedocs-fe-error);
+  color: var(--wedocs-fe-error);
+}
+
+/* ─── Search field ─── */
+
+.wedocs-fe-search {
+  @apply relative mb-6 flex items-center gap-2 rounded-md border border-line bg-surface p-1 text-muted;
+  padding-inline-start: 16px;
+  box-shadow: var(--wedocs-fe-shadow);
+
+  /* The ring goes around the whole field, not only its text. */
+  &:has(.wedocs-fe-search__field:focus-visible) {
+    @apply border-accent;
+    box-shadow: 0 0 0 1px var(--wedocs-fe-accent);
+  }
+}
+
+.wedocs-fe-search__field {
+  @apply h-10 w-full flex-1 bg-transparent text-base text-text;
+  appearance: none;
+
+  &::placeholder {
+    @apply text-muted;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.wedocs-fe-search--flat {
+  @apply mb-0 border-transparent p-0;
+  box-shadow: none;
+
+  &:has(.wedocs-fe-search__field:focus-visible) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}

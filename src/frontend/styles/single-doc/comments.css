@@ -1,0 +1,93 @@
+/* ─── Comments ─── */
+
+.wedocs-frontend.wedocs-docpage .wedocs-comments-wrap {
+  margin: 44px 0 0;
+  padding: 36px 0 0;
+  border-top: 1px solid var(--doc-line);
+  /* A focus ring reaches over the edge. */
+  overflow: visible;
+  font-size: 16px;
+
+  :is(h2, h3) {
+    margin: 0 0 20px;
+    color: var(--doc-heading);
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  :is(.comment-list, .commentlist, .children, .wp-block-comment-template) {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  :is(.comments-area, .comment-respond),
+  :is(.comments-area, .comment-respond) > * {
+    width: auto;
+    max-width: 704px;
+    margin-inline: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .children,
+  .wp-block-comment-template ol {
+    padding-inline-start: 24px;
+  }
+
+  :is(.commentlist, .wp-block-comment-template) {
+    margin: 0;
+
+    li {
+      margin: 0 0 28px;
+    }
+
+    li > :is(ol, ul) {
+      margin: 28px 0 0;
+    }
+  }
+
+  :is(.comment-metadata, .comment-reply-link, .wp-block-comment-date, .wp-block-comment-reply-link) {
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  img.avatar {
+    margin-bottom: 8px;
+    border-radius: 50%;
+  }
+
+  a {
+    color: var(--wedocs-fe-accent);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  label {
+    color: var(--doc-heading);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .comment-form {
+    max-width: 704px;
+
+    p {
+      margin: 0 0 16px;
+    }
+  }
+
+  .comment-form-cookies-consent {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    label {
+      font-weight: 400;
+    }
+  }
+}

@@ -73,11 +73,13 @@ test( 'only the request layer imports @wordpress/api-fetch', () => {
 test( 'only the two stylesheets with the picked colours after them have the default ones', () => {
   const styles = path.resolve( root, '../frontend/styles' );
   const withColors = fs
-    .readdirSync( styles )
-    .filter( ( name ) =>
-      fs
-        .readFileSync( path.join( styles, name ), 'utf8' )
-        .includes( "@import './colors.css'" )
+    .readdirSync( styles, { recursive: true, encoding: 'utf8' } )
+    .filter(
+      ( name ) =>
+        name.endsWith( '.css' ) &&
+        /@import '.*colors\.css'/.test(
+          fs.readFileSync( path.join( styles, name ), 'utf8' )
+        )
     );
 
   // Any other one loads later and would undo the pick.
