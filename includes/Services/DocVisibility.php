@@ -7,14 +7,17 @@ use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Stores\DocStore;
 
 /**
- * Keep sections and articles out of sight while a doc above them is not
- * readable by the current visitor.
+ * Keep docs out of sight that the current visitor may not read, though
+ * WordPress takes them for public.
  *
  * A doc switched to Draft (or Private, or Pending) keeps its sections and
  * articles published, and WordPress judges each post by its own status. Here a
  * section or article is visible only while every doc above it is published, or
  * readable by the current user. Nothing is rewritten: publishing the doc again
  * brings its content straight back.
+ *
+ * A doc for Dokan vendors, with all that is below it, is only for them and for
+ * who works on the docs.
  *
  * @since WEDOCS_SINCE
  */
@@ -26,6 +29,13 @@ class DocVisibility implements Hookable {
      * @var DocStore
      */
     private $store;
+
+    /**
+     * Reading rule for one doc.
+     *
+     * @var DocAccess
+     */
+    private $access;
 
     /**
      * Hidden doc ids by user, for the docs as they are now.
@@ -46,10 +56,12 @@ class DocVisibility implements Hookable {
      *
      * @since WEDOCS_SINCE
      *
-     * @param DocStore $store Doc store.
+     * @param DocStore  $store  Doc store.
+     * @param DocAccess $access Reading rule for one doc.
      */
-    public function __construct( DocStore $store ) {
-        $this->store = $store;
+    public function __construct( DocStore $store, DocAccess $access ) {
+        $this->store  = $store;
+        $this->access = $access;
     }
 
     /**
@@ -67,11 +79,13 @@ class DocVisibility implements Hookable {
         add_action( 'pre_get_posts', [ $this, 'exclude_from_main_query' ], 20 );
         add_filter( 'wp_sitemaps_posts_query_args', [ $this, 'exclude_from_sitemap' ], 10, 2 );
         add_filter( 'rest_request_before_callbacks', [ $this, 'guard_rest_item' ], 10, 3 );
+        add_filter( 'rest_comment_query', [ $this, 'exclude_comments_from_rest' ] );
+        add_filter( 'comment_feed_where', [ $this, 'exclude_comments_from_feed' ] );
     }
 
     /**
      * IDs of docs a user may not see because a doc above them is unpublished
-     * and not readable to them.
+     * and not readable to them, or because they are for Dokan vendors.
      *
      * @since WEDOCS_SINCE
      *
@@ -98,7 +112,10 @@ class DocVisibility implements Hookable {
                 }
             );
 
-            $this->hidden[ $user_id ] = $this->store->descendant_ids( $unreadable );
+            $for_vendors = array_filter( $this->store->vendor_ids(), fn( $doc_id ) => ! $this->access->can_read_vendor_doc( $doc_id, $user_id ) );
+            $below       = $this->store->descendant_ids( array_merge( $unreadable, $for_vendors ) );
+
+            $this->hidden[ $user_id ] = array_values( array_unique( array_merge( $for_vendors, $below ) ) );
         }
 
         return $this->hidden[ $user_id ];
@@ -255,7 +272,41 @@ class DocVisibility implements Hookable {
     }
 
     /**
-     * Refuse a single hidden doc over REST, the way its unpublished parent is refused.
+     * Leave the comments on hidden docs out of the comments of the REST API.
+     *
+     * For `rest_comment_query`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args WP_Comment_Query args.
+     *
+     * @return array
+     */
+    public function exclude_comments_from_rest( $args ) {
+        $args['post__not_in'] = array_merge( array_filter( (array) ( $args['post__not_in'] ?? [] ) ), $this->hidden_ids() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+
+        return $args;
+    }
+
+    /**
+     * Leave the comments on hidden docs out of the comments feed.
+     *
+     * For `comment_feed_where`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $where WHERE clause of the feed.
+     *
+     * @return string
+     */
+    public function exclude_comments_from_feed( $where ) {
+        $hidden = $this->hidden_ids();
+
+        return $hidden ? $where . ' AND comment_post_ID NOT IN ( ' . implode( ', ', $hidden ) . ' )' : $where;
+    }
+
+    /**
+     * Refuse a single hidden doc, or a comment on one, over REST, the way its unpublished parent is refused.
      *
      * For `rest_request_before_callbacks`.
      *
@@ -274,7 +325,18 @@ class DocVisibility implements Hookable {
 
         // The doc itself and every read route under it (parents, ai-summary, ...).
         // WordPress matches REST routes case-insensitively, so this must too.
-        if ( ! preg_match( '#^/wp/v2/docs/(\d+)(?:/|$)#i', $request->get_route(), $matches ) || $this->is_visible( (int) $matches[1] ) ) {
+        if ( ! preg_match( '#^/wp/v2/(docs|comments)/(\d+)(?:/|$)#i', $request->get_route(), $matches ) ) {
+            return $response;
+        }
+
+        $id = (int) $matches[2];
+
+        if ( 'comments' === strtolower( $matches[1] ) ) {
+            $comment = get_comment( $id );
+            $id      = $comment ? (int) $comment->comment_post_ID : 0;
+        }
+
+        if ( $this->is_visible( $id ) ) {
             return $response;
         }
 

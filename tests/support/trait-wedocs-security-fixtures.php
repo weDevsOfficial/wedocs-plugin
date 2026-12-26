@@ -265,24 +265,6 @@ trait WeDocs_Security_Fixtures {
 	}
 
 	/**
-	 * Run assertions for a behaviour the inventory expects and today's code
-	 * does not have. The test is reported as incomplete while they fail and
-	 * passes on its own once the product is fixed.
-	 *
-	 * @param string   $difference What differs: request, expected, actual.
-	 * @param callable $assertions Assertions of the expected behaviour.
-	 *
-	 * @return void
-	 */
-	protected function assertOrReportDifference( $difference, $assertions ) {
-		try {
-			$assertions();
-		} catch ( \PHPUnit\Framework\ExpectationFailedException $e ) {
-			$this->markTestIncomplete( 'differs from inventory: ' . $difference . ' [' . $e->getMessage() . ']' );
-		}
-	}
-
-	/**
 	 * Fixture ids, sorted, for comparing with a list of result ids.
 	 *
 	 * @param string ...$names Fixture names.

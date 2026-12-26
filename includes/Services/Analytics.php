@@ -539,6 +539,9 @@ class Analytics implements Hookable {
      * @return int[]
      */
     private function readable( array $ids ): array {
+        // The flag of vendors, for all of them at once.
+        update_meta_cache( 'post', $ids );
+
         return array_slice( array_filter( $ids, [ $this->access, 'can_read' ] ), 0, self::LISTED );
     }
 

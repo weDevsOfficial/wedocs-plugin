@@ -39,7 +39,7 @@ class WeDocs_Ai_Rest_Roles_Test extends WeDocs_Ai_TestCase {
 		];
 
 		// A reader gets one answer for all docs they may not read: there is none.
-		$reader = '200 404 404 404 404 404 404 200 404';
+		$reader = '200 404 404 404 404 404 404 404 404';
 		$editor = '200 200 200 200 200 200 200 200 404';
 		$matrix = [
 			// phpcs:disable WordPress.Arrays.MultipleStatementAlignment

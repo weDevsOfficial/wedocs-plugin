@@ -78,10 +78,6 @@ class WeDocs_Engagement_Ajax_Parity_Test extends WeDocs_Ajax_TestCase {
 	/**
 	 * The action wedocs_quick_search and GET search/quick.
 	 *
-	 * Both show vendor docs to a visitor here, because this is an admin-ajax
-	 * request: gap 1 of docs/audit/2026-12-25-gaps-found-by-regression-tests.md.
-	 * Over REST they are left out, see WeDocs_Engagement_Rest_Roles_Test.
-	 *
 	 * @dataProvider data_roles
 	 *
 	 * @param string $role Role.

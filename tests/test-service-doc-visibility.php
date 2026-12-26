@@ -64,6 +64,85 @@ class WeDocs_Service_Doc_Visibility_Test extends WeDocs_Visibility_TestCase {
 	}
 
 	/**
+	 * Requests that could show a vendor doc, or the article below it that has no flag of its own.
+	 *
+	 * @return array[]
+	 */
+	public function data_ways_to_a_vendor_doc() {
+		return [
+			'the doc'            => [ '/wp/v2/docs/%1$d', [] ],
+			'its article'        => [ '/wp/v2/docs/%2$d', [] ],
+			'the article, twice' => [ '/WP/v2/DOCS/%2$d', [] ],
+			'list'               => [ '/wp/v2/docs', [ 'per_page' => 100 ] ],
+			'list by id'         => [ '/wp/v2/docs', [ 'include' => '%1$d,%2$d' ] ],
+			'list by parent'     => [ '/wp/v2/docs', [ 'parent' => '%1$d' ] ],
+			'list by slug'       => [ '/wp/v2/docs', [ 'slug' => 'vendor-article' ] ],
+			'search of WordPress' => [ '/wp/v2/search', [ 'search' => 'VENDORTEXT', 'subtype' => 'docs' ] ],
+			'search of weDocs'   => [ '/wedocs/v1/search', [ 'query' => 'VENDORTEXT' ] ],
+			'quick search'       => [ '/wedocs/v1/search/quick', [ 'query' => 'VENDORTEXT' ] ],
+			'comments'           => [ '/wp/v2/comments', [ 'post' => '%2$d' ] ],
+			'all comments'       => [ '/wp/v2/comments', [] ],
+			'one comment'        => [ '/wp/v2/comments/%3$d', [] ],
+			'oembed'             => [ '/oembed/1.0/embed', [ 'url' => 'PERMALINK' ] ],
+		];
+	}
+
+	/**
+	 * A doc for Dokan vendors, and what is below it, is for vendors and for who works on the docs.
+	 *
+	 * @dataProvider data_ways_to_a_vendor_doc
+	 *
+	 * @param string $path   Route.
+	 * @param array  $params Parameters.
+	 */
+	public function test_a_vendor_doc_is_not_shown_to_other_readers( $path, $params ) {
+		$root    = $this->make_vendor_doc( 'V', [ 'post_content' => 'VENDORTEXT of the doc', 'post_title' => 'VENDORTEXT guide' ] );
+		$article = $this->make_doc( 'V_A', 'publish', $root, [ 'post_content' => 'VENDORTEXT of the article', 'post_title' => 'VENDORTEXT article', 'post_name' => 'vendor-article' ] );
+
+		delete_post_meta( $article, '_is_vendor_doc' );
+		$comment = self::factory()->comment->create( [ 'comment_post_ID' => $article, 'comment_content' => 'VENDORTEXT of a comment' ] );
+
+		$params = array_map( fn( $value ) => 'PERMALINK' === $value ? get_permalink( $article ) : ( is_string( $value ) ? sprintf( $value, $root, $article ) : $value ), $params );
+
+		foreach ( [ 'guest', 'subscriber', 'author' ] as $role ) {
+			$this->act_as( $role );
+			$this->assertStringNotContainsString( 'VENDORTEXT', $this->rest_result( $this->rest( 'GET', sprintf( $path, $root, $article, $comment ), $params ) )['text'], $role );
+		}
+	}
+
+	/**
+	 * The feed with the comments of the whole site keeps the others.
+	 */
+	public function test_the_comments_feed_leaves_out_comments_on_hidden_docs() {
+		$article = $this->make_doc( 'V_A', 'publish', $this->make_vendor_doc() );
+		self::factory()->comment->create( [ 'comment_post_ID' => $article, 'comment_content' => 'VENDORTEXT' ] );
+		self::factory()->comment->create( [ 'comment_post_ID' => $this->docs['S_hidden'], 'comment_content' => 'DRAFTTEXT' ] );
+		self::factory()->comment->create( [ 'comment_post_ID' => self::factory()->post->create(), 'comment_content' => 'OPENTEXT' ] );
+		$this->act_as( 'guest' );
+		$this->go_to( '/?feed=comments-rss2' );
+
+		$this->assertSame( [ 'OPENTEXT' ], wp_list_pluck( $GLOBALS['wp_query']->comments, 'comment_content' ) );
+	}
+
+	/**
+	 * Vendors, and who works on the docs, still read them.
+	 */
+	public function test_a_vendor_doc_is_open_to_vendors_and_editors() {
+		$root    = $this->make_vendor_doc();
+		$article = $this->make_doc( 'V_A', 'publish', $root, [ 'post_content' => 'VENDORTEXT of the article' ] );
+		$vendor  = get_userdata( $this->user_id( 'subscriber' ) );
+		$vendor->add_cap( 'dokandar' );
+
+		foreach ( [ 'subscriber', 'editor', 'administrator' ] as $role ) {
+			$this->act_as( $role );
+			$result = $this->rest_result( $this->rest( 'GET', "/wp/v2/docs/$article" ) );
+
+			$this->assertSame( 200, $result['status'], $role );
+			$this->assertStringContainsString( 'VENDORTEXT', $result['text'], $role );
+		}
+	}
+
+	/**
 	 * The answer is kept for the request, but not past a change of a post.
 	 */
 	public function test_a_change_in_the_same_request_is_seen() {

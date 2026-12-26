@@ -366,6 +366,43 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
+     * Get the IDs of the docs with the flag of Dokan vendors. What is below one is for vendors as well, flag or not.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int[]
+     */
+    public function vendor_ids(): array {
+        $ids = get_posts(
+            [
+                'post_type'                  => Doc::POST_TYPE,
+                'post_status'                => [ 'publish', 'draft', 'pending', 'private', 'future' ],
+                'posts_per_page'             => -1,
+                'fields'                     => 'ids',
+                'no_found_rows'              => true,
+                'meta_key'                   => self::VENDOR_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+                'meta_value'                 => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+                'wedocs_include_vendor_docs' => true,
+            ]
+        );
+
+        return array_map( 'intval', $ids );
+    }
+
+    /**
+     * Whether a doc has the flag of Dokan vendors.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return bool
+     */
+    public function is_for_vendors( int $id ): bool {
+        return '1' === get_post_meta( $id, self::VENDOR_META, true );
+    }
+
+    /**
      * Get every published doc in the order of the sidebar.
      *
      * The sidebar is printed by wp_list_pages( order=menu_order ), which sorts
@@ -556,8 +593,7 @@ class DocStore implements DataStoreInterface {
      * add-on that sends saved docs somewhere knows who may see this one.
      *
      * Post_Types::propagate_vendor_doc_meta() takes a changed flag to the
-     * content below. It misses the very first write on a doc, a known gap that
-     * is kept: docs/audit/2026-12-25-gaps-found-by-regression-tests.md, 3.
+     * content below.
      *
      * @since WEDOCS_SINCE
      *

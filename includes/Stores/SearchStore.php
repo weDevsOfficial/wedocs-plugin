@@ -9,11 +9,6 @@ use WeDevs\WeDocs\Models\Doc;
  *
  * It asks no permission: the services leave out what the caller may not see.
  *
- * Docs of Dokan vendors are left out by WeDevs\WeDocs\Frontend, on
- * `pre_get_posts`. That class does not run in admin-ajax.php, so an ajax action
- * that uses matches() or roots() shows them, a known gap that is kept:
- * docs/audit/2026-12-25-gaps-found-by-regression-tests.md, 1 and 2.
- *
  * @since WEDOCS_SINCE
  */
 class SearchStore {

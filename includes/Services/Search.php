@@ -224,7 +224,7 @@ class Search {
         $per_page = (int) ( $settings['docsPerPage'] ?? 9 );
         $per_page = $per_page > 0 ? $per_page : 9;
 
-        $found = $this->store->roots(
+        $args = $this->visibility->restrict_query_args(
             [
                 'orderby'        => $settings['orderBy'] ?? 'menu_order',
                 'order'          => $settings['order'] ?? 'asc',
@@ -233,6 +233,7 @@ class Search {
                 'post__not_in'   => array_map( 'intval', (array) ( $settings['excludeDocs'] ?? [] ) ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
             ]
         );
+        $found = $this->store->roots( $args );
 
         if ( ! $found['ids'] && $found['total'] ) {
             return $this->no_such_page();

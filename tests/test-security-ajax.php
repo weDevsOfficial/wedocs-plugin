@@ -356,13 +356,8 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 
 		$this->assertContains( $this->docs['PUB'], wp_list_pluck( $result['json']['data'], 'id' ) );
 
-		$this->assertOrReportDifference(
-			'POST admin-ajax.php action=wedocs_quick_search&query=Vendor as a visitor, with a published doc flagged _is_vendor_doc=1. Expected: the vendor doc is absent. Actual: it is returned (id, title, permalink). The exclusion is registered by the front-end class only, which admin-ajax requests do not load.',
-			function () use ( $result ) {
-				$this->assertNotContains( $this->docs['V'], wp_list_pluck( $result['json']['data'], 'id' ) );
-				$this->assertStringNotContainsString( 'Vendor guide', $result['body'] );
-			}
-		);
+		$this->assertNotContains( $this->docs['V'], wp_list_pluck( $result['json']['data'], 'id' ) );
+		$this->assertStringNotContainsString( 'Vendor guide', $result['body'] );
 	}
 
 	/**
@@ -1180,12 +1175,7 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 		$this->assertInstanceOf( 'WP_Query', $query );
 		$this->assertContains( $this->docs['PUB'], wp_list_pluck( $query->posts, 'ID' ) );
 
-		$this->assertOrReportDifference(
-			'POST admin-ajax.php action=wedocs_load_more_docs&nonce=<wedocs_load_more>&page=1 as a visitor, with a published root doc flagged _is_vendor_doc=1. Expected: the vendor doc is not selected. Actual: it is selected for a card. The exclusion is registered by the front-end class only, which admin-ajax requests do not load.',
-			function () use ( $query ) {
-				$this->assertNotContains( $this->docs['V'], wp_list_pluck( $query->posts, 'ID' ) );
-			}
-		);
+		$this->assertNotContains( $this->docs['V'], wp_list_pluck( $query->posts, 'ID' ) );
 	}
 
 	/**

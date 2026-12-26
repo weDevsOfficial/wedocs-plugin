@@ -11,8 +11,7 @@ use WeDevs\WeDocs\Stores\DocStore;
  *
  * Reading is the rule of DocVisibility, asked for one doc. DocVisibility finds everything a
  * user may not see, which a query needs; for one doc it is enough to look at the
- * docs above it. This also judges the doc itself, and sees an unpublished doc of
- * a vendor, which DocVisibility misses for a user without `edit_docs`.
+ * docs above it. This also judges the doc itself.
  *
  * @since WEDOCS_SINCE
  */
@@ -50,7 +49,8 @@ class DocAccess implements Hookable {
     }
 
     /**
-     * Whether a doc and every doc above it is published, or readable by a user.
+     * Whether a doc and every doc above it is published, or readable by a user,
+     * and none of them is for Dokan vendors only.
      *
      * @since WEDOCS_SINCE
      *
@@ -61,6 +61,10 @@ class DocAccess implements Hookable {
      */
     public function can_read( int $doc_id, ?int $user_id = null ): bool {
         foreach ( array_merge( [ $doc_id ], $this->store->ancestor_ids( $doc_id ) ) as $id ) {
+            if ( $this->store->is_for_vendors( $id ) && ! $this->can_read_vendor_doc( $id, $user_id ) ) {
+                return false;
+            }
+
             if ( 'publish' === get_post_status( $id ) ) {
                 continue;
             }
@@ -134,6 +138,27 @@ class DocAccess implements Hookable {
      */
     public function can_list_vendor_docs(): bool {
         return current_user_can( 'dokandar' ) || current_user_can( 'manage_options' );
+    }
+
+    /**
+     * Whether a user may read a doc that is for Dokan vendors: vendors, and who works on the docs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int      $doc_id  Post ID of the doc with the flag.
+     * @param int|null $user_id User, 0 for a visitor. Defaults to the current user.
+     *
+     * @return bool
+     */
+    public function can_read_vendor_doc( int $doc_id, ?int $user_id = null ): bool {
+        $user_id = $user_id ?? get_current_user_id();
+
+        return $user_id && (
+            user_can( $user_id, 'edit_docs' )
+            || user_can( $user_id, 'dokandar' )
+            || user_can( $user_id, 'manage_options' )
+            || user_can( $user_id, 'edit_post', $doc_id )
+        );
     }
 
     /**

@@ -134,13 +134,8 @@ class WeDocs_Security_Rest_Write_Test extends WeDocs_Security_TestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( '1', get_post_meta( $this->docs['PUB'], '_is_vendor_doc', true ) );
 
-		$this->assertOrReportDifference(
-			'POST /wp/v2/docs/<root> {meta:{_is_vendor_doc:"1"}} as editor, on a root doc that never had the flag. Expected: its section and article get "1". Actual: they keep "0", so they stay public.',
-			function () {
-				$this->assertSame( '1', get_post_meta( $this->docs['C1'], '_is_vendor_doc', true ) );
-				$this->assertSame( '1', get_post_meta( $this->docs['C2'], '_is_vendor_doc', true ) );
-			}
-		);
+		$this->assertSame( '1', get_post_meta( $this->docs['C1'], '_is_vendor_doc', true ) );
+		$this->assertSame( '1', get_post_meta( $this->docs['C2'], '_is_vendor_doc', true ) );
 	}
 
 	/**

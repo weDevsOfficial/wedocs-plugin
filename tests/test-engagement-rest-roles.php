@@ -56,9 +56,9 @@ class WeDocs_Engagement_Rest_Roles_Test extends WeDocs_Engagement_TestCase {
 		];
 		$matrix = [
 			// phpcs:disable WordPress.Arrays.MultipleStatementAlignment
-			'guest'         => '200 403 403 401 200 403 403 200 404',
-			'subscriber'    => '200 403 403 403 200 403 403 200 404',
-			'author'        => '200 403 403 403 200 403 403 200 404',
+			'guest'         => '200 403 403 401 200 403 403 403 404',
+			'subscriber'    => '200 403 403 403 200 403 403 403 404',
+			'author'        => '200 403 403 403 200 403 403 403 404',
 			'editor'        => '200 403 403 200 200 403 200 200 404',
 			'administrator' => '200 403 403 200 200 403 200 200 404',
 			// phpcs:enable

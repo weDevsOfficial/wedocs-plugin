@@ -99,7 +99,7 @@ class StoreServiceProvider extends BaseServiceProvider {
     public function register(): void {
         $this->share_with_implements_tags( DocStore::class );
         $this->share_with_implements_tags( DocTree::class )->addArguments( [ DocStore::class, DocAccess::class ] );
-        $this->share_with_implements_tags( DocVisibility::class )->addArgument( DocStore::class );
+        $this->share_with_implements_tags( DocVisibility::class )->addArguments( [ DocStore::class, DocAccess::class ] );
         $this->share_with_implements_tags( DocTrash::class )->addArgument( DocStore::class );
         $this->share_with_implements_tags( RateLimiter::class );
         $this->share_with_implements_tags( SettingsStore::class );

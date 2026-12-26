@@ -26,7 +26,7 @@ class Post_Types {
         add_action( 'rest_after_insert_docs', [ $this, 'inherit_vendor_doc_meta' ], 10, 2 );
         // added_postmeta fires the first time the flag is written (new row);
         // updated_postmeta fires on subsequent changes. Listen to both.
-        add_action( 'added_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
+        add_action( 'added_post_meta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
         add_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
         add_action( 'init', [ $this, 'register_faq_post_type' ] );
         add_action( 'init', [ $this, 'register_faq_taxonomy' ] );
@@ -219,12 +219,14 @@ class Post_Types {
         }
 
         // Temporarily unhook to prevent recursive triggers.
+        remove_action( 'added_post_meta', [ $this, 'propagate_vendor_doc_meta' ], 10 );
         remove_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10 );
 
         foreach ( $descendants as $descendant ) {
             update_post_meta( $descendant->ID, '_is_vendor_doc', $meta_value );
         }
 
+        add_action( 'added_post_meta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
         add_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
     }
 
