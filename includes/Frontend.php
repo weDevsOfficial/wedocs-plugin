@@ -5,7 +5,6 @@ namespace WeDevs\WeDocs;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\Search;
-use WP_Query;
 
 /**
  * Frontend Handler Class
@@ -268,7 +267,7 @@ class Frontend implements Hookable {
      *
      * @since 2.2.7
      *
-     * @param WP_Query $query
+     * @param \WP_Query $query
      *
      * @return void
      */
@@ -332,7 +331,7 @@ class Frontend implements Hookable {
      *
      * @since 2.6.4
      *
-     * @param WP_Query $query
+     * @param \WP_Query $query
      *
      * @return bool
      */
@@ -371,7 +370,7 @@ class Frontend implements Hookable {
     /**
      * Handle the search filtering in search page.
      *
-     * @param WP_Query $query
+     * @param \WP_Query $query
      *
      * @return void
      */
