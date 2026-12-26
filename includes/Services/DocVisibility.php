@@ -136,6 +136,20 @@ class DocVisibility implements Hookable {
     }
 
     /**
+     * Get the published doc before or after another one, passing over what the current user may not see.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int  $doc_id Post ID.
+     * @param bool $after  Whether to get the one after it.
+     *
+     * @return Doc|null
+     */
+    public function sibling( int $doc_id, bool $after ): ?Doc {
+        return $this->store->sibling( $doc_id, $after, $this->hidden_ids() );
+    }
+
+    /**
      * Take hidden docs out of WP_Query args.
      *
      * WP_Query ignores post__not_in as soon as post__in is set, so the hidden

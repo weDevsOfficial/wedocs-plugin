@@ -169,13 +169,21 @@ class WeDocs_Core_Boot_Test extends WP_UnitTestCase {
 		}
 	}
 
-	public function test_init_classes_on_the_facade_builds_new_objects_as_it_always_did() {
+	/**
+	 * It once built new objects, and every hook was there twice.
+	 */
+	public function test_starting_the_classes_again_adds_no_hook_a_second_time() {
+		global $wp_filter;
+
 		$before = wedocs()->api;
+		$count  = static fn() => count( $wp_filter['rest_prepare_docs']->callbacks[10] );
+		$hooks  = $count();
 
 		wedocs()->init_classes();
 
 		$this->assertInstanceOf( 'WeDevs\WeDocs\API', wedocs()->api );
-		$this->assertNotSame( $before, wedocs()->api );
+		$this->assertSame( $before, wedocs()->api );
+		$this->assertSame( $hooks, $count() );
 	}
 
 	public function test_the_facade_keeps_its_values() {

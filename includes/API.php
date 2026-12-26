@@ -2,18 +2,49 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\DocVisibility;
-use WeDevs\WeDocs\Stores\DocStore;
 
 /**
  * API Class
  */
-class API {
+class API implements Hookable {
 
     /**
-     * Initialize the class
+     * The route under `wp/v2/docs`.
+     *
+     * @var API\API
      */
-    public function __construct() {
+    private $routes;
+
+    /**
+     * Doc visibility.
+     *
+     * @var DocVisibility
+     */
+    private $visibility;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the services.
+     *
+     * @param API\API       $routes     The route under `wp/v2/docs`.
+     * @param DocVisibility $visibility Doc visibility.
+     */
+    public function __construct( API\API $routes, DocVisibility $visibility ) {
+        $this->routes     = $routes;
+        $this->visibility = $visibility;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         add_action( 'rest_api_init', [ $this, 'init_api' ] );
 
         add_filter( 'rest_prepare_docs', [ $this, 'set_pagination' ], 10, 3 );
@@ -25,8 +56,7 @@ class API {
      * @return void
      */
     public function init_api() {
-        $api = new API\API();
-        $api->register_routes();
+        $this->routes->register_routes();
     }
 
     /**
@@ -53,11 +83,8 @@ class API {
             return $response;
         }
 
-        $store  = wedocs_get_container()->get( DocStore::class );
-        $hidden = wedocs_get_container()->get( DocVisibility::class )->hidden_ids();
-
         foreach ( [ 'next', 'prev' ] as $rel ) {
-            $sibling = $store->sibling( $post->ID, 'next' === $rel, $hidden );
+            $sibling = $this->visibility->sibling( $post->ID, 'next' === $rel );
 
             if ( $sibling ) {
                 $response->add_link(

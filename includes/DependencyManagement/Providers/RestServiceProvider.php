@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
+use WeDevs\WeDocs\API;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
 use WeDevs\WeDocs\REST\AiController;
 use WeDevs\WeDocs\REST\AiSummaryController;
@@ -69,6 +70,8 @@ class RestServiceProvider extends BaseServiceProvider {
         FaqsController::class,
         MigrationController::class,
         IconsController::class,
+        API::class,
+        API\API::class,
     ];
 
     /**
@@ -94,5 +97,9 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( FaqsController::class )->addArgument( Faqs::class );
         $this->share_with_implements_tags( IconsController::class );
         $this->share_with_implements_tags( MigrationController::class )->addArgument( Migration::class );
+
+        // LegacyServices starts these: what weDocs has outside of its own namespace.
+        $this->share_for_later( API::class )->addArguments( [ API\API::class, DocVisibility::class ] );
+        $this->share_for_later( API\API::class );
     }
 }

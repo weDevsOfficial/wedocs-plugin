@@ -62,7 +62,7 @@ class LegacyServices implements Hookable {
             $this->services['ajax'] = $container->get( \WeDevs\WeDocs\Ajax::class );
         }
 
-        $this->services['api']        = $container->get( \WeDevs\WeDocs\API::class );
+        $this->start( 'api', \WeDevs\WeDocs\API::class );
         $this->services['analytics']  = $container->get( \WeDevs\WeDocs\Services\Analytics::class );
         $this->start( 'assets', \WeDevs\WeDocs\Assets::class );
         $this->start( 'migrate', \WeDevs\WeDocs\Admin\Migrate::class );

@@ -23,12 +23,18 @@ class API extends WP_REST_Controller {
     protected $post_type = 'docs';
 
     /**
-     * Initialize the class
+     * Namespace of the route.
+     *
+     * @var string
      */
-    public function __construct() {
-        $this->namespace = 'wp/v2';
-        $this->rest_base = 'docs';
-    }
+    protected $namespace = 'wp/v2';
+
+    /**
+     * Base of the route.
+     *
+     * @var string
+     */
+    protected $rest_base = 'docs';
 
     /**
      * Register the routes for the objects of the controller.
