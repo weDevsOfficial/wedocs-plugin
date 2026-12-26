@@ -180,11 +180,29 @@ class DocVisibility implements Hookable {
             return;
         }
 
-        global $wp_query;
+        global $wp_query, $post;
+
+        if ( $wp_query->is_feed() ) {
+            // WordPress has announced a feed, and what follows is the page "not found".
+            header( 'Content-Type: ' . get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' ) );
+        }
 
         $wp_query->set_404();
         status_header( 404 );
         nocache_headers();
+
+        // set_404() keeps the doc, and that this is a feed or an embed: they, or a theme, would still print it.
+        $wp_query->is_feed           = false;
+        $wp_query->is_embed          = false;
+        $wp_query->posts             = [];
+        $wp_query->post_count        = 0;
+        $wp_query->post              = null;
+        $wp_query->queried_object    = null;
+        $wp_query->queried_object_id = 0;
+        $post                        = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+        // For `?p=` WordPress would send them to the address of the doc, with the names of the ones above it.
+        add_filter( 'redirect_canonical', '__return_false' );
     }
 
     /**
