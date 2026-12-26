@@ -85,20 +85,31 @@ class DocListStore {
     public function sample_article(): int {
         $longest  = 0;
         $length   = -1;
-        $sections = new \WP_Query();
-        $args     = [
-            'post_type'           => 'docs',
-            'post_status'         => 'publish',
-            'posts_per_page'      => 20,
-            'post_parent__not_in' => [ 0 ],
-            'has_password'        => false,
-            'orderby'             => 'ID',
-            'order'               => 'ASC',
-        ] + self::TITLES_ONLY;
+        $query    = new \WP_Query();
+        $tops     = $query->query(
+            [
+                'post_type'      => 'docs',
+                'post_status'    => 'any',
+                'post_parent'    => 0,
+                'posts_per_page' => -1,
+                'fields'         => 'ids',
+            ] + self::TITLES_ONLY
+        );
+        $articles = $query->query(
+            [
+                'post_type'           => 'docs',
+                'post_status'         => 'publish',
+                'posts_per_page'      => 20,
+                // What is right below a doc is a section. A site can have more of them than fit in one query.
+                'post_parent__not_in' => array_merge( [ 0 ], $tops ),
+                'has_password'        => false,
+                'orderby'             => 'ID',
+                'order'               => 'ASC',
+            ] + self::TITLES_ONLY
+        );
 
-        foreach ( $sections->query( $args ) as $doc ) {
-            // One with two docs above it is an article, not a section.
-            if ( strlen( $doc->post_content ) > $length && get_post_field( 'post_parent', $doc->post_parent ) ) {
+        foreach ( $articles as $doc ) {
+            if ( strlen( $doc->post_content ) > $length ) {
                 $longest = $doc->ID;
                 $length  = strlen( $doc->post_content );
             }

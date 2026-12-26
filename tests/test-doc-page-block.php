@@ -103,6 +103,11 @@ class WeDocs_Doc_Page_Block_Test extends WeDocs_Security_TestCase {
 		$store = wedocs_get_container()->get( \WeDevs\WeDocs\Stores\DocListStore::class );
 		$words = str_repeat( 'words ', 90 );
 
+		// More sections than one query reads, all older than the first article.
+		for ( $i = 0; $i < 21; $i++ ) {
+			$this->make_doc( "Section $i", 'publish', wp_get_post_parent_id( $this->doc ) );
+		}
+
 		$this->assertSame( 0, $store->sample_article(), 'A section is no article.' );
 
 		$short = $this->make_doc( 'Short', 'publish', $this->doc );
