@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { text } from '../config';
 import { openHelp } from '../dialogs/open';
@@ -20,8 +20,25 @@ export default function Feedback( { data }: PartProps< Data > ) {
   // The thanks, or what went wrong.
   const [ answer, setAnswer ] = useState( '' );
   const [ voted, setVoted ] = useState( false );
+  // A screen reader hears a change only in an element that had the role before
+  // it. PHP does not print the role, because nothing changes without a script.
+  const [ isLive, setIsLive ] = useState( false );
+  const line = useRef< HTMLParagraphElement >( null );
+
+  useEffect( () => setIsLive( true ), [] );
+
+  // The button that had the focus is gone.
+  useEffect( () => {
+    if ( voted ) {
+      line.current?.focus( { preventScroll: true } );
+    }
+  }, [ voted ] );
 
   const send = async ( vote: string ) => {
+    if ( sending ) {
+      return;
+    }
+
     setSending( true );
 
     try {
@@ -44,8 +61,10 @@ export default function Feedback( { data }: PartProps< Data > ) {
       { data.votes.length > 0 && (
         <div className="wedocs-fe-feedback__row">
           <p
+            ref={ line }
             className="wedocs-fe-feedback__text"
-            role={ answer ? 'status' : undefined }
+            role={ isLive ? 'status' : undefined }
+            tabIndex={ voted ? -1 : undefined }
             data-testid="wedocs-feedback-message"
           >
             { answer || data.text.question }
@@ -58,7 +77,8 @@ export default function Feedback( { data }: PartProps< Data > ) {
                   variant="secondary"
                   title={ title }
                   data-testid={ `wedocs-feedback-vote-${ vote }` }
-                  disabled={ sending }
+                  // Not `disabled`: that would take the focus off it.
+                  aria-disabled={ sending || undefined }
                   onClick={ () => send( vote ) }
                 >
                   <span className="wedocs-fe-btn__label">{ label }</span>

@@ -102,7 +102,8 @@
   line-height: 20px;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     @apply cursor-default opacity-60;
   }
 }
