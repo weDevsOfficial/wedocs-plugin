@@ -341,6 +341,36 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
+     * Get the published doc before or after another one that is below the same doc.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int   $id      Post ID.
+     * @param bool  $after   Whether to get the one after it.
+     * @param int[] $exclude Post IDs to pass over.
+     *
+     * @return Doc|null
+     */
+    public function sibling( int $id, bool $after, array $exclude ): ?Doc {
+        global $wpdb;
+
+        $doc = $this->find( $id );
+
+        if ( ! $doc ) {
+            return null;
+        }
+
+        $passed_over = implode( ', ', array_map( 'intval', $exclude + [ 0 ] ) );
+        $place       = $after ? 'menu_order > %d' : 'menu_order < %d';
+        $order       = $after ? 'ASC' : 'DESC';
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers and the words above.
+        $sibling_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND post_parent = %d AND $place AND ID NOT IN ( $passed_over ) ORDER BY menu_order $order LIMIT 1", Doc::POST_TYPE, $doc->get_parent(), $doc->get_prop( 'menu_order' ) ) );
+
+        return $this->find( (int) $sibling_id );
+    }
+
+    /**
      * Get the IDs of the docs above a doc, the nearest first.
      *
      * @since WEDOCS_SINCE

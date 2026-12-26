@@ -81,6 +81,7 @@ class DocVisibility implements Hookable {
         add_filter( 'rest_request_before_callbacks', [ $this, 'guard_rest_item' ], 10, 3 );
         add_filter( 'rest_comment_query', [ $this, 'exclude_comments_from_rest' ] );
         add_filter( 'comment_feed_where', [ $this, 'exclude_comments_from_feed' ] );
+        add_filter( 'oembed_request_post_id', [ $this, 'exclude_from_oembed' ] );
     }
 
     /**
@@ -324,6 +325,22 @@ class DocVisibility implements Hookable {
     }
 
     /**
+     * Give other sites no title or link of a hidden doc to embed.
+     *
+     * Whoever asks, the answer is for the readers of a page: WordPress refuses
+     * a private post to everybody, too. For `oembed_request_post_id`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $post_id Post the address belongs to.
+     *
+     * @return int 0 for a hidden doc.
+     */
+    public function exclude_from_oembed( $post_id ) {
+        return in_array( (int) $post_id, $this->hidden_ids( 0 ), true ) ? 0 : $post_id;
+    }
+
+    /**
      * Refuse a single hidden doc, or a comment on one, over REST, the way its unpublished parent is refused.
      *
      * For `rest_request_before_callbacks`.
@@ -337,7 +354,8 @@ class DocVisibility implements Hookable {
      * @return mixed
      */
     public function guard_rest_item( $response, $handler, $request ) {
-        if ( is_wp_error( $response ) || 'GET' !== $request->get_method() ) {
+        // WordPress answers HEAD with the handler of GET.
+        if ( is_wp_error( $response ) || ! in_array( $request->get_method(), [ 'GET', 'HEAD' ], true ) ) {
             return $response;
         }
 

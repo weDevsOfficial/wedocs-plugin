@@ -2,6 +2,9 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Services\DocVisibility;
+use WeDevs\WeDocs\Stores\DocStore;
+
 /**
  * API Class
  */
@@ -34,8 +37,6 @@ class API {
      * @param WP_REST_Request  $request  full data about the request
      */
     public function set_pagination( $response, $post, $request ) {
-        global $wpdb;
-
         // we don't want this for edit context
         if ( 'edit' == $request['context'] ) {
             return $response;
@@ -52,31 +53,22 @@ class API {
             return $response;
         }
 
-        $next_query = "SELECT ID, post_title FROM {$wpdb->posts}
-            WHERE post_parent = {$post->post_parent} and post_type = 'docs' and post_status = 'publish' and menu_order > {$post->menu_order}
-            ORDER BY menu_order ASC
-            LIMIT 0, 1";
+        $store  = wedocs_get_container()->get( DocStore::class );
+        $hidden = wedocs_get_container()->get( DocVisibility::class )->hidden_ids();
 
-        $prev_query = "SELECT ID, post_title FROM {$wpdb->posts}
-            WHERE post_parent = {$post->post_parent} and post_type = 'docs' and post_status = 'publish' and menu_order < {$post->menu_order}
-            ORDER BY menu_order DESC
-            LIMIT 0, 1";
+        foreach ( [ 'next', 'prev' ] as $rel ) {
+            $sibling = $store->sibling( $post->ID, 'next' === $rel, $hidden );
 
-        $next_post = $wpdb->get_row( $next_query );
-        $prev_post = $wpdb->get_row( $prev_query );
-
-        if ( $next_post ) {
-            $response->add_link( 'next', rest_url( "/wp/v2/docs/{$next_post->ID}" ), [
-                'title' => $next_post->post_title,
-                'link'  => get_permalink( $next_post->ID ),
-            ] );
-        }
-
-        if ( $prev_post ) {
-            $response->add_link( 'prev', rest_url( "/wp/v2/docs/{$prev_post->ID}" ), [
-                'title' => $prev_post->post_title,
-                'link'  => get_permalink( $prev_post->ID ),
-            ] );
+            if ( $sibling ) {
+                $response->add_link(
+                    $rel,
+                    rest_url( '/wp/v2/docs/' . $sibling->get_id() ),
+                    [
+                        'title' => $sibling->get_title(),
+                        'link'  => get_permalink( $sibling->get_id() ),
+                    ]
+                );
+            }
         }
 
         return $response;
