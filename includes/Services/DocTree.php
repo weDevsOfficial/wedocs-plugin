@@ -152,6 +152,10 @@ class DocTree {
             return $this->invalid_parent();
         }
 
+        if ( $this->access->is_too_deep( $parent ) ) {
+            return $this->access->too_deep();
+        }
+
         // At the end, unless the request names a place.
         $fields += [ 'menu_order' => $this->store->next_position( $parent ) ];
 
@@ -193,8 +197,14 @@ class DocTree {
 
         $parent = $fields['parent'] ?? $doc->get_parent();
 
-        if ( $parent && $parent !== $doc->get_parent() && ! $this->can_hold( $parent, $id ) ) {
-            return $this->invalid_parent();
+        if ( $parent && $parent !== $doc->get_parent() ) {
+            if ( ! $this->can_hold( $parent, $id ) ) {
+                return $this->invalid_parent();
+            }
+
+            if ( $this->access->is_too_deep( $parent, $id ) ) {
+                return $this->access->too_deep();
+            }
         }
 
         if ( $this->changed_since( $seen ) ) {

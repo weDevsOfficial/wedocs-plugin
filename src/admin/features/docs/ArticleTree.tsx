@@ -273,6 +273,8 @@ interface ArticleTreeProps {
   readonly articles: readonly Article[];
   /** Left out, those right below the section. */
   readonly inside?: Article;
+  /** On which level inside the doc these are. The sections are the first. */
+  readonly level?: number;
   /** On the page of a doc: wide rows, with what is known of each. */
   readonly rows?: boolean;
 }
@@ -280,6 +282,7 @@ interface ArticleTreeProps {
 export function ArticleTree( {
   articles,
   inside,
+  level = 2,
   rows: isRows = false,
 }: ArticleTreeProps ): JSX.Element | null {
   const editing = useEditing();
@@ -438,7 +441,7 @@ export function ArticleTree( {
                       <EntryItems
                         type="article"
                         entry={ article }
-                        isNested={ Boolean( inside ) }
+                        level={ level }
                       />
                       { editing && editUrl ? (
                         <>
@@ -468,6 +471,7 @@ export function ArticleTree( {
                   <ArticleTree
                     articles={ articles }
                     inside={ article }
+                    level={ level + 1 }
                     rows={ isRows }
                   />
                 ) : null }

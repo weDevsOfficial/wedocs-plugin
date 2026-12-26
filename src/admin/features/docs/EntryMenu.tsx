@@ -17,13 +17,14 @@ import {
 } from 'lucide-react';
 import { memo } from 'react';
 import type { JSX } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { ProBadge } from '@/shared/components/ProBadge';
+import { useUpgrade } from '@/shared/components/Upgrade';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 
 import { useEditing } from './editing';
+import { FREE_LEVELS, MAX_LEVELS } from './model';
 import type { Entry, EntryType } from './types';
 
 const ADD_BELOW: Readonly< Record< EntryType, string > > = {
@@ -32,13 +33,14 @@ const ADD_BELOW: Readonly< Record< EntryType, string > > = {
   article: __( 'Add article inside', 'wedocs' ),
 };
 
+export const SECOND_VENDOR_DOC = __( 'More than one vendor doc', 'wedocs' );
+
 /**
- * Whether an entry can hold a new one from this user. An article that is in
- * another one can only with weDocs Pro: weDocs alone goes four levels deep.
+ * Whether an entry can hold a new one from this user.
  * @param entry
- * @param isNested The article is in another article.
+ * @param level On which level inside its doc an article is. Left out for a doc and a section: both can.
  */
-export function useCanAdd( entry: Entry, isNested = false ): boolean {
+export function useCanAdd( entry: Entry, level = 0 ): boolean {
   const { isPro } = useBoot();
   const canEdit = useCan( CAPS.EDIT_DOCS );
 
@@ -46,7 +48,7 @@ export function useCanAdd( entry: Entry, isNested = false ): boolean {
     Boolean( useEditing() ) &&
     canEdit &&
     entry.editUrl !== null &&
-    ( ! isNested || isPro )
+    level < ( isPro ? MAX_LEVELS : FREE_LEVELS )
   );
 }
 
@@ -98,8 +100,8 @@ export const iconLabel = ( { icon }: Entry ): string =>
 interface EntryMenuProps {
   readonly type: EntryType;
   readonly entry: Entry & { readonly isVendor?: boolean };
-  /** The article is in another article. */
-  readonly isNested?: boolean;
+  /** On which level inside its doc an article is. */
+  readonly level?: number;
 }
 
 /**
@@ -107,20 +109,21 @@ interface EntryMenuProps {
  * @param root0
  * @param root0.type
  * @param root0.entry
- * @param root0.isNested
+ * @param root0.level
  */
 export function EntryItems( {
   type,
   entry,
-  isNested = false,
+  level = 0,
 }: EntryMenuProps ): JSX.Element {
   const editing = useEditing();
   const { isDokan, isPro } = useBoot();
-  const canAdd = useCanAdd( entry, isNested );
+  const canAdd = useCanAdd( entry, level );
   const canEditDocs = useCan( CAPS.EDIT_DOCS );
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const { editUrl, isVendor, link, status } = entry;
-  const navigate = useNavigate();
+  const upgrade = useUpgrade();
+  const needsPro = ! isVendor && ! isPro && Boolean( editing?.vendorDocs );
   const isPublic = status === 'publish';
 
   return (
@@ -136,10 +139,17 @@ export function EntryItems( {
           { ADD_BELOW[ type ] }
         </DropdownMenuItem>
       ) : null }
-      { isNested && ! isPro && editing && canEditDocs && editUrl ? (
+      { ! isPro &&
+      level >= FREE_LEVELS &&
+      level < MAX_LEVELS &&
+      editing &&
+      canEditDocs &&
+      editUrl ? (
         <DropdownMenuItem
           data-testid="wedocs-action-add-pro"
-          onClick={ () => void navigate( '/premium' ) }
+          onClick={ () =>
+            upgrade( __( 'An article inside this one', 'wedocs' ) )
+          }
         >
           <Plus aria-hidden="true" />
           { ADD_BELOW.article }
@@ -238,21 +248,23 @@ export function EntryItems( {
           { type === 'doc' && canEditDocs && ( isDokan || isVendor ) ? (
             <DropdownMenuItem
               data-testid="wedocs-action-vendor"
-              disabled={ ! isVendor && ! isPro && editing.vendorDocs > 0 }
               onClick={ () =>
-                editing.set(
-                  entry,
-                  { isVendor: ! isVendor },
-                  isVendor
-                    ? __( 'Everybody can read it now.', 'wedocs' )
-                    : __( 'Only vendors can read it now.', 'wedocs' )
-                )
+                needsPro
+                  ? upgrade( SECOND_VENDOR_DOC )
+                  : editing.set(
+                      entry,
+                      { isVendor: ! isVendor },
+                      isVendor
+                        ? __( 'Everybody can read it now.', 'wedocs' )
+                        : __( 'Only vendors can read it now.', 'wedocs' )
+                    )
               }
             >
               <Store aria-hidden="true" />
               { isVendor
                 ? __( 'Not only for vendors', 'wedocs' )
                 : __( 'Only for vendors', 'wedocs' ) }
+              { needsPro ? <ProBadge /> : null }
             </DropdownMenuItem>
           ) : null }
         </>

@@ -10,6 +10,7 @@ import { HELP } from '@/features/settings/SettingsField';
 import { SettingsRow } from '@/features/settings/SettingsRow';
 import { TemplateThumb } from '@/features/settings/TemplateThumb';
 import { ProBadge } from '@/shared/components/ProBadge';
+import { ProCover } from '@/shared/components/Upgrade';
 import type { Value as Stored } from '@/stores/settings';
 
 import { Value } from './settings-samples';
@@ -155,6 +156,10 @@ export function lockedFields(
               <ProBadge />
             </p>
             <p className={ HELP }>{ help }</p>
+            <ProCover
+              label={ label }
+              testId={ `wedocs-setting-${ key }-upgrade` }
+            />
           </>
         }
       >

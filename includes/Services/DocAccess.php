@@ -210,7 +210,46 @@ class DocAccess implements Hookable {
             return $post;
         }
 
+        if ( $this->is_too_deep( $parent, $stored ? $stored->get_id() : 0 ) ) {
+            return $this->too_deep();
+        }
+
         return $this->can_place( $parent ) ? $post : new \WP_Error( 'rest_cannot_create', $this->refusal( $parent ), [ 'status' => rest_authorization_required_code() ] );
+    }
+
+    /**
+     * Whether a doc, or what is in it, would come below the last level there can be.
+     *
+     * One that is too deep already can still move to a place that is not deeper.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $parent_id Post ID of the one above, 0 for the top.
+     * @param int $id        Post ID of the doc to move, 0 for a new one.
+     *
+     * @return bool
+     */
+    public function is_too_deep( int $parent_id, int $id = 0 ): bool {
+        $level = $parent_id ? count( $this->store->ancestor_ids( $parent_id ) ) + 1 : 0;
+        $now   = $id ? count( $this->store->ancestor_ids( $id ) ) : 0;
+
+        return $level > $now && $level + ( $id ? $this->store->levels_below( $id ) : 0 ) > Doc::MAX_LEVELS;
+    }
+
+    /**
+     * The error for a place that is too deep.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return \WP_Error
+     */
+    public function too_deep(): \WP_Error {
+        return new \WP_Error(
+            'wedocs_too_deep',
+            /* translators: %d: number of levels. */
+            sprintf( __( 'A doc can have %d levels of sections and articles. Choose a place higher up.', 'wedocs' ), Doc::MAX_LEVELS ),
+            [ 'status' => 400 ]
+        );
     }
 
     /**

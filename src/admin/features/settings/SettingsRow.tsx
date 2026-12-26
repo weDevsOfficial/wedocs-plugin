@@ -76,7 +76,10 @@ export function SettingsRow( {
     : ROWS[ kind ];
 
   return (
-    <div data-testid={ testId } className={ stacked ? 'py-1.5' : FRAME }>
+    <div
+      data-testid={ testId }
+      className={ `relative ${ stacked ? 'py-1.5' : FRAME }` }
+    >
       <div className={ beside }>
         <div className="min-w-0">{ text }</div>
         <div

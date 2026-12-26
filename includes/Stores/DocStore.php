@@ -278,6 +278,33 @@ class DocStore implements DataStoreInterface {
     }
 
     /**
+     * Count the levels below a doc: 0 when there is nothing in it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $id Post ID.
+     *
+     * @return int
+     */
+    public function levels_below( int $id ): int {
+        $levels = 0;
+        $seen   = [ $id ];
+        $ids    = [ $id ];
+
+        while ( true ) {
+            // The difference ends the walk when two docs are each other's parent.
+            $ids = array_diff( array_keys( $this->child_parents( $ids, Doc::LISTED_STATUSES ) ), $seen );
+
+            if ( ! $ids ) {
+                return $levels;
+            }
+
+            $seen = array_merge( $seen, $ids );
+            ++$levels;
+        }
+    }
+
+    /**
      * Count the sections and articles of some root docs.
      *
      * Sections are the direct children of a root; articles are every doc below

@@ -144,6 +144,45 @@ test( 'an article can go into every section, and into the articles of its own do
   );
 } );
 
+test( 'nothing goes below the seventh level, and what is inside it counts', () => {
+  const entry = ( id: number, parent: number ) => ( {
+    id,
+    parent,
+    title: `T${ id }`,
+    status: 'publish' as const,
+    editUrl: '/',
+  } );
+  const docs = [
+    {
+      ...entry( 1, 0 ),
+      modified: '',
+      sections: [
+        {
+          ...entry( 11, 1 ),
+          modified: '',
+          // 12 to 17 are on level 2 to 7. 20 has one in it.
+          articles: [
+            ...[ 12, 13, 14, 15, 16, 17 ].map( ( id ) => entry( id, id - 1 ) ),
+            entry( 20, 11 ),
+            entry( 21, 20 ),
+            entry( 30, 11 ),
+          ],
+        },
+      ],
+    },
+  ];
+  const places = ( id: number ) =>
+    placesFor(
+      docs,
+      docs[ 0 ]!.sections[ 0 ]!.articles.find( ( one ) => one.id === id )
+    ).map( ( place ) => place.id );
+
+  expect( places( 30 ) ).toEqual( [ 11, 12, 13, 14, 15, 16, 20, 21 ] );
+  expect( places( 20 ) ).toEqual( [ 11, 12, 13, 14, 15, 30 ] );
+  // Its own place stays, and the others are higher up.
+  expect( places( 17 ) ).toEqual( [ 11, 12, 13, 14, 15, 16, 20, 21, 30 ] );
+} );
+
 test( 'an icon is found by its name, with a space or a hyphen, and by its words', () => {
   const icon = ( name: string, words: string ) => ( {
     name,
