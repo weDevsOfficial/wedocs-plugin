@@ -2,7 +2,6 @@
 
 namespace WeDevs\WeDocs\Services;
 
-use WeDevs\WeDocs\Admin\Migrate;
 use WeDevs\WeDocs\Stores\MigrationStore;
 
 /**
@@ -169,8 +168,7 @@ class Migration {
                 }
 
                 $this->store->finish();
-                // Turns BetterDocs off, too.
-                Migrate::handle_migration_done();
+                $this->complete();
                 wedocs_user_documentation_handling_capabilities();
 
                 $state['status'] = 'done';
@@ -178,6 +176,89 @@ class Migration {
                 return $state;
             }
         );
+    }
+
+    /**
+     * Remember that everything is over, and turn BetterDocs off.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function complete(): void {
+        if ( $this->is_source_on() ) {
+            deactivate_plugins( [ 'betterdocs/betterdocs.php', 'betterdocs-pro/betterdocs-pro.php' ] );
+        }
+
+        $this->store->set_done();
+    }
+
+    /**
+     * Whether the addresses of the docs are other ones since a migration. Says so once.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function has_new_addresses(): bool {
+        return $this->store->take_new_addresses();
+    }
+
+    /**
+     * Take the migration back when the doc that took everything is deleted: BetterDocs is asked again.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $doc_id Post ID of the deleted doc.
+     *
+     * @return void
+     */
+    public function forget( int $doc_id ): void {
+        if ( $this->store->parent_id() === $doc_id ) {
+            $this->store->forget();
+        }
+    }
+
+    /**
+     * There is a new category of BetterDocs: what was done is not done any more.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function reopen(): void {
+        $this->store->set_needed();
+    }
+
+    /**
+     * Whether BetterDocs runs on this site.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_source_active(): bool {
+        return class_exists( '\WPDeveloper\BetterDocs\Plugin' ) && $this->is_source_on();
+    }
+
+    /**
+     * Whether BetterDocs is among the active plugins, by its text domain: the free and the Pro one share it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_source_on(): bool {
+        // For the headers of the plugins, which a REST request does not load the code for.
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+        foreach ( wedocs_active_plugins() as $plugin ) {
+            if ( 'betterdocs' === sanitize_key( get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin )['TextDomain'] ?? '' ) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -220,20 +301,6 @@ class Migration {
         }
 
         return null;
-    }
-
-    /**
-     * Whether BetterDocs runs on this site.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @return bool
-     */
-    private function is_source_active(): bool {
-        // Migrate reads the headers of the plugins, which a REST request does not load the code for.
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-
-        return Migrate::is_betterdocs_exists();
     }
 
     /**

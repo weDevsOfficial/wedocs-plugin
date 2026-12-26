@@ -51,6 +51,13 @@ class MigrationStore {
     const STATE_OPTION = 'wedocs_need_migration';
 
     /**
+     * Option that is there after a migration until the addresses are made again.
+     *
+     * @var string
+     */
+    const ADDRESSES_OPTION = 'wedocs_need_reset_documentation_page';
+
+    /**
      * Taxonomy of BetterDocs.
      *
      * @var string
@@ -81,7 +88,7 @@ class MigrationStore {
     /**
      * Whether a migration was started and is not finished.
      *
-     * Deleting its doc ends it: Migrate::reset_migration() forgets the rest then.
+     * Deleting its doc ends it: Migration::forget() forgets the rest then.
      *
      * @since WEDOCS_SINCE
      *
@@ -124,6 +131,66 @@ class MigrationStore {
      */
     public function finish(): void {
         delete_option( self::RUN_OPTION );
+    }
+
+    /**
+     * Remember that a migration was finished.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function set_done(): void {
+        update_option( self::STATE_OPTION, 'done' );
+        update_option( self::ADDRESSES_OPTION, true );
+    }
+
+    /**
+     * Remember that there is something to migrate.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function set_needed(): void {
+        update_option( self::STATE_OPTION, true );
+    }
+
+    /**
+     * Whether the addresses have to be made again. Says so once.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function take_new_addresses(): bool {
+        return get_option( self::ADDRESSES_OPTION, false ) && delete_option( self::ADDRESSES_OPTION );
+    }
+
+    /**
+     * Forget what was migrated.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function forget(): void {
+        foreach ( [ self::STATE_OPTION, self::SECTIONS_OPTION, self::ARTICLES_OPTION, self::PARENT_OPTION ] as $option ) {
+            delete_option( $option );
+        }
+
+        $term_ids = get_terms(
+            [
+                'fields'     => 'ids',
+                'taxonomy'   => self::TAXONOMY,
+                'hide_empty' => false,
+            ]
+        );
+
+        // An error when BetterDocs is off.
+        foreach ( is_array( $term_ids ) ? $term_ids : [] as $term_id ) {
+            delete_term_meta( $term_id, '_doc_order' );
+        }
     }
 
     /**

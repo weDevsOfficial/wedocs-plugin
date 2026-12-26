@@ -235,6 +235,11 @@ class WeDocs_Migration_Rest_Test extends WeDocs_Security_TestCase {
 		// The flags the old code reads.
 		$this->assertSame( 'done', get_option( 'wedocs_need_migration' ) );
 		$this->assertNotEmpty( get_option( 'wedocs_need_reset_documentation_page' ) );
+
+		// The next request makes the addresses again, once.
+		$this->assertSame( 11, has_action( 'after_setup_theme', [ wedocs()->migrate, 'reset_documentation_page' ] ) );
+		wedocs()->migrate->reset_documentation_page();
+		$this->assertFalse( get_option( 'wedocs_need_reset_documentation_page' ) );
 		$this->assertFalse( get_option( 'wedocs_migration_run' ) );
 
 		foreach ( [ '', '/step' ] as $path ) {
@@ -414,7 +419,6 @@ class WeDocs_Migration_Rest_Test extends WeDocs_Security_TestCase {
 	 * Deleting the doc for good is how a migration is taken back: BetterDocs is asked again.
 	 */
 	public function test_deleting_the_doc_ends_the_run() {
-		new WeDevs\WeDocs\Admin\Migrate();
 		$this->make_category( 'A', 1, 30 );
 		$this->rest( 'POST', self::ROUTE );
 		$this->rest( 'POST', self::ROUTE . '/step' );

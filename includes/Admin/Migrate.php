@@ -2,21 +2,46 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Migration;
+
 /**
  * Migration Class.
  *
  * @since 2.0.0
  */
-class Migrate {
+class Migrate implements Hookable {
 
     /**
-     * Class Constructor.
+     * Migration.
+     *
+     * @var Migration
      */
-    public function __construct() {
+    private $migration;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the service.
+     *
+     * @param Migration $migration Migration.
+     */
+    public function __construct( Migration $migration ) {
+        $this->migration = $migration;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         add_action( 'before_delete_post', [ $this, 'reset_migration' ], 10, 2 );
         add_action( 'create_term', [ $this, 'update_migration_status' ], 10, 3 );
-
-        $this->reset_documentation_page();
+        // LegacyServices starts this class in the same action, at 10.
+        add_action( 'after_setup_theme', [ $this, 'reset_documentation_page' ], 11 );
     }
 
     /**
@@ -27,16 +52,7 @@ class Migrate {
      * @return void
      */
     public static function handle_migration_done() {
-        if ( self::is_betterdocs_textdomain_available() ) {
-            deactivate_plugins( [
-                'betterdocs/betterdocs.php',
-                'betterdocs-pro/betterdocs-pro.php',
-            ] );
-        }
-
-        // Update migration status.
-        update_option( 'wedocs_need_migration', 'done' );
-        update_option( 'wedocs_need_reset_documentation_page', true );
+        wedocs_get_container()->get( Migration::class )->complete();
     }
 
     /**
@@ -48,12 +64,8 @@ class Migrate {
      * @return void
      */
     public function reset_documentation_page() {
-        $need_reset_documentation_page = get_option( 'wedocs_need_reset_documentation_page', false );
-
         // Get back weDocs "docs" page ui.
-        if ( $need_reset_documentation_page ) {
-            // Remove reset option after done.
-            delete_option( 'wedocs_need_reset_documentation_page' );
+        if ( $this->migration->has_new_addresses() ) {
             flush_rewrite_rules();
         }
     }
@@ -69,34 +81,9 @@ class Migrate {
      * @return void
      */
     public function reset_migration( $doc_id, $post ) {
-        if ( empty( $post->post_type ) || $post->post_type !== 'docs' ) {
-            return;
-        }
-
-        $default_parent = get_option( 'wedocs_migrated_default_parent_doc', 0 );
-        // Before WordPress 6.9, Empty Trash hands over the ID as a string.
-        if ( absint( $default_parent ) !== (int) $doc_id ) {
-            return;
-        }
-
-        delete_option( 'wedocs_need_migration' );
-        delete_option( 'wedocs_migrated_categories' );
-        delete_option( 'wedocs_migrated_article_ids' );
-        delete_option( 'wedocs_migrated_default_parent_doc' );
-
-        $meta_key  = '_doc_order';
-        $meta_type = 'term';
-
-        // Get all term ids.
-        $term_ids = get_terms( [
-            'fields'     => 'ids',
-            'taxonomy'   => 'doc_category',
-            'hide_empty' => false,
-        ] );
-
-        // Loop through each term and delete the specific meta key.
-        foreach ( $term_ids as $term_id ) {
-            delete_metadata( $meta_type, $term_id, $meta_key );
+        if ( ! empty( $post->post_type ) && 'docs' === $post->post_type ) {
+            // Before WordPress 6.9, Empty Trash hands over the ID as a string.
+            $this->migration->forget( (int) $doc_id );
         }
     }
 
@@ -112,11 +99,9 @@ class Migrate {
      * @return void
      */
     public function update_migration_status( $term_id, $tt_id, $taxonomy ) {
-        if ( $taxonomy !== 'doc_category' ) {
-            return;
+        if ( 'doc_category' === $taxonomy ) {
+            $this->migration->reopen();
         }
-
-        update_option( 'wedocs_need_migration', true );
     }
 
     /**
@@ -127,7 +112,7 @@ class Migrate {
      * @return bool
      */
     public static function is_betterdocs_exists() {
-        return class_exists( '\WPDeveloper\BetterDocs\Plugin' ) && self::is_betterdocs_textdomain_available();
+        return wedocs_get_container()->get( Migration::class )->is_source_active();
     }
 
     /**
@@ -138,16 +123,6 @@ class Migrate {
      * @return bool
      */
     public static function is_betterdocs_textdomain_available() {
-        // Check betterdocs domain availability.
-        foreach ( wedocs_active_plugins() as $plugin ) {
-            $plugin_data        = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
-            $plugin_text_domain = ! empty( $plugin_data[ 'TextDomain' ] ) ? sanitize_key( $plugin_data[ 'TextDomain' ] ) : '';
-
-            if ( $plugin_text_domain === 'betterdocs' ) {
-                return true;
-            }
-        }
-
-        return false;
+        return wedocs_get_container()->get( Migration::class )->is_source_on();
     }
 }
