@@ -56,6 +56,11 @@ class TemplateFields {
             }
         }
 
+        $fields['templates.new_tab'] = self::on_off(
+            __( 'Open docs in a new tab', 'wedocs' ),
+            __( 'For the links on the docs home. In the same tab a doc opens faster. A shortcode can say it for itself: [wedocs new_tab="yes"].', 'wedocs' )
+        ) + $home + [ 'default' => 'off' ];
+
         $fields['templates.article'] = self::template(
             __( 'Template of the single doc page', 'wedocs' ),
             __( 'The look of a doc that weDocs draws itself. With the block template or Elementor under General, that one decides.', 'wedocs' ),

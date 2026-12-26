@@ -36,7 +36,7 @@ const FREE: readonly Shortcode[] = [
       'wedocs'
     ),
     example:
-      '[wedocs col="2" items="10" include="any" exclude="" more="View Details" paginate="" new_tab="no"]',
+      '[wedocs col="2" items="10" include="any" exclude="" more="View Details" paginate=""]',
     attributes: [
       {
         name: 'col',
@@ -88,9 +88,9 @@ const FREE: readonly Shortcode[] = [
       },
       {
         name: 'new_tab',
-        default: 'no',
+        default: '',
         description: __(
-          'Set to yes to open doc, section and article links in a new tab.',
+          'Set to yes to open doc, section and article links in a new tab, or to no for the same tab. Left out, the setting under Templates decides.',
           'wedocs'
         ),
       },

@@ -70,6 +70,14 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 			$this->assertStringNotContainsString( '_blank', do_blocks( "<!-- wp:wedocs/wedocs-docs-grid {\"template\":\"$template\"} /-->" ), $template );
 		}
 
+		// The settings decide for the shortcodes and blocks that say nothing.
+		update_option( 'wedocs_settings', [ 'templates' => [ 'new_tab' => 'on' ] ] );
+		$this->assertStringContainsString( 'target="_blank"', do_shortcode( '[wedocs]' ) );
+		$this->assertStringContainsString( 'target="_blank"', do_blocks( '<!-- wp:wedocs/wedocs-docs-grid {"template":"tiles"} /-->' ) );
+		$this->assertStringNotContainsString( '_blank', do_shortcode( '[wedocs new_tab="no"]' ) );
+
+		update_option( 'wedocs_settings', [ 'templates' => [ 'new_tab' => 'off' ] ] );
+		$this->assertStringNotContainsString( '_blank', do_shortcode( '[wedocs]' ) );
 		add_filter( 'wedocs_docs_home_open_in_new_tab', '__return_true' );
 		$this->assertStringContainsString( 'target="_blank"', do_shortcode( '[wedocs]' ) );
 	}

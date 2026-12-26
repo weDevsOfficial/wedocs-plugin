@@ -56,10 +56,10 @@ class Shortcode implements Hookable {
             'items'    => 10,
             'more'     => __( 'View Details', 'wedocs' ),
             'paginate' => '',
-            'new_tab'  => 'no',
             'template' => '',
             'heading'  => '',
             // '' is what the settings say.
+            'new_tab'      => '',
             'show_heading' => '',
         ];
 
@@ -72,6 +72,7 @@ class Shortcode implements Hookable {
         $raw_page = isset( $_GET['wedocs_page'] ) && is_scalar( $_GET['wedocs_page'] ) ? wp_unslash( $_GET['wedocs_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a page number, cast on the next line.
         $page     = wedocs_get_container()->get( DocsHome::class )->page( $args, absint( $raw_page ) );
         $arranged = $page['docs'];
+        $new_tab  = '' === $args['new_tab'] ? wedocs_get_container()->get( DocTemplates::class )->part( 'new_tab', 'off' ) : $args['new_tab'];
 
         // Count documentation length.
         $docs_length = ! empty( $arranged ) ? count( $arranged ) : 0;
@@ -112,16 +113,16 @@ class Shortcode implements Hookable {
                 /**
                  * Filters whether docs home links open in a new tab.
                  *
-                 * Defaults to the shortcode's new_tab attribute ("no").
+                 * Defaults to the shortcode's new_tab attribute, and without it to the settings.
                  *
                  * @since 2.6.2
-                 * @since WEDOCS_SINCE The attribute is "no" unless it is given. It was "yes".
+                 * @since WEDOCS_SINCE The same tab, unless the settings or the attribute say otherwise.
                  *
                  * @param bool $open_in_new_tab Whether links open in a new tab.
                  */
                 'open_in_new_tab' => (bool) apply_filters(
                     'wedocs_docs_home_open_in_new_tab',
-                    ! in_array( strtolower( (string) $args['new_tab'] ), [ 'no', 'false', '0', 'off' ], true )
+                    ! in_array( strtolower( (string) $new_tab ), [ 'no', 'false', '0', 'off' ], true )
                 ),
             )
         );

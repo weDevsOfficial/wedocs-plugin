@@ -37,6 +37,7 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		'templates.icons'                       => 'on',
 		'templates.text'                        => 'on',
 		'templates.count'                       => 'on',
+		'templates.new_tab'                     => 'off',
 		'templates.article'                     => 'classic',
 		'templates.page_title'                  => 'on',
 		'templates.site_header'                 => 'on',
