@@ -580,7 +580,12 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 			$this->assertSame( 400, $this->save( [ 'ai.image_analysis.max_size' => $size ] )['status'], $size );
 		}
 
-		$this->assertSame( 200, $this->save( [ 'ai.image_analysis.max_size' => 5120, 'ai.image_analysis.enabled' => true ] )['status'] );
+		$on = [ 'ai.image_analysis.max_size' => 5120, 'ai.image_analysis.enabled' => true ];
+		$this->assertSame( 400, $this->save( $on )['status'], 'No provider has a key.' );
+		$this->assertFalse( get_option( 'wedocs_settings' ) );
+
+		$this->save( [ 'ai.providers.openai.api_key' => 'KEY' ] );
+		$this->assertSame( 200, $this->save( $on )['status'] );
 		$this->assertSame( [ 'max_size' => 5120, 'enabled' => true ], get_option( 'wedocs_settings' )['ai']['image_analysis'] );
 	}
 

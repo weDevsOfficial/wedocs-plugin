@@ -18,6 +18,7 @@ import {
 	SpacingPanel,
 	BorderPanel
 } from '../commonControls/CommonControls';
+import { aiNotReadyText, isAiReady } from '../../editor/aiReady';
 
 export default function Edit({ attributes, setAttributes, clientId }) {
 	const {
@@ -258,6 +259,11 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		<>
 			<InspectorControls>
 				<PanelBody title={__('AI Summary Actions', 'wedocs-plugin')} initialOpen={true}>
+					{!isAiReady() && (
+						<Notice status="warning" isDismissible={false}>
+							{aiNotReadyText()}
+						</Notice>
+					)}
 					{error && (
 						<Notice status="error" isDismissible={false}>
 							{error}
@@ -273,7 +279,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						<Button
 							variant="primary"
 							onClick={generateSummary}
-							disabled={isGenerating || isLoadingSaved}
+							disabled={isGenerating || isLoadingSaved || !isAiReady()}
 							style={{ width: '100%', justifyContent: 'center', marginBottom: '8px' }}
 						>
 							{isGenerating ? (

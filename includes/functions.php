@@ -1053,6 +1053,11 @@ function wedocs_get_ai_settings_for_frontend() {
 		unset( $config );
 	}
 
+	// On, but the model that is saved cannot read any, or there is no key.
+	if ( ! empty( $ai_settings['image_analysis']['enabled'] ) && wedocs_get_container()->get( \WeDevs\WeDocs\Settings\SettingsFields::class )->needs_vision() ) {
+		$ai_settings['image_analysis']['enabled'] = false;
+	}
+
 	return $ai_settings;
 }
 

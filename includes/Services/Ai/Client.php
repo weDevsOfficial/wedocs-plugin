@@ -79,6 +79,17 @@ class Client {
     }
 
     /**
+     * Whether the default provider has a key, so that the AI can be asked at all.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    public function is_ready(): bool {
+        return '' !== $this->key( (string) ( $this->settings->all()['ai']['default_provider'] ?? 'openai' ) );
+    }
+
+    /**
      * Let a provider generate a text.
      *
      * This costs the site money, so it is limited here, for whoever calls it.

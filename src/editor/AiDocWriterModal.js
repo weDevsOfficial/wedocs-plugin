@@ -23,6 +23,7 @@ import { store as editorStore } from '@wordpress/editor';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import AiDocWriterPreview from './AiDocWriterPreview';
 import aiService from './aiService';
+import { aiNotReadyText, isAiReady } from './aiReady';
 import { createContentBlocks, validateGeneratedContent } from './aiContent';
 import { existingContentText, generateDynamicPrompt, systemPromptText } from './aiPrompts';
 import { cleanAiText } from './aiText';
@@ -125,12 +126,6 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
         try {
             // Get AI settings to determine provider and model
             const aiSettings = aiService.getAiSettings();
-
-            // Check if AI is properly configured
-            if (!aiSettings.providers[aiSettings.default_provider]?.has_api_key) {
-                setError(__('AI service is not configured. Please set up your AI provider settings in weDocs > Settings > AI Control Settings.', 'wedocs'));
-                return;
-            }
 
             // Use AI service to generate content
             let systemPrompt = systemPromptText();
@@ -257,6 +252,12 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
         >
             {!showPreview ? (
                 <VStack spacing={4}>
+                    {!isAiReady() && (
+                        <Notice status="warning" isDismissible={false}>
+                            {aiNotReadyText()}
+                        </Notice>
+                    )}
+
                     <Card>
                         <CardBody>
                             <VStack spacing={3}>
@@ -343,7 +344,7 @@ const AiDocWriterModal = ({ isOpen, onClose }) => {
                         <Button
                             variant="primary"
                             onClick={handleGenerate}
-                            disabled={isGenerating}
+                            disabled={isGenerating || !isAiReady()}
                         >
                             {isGenerating ? (
                                 <>

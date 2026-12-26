@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs;
 
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Ai\Client;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\Search;
 
@@ -101,7 +102,7 @@ class Frontend implements Hookable {
      * Leave the AI Summary block out of a password-protected doc's page, and an empty one out of every other page.
      *
      * The view script removes it too, but visitors without JavaScript would
-     * still see the empty block.
+     * still see the empty block. A doc keeps an empty one while the AI can fill it.
      *
      * @since 2.6.3
      *
@@ -110,7 +111,10 @@ class Frontend implements Hookable {
      * @return string
      */
     public function hide_ai_summary_on_protected_doc( $block_content ) {
-        if ( is_singular( 'docs' ) ? post_password_required( get_queried_object() ) : false !== strpos( $block_content, 'data-has-content="false"' ) ) {
+        $is_doc   = is_singular( 'docs' );
+        $is_empty = false !== strpos( $block_content, 'data-has-content="false"' );
+
+        if ( ( $is_doc && post_password_required( get_queried_object() ) ) || ( $is_empty && ! ( $is_doc && wedocs_get_container()->get( Client::class )->is_ready() ) ) ) {
             return '';
         }
 
@@ -129,13 +133,9 @@ class Frontend implements Hookable {
      * @return array
      */
     private function ai_summary_script_data() {
-        $doc         = is_singular( 'docs' ) ? get_queried_object() : null;
-        $ai_settings = wedocs_get_option( 'ai', 'wedocs_settings', [] );
-        $provider    = is_array( $ai_settings ) ? ( $ai_settings['default_provider'] ?? 'openai' ) : '';
-        $configured  = ! empty( $ai_settings['providers'][ $provider ]['api_key'] );
-
+        $doc          = is_singular( 'docs' ) ? get_queried_object() : null;
         $protected    = $doc instanceof \WP_Post && post_password_required( $doc );
-        $can_generate = $configured && $doc instanceof \WP_Post && ! $protected
+        $can_generate = wedocs_get_container()->get( Client::class )->is_ready() && $doc instanceof \WP_Post && ! $protected
             && ( current_user_can( 'edit_post', $doc->ID ) || 'publish' === $doc->post_status );
 
         return [
