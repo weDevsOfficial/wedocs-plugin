@@ -30,7 +30,8 @@ import { keepPanelOpen } from '@/shared/components/SidePanel';
 import { StatusDot } from '@/shared/components/StatusDot';
 import { count } from '@/shared/utils/numbers';
 
-import { EntryItems, TrashItem, useEditing } from './editing';
+import { useEditing } from './editing';
+import { EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu } from './extras';
 import type { DocItem } from './extras';
 import type { Article } from './types';

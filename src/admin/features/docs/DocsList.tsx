@@ -11,7 +11,8 @@ import { LastChange } from '@/shared/components/LastChange';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
 
-import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
+import { useEditing } from './editing';
+import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';

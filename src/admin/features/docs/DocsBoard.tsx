@@ -12,7 +12,8 @@ import type { Move } from '@/shared/board/layout';
 import { StatusDot } from '@/shared/components/StatusDot';
 import type { View } from '@/shared/components/ViewSwitch';
 
-import { AddButton, EntryItems, TrashItem, useEditing } from './editing';
+import { useEditing } from './editing';
+import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';

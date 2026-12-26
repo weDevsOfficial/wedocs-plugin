@@ -12,7 +12,8 @@ import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 import { dateTime } from '@/shared/utils/dates';
 
 import { ArticleTree } from './ArticleTree';
-import { AddButton, iconLabel, useEditing } from './editing';
+import { useEditing } from './editing';
+import { AddButton, iconLabel } from './EntryMenu';
 import { ArticleCount, LastEditor, SectionIcon } from './parts';
 import type { Doc, Section } from './types';
 

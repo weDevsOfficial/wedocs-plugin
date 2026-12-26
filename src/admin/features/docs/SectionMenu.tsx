@@ -5,7 +5,8 @@ import type { JSX } from 'react';
 
 import { CardMenu } from '@/shared/board/CardMenu';
 
-import { EntryItems, TrashItem, useEditing } from './editing';
+import { useEditing } from './editing';
+import { EntryItems, TrashItem } from './EntryMenu';
 import { sectionItem, useAddOns } from './extras';
 import type { DocColumn } from './model';
 import type { Section } from './types';
