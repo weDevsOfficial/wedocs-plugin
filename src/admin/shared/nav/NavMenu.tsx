@@ -106,7 +106,7 @@ export function NavMenu( {
                     className={ slim ? 'absolute end-1 top-1 flex' : 'flex' }
                   >
                     <Dot
-                      testId={ `wedocs-nav-${ id }-unsaved` }
+                      testId={ `wedocs-unsaved-${ id }` }
                       label={ __( 'Unsaved changes', 'wedocs' ) }
                       className="bg-status-pending"
                     />

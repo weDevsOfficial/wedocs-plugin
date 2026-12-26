@@ -50,7 +50,11 @@ test.describe('Text that is not saved', () => {
     await docs.startDoc(title);
   });
 
-  test('UT0001 : Escape asks first: Stay keeps the text, Leave drops it', async () => {
+  test('UT0001 : Cancel, a click beside the form and Escape ask first: Stay keeps the text, Leave drops it', async () => {
+    await page.getByTestId(S.cancel).click();
+    await stay();
+    await page.mouse.click(5, 300);
+    await stay();
     await page.keyboard.press('Escape');
     await stay();
 
