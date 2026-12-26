@@ -59,6 +59,9 @@ export const startListHandle = () => {
   handle.setAttribute( 'aria-valuemax', '640' );
   handle.setAttribute( 'aria-valuenow', String( now() ) );
 
+  // As the list gets wider, a link comes below the place that was pressed. The browser would drag that, and end this drag.
+  handle.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
+
   handle.addEventListener( 'pointerdown', ( down ) => {
     if ( down.button !== 0 ) {
       return;
