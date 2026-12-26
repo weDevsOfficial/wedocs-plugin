@@ -1201,17 +1201,19 @@ function wedocs_get_ai_settings_for_frontend() {
 }
 
 /**
- * Escape the brackets in HTML that holds something of the request: WordPress,
- * or a page builder, may look for shortcodes in it afterwards.
+ * Escape the brackets in links that repeat the address of the request: WordPress,
+ * or a page builder, looks for shortcodes in them afterwards.
+ *
+ * Not as HTML entities, which Elementor decodes before WordPress looks.
  *
  * @since WEDOCS_SINCE
  *
- * @param string $html HTML, or the value of an attribute.
+ * @param string $links An address, or HTML whose only brackets are in addresses.
  *
  * @return string
  */
-function wedocs_escape_shortcodes( $html ) {
-	return str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], (string) $html );
+function wedocs_escape_shortcodes( $links ) {
+	return str_replace( [ '[', ']' ], [ '%5B', '%5D' ], (string) $links );
 }
 
 /**

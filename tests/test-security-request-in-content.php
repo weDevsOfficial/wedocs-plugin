@@ -8,7 +8,8 @@
 /**
  * The links to the other pages of a list repeat the arguments of the request,
  * and WordPress looks for shortcodes in the content after the blocks are
- * drawn. A page builder does it once more with the output of a shortcode.
+ * drawn. A page builder does it once more with the output of a shortcode,
+ * and decodes entities on the way.
  */
 class WeDocs_Security_Request_In_Content_Test extends WeDocs_Security_TestCase {
 
@@ -81,7 +82,7 @@ class WeDocs_Security_Request_In_Content_Test extends WeDocs_Security_TestCase {
 		the_post();
 
 		$html = apply_filters( 'the_content', get_the_content() );
-		$html = do_shortcode( $html );
+		$html = do_shortcode( html_entity_decode( $html ) );
 
 		$this->assertStringContainsString( $arg . '=2', $html, 'The list has a second page.' );
 		$this->assertSame( [], $this->runs );

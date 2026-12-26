@@ -60,7 +60,7 @@ if (! function_exists('wedocs_extract_headings_from_content_safe')) {
         }
 
         // Convert h-tags to lowercase for pattern matching
-        $supported_tags = array_map('strtolower', $supported_headings);
+        $supported_tags = array_map(static fn($tag) => preg_quote(strtolower($tag), '/'), $supported_headings);
         $pattern = '/<(' . implode('|', $supported_tags) . ')(?:[^>]*(?:\s+id=["\']([^"\']*)["\'])?[^>]*)>(.*?)<\/\1>/i';
 
         if (preg_match_all($pattern, $content, $matches, PREG_SET_ORDER)) {

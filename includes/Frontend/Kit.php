@@ -116,7 +116,7 @@ final class Kit {
         }
 
         // An address may hold what a visitor put into this one: no shortcode may start in it.
-        $address = static fn( $number ) => str_replace( [ '[', ']' ], [ '%5B', '%5D' ], esc_url_raw( $url( $number ) ) );
+        $address = static fn( $number ) => wedocs_escape_shortcodes( esc_url_raw( $url( $number ) ) );
         $items   = [];
 
         foreach ( array_unique( array_merge( [ 1 ], range( max( 1, $page - 1 ), min( $pages, $page + 1 ) ), [ $pages ] ) ) as $number ) {
