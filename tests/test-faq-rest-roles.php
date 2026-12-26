@@ -217,6 +217,13 @@ class WeDocs_Faq_Rest_Roles_Test extends WeDocs_Faq_TestCase {
 		wp_set_current_user( $user->ID );
 		$this->assertRestRefused( $this->rest( 'POST', "/wedocs/v1/faq-groups/$group/duplicate" ), 'wedocs_permission_failure' );
 
+		// Who may not edit a question may not delete it, and the REST API of WordPress agrees.
+		foreach ( [ "/wedocs/v1/faqs/$public", "/wedocs/v1/faq-groups/$group", "/wp/v2/wedocs-faqs/$public" ] as $route ) {
+			$this->assertSame( 403, $this->rest( 'DELETE', $route )->get_status(), $route );
+		}
+
+		$this->assertSame( 'publish', get_post_status( $public ) );
+
 		add_filter(
 			'map_meta_cap',
 			static function ( $caps, $cap ) {

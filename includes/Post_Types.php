@@ -271,12 +271,12 @@ class Post_Types implements Hookable {
             // The delete_*_docs caps are never granted to any role, and the
             // user_has_cap filter in Capability only covers the docs post type
             // on classic edit screens, so REST deletes would always 403.
-            // Deleting a FAQ needs the same access as creating one.
+            // Who may edit a FAQ may delete it, and nobody else.
             'capabilities'        => [
                 'delete_posts'           => 'edit_docs',
-                'delete_others_posts'    => 'edit_docs',
-                'delete_published_posts' => 'edit_docs',
-                'delete_private_posts'   => 'edit_docs',
+                'delete_others_posts'    => 'edit_others_docs',
+                'delete_published_posts' => 'edit_published_docs',
+                'delete_private_posts'   => 'edit_private_docs',
             ],
         ];
 
