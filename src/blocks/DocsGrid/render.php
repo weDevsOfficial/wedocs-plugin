@@ -393,7 +393,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
                     // avoid add_query_arg() URL-encoding the %#% placeholder.
                     $_paged_base = add_query_arg( 'wedocs_paged', 'WEDOCS_PAGE_NUM', get_permalink() );
                     $_paged_base = str_replace( 'WEDOCS_PAGE_NUM', '%#%', $_paged_base );
-                    echo paginate_links(array(
+                    echo wedocs_escape_shortcodes( paginate_links(array(
                         'base'      => $_paged_base,
                         'format'    => '',
                         'total'     => $total_pages,
@@ -401,7 +401,7 @@ if (! function_exists('render_wedocs_docs_grid')) {
                         'prev_text' => '&larr;',
                         'next_text' => '&rarr;',
                         'type'      => 'list',
-                    ));
+                    )) );
                     ?>
                 </nav>
             <?php endif; ?>

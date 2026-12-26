@@ -49,7 +49,7 @@ final class DocsHomePart {
             'open'       => 'on' !== wedocs_get_general_settings( 'collapse_articles', 'off' ),
             'search'     => 'on' === ( $args['enable_search'] ?? '' ) ? [
                 'action' => esc_url_raw( home_url( '/' ) ),
-                'value'  => (string) get_search_query( false ),
+                'value'  => str_replace( [ '[', ']' ], '', (string) get_search_query( false ) ),
             ] : null,
             'pagination' => Kit::pagination_data(
                 (int) $args['current_page'],

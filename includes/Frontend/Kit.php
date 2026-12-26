@@ -115,7 +115,9 @@ final class Kit {
             return null;
         }
 
-        $items = [];
+        // An address may hold what a visitor put into this one: no shortcode may start in it.
+        $address = static fn( $number ) => str_replace( [ '[', ']' ], [ '%5B', '%5D' ], esc_url_raw( $url( $number ) ) );
+        $items   = [];
 
         foreach ( array_unique( array_merge( [ 1 ], range( max( 1, $page - 1 ), min( $pages, $page + 1 ) ), [ $pages ] ) ) as $number ) {
             // `page` 0 stands for the ones left out in between.
@@ -125,15 +127,15 @@ final class Kit {
 
             $items[] = [
                 'page' => $number,
-                'url'  => esc_url_raw( $url( $number ) ),
+                'url'  => $address( $number ),
             ];
         }
 
         return [
             'page'  => $page,
             'items' => $items,
-            'prev'  => $page > 1 ? esc_url_raw( $url( $page - 1 ) ) : '',
-            'next'  => $page < $pages ? esc_url_raw( $url( $page + 1 ) ) : '',
+            'prev'  => $page > 1 ? $address( $page - 1 ) : '',
+            'next'  => $page < $pages ? $address( $page + 1 ) : '',
             'text'  => [
                 'label' => Html::plain( __( 'Pagination', 'wedocs' ) ),
                 'prev'  => Html::plain( __( 'Previous', 'wedocs' ) ),

@@ -968,7 +968,7 @@ class Search extends Widget_Base {
                             type="search"
                             class="wedocs-search-input"
                             placeholder="<?php echo esc_attr($settings['placeholder']); ?>"
-                            value="<?php echo get_search_query(); ?>"
+                            value="<?php echo wedocs_escape_shortcodes( get_search_query() ); ?>"
                             name="s"
                             title="<?php echo esc_attr($settings['placeholder']); ?>" />
                         <input type="hidden" name="post_type" value="docs" />

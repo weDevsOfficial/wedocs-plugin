@@ -1201,6 +1201,20 @@ function wedocs_get_ai_settings_for_frontend() {
 }
 
 /**
+ * Escape the brackets in HTML that holds something of the request: WordPress,
+ * or a page builder, may look for shortcodes in it afterwards.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $html HTML, or the value of an attribute.
+ *
+ * @return string
+ */
+function wedocs_escape_shortcodes( $html ) {
+	return str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], (string) $html );
+}
+
+/**
  * Check if weDocs Pro is active.
  *
  * @since 2.1.15

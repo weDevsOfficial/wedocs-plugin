@@ -3000,13 +3000,13 @@ class DocsGrid extends Widget_Base {
                 <div class="wedocs-grid-filters">
                     <?php if ($enable_search): ?>
                         <div class="wedocs-grid-search">
-                            <input type="text" placeholder="<?php echo esc_attr($search_placeholder); ?>" class="wedocs-grid-search-input" data-grid-id="<?php echo $this->get_id(); ?>">
+                            <input type="text" placeholder="<?php echo esc_attr($search_placeholder); ?>" class="wedocs-grid-search-input" data-grid-id="<?php echo esc_attr( $this->get_id() ); ?>">
                         </div>
                     <?php endif; ?>
 
                     <?php if ($enable_sorting): ?>
                         <div class="wedocs-grid-sort">
-                            <select class="wedocs-grid-sort-select" data-grid-id="<?php echo $this->get_id(); ?>">
+                            <select class="wedocs-grid-sort-select" data-grid-id="<?php echo esc_attr( $this->get_id() ); ?>">
                                 <option value="title_asc"><?php _e('Title (A-Z)', 'wedocs'); ?></option>
                                 <option value="title_desc"><?php _e('Title (Z-A)', 'wedocs'); ?></option>
                                 <option value="date_desc"><?php _e('Newest First', 'wedocs'); ?></option>
@@ -3016,7 +3016,7 @@ class DocsGrid extends Widget_Base {
                     <?php endif; ?>
 
                     <?php if ($enable_view_toggle): ?>
-                        <div class="wedocs-view-toggle" data-grid-id="<?php echo $this->get_id(); ?>">
+                        <div class="wedocs-view-toggle" data-grid-id="<?php echo esc_attr( $this->get_id() ); ?>">
                             <button type="button" class="wedocs-view-toggle__btn <?php echo ($doc_style !== 'list') ? 'active' : ''; ?>" data-view="grid" title="<?php esc_attr_e('Grid View', 'wedocs'); ?>">
                                 <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="7" height="7"/><rect x="9" y="0" width="7" height="7"/><rect x="0" y="9" width="7" height="7"/><rect x="9" y="9" width="7" height="7"/></svg>
                             </button>
@@ -3034,7 +3034,7 @@ class DocsGrid extends Widget_Base {
                 </div>
             <?php endif; ?>
 
-            <div class="<?php echo esc_attr($grid_class); ?>" data-grid-id="<?php echo $this->get_id(); ?>">
+            <div class="<?php echo esc_attr($grid_class); ?>" data-grid-id="<?php echo esc_attr( $this->get_id() ); ?>">
                 <?php foreach ($docs as $index => $doc): ?>
                     <?php echo self::render_doc_card($doc, $settings, $index); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- returns markup this class builds and escapes. ?>
                 <?php endforeach; ?>
@@ -3056,7 +3056,7 @@ class DocsGrid extends Widget_Base {
                         <?php
                         // Number pagination
                         $big = 999999999;
-                        echo paginate_links([
+                        echo wedocs_escape_shortcodes( paginate_links([
                             'base' => str_replace($big, '%#%', esc_url(get_pagenum_link($big))),
                             'format' => '?paged=%#%',
                             'current' => max(1, $paged),
@@ -3064,18 +3064,18 @@ class DocsGrid extends Widget_Base {
                             'prev_text' => '&laquo;',
                             'next_text' => '&raquo;',
                             'type' => 'plain',
-                        ]);
+                        ]) );
                         ?>
                     <?php elseif ($pagination_type === 'prev_next'): ?>
                         <div class="wedocs-prev-next">
                             <?php if ($paged > 1): ?>
-                                <a href="<?php echo get_pagenum_link($paged - 1); ?>" class="wedocs-prev"><?php _e('Previous', 'wedocs'); ?></a>
+                                <a href="<?php echo wedocs_escape_shortcodes( get_pagenum_link($paged - 1) ); ?>" class="wedocs-prev"><?php _e('Previous', 'wedocs'); ?></a>
                             <?php endif; ?>
 
                             <span class="wedocs-page-current"><?php printf(__('Page %d of %d', 'wedocs'), $paged, $max_pages); ?></span>
 
                             <?php if ($paged < $max_pages): ?>
-                                <a href="<?php echo get_pagenum_link($paged + 1); ?>" class="wedocs-next"><?php _e('Next', 'wedocs'); ?></a>
+                                <a href="<?php echo wedocs_escape_shortcodes( get_pagenum_link($paged + 1) ); ?>" class="wedocs-next"><?php _e('Next', 'wedocs'); ?></a>
                             <?php endif; ?>
                         </div>
                     <?php elseif ($pagination_type === 'ajax' || $pagination_type === 'infinite'): ?>
@@ -3083,7 +3083,7 @@ class DocsGrid extends Widget_Base {
                             <button class="wedocs-load-more"
                                 data-page="<?php echo absint( $paged ); ?>"
                                 data-max-pages="<?php echo absint( $max_pages ); ?>"
-                                data-widget-id="<?php echo $this->get_id(); ?>">
+                                data-widget-id="<?php echo esc_attr( $this->get_id() ); ?>">
                                 <?php echo esc_html($load_more_text); ?>
                             </button>
                         <?php endif; ?>
