@@ -59,7 +59,7 @@ class LegacyServices implements Hookable {
         }
 
         if ( wp_doing_ajax() ) {
-            $this->services['ajax'] = $container->get( \WeDevs\WeDocs\Ajax::class );
+            $this->start( 'ajax', \WeDevs\WeDocs\Ajax::class );
         }
 
         $this->start( 'api', \WeDevs\WeDocs\API::class );

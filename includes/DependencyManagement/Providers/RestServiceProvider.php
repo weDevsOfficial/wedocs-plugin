@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\DependencyManagement\Providers;
 
+use WeDevs\WeDocs\Ajax;
 use WeDevs\WeDocs\API;
 use WeDevs\WeDocs\DependencyManagement\BaseServiceProvider;
 use WeDevs\WeDocs\REST\AiController;
@@ -38,7 +39,8 @@ use WeDevs\WeDocs\Services\Upgrader;
 use WeDevs\WeDocs\Services\Voting;
 
 /**
- * The REST controllers of `wedocs/v1` and the manager that registers them.
+ * The REST controllers of `wedocs/v1` and the manager that registers them, and
+ * the older ways to ask weDocs: `wp/v2/docs` and admin-ajax.
  *
  * Every controller of weDocs is listed here. The container answers a request
  * for all RestRoute services with the ones already bound, and this provider is
@@ -70,6 +72,7 @@ class RestServiceProvider extends BaseServiceProvider {
         FaqsController::class,
         MigrationController::class,
         IconsController::class,
+        Ajax::class,
         API::class,
         API\API::class,
     ];
@@ -99,6 +102,7 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( MigrationController::class )->addArgument( Migration::class );
 
         // LegacyServices starts these: what weDocs has outside of its own namespace.
+        $this->share_for_later( Ajax::class )->addArguments( [ Voting::class, FeedbackMail::class, Search::class, DocAccess::class, Promotion::class ] );
         $this->share_for_later( API::class )->addArguments( [ API\API::class, DocVisibility::class ] );
         $this->share_for_later( API\API::class );
     }

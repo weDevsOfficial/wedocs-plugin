@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\FeedbackMail;
 use WeDevs\WeDocs\Services\Promotion;
@@ -15,7 +16,7 @@ use WeDevs\WeDocs\Services\Voting;
  * service in the shape its script expects. The rules are in the services, the
  * same ones as behind the routes of `wedocs/v1`.
  */
-class Ajax {
+class Ajax implements Hookable {
 
     /**
      * Voting.
@@ -53,7 +54,7 @@ class Ajax {
     private $promotion;
 
     /**
-     * Bind actions.
+     * Constructor.
      *
      * @since WEDOCS_SINCE Takes the services.
      *
@@ -69,7 +70,16 @@ class Ajax {
         $this->search    = $search;
         $this->access    = $access;
         $this->promotion = $promotion;
+    }
 
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         // Get documentations stuff.
         add_action('wp_ajax_wedocs_get_docs', [$this, 'get_docs']);
         add_action('wp_ajax_nopriv_wedocs_get_docs', [$this, 'get_docs']);
