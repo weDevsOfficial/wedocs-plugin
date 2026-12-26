@@ -41,7 +41,7 @@ class DocListStore {
         // get_pages() leaves the meta out, and the flag would be a query for each doc.
         update_meta_cache( 'post', wp_list_pluck( $docs, 'ID' ) );
 
-        return array_filter( $docs, fn( $doc ) => '1' !== get_post_meta( $doc->ID, DocStore::VENDOR_META, true ) );
+        return array_filter( $docs, fn( $doc ) => ! DocStore::is_for_vendors( $doc->ID ) );
     }
 
     /**
@@ -72,7 +72,7 @@ class DocListStore {
             ]
         );
 
-        return array_filter( $docs, static fn( $doc ) => '1' !== get_post_meta( $doc->ID, DocStore::VENDOR_META, true ) );
+        return array_filter( $docs, static fn( $doc ) => ! DocStore::is_for_vendors( $doc->ID ) );
     }
 
     /**
@@ -161,7 +161,7 @@ class DocListStore {
         );
 
         foreach ( $docs as $doc ) {
-            if ( '1' !== get_post_meta( $doc->ID, DocStore::VENDOR_META, true ) ) {
+            if ( ! DocStore::is_for_vendors( $doc->ID ) ) {
                 $children[ (int) $doc->post_parent ][] = $doc;
             }
         }

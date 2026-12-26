@@ -13,6 +13,7 @@ use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocsHome;
 use WeDevs\WeDocs\Services\DocTemplates;
 use WeDevs\WeDocs\Services\DocVisibility;
+use WeDevs\WeDocs\Services\Search;
 use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\SingleDoc;
 use WeDevs\WeDocs\Services\Voting;
@@ -64,10 +65,10 @@ class FrontendServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( Renderer::class )->addArguments( [ DocsHome::class, Voting::class, DocTemplates::class ] );
         $this->share_with_implements_tags( DocsGridBlock::class );
         $this->share_with_implements_tags( Prerender::class )->addArgument( Analytics::class );
-        $this->share_with_implements_tags( MarkdownPages::class )->addArguments( [ DocAccess::class, DocVisibility::class, SingleDoc::class, DocsHome::class, DocListStore::class, Analytics::class ] );
+        $this->share_with_implements_tags( MarkdownPages::class )->addArguments( [ DocAccess::class, DocVisibility::class, SingleDoc::class, DocsHome::class, Analytics::class ] );
 
         // LegacyServices starts the first and the last, and Frontend the two between.
-        $this->share_for_later( Frontend::class )->addArguments( [ Shortcode::class, Theme_Support::class, DocAccess::class ] );
+        $this->share_for_later( Frontend::class )->addArguments( [ Shortcode::class, Theme_Support::class, DocAccess::class, Search::class ] );
         $this->share_for_later( Shortcode::class );
         $this->share_for_later( Theme_Support::class );
         $this->share_for_later( TemplateManager::class )->addArgument( TemplateStore::class );

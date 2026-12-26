@@ -52,14 +52,14 @@ class DocStore implements DataStoreInterface {
      *
      * @var array<int, int>
      */
-    private $vendors = [];
+    private static $vendors = [];
 
     /**
      * State of the posts that $vendors was read from.
      *
      * @var string
      */
-    private $vendors_at = '';
+    private static $vendors_at = '';
 
     /**
      * Get one doc, in any status.
@@ -416,11 +416,11 @@ class DocStore implements DataStoreInterface {
      *
      * @return int[]
      */
-    public function vendor_ids(): array {
+    public static function vendor_ids(): array {
         $ids = get_posts(
             [
                 'post_type'                  => Doc::POST_TYPE,
-                'post_status'                => [ 'publish', 'draft', 'pending', 'private', 'future' ],
+                'post_status'                => [ 'publish', 'draft', 'pending', 'private', 'future', 'trash' ],
                 'posts_per_page'             => -1,
                 'fields'                     => 'ids',
                 'no_found_rows'              => true,
@@ -447,16 +447,38 @@ class DocStore implements DataStoreInterface {
      *
      * @return bool
      */
-    public function is_for_vendors( int $id ): bool {
+    public static function is_for_vendors( int $id ): bool {
         // WordPress changes this value on every change of a post or its meta.
         $state = wp_cache_get_last_changed( 'posts' );
 
-        if ( $state !== $this->vendors_at ) {
-            $this->vendors    = array_flip( $this->vendor_ids() );
-            $this->vendors_at = $state;
+        if ( $state !== self::$vendors_at ) {
+            self::$vendors    = array_flip( self::vendor_ids() );
+            self::$vendors_at = $state;
         }
 
-        return isset( $this->vendors[ $id ] );
+        return isset( self::$vendors[ $id ] );
+    }
+
+    /**
+     * Get the clauses that keep the docs with the flag of Dokan vendors out of a query.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array For `meta_query`.
+     */
+    public static function without_vendor_docs(): array {
+        return [
+            'relation' => 'OR',
+            [
+                'key'     => self::VENDOR_META,
+                'value'   => '1',
+                'compare' => '!=',
+            ],
+            [
+                'key'     => self::VENDOR_META,
+                'compare' => 'NOT EXISTS',
+            ],
+        ];
     }
 
     /**

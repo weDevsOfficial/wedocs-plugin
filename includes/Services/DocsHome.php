@@ -257,6 +257,19 @@ class DocsHome {
     }
 
     /**
+     * Get the docs that are open to every reader.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args Arguments of WP_Query: how many, and which to leave out.
+     *
+     * @return array<int, \WP_Post[]> In their order, by the ID of the one above them.
+     */
+    public function open_docs( array $args ): array {
+        return $this->store->open_docs( $args );
+    }
+
+    /**
      * Leave out the docs the current reader may not read.
      *
      * @since WEDOCS_SINCE

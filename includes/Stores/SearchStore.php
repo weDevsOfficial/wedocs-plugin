@@ -71,7 +71,7 @@ class SearchStore {
                 'posts_per_page'             => -1,
                 'orderby'                    => 'menu_order',
                 'order'                      => 'ASC',
-                'meta_query'                 => $vendor ? $vendor_docs : wedocs_exclude_vendor_doc_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                'meta_query'                 => $vendor ? $vendor_docs : DocStore::without_vendor_docs(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 'update_post_term_cache'     => false,
                 // Frontend leaves vendor docs out of a query that does not say so.
                 'wedocs_include_vendor_docs' => $vendor,

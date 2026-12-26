@@ -112,7 +112,7 @@ class Search {
         ];
 
         if ( $in ) {
-            $args['post__in'] = array_merge( [ $in ], $this->docs->descendant_ids( [ $in ], 'publish' ) );
+            $args['post__in'] = $this->within( $in );
         }
 
         // Without a status WP_Query finds published docs, and the private ones the user may read.
@@ -126,6 +126,19 @@ class Search {
             'items' => $this->rows( $found['ids'] ),
             'total' => $found['total'],
         ];
+    }
+
+    /**
+     * Get the docs that a search in one doc looks at: it, and what is published below it.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $doc_id Post ID.
+     *
+     * @return int[]
+     */
+    public function within( int $doc_id ): array {
+        return array_merge( [ $doc_id ], $this->docs->descendant_ids( [ $doc_id ], 'publish' ) );
     }
 
     /**

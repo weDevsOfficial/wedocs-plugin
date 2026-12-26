@@ -4,6 +4,7 @@ namespace WeDevs\WeDocs;
 
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\Search;
 use WP_Query;
 
 /**
@@ -33,6 +34,13 @@ class Frontend implements Hookable {
     private $access;
 
     /**
+     * Search.
+     *
+     * @var Search
+     */
+    private $search;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE Takes the services.
@@ -40,11 +48,13 @@ class Frontend implements Hookable {
      * @param Shortcode     $shortcode Shortcodes.
      * @param Theme_Support $theme     Support for some themes.
      * @param DocAccess     $access    Doc access.
+     * @param Search        $search    Search.
      */
-    public function __construct( Shortcode $shortcode, Theme_Support $theme, DocAccess $access ) {
+    public function __construct( Shortcode $shortcode, Theme_Support $theme, DocAccess $access, Search $search ) {
         $this->shortcode = $shortcode;
         $this->theme     = $theme;
         $this->access    = $access;
+        $this->search    = $search;
     }
 
     /**
@@ -377,15 +387,7 @@ class Frontend implements Hookable {
         $param = isset( $_GET['search_in_doc'] ) ? sanitize_text_field( $_GET['search_in_doc'] ) : false;
 
         if ( $param && 'all' != $param ) {
-            $parent_doc_id = intval( $param );
-            $post__in      = [ $parent_doc_id => $parent_doc_id ];
-            $children_docs = wedocs_get_posts_children( $parent_doc_id, 'docs' );
-
-            if ( $children_docs ) {
-                $post__in = array_merge( $post__in, wp_list_pluck( $children_docs, 'ID' ) );
-            }
-
-            $query->set( 'post__in', $post__in );
+            $query->set( 'post__in', $this->search->within( intval( $param ) ) );
         }
     }
 

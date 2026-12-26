@@ -9,7 +9,6 @@ use WeDevs\WeDocs\Services\DocAccess;
 use WeDevs\WeDocs\Services\DocsHome;
 use WeDevs\WeDocs\Services\DocVisibility;
 use WeDevs\WeDocs\Services\SingleDoc;
-use WeDevs\WeDocs\Stores\DocListStore;
 
 /**
  * The docs as Markdown, for AI tools and for who wants the plain text.
@@ -61,13 +60,6 @@ class MarkdownPages implements Hookable {
     private $home;
 
     /**
-     * Doc list store.
-     *
-     * @var DocListStore
-     */
-    private $store;
-
-    /**
      * Analytics.
      *
      * @var Analytics
@@ -90,15 +82,13 @@ class MarkdownPages implements Hookable {
      * @param DocVisibility $visibility Docs that are hidden because of one above them.
      * @param SingleDoc     $single     What is below a doc.
      * @param DocsHome      $home       Docs home.
-     * @param DocListStore  $store      Doc list store.
      * @param Analytics     $analytics  Analytics.
      */
-    public function __construct( DocAccess $access, DocVisibility $visibility, SingleDoc $single, DocsHome $home, DocListStore $store, Analytics $analytics ) {
+    public function __construct( DocAccess $access, DocVisibility $visibility, SingleDoc $single, DocsHome $home, Analytics $analytics ) {
         $this->access     = $access;
         $this->visibility = $visibility;
         $this->single     = $single;
         $this->home       = $home;
-        $this->store      = $store;
         $this->analytics  = $analytics;
     }
 
@@ -330,7 +320,7 @@ class MarkdownPages implements Hookable {
      * @return string
      */
     public function all(): string {
-        $children = $this->store->open_docs( $this->visibility->restrict_query_args( [ 'posts_per_page' => self::MOST ], 0 ) );
+        $children = $this->home->open_docs( $this->visibility->restrict_query_args( [ 'posts_per_page' => self::MOST ], 0 ) );
         $parts    = [ '# ' . self::plain( get_bloginfo( 'name' ) ) ];
         $about    = self::plain( get_bloginfo( 'description' ) );
 

@@ -1144,18 +1144,7 @@ function wedocs_is_pro_active() {
  * @return array
  */
 function wedocs_exclude_vendor_doc_meta_query() {
-    return array(
-        'relation' => 'OR',
-        array(
-            'key'     => '_is_vendor_doc',
-            'value'   => '1',
-            'compare' => '!=',
-        ),
-        array(
-            'key'     => '_is_vendor_doc',
-            'compare' => 'NOT EXISTS',
-        ),
-    );
+    return \WeDevs\WeDocs\Stores\DocStore::without_vendor_docs();
 }
 
 /**
