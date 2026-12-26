@@ -177,6 +177,8 @@ weDocs Pro unlocks advanced tools for businesses that need deeper customization,
 
 weDocs uses the Appsero SDK to collect telemetry data (only with user permission) to help improve product stability and performance.
 
+The "What's new" button in the weDocs admin shows the list of changes in weDocs from [Headway](https://headwayapp.co/). The list is loaded only when you open it. ([Privacy policy](https://headwayapp.co/privacy))
+
 ---
 
 ## Screenshots

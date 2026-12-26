@@ -8,7 +8,7 @@ import { LinkButton } from '@/shared/components/LinkButton';
 import { PREMIUM } from '@/shared/nav';
 
 // In a low window only the button stays, so that the way out below it does.
-const LOW = '[@media(max-height:860px)]:hidden';
+const LOW = '[@media(max-height:900px)]:hidden';
 
 export function ProCard( {
   onNavigate,
@@ -19,7 +19,7 @@ export function ProCard( {
     <section
       aria-labelledby="wedocs-pro-card-title"
       data-testid="wedocs-pro-card"
-      className="rounded-lg bg-sidebar-accent p-3.5 [@media(max-height:860px)]:bg-transparent [@media(max-height:860px)]:p-0"
+      className="rounded-lg bg-sidebar-accent p-3.5 [@media(max-height:900px)]:bg-transparent [@media(max-height:900px)]:p-0"
     >
       <div className={ `flex items-center gap-3 ${ LOW }` }>
         <span className="flex size-9.5 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground">

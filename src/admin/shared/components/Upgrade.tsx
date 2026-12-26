@@ -16,6 +16,7 @@ import type { JSX, ReactNode } from 'react';
 import { useBoot } from '@/shared/hooks/useBoot';
 
 import { LinkButton } from './LinkButton';
+import { UpgradeSlides } from './UpgradeSlides';
 
 const UPGRADE_URL =
   'https://wedocs.co/pricing/?utm_source=wp-admin&utm_medium=admin-app&utm_campaign=upgrade';
@@ -85,65 +86,70 @@ export function UpgradeProvider( {
       <Dialog open={ isOpen } onOpenChange={ setOpen }>
         <DialogContent
           data-testid="wedocs-upgrade"
-          className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto bg-card p-0 sm:max-w-2xl"
+          className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto bg-card p-0 sm:max-w-2xl md:max-w-4xl"
         >
-          <DialogHeader className="gap-0 px-6 pt-7 text-start sm:px-8">
-            <span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <CrownIcon className="size-6" />
-            </span>
-            { label ? (
-              <p className="text-sm leading-6 font-medium text-primary">
-                { partOfPro( label ) }
-              </p>
-            ) : null }
-            <DialogTitle className="text-2xl leading-8 font-semibold text-foreground">
-              { offer?.title || __( 'Upgrade to', 'wedocs' ) } weDocs Pro
-            </DialogTitle>
-            <DialogDescription className="mt-1 text-[15px] leading-6 text-muted-foreground">
-              { offer?.subtitle }
-            </DialogDescription>
-          </DialogHeader>
-          <div className="px-6 py-6 sm:px-8">
-            <ul className="grid gap-x-8 gap-y-3 text-sm leading-6 sm:grid-cols-2">
-              { offer?.features?.map( ( { title, description }, index ) => (
-                <li key={ index } className="flex items-start gap-2.5">
-                  <Check
-                    aria-hidden="true"
-                    className="mt-1 size-4 shrink-0 text-success"
-                  />
-                  <span className="min-w-0">
-                    <span className="font-medium">{ title }</span>
-                    { title && description ? ' ' : null }
-                    { description }
-                  </span>
-                </li>
+          <div className="flex items-center gap-4 md:pe-8">
+            <div className="min-w-0 flex-1">
+              <DialogHeader className="gap-0 px-6 pt-7 text-start sm:px-8">
+                <span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <CrownIcon className="size-6" />
+                </span>
+                { label ? (
+                  <p className="text-sm leading-6 font-medium text-primary">
+                    { partOfPro( label ) }
+                  </p>
+                ) : null }
+                <DialogTitle className="text-2xl leading-8 font-semibold text-foreground">
+                  { offer?.title || __( 'Upgrade to', 'wedocs' ) } weDocs Pro
+                </DialogTitle>
+                <DialogDescription className="mt-1 text-[15px] leading-6 text-muted-foreground">
+                  { offer?.subtitle }
+                </DialogDescription>
+              </DialogHeader>
+              <div className="px-6 py-6 sm:px-8">
+                <ul className="grid gap-y-3 text-sm leading-6">
+                  { offer?.features?.map( ( { title, description }, index ) => (
+                    <li key={ index } className="flex items-start gap-2.5">
+                      <Check
+                        aria-hidden="true"
+                        className="mt-1 size-4 shrink-0 text-success"
+                      />
+                      <span className="min-w-0">
+                        <span className="font-medium">{ title }</span>
+                        { title && description ? ' ' : null }
+                        { description }
+                      </span>
+                    </li>
+                  ) ) }
+                </ul>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <LinkButton
+                    data-testid="wedocs-upgrade-buy"
+                    href={ offer?.button_url || UPGRADE_URL }
+                    external
+                  >
+                    { offer?.button_text || __( 'Upgrade to Pro', 'wedocs' ) }
+                  </LinkButton>
+                  <LinkButton
+                    data-testid="wedocs-upgrade-more"
+                    to="/premium"
+                    variant="outline"
+                    onClick={ close }
+                  >
+                    { __( 'See what is in it', 'wedocs' ) }
+                  </LinkButton>
+                </div>
+              </div>
+            </div>
+            <UpgradeSlides />
+          </div>
+          { offer?.footer_features?.length ? (
+            <ul className="mx-6 mb-6 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-border pt-4 sm:mx-8 text-[13px] leading-6 text-muted-foreground">
+              { offer.footer_features.map( ( line, index ) => (
+                <li key={ index }>{ line }</li>
               ) ) }
             </ul>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <LinkButton
-                data-testid="wedocs-upgrade-buy"
-                href={ offer?.button_url || UPGRADE_URL }
-                external
-              >
-                { offer?.button_text || __( 'Upgrade to Pro', 'wedocs' ) }
-              </LinkButton>
-              <LinkButton
-                data-testid="wedocs-upgrade-more"
-                to="/premium"
-                variant="outline"
-                onClick={ close }
-              >
-                { __( 'See what is in it', 'wedocs' ) }
-              </LinkButton>
-            </div>
-            { offer?.footer_features?.length ? (
-              <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-border pt-4 text-[13px] leading-6 text-muted-foreground">
-                { offer.footer_features.map( ( line, index ) => (
-                  <li key={ index }>{ line }</li>
-                ) ) }
-              </ul>
-            ) : null }
-          </div>
+          ) : null }
         </DialogContent>
       </Dialog>
     </Upgrade.Provider>

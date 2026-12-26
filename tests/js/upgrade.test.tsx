@@ -8,6 +8,7 @@ import { DashboardSample } from '@/features/pro-preview/DashboardSample';
 import { lockedFields } from '@/features/pro-preview/locked-fields';
 import { ProLocked } from '@/features/pro-preview/ProLocked';
 import { UpgradeProvider } from '@/shared/components/Upgrade';
+import { UpgradeSlides } from '@/shared/components/UpgradeSlides';
 
 import { render } from './render';
 
@@ -61,4 +62,24 @@ test.each( [
   expect( find( 'wedocs-upgrade-buy' )!.getAttribute( 'href' ) ).toContain(
     'wedocs.co/pricing'
   );
+} );
+
+test( 'the pictures go on by themselves until one is chosen', async () => {
+  jest.useFakeTimers();
+  await render( <UpgradeSlides /> );
+  const shown = () =>
+    [
+      ...document.querySelectorAll( '[data-testid^="wedocs-upgrade-slide-"]' ),
+    ].findIndex( ( dot ) => dot.getAttribute( 'aria-current' ) === 'true' );
+  const pass = ( ms: number ) =>
+    act( async () => jest.advanceTimersByTime( ms ) );
+
+  expect( shown() ).toBe( 0 );
+  await pass( 3600 );
+  expect( shown() ).toBe( 1 );
+
+  await act( async () => find( 'wedocs-upgrade-slide-4' )!.click() );
+  await pass( 9000 );
+  expect( shown() ).toBe( 3 );
+  jest.useRealTimers();
 } );

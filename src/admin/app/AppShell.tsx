@@ -23,11 +23,12 @@ import {
 } from '@wedevs/plugin-ui';
 import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
-import { ArrowLeft, LifeBuoy } from 'lucide-react';
+import { ArrowLeft, LifeBuoy, MessageSquareMore } from 'lucide-react';
 import type { JSX } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { Notices } from '@/features/notices/Notices';
+import { WhatsNew } from '@/shared/components/WhatsNew';
 import { HELP } from '@/shared/components/HelpLink';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { useUnloadGuard } from '@/shared/hooks/useUnloadGuard';
@@ -42,6 +43,12 @@ import { ProCard } from './ProCard';
 import { SiteSwitcher } from './SiteSwitcher';
 import { TopLine } from './TopLine';
 import { useMenuMode } from './useMenuMode';
+
+const FEEDBACK = 'https://feedback.wedevs.com/b/wedocs';
+
+// An entry at the foot of the strip of icons.
+const SLIM_ENTRY =
+  'flex size-10 shrink-0 items-center justify-center rounded-sm outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring';
 
 function Logo( { slim = false }: { readonly slim?: boolean } ): JSX.Element {
   const { urls } = useBoot();
@@ -88,6 +95,20 @@ function SlimNavigation( props: MenuSwitchProps ): JSX.Element {
           unsaved={ unsaved }
         />
       ) : null }
+      <div className="mt-auto flex flex-col gap-1">
+        <WhatsNew slim side="right" className={ SLIM_ENTRY } />
+        <a
+          data-testid="wedocs-admin-feedback"
+          href={ FEEDBACK }
+          target="_blank"
+          rel="noreferrer"
+          title={ __( 'Feedback', 'wedocs' ) }
+          className={ SLIM_ENTRY }
+        >
+          <MessageSquareMore aria-hidden="true" className="size-5" />
+          <span className="sr-only">{ __( 'Feedback', 'wedocs' ) }</span>
+        </a>
+      </div>
     </SidebarContent>
   );
 }
@@ -155,6 +176,22 @@ function Navigation( {
           <LifeBuoy aria-hidden="true" className="size-4" />
           { __( 'Help', 'wedocs' ) }
         </a>
+        <div className="flex flex-wrap justify-between whitespace-nowrap">
+          <WhatsNew
+            side="right"
+            className="flex min-h-9.5 items-center gap-2 rounded-sm ps-3.5 pe-2 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          />
+          <a
+            data-testid="wedocs-admin-feedback"
+            href={ FEEDBACK }
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-9.5 items-center gap-2 rounded-sm px-2 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          >
+            <MessageSquareMore aria-hidden="true" className="size-4" />
+            { __( 'Feedback', 'wedocs' ) }
+          </a>
+        </div>
         <p className="mt-1 px-3.5 text-sidebar-foreground/75">
           { sprintf(
             /* translators: %s: version number of the plugin. */
