@@ -38,7 +38,7 @@ export function MenuSwitch( { mode, onChange }: MenuSwitchProps ): JSX.Element {
           data-testid={ `wedocs-admin-menu-${ value }` }
           className="size-8 min-w-0 rounded-sm p-0 text-sidebar-foreground hover:bg-white/10 hover:text-white focus-visible:ring-sidebar-ring aria-pressed:bg-white/15 aria-pressed:text-white"
         >
-          <Icon aria-hidden="true" className="size-4 rtl:rotate-180" />
+          <Icon aria-hidden="true" className="size-4 rtl:-scale-x-100" />
         </ToggleGroupItem>
       ) ) }
     </ToggleGroup>

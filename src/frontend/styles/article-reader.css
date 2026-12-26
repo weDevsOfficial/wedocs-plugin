@@ -124,10 +124,6 @@
   }
 }
 
-[dir='rtl'] .wedocs-article--reader .wedocs-frontend.wedocs-docpage > .wedocs-docpage__open::after {
-  transform-origin: 100% 50%;
-}
-
 @supports (animation-timeline: scroll()) {
   .wedocs-article--reader .wedocs-frontend.wedocs-docpage > .wedocs-docpage__open::after {
     animation: wedocs-reader-progress linear;

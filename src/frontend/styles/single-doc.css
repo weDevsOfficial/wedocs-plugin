@@ -1687,7 +1687,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    inset: 20px 20px auto auto;
+    inset: 20px auto auto;
+    inset-inline-end: 20px;
     width: 40px;
     height: 40px;
     padding: 0;

@@ -13,5 +13,6 @@ module.exports = {
   setupFiles: [ '<rootDir>/tests/js/setup.js' ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/admin/$1',
+    'plugin-ui/src/components/ui/direction$': '<rootDir>/tests/js/direction.js',
   },
 };

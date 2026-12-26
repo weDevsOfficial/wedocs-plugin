@@ -7,9 +7,102 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import type { CollisionDetection, DndContextProps } from '@dnd-kit/core';
+import type {
+  CollisionDetection,
+  DndContextProps,
+  KeyboardCoordinateGetter,
+} from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, isRTL, sprintf } from '@wordpress/i18n';
+import { useCallback, useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
+
+/**
+ * Right to left, a box is scrolled from 0 down to a negative number. dnd-kit
+ * takes 0 and all below it for the left end, and never scrolls to the left. So
+ * the board is scrolled here when an arrow key goes to a column out of sight:
+ * the column comes under the card, and the card moves by what is left of the way.
+ * @param event
+ * @param args
+ */
+const nextPlace: KeyboardCoordinateGetter = ( event, args ) => {
+  const place = sortableKeyboardCoordinates( event, args );
+  const { collisionRect, scrollableAncestors } = args.context;
+  const board = scrollableAncestors[ 0 ];
+
+  if (
+    ! place ||
+    ! collisionRect ||
+    ! board ||
+    ! isRTL() ||
+    ! [ 'ArrowLeft', 'ArrowRight' ].includes( event.code )
+  ) {
+    return place;
+  }
+
+  const { left, right } = board.getBoundingClientRect();
+  const before = board.scrollLeft;
+
+  if ( place.x < left || place.x + collisionRect.width > right ) {
+    board.scrollLeft += place.x - args.currentCoordinates.x;
+  }
+
+  return { ...place, x: place.x - ( board.scrollLeft - before ) };
+};
+
+/**
+ * The same for the mouse and a finger: scrolls a board that is read from right
+ * to left on to the left, while a card is held at that edge. Numbers as in
+ * dnd-kit, which does it for the other edges.
+ * @param board
+ * @param isDragging
+ * @param detect     The `collisionDetection` of the board, which is told where the pointer is.
+ * @return What to give dnd-kit in place of it.
+ */
+export function useScrollLeft(
+  board: RefObject< HTMLElement | null >,
+  isDragging: boolean,
+  detect: CollisionDetection
+): CollisionDetection {
+  const pointer = useRef< number | undefined >( undefined );
+
+  useEffect( () => {
+    if ( ! isDragging || ! isRTL() ) {
+      return undefined;
+    }
+
+    pointer.current = undefined;
+    let start: number | undefined;
+    const timer = setInterval( () => {
+      const box = board.current;
+      const x = pointer.current;
+      start ??= x;
+
+      // Not before the card has moved that way: it can start at the edge.
+      if ( ! box || x === undefined || x >= start! ) {
+        return;
+      }
+
+      const { left, width } = box.getBoundingClientRect();
+      const edge = width * 0.2;
+
+      if ( x < left + edge ) {
+        box.scrollLeft -= ( 10 * ( left + edge - x ) ) / edge;
+      }
+    }, 5 );
+
+    return () => clearInterval( timer );
+  }, [ board, isDragging ] );
+
+  return useCallback(
+    ( args ) => {
+      pointer.current = args.pointerCoordinates?.x;
+
+      return detect( args );
+    },
+    [ detect ]
+  );
+}
 
 export function useDragSensors() {
   return useSensors(
@@ -19,7 +112,7 @@ export function useDragSensors() {
       activationConstraint: { delay: 250, tolerance: 8 },
     } ),
     useSensor( KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: nextPlace,
     } )
   );
 }

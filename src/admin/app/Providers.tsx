@@ -5,7 +5,10 @@
 
 import { ThemeProvider, Toaster } from '@wedevs/plugin-ui';
 import type { ThemeTokens } from '@wedevs/plugin-ui';
+import { isRTL } from '@wordpress/i18n';
 import type { JSX, ReactNode } from 'react';
+
+import { DirectionProvider } from './direction';
 
 /**
  * The look of the app, on top of plugin-ui's default light theme. `app.css`
@@ -73,7 +76,9 @@ export function Providers( {
       mode="light"
       storageKey={ false }
     >
-      { children }
+      <DirectionProvider direction={ isRTL() ? 'rtl' : 'ltr' }>
+        { children }
+      </DirectionProvider>
       <Toaster position="top-center" />
     </ThemeProvider>
   );

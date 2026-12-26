@@ -26,10 +26,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { __, sprintf } from '@wordpress/i18n';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
-import { dropAnimation, useDragSensors } from './drag';
+import { dropAnimation, useDragSensors, useScrollLeft } from './drag';
 import { DashedPlace, SortableCard } from './SortableCard';
 import { columnOf, layoutOf, moveTo } from './layout';
 import type { BoardCard, BoardColumn, BoardId, Layout, Move } from './layout';
@@ -140,6 +140,8 @@ export function Board<
 }: BoardProps< Card, Column > ): JSX.Element {
   const [ drag, setDrag ] = useState< Drag | null >( null );
   const sensors = useDragSensors();
+  const box = useRef< HTMLDivElement >( null );
+  const detect = useScrollLeft( box, drag !== null, closestInColumn );
 
   const home = useMemo( () => layoutOf( columns ), [ columns ] );
   const layout = drag?.layout ?? home;
@@ -266,7 +268,7 @@ export function Board<
   return (
     <DndContext
       sensors={ sensors }
-      collisionDetection={ closestInColumn }
+      collisionDetection={ detect }
       onDragStart={ start }
       onDragOver={ moveOver }
       onDragEnd={ drop }
@@ -277,6 +279,7 @@ export function Board<
       } }
     >
       <div
+        ref={ box }
         // Snapping would fight the scroll that follows a dragged card.
         className={ `min-h-0 flex-1 overflow-auto scroll-px-5 ${
           drag ? '' : 'max-md:snap-x max-md:snap-mandatory'

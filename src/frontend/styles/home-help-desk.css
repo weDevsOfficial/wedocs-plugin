@@ -57,6 +57,11 @@
   }
 }
 
+/* The build turns sides around for right to left, but not those of a mask. */
+[dir='rtl'] .wedocs-frontend .wedocs-fe-desk__pattern {
+  mask-image: linear-gradient(to left, transparent, #000 70%);
+}
+
 .wedocs-fe-desk__popular {
   @apply relative mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm;
   max-width: 640px;

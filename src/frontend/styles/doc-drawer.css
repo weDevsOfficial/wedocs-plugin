@@ -69,7 +69,8 @@
 
 .wedocs-frontend.wedocs-docpage .wedocs-docpage__close {
   position: absolute;
-  inset: 12px 12px auto auto;
+  inset: 12px auto auto;
+  inset-inline-end: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
