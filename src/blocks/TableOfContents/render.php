@@ -321,6 +321,9 @@ if (!empty($list_color)) {
     $content_styles[] = 'color: ' . esc_attr($list_color);
 }
 $content_styles[] = 'font-size: ' . esc_attr($list_font_size);
+if (!empty($list_hover_color)) {
+    $content_styles[] = '--wedocs-toc-hover: ' . esc_attr($list_hover_color);
+}
 
 // Generate TOC content
 $toc_content = wedocs_generate_toc_content_safe($supported_headings, $show_hierarchy, $show_numbering);

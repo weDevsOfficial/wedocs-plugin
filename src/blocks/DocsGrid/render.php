@@ -31,7 +31,8 @@ if (! function_exists('get_pagination_style_tag')) {
         $typography_vars = '';
         if ($font_size)       $typography_vars .= sprintf('--wedocs-pagination-font-size: %s;',       esc_attr($font_size));
         if ($font_weight)     $typography_vars .= sprintf('--wedocs-pagination-font-weight: %s;',     esc_attr($font_weight));
-        if ($font_family)     $typography_vars .= sprintf('--wedocs-pagination-font-family: %s;',     esc_attr($font_family));
+        // In a stylesheet an escaped quote would end the value, and most names of fonts have quotes.
+        if ($font_family)     $typography_vars .= sprintf('--wedocs-pagination-font-family: %s;',     preg_replace('/[^\p{L}\p{N} ,"\'()._-]/u', '', $font_family));
         if ($line_height)     $typography_vars .= sprintf('--wedocs-pagination-line-height: %s;',     esc_attr($line_height));
         if ($letter_spacing)  $typography_vars .= sprintf('--wedocs-pagination-letter-spacing: %s;',  esc_attr($letter_spacing));
         if ($text_decoration) $typography_vars .= sprintf('--wedocs-pagination-text-decoration: %s;', esc_attr($text_decoration));

@@ -123,3 +123,8 @@
         }
     }
 }
+
+/* The font of the theme, as the text around it. The reset above sets one of its own. */
+.wedocs-document.wedocs-doc-navigation-preview {
+    font-family: inherit;
+}

@@ -224,8 +224,21 @@ if (!defined('ABSPATH')) {
             'nonce' => wp_create_nonce('wedocs_helpful_feedback_nonce')
         ]);
 
+        // What the panels of WordPress add: font, colours, spacing, class. Not through
+        // get_block_wrapper_attributes(), which drops the shadow of the container.
+        $supports = WP_Block_Supports::get_instance()->apply_block_supports();
+
+        if (!empty($supports['class'])) {
+            $css_classes[] = $supports['class'];
+        }
+        if (!empty($supports['style'])) {
+            $container_styles[] = rtrim($supports['style'], '; ');
+        }
+
         // Generate unique block ID
-        $block_id = 'wedocs-helpful-feedback-' . $post_id . '-' . wp_rand(1000, 9999);
+        $block_id = ! empty($attributes['anchor']) && is_string($attributes['anchor'])
+            ? sanitize_html_class($attributes['anchor'])
+            : 'wedocs-helpful-feedback-' . $post_id . '-' . wp_rand(1000, 9999);
         ?>
 
         <div

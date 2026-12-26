@@ -103,4 +103,30 @@ class WeDocs_Docs_Grid_Block_Test extends WeDocs_Security_TestCase {
 
 		$this->assertStringNotContainsString( '<img src=x', $html );
 	}
+
+	/**
+	 * Fonts of a theme have quotes in their name, and the font is written into a stylesheet.
+	 */
+	public function test_the_font_of_the_page_numbers_reaches_the_site() {
+		$grid = [ 'docsPerPage' => '2' ];
+
+		$this->assertStringContainsString( '--wedocs-pagination-font-family: "Besley", serif;', $this->draw( $grid + [ 'paginationFontFamily' => '"Besley", serif' ] ) );
+		$this->assertStringNotContainsString( '<script>alert', $this->draw( $grid + [ 'paginationFontFamily' => 'x;}</style><script>alert(1)</script>' ] ) );
+	}
+
+	/**
+	 * What the panels of WordPress set on the block for votes shows on the site as in the editor.
+	 */
+	public function test_the_vote_block_takes_the_font_colour_and_class_of_the_editor() {
+		$this->go_to( get_permalink( $this->docs['Alpha'] ) );
+		the_post();
+
+		$html = do_blocks( '<!-- wp:wedocs/helpful-feedback {"fontFamily":"besley","className":"mine","anchor":"votes","style":{"color":{"text":"#123456"}}} /-->' );
+
+		$this->assertStringContainsString( 'has-besley-font-family', $html );
+		$this->assertMatchesRegularExpression( '/<div[^>]+class="[^"]*\bmine\b/', $html );
+		$this->assertMatchesRegularExpression( '/<div[^>]+id="votes"/', $html );
+		$this->assertStringContainsString( 'color:#123456', $html );
+		$this->assertStringContainsString( '#votes .wedocs-feedback-yes:hover', $html );
+	}
 }
