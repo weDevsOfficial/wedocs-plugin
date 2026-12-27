@@ -98,7 +98,7 @@ function useSteps( { totals, not_found: missed, needs_work: weak }: Stats ) {
         count( totals.unpublished )
       ),
       button: __( 'Go to Docs', 'wedocs' ),
-      to: '/',
+      to: '/docs',
     } );
   }
 
@@ -110,7 +110,7 @@ function useSteps( { totals, not_found: missed, needs_work: weak }: Stats ) {
         icon: PenLine,
         text: __( 'Your docs have no article yet.', 'wedocs' ),
         button: __( 'Write the first one', 'wedocs' ),
-        to: '/',
+        to: '/docs',
       } );
     }
 

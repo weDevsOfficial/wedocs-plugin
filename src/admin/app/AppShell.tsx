@@ -255,7 +255,7 @@ function Sidebar( props: MenuSwitchProps ): JSX.Element {
 export function AppShell(): JSX.Element {
   const { pathname } = useLocation();
   // A new screen replays the entrance; a panel inside Settings or a section of the docs does not.
-  const screen = pathname.split( '/' )[ 1 ]?.replace( /^section$/, '' );
+  const screen = pathname.split( '/' )[ 1 ];
   const { offset, ...menu } = useMenuMode();
   useUnloadGuard( useUnsavedSettings() );
 

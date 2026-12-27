@@ -300,7 +300,7 @@ export function MigrationSteps( props: MigrationStepsProps ): JSX.Element {
             source
           ) }
           action={
-            <LinkButton to="/">{ __( 'Go to Docs', 'wedocs' ) }</LinkButton>
+            <LinkButton to="/docs">{ __( 'Go to Docs', 'wedocs' ) }</LinkButton>
           }
         />
       );

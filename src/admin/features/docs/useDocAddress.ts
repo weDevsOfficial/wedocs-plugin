@@ -1,6 +1,6 @@
 /**
- * What the address of the docs screen says: `#/section/<id>` with the ID of a
- * doc shows that doc alone, as it did before 3.0, and with the ID of a section
+ * What the address of the docs screen says: `#/docs/<id>` with the ID of a
+ * doc shows that doc alone, and with the ID of a section
  * it opens the panel of the section.
  */
 
@@ -19,7 +19,7 @@ interface CameFrom {
 export function useDocAddress( docs: readonly Doc[] = [] ) {
   const navigate = useNavigate();
   const state = useLocation().state as CameFrom | null;
-  const id = Number( useMatch( '/section/:id' )?.params.id );
+  const id = Number( useMatch( '/docs/:id' )?.params.id );
   const isSection = docs.some( ( { sections } ) =>
     sections.some( ( section ) => section.id === id )
   );
@@ -34,17 +34,19 @@ export function useDocAddress( docs: readonly Doc[] = [] ) {
     alone,
     open: useCallback(
       ( section: Section ) =>
-        void navigate( `/section/${ section.id }`, {
+        void navigate( `/docs/${ section.id }`, {
           state: { fromList: true, doc } satisfies CameFrom,
         } ),
       [ navigate, doc ]
     ),
     // Back to the list, without one more step in the history.
     close: () =>
-      void ( fromList ? navigate( -1 ) : navigate( '/', { replace: true } ) ),
+      void ( fromList
+        ? navigate( -1 )
+        : navigate( '/docs', { replace: true } ) ),
     showAll: () => {
       if ( id ) {
-        void navigate( '/', { replace: true } );
+        void navigate( '/docs', { replace: true } );
       }
     },
   };

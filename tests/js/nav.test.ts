@@ -22,8 +22,8 @@ const base: readonly NavGroup[] = [
       {
         id: 'docs',
         label: 'Docs',
-        path: '/',
-        match: [ '/section' ],
+        path: '/docs',
+        match: [ '/trash' ],
         caps: [ CAPS.MANAGE_DOCS ],
       },
       {
@@ -107,8 +107,8 @@ test( 'a callback that mutates what it is given cannot change the base list', ()
 test( 'an entry is lit on its own route, on a screen below it and on its match routes', () => {
   const [ docs, settings ] = base[ 0 ]!.items;
 
-  expect( isNavItemActive( docs!, '/' ) ).toBe( true );
-  expect( isNavItemActive( docs!, '/section/12' ) ).toBe( true );
+  expect( isNavItemActive( docs!, '/docs' ) ).toBe( true );
+  expect( isNavItemActive( docs!, '/docs/12' ) ).toBe( true );
   expect( isNavItemActive( docs!, '/settings' ) ).toBe( false );
   expect( isNavItemActive( settings!, '/settings/assistant/ai-chat' ) ).toBe(
     true

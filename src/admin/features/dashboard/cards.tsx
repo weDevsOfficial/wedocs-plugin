@@ -269,7 +269,7 @@ function SmallCard( {
         { /* All of the card is the link. */ }
         <Link
           data-testid={ `wedocs-dashboard-open-${ id }` }
-          to="/"
+          to="/docs"
           className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
         >
           { label }

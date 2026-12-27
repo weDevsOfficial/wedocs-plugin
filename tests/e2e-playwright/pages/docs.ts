@@ -40,7 +40,7 @@ export class DocsPage extends Base {
   }
 
   /** Open a screen with its entry in the WordPress menu: '' for the docs. */
-  async openInWordPressMenu(screen: '' | 'dashboard') {
+  async openInWordPressMenu(screen: 'docs' | 'dashboard') {
     await this.page.locator(Selectors.admin.wordPressMenu(screen)).click();
   }
 

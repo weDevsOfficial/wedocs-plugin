@@ -163,28 +163,25 @@ function HomePage(): JSX.Element {
   const hasDocs = useCan( CAPS.MANAGE_DOCS );
   const first = useNav()[ 0 ]?.items[ 0 ];
 
-  return ! hasDocs && first ? (
-    <Navigate to={ first.path } replace />
-  ) : (
-    <CapabilityGate caps={ [ CAPS.MANAGE_DOCS ] }>
-      <DocsPage />
-    </CapabilityGate>
-  );
+  return <Navigate to={ hasDocs || ! first ? '/docs' : first.path } replace />;
 }
 
-/** The address of the access page of a doc before 3.0, in bookmarks and in the history of the browser. */
+/** The addresses of a doc before 3.0, in bookmarks and in the history of the browser. */
 function OldDocAddress(): JSX.Element {
-  return <Navigate to={ `/section/${ useParams().id }` } replace />;
+  return <Navigate to={ `/docs/${ useParams().id }` } replace />;
 }
 
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
+    { path: '/', element: HomePage },
     {
-      path: '/',
-      element: HomePage,
+      path: '/docs',
+      element: DocsPage,
+      caps: [ CAPS.MANAGE_DOCS ],
       // The same screen on one doc or one section. A child, so going there and back does not start it again.
-      children: [ { path: '/section/:id', element: () => null } ],
+      children: [ { path: '/docs/:id', element: () => null } ],
     },
+    { path: '/section/:id', element: OldDocAddress },
     { path: '/manager/:id', element: OldDocAddress },
     { path: '/trash', element: TrashPage, caps: [ CAPS.EDIT_DOCS ] },
     {

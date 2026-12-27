@@ -97,7 +97,7 @@ test.describe('What a role sees of weDocs', () => {
     for (const address of [...Object.values(administrators), '#/settings/shortcodes']) {
       // Each as the first page of a visit, not as a step inside the app.
       await page.goto('about:blank');
-      await docs.navigateToURL(docs.docsPage.replace('#/', address));
+      await docs.navigateToURL(docs.docsPage.replace('#/docs', address));
       await expect(page.getByTestId(S.problem), address).toBeVisible();
       await expect(page.getByTestId(S.title), address).toHaveCount(0);
       await expect(page.getByTestId(/^wedocs-setting/), address).toHaveCount(0);
