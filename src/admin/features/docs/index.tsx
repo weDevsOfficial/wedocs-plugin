@@ -4,7 +4,6 @@ import { toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useMemo } from 'react';
 import type { JSX } from 'react';
-import { useLocation } from 'react-router-dom';
 
 import type { ApiError } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
@@ -15,7 +14,6 @@ import type { EntryActions, MoveSection } from './types';
 const messageOf = ( error: unknown ) => ( error as ApiError ).message;
 
 export default function DocsPage(): JSX.Element {
-  const { state } = useLocation();
   const { docs, error } = useSelect( ( select ) => {
     const store = select( docsStore );
     return { docs: store.getDocs(), error: store.getError() };
@@ -48,7 +46,6 @@ export default function DocsPage(): JSX.Element {
   return (
     <DocsScreen
       docs={ docs }
-      only={ state?.doc }
       error={ error }
       onRetry={ load }
       onMoveSection={ onMoveSection }

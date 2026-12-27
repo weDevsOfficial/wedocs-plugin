@@ -31,6 +31,7 @@ import type {
   QuestionValues,
 } from './model';
 import { QuestionPanel } from './QuestionPanel';
+import { useQuestionAddress } from './useQuestionAddress';
 
 interface FaqScreenProps {
   /** Every group in the order of the site. Left out while they load. */
@@ -103,6 +104,23 @@ export function FaqScreen( {
     open: dialog.open,
     onClose: () => setDialog( ( current ) => ( { ...current, open: false } ) ),
   };
+
+  const address = useQuestionAddress();
+  const groupOf = ( id: number ) =>
+    groups?.find( ( { questions } ) =>
+      questions.some( ( question ) => question.id === id )
+    );
+  // The question stays in the panel while that closes.
+  const [ edited, setEdited ] = useState< {
+    readonly id: number;
+    readonly visit: string;
+    readonly group: Group;
+  } >();
+  const editedGroup = address.id ? groupOf( address.id ) : undefined;
+
+  if ( address.id && editedGroup && edited?.visit !== address.visit ) {
+    setEdited( { id: address.id, visit: address.visit, group: editedGroup } );
+  }
 
   const shown = visibleGroups( groups ?? [], search );
   const columns = toColumns( shown );
@@ -248,9 +266,7 @@ export function FaqScreen( {
           onDuplicateGroup={ ( { id } ) => onDuplicateGroup( id ) }
           onDeleteGroup={ ( group ) => show( { kind: 'delete', group } ) }
           onAddQuestion={ ( group ) => show( { kind: 'question', group } ) }
-          onEditQuestion={ ( question, group ) =>
-            show( { kind: 'question', group, question } )
-          }
+          onEditQuestion={ ( { id } ) => address.open( id ) }
           onDeleteQuestion={ ( question, group ) =>
             show( { kind: 'delete', group, question } )
           }
@@ -274,8 +290,18 @@ export function FaqScreen( {
         <QuestionPanel
           key={ `dialog-${ dialog.key }` }
           { ...opened }
-          id={ subject.question?.id }
           group={ subject.group }
+          onLoad={ onLoadQuestion }
+          onSave={ onSaveQuestion }
+        />
+      ) : null }
+      { edited ? (
+        <QuestionPanel
+          key={ `question-${ edited.visit }` }
+          open={ Boolean( address.id ) && edited.visit === address.visit }
+          onClose={ address.close }
+          id={ edited.id }
+          group={ edited.group }
           onLoad={ onLoadQuestion }
           onSave={ onSaveQuestion }
         />

@@ -182,9 +182,19 @@ test( 'an address from before 3.0 opens what it opened', async () => {
     await waitForText( docs, 'No docs yet' );
     await unmountAll();
   }
+} );
 
-  const glossary = await open( '/settings/glossary' );
-  await waitForText( glossary, 'Glossary is part of weDocs Pro' );
+test( 'every entry of the settings menu is a link of its own', async () => {
+  const app = await open( '/settings' );
+  await waitForText( app, 'AI Control' );
+
+  const paths = [
+    ...app.querySelectorAll< HTMLAnchorElement >(
+      'nav[aria-label="Settings"] a'
+    ),
+  ].map( ( { pathname } ) => pathname );
+  expect( paths.length ).toBeGreaterThan( 10 );
+  expect( new Set( paths ).size ).toBe( paths.length );
 } );
 
 test( 'a route the user has no capability for shows "no access", not the screen', async () => {

@@ -299,6 +299,14 @@
 	}
 }
 
+/* A menu, a list or a tip that opens over the edge of the app is above the menu
+ * of WordPress, which is on 9990. Both marks are needed: a side panel has a side
+ * too, the backdrop of a dialog is isolated too, and these two stay under their
+ * dialog. The utility is `!important` too. */
+.pui-root > .isolate.z-50[data-side] {
+	z-index: 9991 !important;
+}
+
 /* Asked for reduced motion: nothing slides, fades or tilts, plugin-ui's parts
  * included. `:not(#_)` matches everything and only lifts the specificity over
  * their utilities, which are `!important` too. */

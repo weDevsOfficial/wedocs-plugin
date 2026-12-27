@@ -73,6 +73,18 @@ const iconsShown = () =>
 
 const save = jest.fn();
 
+// The router makes one for each step, and jsdom has none.
+beforeAll( () => {
+  globalThis.Request = class {
+    constructor(
+      readonly url: string,
+      { signal }: RequestInit
+    ) {
+      Object.assign( this, { signal, method: 'GET' } );
+    }
+  } as unknown as typeof Request;
+} );
+
 async function show( doc: Doc ): Promise< void > {
   const actions = {
     save,
@@ -81,7 +93,7 @@ async function show( doc: Doc ): Promise< void > {
     order: jest.fn(),
   };
   const router = createMemoryRouter( [
-    { path: '/', element: <DocsScreen docs={ [ doc ] } actions={ actions } /> },
+    { path: '*', element: <DocsScreen docs={ [ doc ] } actions={ actions } /> },
   ] );
 
   await render(

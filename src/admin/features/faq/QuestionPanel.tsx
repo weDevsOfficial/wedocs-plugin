@@ -25,7 +25,7 @@ interface QuestionPanelProps {
     id: number | undefined,
     values: QuestionValues
   ) => Promise< void >;
-  readonly onClose: () => void;
+  readonly onClose: ( movedOn?: boolean ) => void;
 }
 
 const NEW: QuestionValues = { question: '', answer: '', open: false };

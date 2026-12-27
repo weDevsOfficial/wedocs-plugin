@@ -154,11 +154,6 @@ function settingsRoute(): AppRoute {
     children: [
       ...( first ? [ { element: first.element, caps: first.caps } ] : [] ),
       ...children,
-      // Its address before 3.0.
-      {
-        path: '/settings/glossary',
-        element: () => <Navigate to="/settings/styles/glossary" replace />,
-      },
     ],
   };
 }
@@ -177,17 +172,19 @@ function HomePage(): JSX.Element {
   );
 }
 
-/** The address a doc had before 3.0, in bookmarks and in the history of the browser. */
+/** The address of the access page of a doc before 3.0, in bookmarks and in the history of the browser. */
 function OldDocAddress(): JSX.Element {
-  return (
-    <Navigate to="/" state={ { doc: Number( useParams().id ) } } replace />
-  );
+  return <Navigate to={ `/section/${ useParams().id }` } replace />;
 }
 
 function baseRoutes(): AppRoute[] {
   const routes: AppRoute[] = [
-    { path: '/', element: HomePage },
-    { path: '/section/:id', element: OldDocAddress },
+    {
+      path: '/',
+      element: HomePage,
+      // The same screen on one doc or one section. A child, so going there and back does not start it again.
+      children: [ { path: '/section/:id', element: () => null } ],
+    },
     { path: '/manager/:id', element: OldDocAddress },
     { path: '/trash', element: TrashPage, caps: [ CAPS.EDIT_DOCS ] },
     {
@@ -196,7 +193,13 @@ function baseRoutes(): AppRoute[] {
       caps: [ CAPS.VIEW_DASHBOARD ],
     },
     settingsRoute(),
-    { path: '/faq', element: FaqPage, caps: [ CAPS.EDIT_DOCS ] },
+    {
+      path: '/faq',
+      element: FaqPage,
+      caps: [ CAPS.EDIT_DOCS ],
+      // The same screen with one question open.
+      children: [ { path: '/faq/question/:id', element: () => null } ],
+    },
     {
       path: '/migrate',
       element: MigrationPage,

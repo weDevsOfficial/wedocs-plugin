@@ -6,7 +6,7 @@
 import { Button, Card } from '@wedevs/plugin-ui';
 import { __, sprintf } from '@wordpress/i18n';
 import { BookOpen, Funnel, Plus, SearchX, Trash2 } from 'lucide-react';
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 
 import { MovesProvider } from '@/shared/board/CardMenu';
@@ -33,6 +33,7 @@ import { EditingProvider, useEditing } from './editing';
 import { toColumns, visibleDocs } from './model';
 import type { DocSort, StatusFilter } from './model';
 import { SectionPanel } from './SectionPanel';
+import { useDocAddress } from './useDocAddress';
 import type {
   Doc,
   DocStatus,
@@ -44,8 +45,6 @@ import type {
 interface DocsScreenProps {
   /** Every doc in the order of the site. Left out while they load. */
   readonly docs?: readonly Doc[];
-  /** Post ID of the doc to show alone, until the user searches. */
-  readonly only?: number;
   /** Why they could not be loaded. Shown while there are no docs to show. */
   readonly error?: string;
   readonly onRetry?: () => void;
@@ -124,17 +123,19 @@ export function DocsScreen( {
 
 function Screen( {
   docs,
-  only,
   error,
   onRetry,
   onMoveSection,
 }: Omit< DocsScreenProps, 'actions' > ): JSX.Element {
   const canCreate = useCan( CAPS.CREATE_DOCS );
   const canEdit = useCan( CAPS.EDIT_DOCS );
-  const [ typed, setSearch ] = useState< string >();
-  const search = typed ?? '';
-  const alone =
-    typed === undefined ? docs?.find( ( { id } ) => id === only ) : undefined;
+  const [ search, setTyped ] = useState( '' );
+  const { sectionId, alone, open, close, showAll } = useDocAddress( docs );
+  // A search is in all docs again.
+  const setSearch = ( words: string ) => {
+    setTyped( words );
+    showAll();
+  };
   const listed = useMemo(
     () => ( alone ? [ alone ] : docs ?? [] ),
     [ alone, docs ]
@@ -142,12 +143,14 @@ function Screen( {
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
   const [ view, setView ] = useView( 'docs' );
-  const [ panel, setPanel ] = useState( { id: 0, open: false } );
+  // The section stays in the panel while that closes.
+  const [ lastId, setLastId ] = useState( sectionId );
   const [ announcer, announce ] = useAnnounce();
-  const openPanel = useCallback(
-    ( { id }: Section ) => setPanel( { id, open: true } ),
-    []
-  );
+
+  if ( sectionId && sectionId !== lastId ) {
+    setLastId( sectionId );
+  }
+
   const shown = useMemo(
     () => toColumns( visibleDocs( listed, search, status, sort ) ),
     [ listed, search, status, sort ]
@@ -268,7 +271,7 @@ function Screen( {
   // A search hides sections, and a place between hidden ones cannot be shown.
   const onMove = onMoveSection && ! search.trim() ? move : undefined;
   const openDoc = docs.find( ( { sections } ) =>
-    sections.some( ( { id } ) => id === panel.id )
+    sections.some( ( { id } ) => id === lastId )
   );
 
   return (
@@ -335,13 +338,13 @@ function Screen( {
             <DocsBoard
               view={ view }
               docs={ pages.rows }
-              onOpen={ openPanel }
+              onOpen={ open }
               onMove={ onMove }
               onAnnounce={ announce }
             />
           ) : null }
           { shown.length && view === 'list' ? (
-            <DocsList docs={ pages.rows } onOpen={ openPanel } />
+            <DocsList docs={ pages.rows } onOpen={ open } />
           ) : null }
         </Fragment>
       </MovesProvider>
@@ -351,10 +354,10 @@ function Screen( {
         className="shrink-0 border-t px-5 py-2.5 md:px-7.5"
       />
       <SectionPanel
-        open={ panel.open }
+        open={ Boolean( sectionId ) }
         doc={ openDoc }
-        section={ openDoc?.sections.find( ( { id } ) => id === panel.id ) }
-        onClose={ () => setPanel( { ...panel, open: false } ) }
+        section={ openDoc?.sections.find( ( { id } ) => id === lastId ) }
+        onClose={ close }
       />
       { announcer }
     </>
