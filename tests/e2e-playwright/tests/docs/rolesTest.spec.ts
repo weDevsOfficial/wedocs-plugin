@@ -58,9 +58,15 @@ test.describe('What a role sees of weDocs', () => {
     await docs.open();
 
     const ids = await entries(page);
-    expect([...ids].sort()).toEqual([...everybodys, ...Object.keys(administrators)].sort());
+    // Nothing to bring over here: Migration is then a link below the settings.
+    expect([...ids].sort()).toEqual([...everybodys, 'settings', 'permissions'].sort());
     await openEach(page, ids);
     await openProCard(page);
+
+    await page.getByTestId(S.nav('settings')).click();
+    await page.getByTestId('wedocs-settings-migration').click();
+    await expect(page).toHaveURL(/#\/migrate/);
+    await expect(page.getByTestId(S.title)).toHaveText(/\S/);
     await page.context().close();
   });
 

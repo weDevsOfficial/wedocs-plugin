@@ -349,7 +349,16 @@
       const $ulNode = this.getListTemplate( searchDocs );
 
       // Counted once the text of the docs was searched, too: what is on screen then was found.
-      countSearch( searchValue, () => ! this.docs || this.searchingText ? undefined : $( '#wedocs-single-doc-search-modal .doc-search-hit' ).length );
+      countSearch( searchValue, () => {
+        if ( ! this.docs || this.searchingText ) {
+          return undefined;
+        }
+
+        const found = $( '#wedocs-single-doc-search-modal .doc-search-hit' ).length;
+
+        // Without an answer about the texts nobody knows that there is nothing.
+        return found || ! this.textFailed ? found : null;
+      } );
 
       // Render search cleaner icon.
       $( e.target ).next( '.search-clean' )[0].style.display = `${ searchValue ? 'block' : 'none' }`;
@@ -375,6 +384,7 @@
     searchText ( words ) {
       clearTimeout( this.textTimer );
       this.textRequest?.abort();
+      this.textFailed = false;
       this.searchingText = Boolean( weDocs_Vars.searchUrl ) && new TextEncoder().encode( words.trim() ).length > 1;
 
       if ( ! this.searchingText ) {
@@ -390,10 +400,14 @@
         url.searchParams.set( 'query', words.trim() );
 
         fetch( url, { signal: request.signal } )
-          .then( ( response ) => response.ok ? response.json() : [] )
+          .then( ( response ) => response.ok ? response.json() : Promise.reject() )
           .then( ( rows ) => ! request.signal.aborted && this.addTextHits( rows, words ) )
           // Without an answer the titles stay.
-          .catch( () => {} )
+          .catch( () => {
+            if ( this.textRequest === request ) {
+              this.textFailed = true;
+            }
+          } )
           .finally( () => {
             if ( this.textRequest === request ) {
               this.searchingText = false;
