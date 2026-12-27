@@ -43,6 +43,7 @@ export function Advice( {
             </p>
             { undefined === set || field.readonly ? null : (
               <Button
+                data-testid={ `wedocs-advice-use-${ field.key }` }
                 size="sm"
                 className="mt-2"
                 onClick={ () => onChange( set ) }

@@ -45,6 +45,7 @@ export function InHand( {
 }
 
 interface CardSurfaceProps {
+  readonly id: number | string;
   readonly title: string;
   readonly icon: ReactNode;
   /** After the title, for example a status dot. */
@@ -57,6 +58,7 @@ interface CardSurfaceProps {
 }
 
 export function CardSurface( {
+  id,
   title,
   icon,
   mark,
@@ -76,6 +78,7 @@ export function CardSurface( {
           { onOpen ? (
             // The button's ::after covers the card, so the whole card opens it.
             <button
+              data-testid={ `wedocs-card-open-${ id }` }
               type="button"
               title={ title }
               onClick={ onOpen }

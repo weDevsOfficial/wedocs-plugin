@@ -30,6 +30,14 @@
   }
 }
 
+/* The words of a search in a result. Not wider than the word: it can be in the middle of another. */
+.wedocs-mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--wedocs-fe-accent) 20%, transparent);
+  color: inherit;
+  font-weight: 600;
+}
+
 .wedocs-fe-hidden {
   @apply absolute;
   width: 1px;

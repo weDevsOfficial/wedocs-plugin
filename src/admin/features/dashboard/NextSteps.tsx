@@ -176,6 +176,7 @@ export function NextSteps( { stats }: { readonly stats: Stats } ): JSX.Element {
             </span>
             { button ? (
               <LinkButton
+                data-testid={ `wedocs-dashboard-next-${ id }-go` }
                 variant="outline"
                 size="sm"
                 { ...( to ? { to } : { href: href! } ) }

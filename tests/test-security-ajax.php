@@ -405,7 +405,7 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 
 		$this->assertStringContainsString( '&lt;img src=x onerror=alert(1)&gt;', $html );
 		$this->assertStringNotContainsString( '<img src=x', $html );
-		$this->assertStringContainsString( '<mark class="bg-yellow-200 px-1 rounded">Setup</mark>', $html );
+		$this->assertStringContainsString( '<mark class="wedocs-mark">Setup</mark>', $html );
 	}
 
 	/**
@@ -421,7 +421,7 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 		foreach ( [ 'onerror=alert(1)>', 'img src=x', 'x onerror' ] as $query ) {
 			$html = $this->quick_search( $query, 'html' )['json']['data']['html'];
 
-			$this->assertStringContainsString( '<mark class="bg-yellow-200 px-1 rounded">', $html, $query );
+			$this->assertStringContainsString( '<mark class="wedocs-mark">', $html, $query );
 			$this->assertStringNotContainsString( '<img src=x', $html, $query );
 			$this->assertStringNotContainsString( 'onerror=alert(1)>', $html, $query );
 		}

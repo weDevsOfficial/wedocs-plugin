@@ -101,6 +101,7 @@ export function SettingsField( {
             { field.needs.text }{ ' ' }
             { field.needs.to ? (
               <Link
+                data-testid={ `wedocs-needs-go-${ field.key }` }
                 to={ field.needs.to }
                 className="rounded-sm text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -111,6 +112,7 @@ export function SettingsField( {
         ) : null }
         { field.link ? (
           <a
+            data-testid={ `wedocs-setting-link-${ field.key }` }
             href={ field.link }
             target="_blank"
             rel="noreferrer"

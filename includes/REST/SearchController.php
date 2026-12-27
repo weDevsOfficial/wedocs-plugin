@@ -83,6 +83,11 @@ class SearchController extends RestController {
                         'type'        => 'boolean',
                         'default'     => false,
                     ],
+                    'excerpt'  => [
+                        'description' => __( 'Whether each result also has the text around the words, as plain text.', 'wedocs' ),
+                        'type'        => 'boolean',
+                        'default'     => false,
+                    ],
                 ],
             ],
         ] );
@@ -170,7 +175,7 @@ class SearchController extends RestController {
      * @return \WP_REST_Response|\WP_Error
      */
     public function get_quick_results( $request ) {
-        return rest_ensure_response( $this->search->quick( $request['query'], $request['per_page'], $request['path'] ) );
+        return rest_ensure_response( $this->search->quick( $request['query'], $request['per_page'], $request['path'], $request['excerpt'] ) );
     }
 
     /**

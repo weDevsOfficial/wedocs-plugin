@@ -9,6 +9,8 @@ export interface SearchResult {
   link: string;
   /** Titles of the docs above it. */
   path: string;
+  /** The text around the words. '' when it may not be shown. */
+  excerpt: string;
 }
 
 interface Row {
@@ -16,6 +18,7 @@ interface Row {
   title: { rendered: string };
   permalink: string;
   path: string[];
+  excerpt: string;
 }
 
 // Most results shown.
@@ -69,18 +72,20 @@ export function useSearch( query: string ): {
     let finished: ReturnType< typeof setTimeout >;
     const timer = setTimeout( () => {
       request< Row[] >(
-        `/search/quick?path=1&per_page=${ LIMIT }&query=${ encodeURIComponent(
+        `/search/quick?path=1&excerpt=1&per_page=${ LIMIT }&query=${ encodeURIComponent(
           words
         ) }`,
         { signal: stop.signal }
       )
         .then( ( rows ) => {
           setResults(
-            rows.map( ( { id, title, permalink, path } ) => ( {
+            rows.map( ( { id, title, permalink, path, excerpt } ) => ( {
               id,
               title: plain( title.rendered ),
               link: permalink,
               path: path.map( plain ).join( ' / ' ),
+              // Text already.
+              excerpt: excerpt ?? '',
             } ) )
           );
 

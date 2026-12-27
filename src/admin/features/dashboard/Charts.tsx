@@ -84,7 +84,10 @@ function Numbers( {
       data-testid={ `wedocs-dashboard-${ id }-table` }
       className="group mt-4"
     >
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary
+        data-testid={ `wedocs-dashboard-${ id }-fold` }
+        className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+      >
         <ChevronRight
           aria-hidden="true"
           className="size-4 group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90"

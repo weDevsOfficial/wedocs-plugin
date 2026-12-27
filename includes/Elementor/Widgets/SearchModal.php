@@ -838,6 +838,7 @@ class SearchModal extends Widget_Base {
                     });
                     html += '</ul>';
                     $results.html(html);
+                    window.wedocsMark && window.wedocsMark($results[0], val);
                 });
 
                 // Clear

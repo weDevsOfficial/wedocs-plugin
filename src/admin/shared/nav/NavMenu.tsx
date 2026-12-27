@@ -138,6 +138,7 @@ export function NavMenu( {
             <details open className="group/fold">
               <SidebarGroupLabel
                 className="mb-1.5 h-9 cursor-pointer gap-2.5 px-3.5 text-[15px] font-normal tracking-wide text-sidebar-foreground uppercase"
+                data-testid={ `wedocs-nav-fold-${ group.id }` }
                 render={ <summary /> }
               >
                 <ChevronUp

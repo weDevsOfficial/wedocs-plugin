@@ -287,7 +287,7 @@ class Ajax implements Hookable {
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- checked above.
         $limit   = isset( $_POST['per_page'] ) ? min( 100, max( 1, $this->id( 'per_page' ) ) ) : 10;
-        $results = $this->search->quick( $this->text( 'query' ), $limit );
+        $results = $this->search->quick( $this->text( 'query' ), $limit, false, 'html' === $this->text( 'format' ) );
 
         if ( is_wp_error( $results ) || 'html' !== $this->text( 'format' ) ) {
             $this->send( $results );

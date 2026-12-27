@@ -25,6 +25,7 @@ export const CardFace = memo(
 
     return (
       <CardSurface
+        id={ section.id }
         title={ title }
         icon={ <SectionIcon section={ section } className="size-5" /> }
         // Published is what a section normally is; anything else is worth a mark.
