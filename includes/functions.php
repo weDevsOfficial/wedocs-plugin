@@ -1086,7 +1086,27 @@ function wedocs_escape_shortcodes( $links ) {
  */
 function wedocs_is_pro_active() {
 	// A Pro that weDocs did not start has defined its constant all the same.
-	return defined( 'WEDOCS_PRO_VERSION' ) && ! \WeDevs\WeDocs\Core\ProGuard::pro_needs_update();
+	return defined( 'WEDOCS_PRO_VERSION' ) && ! \WeDevs\WeDocs\Core\ProGuard::pro_needs_update() && '' === wedocs_pro_lock();
+}
+
+/**
+ * Why weDocs Pro is on the site but keeps its features back.
+ *
+ * Readers get the pages of weDocs then, and only administrators are told.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @return string '' while nothing is locked, `missing` without a license key, `inactive` when the key is not valid any more.
+ */
+function wedocs_pro_lock() {
+	/**
+	 * Filters why weDocs Pro keeps its features back. Pro answers it.
+	 *
+	 * @since WEDOCS_SINCE
+	 *
+	 * @param string $lock '', `missing` or `inactive`.
+	 */
+	return (string) apply_filters( 'wedocs_pro_lock', '' );
 }
 
 /**

@@ -20,7 +20,7 @@ import type { JSX } from 'react';
 
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useUpgrade } from '@/shared/components/Upgrade';
-import { useBoot } from '@/shared/hooks/useBoot';
+import { showsPro, useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 
 import { useEditing } from './editing';
@@ -117,7 +117,8 @@ export function EntryItems( {
   level = 0,
 }: EntryMenuProps ): JSX.Element {
   const editing = useEditing();
-  const { isDokan, isPro } = useBoot();
+  const boot = useBoot();
+  const { isDokan, isPro } = boot;
   const canAdd = useCanAdd( entry, level );
   const canEditDocs = useCan( CAPS.EDIT_DOCS );
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
@@ -139,7 +140,7 @@ export function EntryItems( {
           { ADD_BELOW[ type ] }
         </DropdownMenuItem>
       ) : null }
-      { ! isPro &&
+      { showsPro( boot ) &&
       level >= FREE_LEVELS &&
       level < MAX_LEVELS &&
       editing &&

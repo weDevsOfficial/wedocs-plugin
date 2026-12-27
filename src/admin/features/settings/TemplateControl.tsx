@@ -7,6 +7,7 @@ import type { JSX } from 'react';
 
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useUpgrade } from '@/shared/components/Upgrade';
+import { showsPro, useBoot } from '@/shared/hooks/useBoot';
 import { settingsStore } from '@/stores/settings';
 
 import type { ControlProps } from './SettingsField';
@@ -28,6 +29,7 @@ export function TemplateControl( {
   const kind = field.key.replace( 'templates.', '' );
   const { id, disabled, ...rest } = aria;
   const upgrade = useUpgrade();
+  const hasOffers = showsPro( useBoot() );
   // An option of weDocs Pro. The pictures show the templates as they will look.
   const scheme = useSelect( ( select ) => {
     const store = select( settingsStore );
@@ -82,29 +84,31 @@ export function TemplateControl( {
           ) : null }
         </label>
       ) ) }
-      { Object.entries( field.locked ?? {} ).map( ( [ name, label ] ) => (
-        <button
-          key={ name }
-          type="button"
-          onClick={ () => upgrade( label ) }
-          data-testid={ `${ aria[ 'data-testid' ] }-${ name }-locked` }
-          className={ cn(
-            CARD,
-            'border-dashed border-border hover:shadow-card focus-visible:outline-2 focus-visible:outline-ring'
-          ) }
-          aria-label={ sprintf(
-            /* translators: %s: name of a template. */
-            __( '%s is part of weDocs Pro', 'wedocs' ),
-            label
-          ) }
-        >
-          <TemplateThumb kind={ kind } name={ name } />
-          <span className={ NAME }>{ label }</span>
-          <span className="absolute end-1.5 top-1.5">
-            <ProBadge />
-          </span>
-        </button>
-      ) ) }
+      { Object.entries( ( hasOffers && field.locked ) || {} ).map(
+        ( [ name, label ] ) => (
+          <button
+            key={ name }
+            type="button"
+            onClick={ () => upgrade( label ) }
+            data-testid={ `${ aria[ 'data-testid' ] }-${ name }-locked` }
+            className={ cn(
+              CARD,
+              'border-dashed border-border hover:shadow-card focus-visible:outline-2 focus-visible:outline-ring'
+            ) }
+            aria-label={ sprintf(
+              /* translators: %s: name of a template. */
+              __( '%s is part of weDocs Pro', 'wedocs' ),
+              label
+            ) }
+          >
+            <TemplateThumb kind={ kind } name={ name } />
+            <span className={ NAME }>{ label }</span>
+            <span className="absolute end-1.5 top-1.5">
+              <ProBadge />
+            </span>
+          </button>
+        )
+      ) }
     </div>
   );
 }

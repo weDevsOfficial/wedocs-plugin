@@ -164,12 +164,15 @@ class App implements Hookable {
         $user      = wp_get_current_user();
         $docs_home = (int) wedocs_get_general_settings( 'docs_home' );
         $is_pro    = Plugin::instance()->is_pro_exists();
+        $lock      = wedocs_pro_lock();
 
         return [
             'restRoot' => esc_url_raw( rest_url() ),
             'nonce'    => wp_create_nonce( 'wp_rest' ),
             'version'  => WEDOCS_VERSION,
             'isPro'    => $is_pro,
+            // Pro is here and waits for its license. Who cannot enter one is told nothing.
+            'proLock'  => '' === $lock || current_user_can( 'manage_options' ) ? $lock : 'hidden',
             'isDokan'  => function_exists( 'dokan' ),
             // Another documentation plugin runs here, so its docs can be brought over.
             'canMigrate' => wedocs_get_container()->get( Migration::class )->is_source_on(),
@@ -185,7 +188,7 @@ class App implements Hookable {
                 'assets'   => esc_url_raw( WEDOCS_ASSETS ),
             ],
             // What the screens of weDocs Pro say while it is not there.
-            'offer'    => $is_pro ? null : wedocs_get_upgrade_popup_content(),
+            'offer'    => $is_pro || $lock ? null : wedocs_get_upgrade_popup_content(),
             // How far an update of the database is, for who can start it.
             'upgrade'  => current_user_can( 'manage_options' ) ? wedocs_get_container()->get( Upgrader::class )->state() : null,
             'locale'   => get_user_locale(),

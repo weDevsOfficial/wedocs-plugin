@@ -27,7 +27,7 @@ import { PageBody } from '@/shared/components/PageBody';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { UpgradeProvider } from '@/shared/components/Upgrade';
 import { FILTERS } from '@/shared/filters';
-import { readBoot } from '@/shared/hooks/useBoot';
+import { readBoot, showsPro } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
 import { PREMIUM, PRO_PREVIEWS, useNav, visibleGroups } from '@/shared/nav';
 import { startWaiting } from '@/shared/utils/busy';
@@ -206,7 +206,7 @@ function baseRoutes(): AppRoute[] {
 
   // With Pro present, Pro registers these paths itself; two routes on one
   // path would leave Pro's unreachable.
-  if ( ! readBoot().isPro ) {
+  if ( showsPro( readBoot() ) ) {
     for ( const item of PRO_PREVIEWS ) {
       routes.push( {
         path: item.path,
@@ -215,11 +215,14 @@ function baseRoutes(): AppRoute[] {
       } );
     }
 
-    routes.push( {
-      path: PREMIUM.path,
-      caps: PREMIUM.caps,
-      element: PremiumPage,
-    } );
+    // Who has Pro already does not have to buy it.
+    if ( ! readBoot().proLock ) {
+      routes.push( {
+        path: PREMIUM.path,
+        caps: PREMIUM.caps,
+        element: PremiumPage,
+      } );
+    }
   }
 
   return routes;

@@ -25,7 +25,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { FILTERS } from '@/shared/filters';
-import { useBoot } from '@/shared/hooks/useBoot';
+import { readBoot, showsPro, useBoot } from '@/shared/hooks/useBoot';
 import { CAPS } from '@/shared/hooks/useCan';
 import { meStore } from '@/stores/me';
 
@@ -187,6 +187,8 @@ export function visibleGroups< Group extends NavGroup >(
   groups: readonly Group[],
   can: ( caps: readonly string[] ) => boolean
 ): Group[] {
+  // Part of a weDocs Pro without a license, for somebody who cannot enter one.
+  const isHidden = readBoot().proLock === 'hidden';
   // The filter gets a copy, so a callback that mutates cannot change the base list.
   const filtered = applyFilters(
     filter,
@@ -198,7 +200,11 @@ export function visibleGroups< Group extends NavGroup >(
       ...group,
       items: group.items.filter(
         ( item ) =>
-          item?.id && item.label && item.path && can( item.caps ?? [] )
+          item?.id &&
+          item.label &&
+          item.path &&
+          can( item.caps ?? [] ) &&
+          ! ( item.pro && isHidden )
       ),
     } ) )
     .filter( ( group ) => group.items.length > 0 );
@@ -206,7 +212,7 @@ export function visibleGroups< Group extends NavGroup >(
 
 /** The sidebar navigation for the current user. */
 export function useNav(): NavGroup[] {
-  const { isPro } = useBoot();
+  const { isPro, proLock } = useBoot();
   const me = useSelect( ( data ) => data( meStore ).getMe(), [] );
 
   return useMemo(
@@ -214,9 +220,16 @@ export function useNav(): NavGroup[] {
       visibleGroups(
         FILTERS.NAV_GROUPS,
         [
-          isPro
+          ! showsPro( { isPro, proLock } )
             ? MAIN
-            : { ...MAIN, items: [ ...MAIN.items, ...PRO_PREVIEWS, PREMIUM ] },
+            : {
+                ...MAIN,
+                items: [
+                  ...MAIN.items,
+                  ...PRO_PREVIEWS,
+                  ...( proLock ? [] : [ PREMIUM ] ),
+                ],
+              },
         ],
         select( meStore ).hasCap
       ).map( ( group ) => ( {
@@ -227,6 +240,6 @@ export function useNav(): NavGroup[] {
       } ) ),
     // `me` is what `hasCap` reads: a new user object means new answers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ isPro, me ]
+    [ isPro, proLock, me ]
   );
 }

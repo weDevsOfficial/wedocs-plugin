@@ -3,13 +3,15 @@
 import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { DatabaseZap, Gift, X } from 'lucide-react';
+import { DatabaseZap, Gift, KeyRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { LinkButton } from '@/shared/components/LinkButton';
+import { LICENSE_PATH } from '@/shared/components/Upgrade';
 import { useBoot } from '@/shared/hooks/useBoot';
 import type { ApiError } from '@/shared/utils/request';
 import { noticesStore } from '@/stores/notices';
@@ -27,7 +29,8 @@ function Bar( {
   readonly title: string;
   readonly text: string;
   readonly action?: ReactNode;
-  readonly onClose: () => void;
+  /** Left out, it stays until its reason is gone. */
+  readonly onClose?: () => void;
 } ): JSX.Element {
   return (
     <section
@@ -42,15 +45,17 @@ function Bar( {
         </p>
         { action }
       </div>
-      <Button
-        data-testid="wedocs-notice-close"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={ __( 'Dismiss', 'wedocs' ) }
-        onClick={ onClose }
-      >
-        <X aria-hidden="true" />
-      </Button>
+      { onClose ? (
+        <Button
+          data-testid="wedocs-notice-close"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={ __( 'Dismiss', 'wedocs' ) }
+          onClick={ onClose }
+        >
+          <X aria-hidden="true" />
+        </Button>
+      ) : null }
     </section>
   );
 }
@@ -145,6 +150,51 @@ function UpgradeNotice(): JSX.Element | null {
   );
 }
 
+// weDocs Pro keeps its features back until it has a license.
+function LicenseNotice(): JSX.Element | null {
+  const { proLock } = useBoot();
+  const { pathname } = useLocation();
+
+  if ( ! proLock || proLock === 'hidden' || pathname === LICENSE_PATH ) {
+    return null;
+  }
+
+  return (
+    <Bar
+      icon={ KeyRound }
+      { ...( proLock === 'inactive'
+        ? {
+            title: __(
+              'Your weDocs Pro license is not active any more.',
+              'wedocs'
+            ),
+            text: __(
+              'Its features are off, also on your site. Nothing you made is lost.',
+              'wedocs'
+            ),
+          }
+        : {
+            title: __( 'weDocs Pro waits for its license.', 'wedocs' ),
+            text: __(
+              'Enter your key to turn on its features, updates and support.',
+              'wedocs'
+            ),
+          } ) }
+      action={
+        <LinkButton
+          data-testid="wedocs-notice-license"
+          size="sm"
+          to={ LICENSE_PATH }
+        >
+          { proLock === 'inactive'
+            ? __( 'Check license', 'wedocs' )
+            : __( 'Activate license', 'wedocs' ) }
+        </LinkButton>
+      }
+    />
+  );
+}
+
 function PromotionNotice(): JSX.Element | null {
   const promotion = useSelect(
     ( select ) => select( noticesStore ).getPromotion(),
@@ -179,6 +229,7 @@ export function Notices(): JSX.Element | null {
   return useBoot().upgrade ? (
     <>
       <UpgradeNotice />
+      <LicenseNotice />
       <PromotionNotice />
     </>
   ) : null;
