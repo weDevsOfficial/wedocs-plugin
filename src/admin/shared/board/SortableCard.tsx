@@ -15,8 +15,8 @@ import type { BoardCard } from './layout';
 export const HELD =
   'cursor-grabbing bg-lifted group-data-refused/hand:cursor-no-drop group-data-refused/hand:bg-refused group-data-refused/hand:ring-1 group-data-refused/hand:ring-destructive';
 
-/** In the hand: tilted and light violet. */
-const LIFTED = `${ HELD } motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]`;
+/** In the hand. */
+const TILTED = 'motion-safe:-rotate-[2.5deg] rtl:motion-safe:rotate-[2.5deg]';
 
 /**
  * Goes around what a `DragOverlay` shows, and knows whether it can be dropped where it is.
@@ -48,7 +48,7 @@ interface CardSurfaceProps {
   readonly id: number | string;
   readonly title: string;
   readonly icon: ReactNode;
-  /** After the title, for example a status dot. */
+  /** After the icon, for example a status dot. */
   readonly mark?: ReactNode;
   /** In the hand: tilted and light violet. */
   readonly lifted?: boolean;
@@ -68,36 +68,47 @@ export function CardSurface( {
 }: CardSurfaceProps ): JSX.Element {
   return (
     <div
-      className={ `relative rounded-xl p-4 pb-3.5 shadow-card ${
-        lifted ? LIFTED : 'bg-card'
+      className={ `relative isolate p-5 ${
+        lifted ? `cursor-grabbing ${ TILTED }` : ''
       }` }
     >
-      <div className="flex min-h-5 items-start gap-2.5 pe-16">
+      { /* The shadow starts below the cut-out corner, or it would show in it. */ }
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-16 bottom-0 -z-10 rounded-[20px] shadow-card"
+      />
+      <span
+        aria-hidden="true"
+        className={ `wedocs-card-shape absolute inset-0 -z-10 rtl:-scale-x-100 ${
+          lifted ? HELD : 'bg-card'
+        }` }
+      />
+      { /* Beside the corner, so the title below has the whole width. */ }
+      <div className="flex h-6 items-center gap-2.5 pe-20">
         { icon }
-        <h3 className="min-w-0 text-base font-semibold leading-5 [overflow-wrap:anywhere]">
-          { onOpen ? (
-            // The button's ::after covers the card, so the whole card opens it.
-            <button
-              data-testid={ `wedocs-card-open-${ id }` }
-              type="button"
-              title={ title }
-              onClick={ onOpen }
-              className="text-start outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
-            >
-              <span className="line-clamp-2">{ title }</span>
-            </button>
-          ) : (
-            <span className="line-clamp-2">{ title }</span>
-          ) }
-        </h3>
-        { mark ? <span className="mt-1.25 flex">{ mark }</span> : null }
+        { mark }
       </div>
+      <h3 className="mt-4 text-base font-semibold leading-5 [overflow-wrap:anywhere]">
+        { onOpen ? (
+          // The button's ::after covers the card, so the whole card opens it.
+          <button
+            data-testid={ `wedocs-card-open-${ id }` }
+            type="button"
+            title={ title }
+            onClick={ onOpen }
+            className="rounded-sm text-start outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+          >
+            <span className="line-clamp-2">{ title }</span>
+          </button>
+        ) : (
+          <span className="line-clamp-2">{ title }</span>
+        ) }
+      </h3>
       { lifted ? (
         // The menu itself stays behind; the picture of the card is complete.
-        <EllipsisVertical
-          aria-hidden="true"
-          className="absolute end-4 top-4.5 size-4"
-        />
+        <span className="absolute end-0 top-0 flex size-10 items-center justify-center rounded-full bg-card shadow-card">
+          <EllipsisVertical aria-hidden="true" className="size-4" />
+        </span>
       ) : null }
       { children }
     </div>
@@ -105,28 +116,54 @@ export function CardSurface( {
 }
 
 /**
- * Where a card was or will be: its size, drawn as dashes.
+ * The round button in the cut-out corner of a card, which opens its menu.
+ * @param root0
+ * @param root0.children
+ */
+export function CardCorner( {
+  children,
+}: {
+  readonly children: ReactNode;
+} ): JSX.Element {
+  return (
+    <div className="absolute end-0 top-0 flex text-muted-foreground [&>button]:size-10 [&>button]:rounded-full [&>button]:bg-card [&>button]:shadow-card [&>button]:hover:text-foreground">
+      { children }
+    </div>
+  );
+}
+
+/**
+ * Where a card was or will be: its size and shape, drawn as dashes.
  * @param root0
  * @param root0.children
  * @param root0.label
  * @param root0.quiet
+ * @param root0.isRow
  */
 export function DashedPlace( {
   children,
   label,
   quiet = false,
+  isRow = false,
 }: {
   readonly children?: ReactNode;
   readonly label?: string;
   /** A small label, where nothing is on its way. */
   readonly quiet?: boolean;
+  /** A row of a list, which has no corner cut out. */
+  readonly isRow?: boolean;
 } ): JSX.Element {
   return (
-    <div className="relative">
+    <div
+      data-testid={ quiet ? 'wedocs-empty-place' : 'wedocs-dashed-place' }
+      className="relative"
+    >
       <div className="invisible">{ children }</div>
       <svg
         aria-hidden="true"
         className={ `absolute inset-0 size-full stroke-2 ${
+          isRow ? '' : 'wedocs-card-shape rtl:-scale-x-100'
+        } ${
           quiet ? 'fill-none stroke-dashes' : 'fill-primary/5 stroke-primary'
         }` }
         strokeDasharray="9 7"
@@ -135,10 +172,23 @@ export function DashedPlace( {
         <rect
           x="1"
           y="1"
-          rx="11"
+          rx={ isRow ? 11 : 19 }
           className="h-[calc(100%-2px)] w-[calc(100%-2px)]"
         />
       </svg>
+      { isRow ? null : (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 64 64"
+          className={ `absolute end-0 top-0 size-16 fill-none stroke-2 rtl:-scale-x-100 ${
+            quiet ? 'stroke-dashes' : 'stroke-primary'
+          }` }
+          strokeDasharray="9 7"
+        >
+          { /* The edge of the cut-out corner, as in `.wedocs-card-shape`. */ }
+          <path d="M0 1A15 15 0 0 1 15 16V20A29 29 0 0 0 44 49H48A15 15 0 0 1 63 64" />
+        </svg>
+      ) }
       { label ? (
         <span
           className={ `absolute inset-0 flex items-center justify-center p-4 text-center ${
@@ -238,8 +288,8 @@ export function SortableCard( {
           >
             { children }
           </div>
-          <div className="absolute end-2 top-2.5 flex text-muted-foreground">
-            { movable ? (
+          { movable ? (
+            <div className="absolute end-14 top-4 flex text-muted-foreground">
               <DragHandle
                 id={ card.id }
                 title={ card.title }
@@ -247,9 +297,9 @@ export function SortableCard( {
                 attributes={ attributes }
                 listeners={ listeners }
               />
-            ) : null }
-            { menu }
-          </div>
+            </div>
+          ) : null }
+          <CardCorner>{ menu }</CardCorner>
         </>
       ) }
     </li>

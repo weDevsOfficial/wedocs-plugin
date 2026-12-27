@@ -360,7 +360,7 @@ export function Board<
                   strategy={ verticalListSortingStrategy }
                 >
                   { items.length ? (
-                    <ul className="flex flex-col gap-3">{ items }</ul>
+                    <ul className="flex flex-col gap-4">{ items }</ul>
                   ) : (
                     <DashedPlace label={ emptyLabel } quiet>
                       <div className="h-20" />

@@ -109,7 +109,7 @@ function ListRow( {
       className="border-b border-border bg-card first:rounded-t-xl last:rounded-b-xl last:border-b-0"
     >
       { isDragging ? (
-        <DashedPlace>
+        <DashedPlace isRow>
           <Picture>{ children }</Picture>
         </DashedPlace>
       ) : (

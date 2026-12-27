@@ -170,8 +170,10 @@ test( 'the keyboard moves a section into another doc, with its old place marked 
     'Invoices is over position 2 of 4 in Developer docs.'
   );
   // Dashed: the old place in Billing and the target in Developer docs.
-  const dashed = [ ...document.querySelectorAll( 'svg.stroke-primary' ) ].map(
-    ( place ) => place.closest( 'section' )!.getAttribute( 'aria-label' )
+  const dashed = [
+    ...document.querySelectorAll( '[data-testid="wedocs-dashed-place"]' ),
+  ].map( ( place ) =>
+    place.closest( 'section' )!.getAttribute( 'aria-label' )
   );
   expect( dashed ).toEqual( [ 'Billing', 'Developer docs' ] );
 

@@ -316,3 +316,17 @@
 .pui-root .group\/button.border-transparent:not(.bg-primary, .bg-destructive, .bg-success, .cursor-grab, :focus-visible) {
 	border-color: var(--border) !important;
 }
+
+/* A card has a corner cut out for its round menu button: 48 pixels for a button
+ * of 40, and the curve has the middle of the button as its own middle, so that
+ * the gap of 8 pixels is the same all the way round. It is a real hole, because
+ * a card in the hand passes over others. The picture is the corner of 64 by 64
+ * pixels; two plain layers are the rest of the card. */
+.pui-root .wedocs-card-shape {
+	--corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M0 0A16 16 0 0 1 16 16V20A28 28 0 0 0 44 48H48A16 16 0 0 1 64 64H0Z'/%3E%3C/svg%3E");
+	border-radius: 20px;
+	mask:
+		var(--corner) 100% 0 / 64px 64px no-repeat,
+		linear-gradient(#000 0 0) 0 0 / calc(100% - 63.5px) 100% no-repeat,
+		linear-gradient(#000 0 0) 100% 100% / 64px calc(100% - 63.5px) no-repeat;
+}

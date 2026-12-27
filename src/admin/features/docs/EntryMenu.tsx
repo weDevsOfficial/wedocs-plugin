@@ -85,7 +85,7 @@ export const AddButton = memo(
           ADD_BELOW[ type ],
           entry.title
         ) }
-        className="mt-3 self-start justify-self-start px-3"
+        className="mt-4 self-start justify-self-start px-3"
       >
         <Plus aria-hidden="true" />
         { ADD_BELOW[ type ] }

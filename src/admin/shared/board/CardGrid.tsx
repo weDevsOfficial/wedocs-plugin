@@ -5,6 +5,7 @@ import type { JSX } from 'react';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { PageBody } from '@/shared/components/PageBody';
 
+import { CardCorner } from './SortableCard';
 import type { BoardProps } from './Board';
 import type { BoardCard, BoardColumn } from './layout';
 
@@ -35,7 +36,7 @@ export function CardGrid<
               { head( column ) }
             </div>
             { column.cards.length ? (
-              <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 { column.cards.map( ( card ) => (
                   <li
                     data-testid={ `wedocs-card-${ card.id }` }
@@ -43,9 +44,7 @@ export function CardGrid<
                     className="relative min-w-0"
                   >
                     { face( card, { live: true } ) }
-                    <div className="absolute end-2 top-2.5 text-muted-foreground">
-                      { menu( card, column ) }
-                    </div>
+                    <CardCorner>{ menu( card, column ) }</CardCorner>
                   </li>
                 ) ) }
               </ul>
