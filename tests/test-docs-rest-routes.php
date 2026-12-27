@@ -536,6 +536,35 @@ class WeDocs_Docs_Rest_Routes_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * A move sends every doc of the site: one that keeps its place was not changed today.
+	 */
+	public function test_reorder_saves_only_what_changes_its_place() {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$ids = [];
+
+		foreach ( [ 0, 1, 2 ] as $place ) {
+			$ids[] = self::factory()->post->create( [ 'post_type' => 'docs', 'menu_order' => $place ] );
+		}
+
+		$saved = [];
+		add_action(
+			'save_post_docs',
+			static function ( $id ) use ( &$saved ) {
+				$saved[] = $id;
+			}
+		);
+
+		$request = new WP_REST_Request( 'POST', '/wedocs/v1/docs/order' );
+		$request->set_body_params( [ 'ids' => [ $ids[0], $ids[2], $ids[1] ] ] );
+		$response = rest_do_request( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( [ $ids[0], $ids[2], $ids[1] ], $response->get_data()['updated'] );
+		$this->assertSame( [ $ids[2], $ids[1] ], $saved );
+		$this->assertSame( [ 0, 2, 1 ], array_map( static fn( $id ) => get_post( $id )->menu_order, $ids ) );
+	}
+
+	/**
 	 * Reorder: the place in the list, from the offset of the page.
 	 */
 	public function test_reorder_writes_the_place_in_the_list() {

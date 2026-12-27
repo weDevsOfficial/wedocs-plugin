@@ -121,11 +121,17 @@ function TrashDialog( {
             toast.success( __( 'Moved to Trash.', 'wedocs' ) );
             onClose();
           } )
-          .catch( ( { message, status }: ApiError ) => {
-            toast.error( message );
+          .catch( ( { code, message, status }: ApiError ) => {
+            const isDeleted = status === 404;
 
-            // Somebody else has deleted it: nothing is left to ask about.
-            if ( status === 404 ) {
+            toast.error(
+              isDeleted
+                ? __( 'Somebody else has already deleted this.', 'wedocs' )
+                : message
+            );
+
+            // Somebody else was faster: nothing is left to ask about.
+            if ( isDeleted || code === 'wedocs_doc_in_trash' ) {
               onClose();
             }
           } )

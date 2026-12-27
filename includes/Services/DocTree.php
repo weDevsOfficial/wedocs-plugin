@@ -279,7 +279,7 @@ class DocTree {
      * @param int   $offset Position of the first one: the docs on the pages before.
      * @param array $seen   See changed_since().
      *
-     * @return int[]|\WP_Error IDs of the docs that were written.
+     * @return int[]|\WP_Error IDs of the docs that are in their place now.
      */
     public function reorder( array $ids, int $offset, array $seen = [] ) {
         $docs = $this->editable( $ids );
@@ -295,7 +295,10 @@ class DocTree {
         $updated = [];
 
         foreach ( $docs as $position => $doc ) {
-            $updated[] = $this->store->update( new Doc( $doc->get_id(), [ 'menu_order' => $offset + $position ] ) );
+            // One that is in its place already is not saved: its last change is not today.
+            $updated[] = $doc->get_menu_order() === $offset + $position
+                ? $doc->get_id()
+                : $this->store->update( new Doc( $doc->get_id(), [ 'menu_order' => $offset + $position ] ) );
         }
 
         return array_values( array_filter( $updated, 'is_int' ) );
