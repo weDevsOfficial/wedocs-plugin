@@ -14,7 +14,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { LoadError } from '@/shared/components/LoadError';
 import { TableSkeleton } from '@/shared/components/TableSkeleton';
 import { FILTERS } from '@/shared/filters';
-import { useBoot } from '@/shared/hooks/useBoot';
+import { showsPro, useBoot } from '@/shared/hooks/useBoot';
 import type { ApiError } from '@/shared/utils/request';
 import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
@@ -43,7 +43,7 @@ export function SettingsForm( {
       loadError: store.getError(),
     };
   }, [] );
-  const { isPro } = useBoot();
+  const hasOffers = showsPro( useBoot() );
   const { load, save, change } = useDispatch( settingsStore );
   const [ errors, setErrors ] = useState< Record< string, string > >( {} );
   const [ saving, setSaving ] = useState( false );
@@ -167,7 +167,7 @@ export function SettingsForm( {
 
   // What Pro adds after it, while Pro is not there.
   const locked = ( { key }: Field, stacked = false ) =>
-    isPro ? [] : lockedFields( key, valueOf( key ), stacked );
+    hasOffers ? lockedFields( key, valueOf( key ), stacked ) : [];
 
   // Whether it has another value than on a new site.
   const isChanged = ( field: Field ) =>
@@ -301,7 +301,7 @@ export function SettingsForm( {
         </div>
       ) : (
         <div className="divide-y divide-border px-6">
-          { isPro ? null : lockedFields( group ) }
+          { hasOffers ? lockedFields( group ) : null }
           { parts }
         </div>
       ) }

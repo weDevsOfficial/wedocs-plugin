@@ -164,7 +164,7 @@ export function EntryDialog( {
   onSave,
   onClose,
 }: EntryDialogProps ): JSX.Element {
-  const { isDokan, isPro, urls } = useBoot();
+  const { isDokan, isPro, proLock, urls } = useBoot();
   const upgrade = useUpgrade();
   const canPublish = useCan( CAPS.PUBLISH_DOCS );
   const storedTitle = entry && ! entry.isUntitled ? entry.title : '';
@@ -328,7 +328,7 @@ export function EntryDialog( {
                   id={ `${ field }-vendor-help` }
                   className="mt-1 text-sm text-muted-foreground"
                 >
-                  { ! isPro && vendorDocs
+                  { ! isPro && vendorDocs && proLock !== 'hidden'
                     ? __(
                         'More than one vendor doc needs weDocs Pro.',
                         'wedocs'
@@ -344,6 +344,8 @@ export function EntryDialog( {
                 id={ `${ field }-vendor` }
                 aria-describedby={ `${ field }-vendor-help` }
                 checked={ isVendor }
+                // Nobody here can do something about it.
+                disabled={ proLock === 'hidden' && Boolean( vendorDocs ) }
                 onCheckedChange={ ( next ) =>
                   ! isPro && vendorDocs
                     ? upgrade( SECOND_VENDOR_DOC )

@@ -172,7 +172,10 @@ class Menu implements Hookable {
             ),
         );
 
-        if ( ! wedocs_is_pro_active() ) {
+        $lock = wedocs_pro_lock();
+
+        // Only administrators can do something about a license that is missing.
+        if ( ! wedocs_is_pro_active() && ( '' === $lock || current_user_can( 'manage_options' ) ) ) {
             // Where Pro has them, with a preview of each.
             array_splice(
                 $all_submenus,
@@ -184,11 +187,14 @@ class Menu implements Hookable {
                 )
             );
 
-            $all_submenus[] = array(
-                $this->get_premium_menu_title(),
-                wedocs_get_publish_cap(),
-                App::url( '/premium' ),
-            );
+            // Who has Pro already does not have to buy it.
+            if ( '' === $lock ) {
+                $all_submenus[] = array(
+                    $this->get_premium_menu_title(),
+                    wedocs_get_publish_cap(),
+                    App::url( '/premium' ),
+                );
+            }
         }
 
         $all_submenus = apply_filters( 'wedocs_submenu', $all_submenus );

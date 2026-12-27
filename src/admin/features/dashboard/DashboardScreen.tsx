@@ -20,7 +20,7 @@ import { LoadError } from '@/shared/components/LoadError';
 import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { FILTERS } from '@/shared/filters';
-import { useBoot } from '@/shared/hooks/useBoot';
+import { showsPro, useBoot } from '@/shared/hooks/useBoot';
 import { day } from '@/shared/utils/dates';
 import { count } from '@/shared/utils/numbers';
 import { RANGES } from '@/stores/analytics';
@@ -122,7 +122,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
     FILTERS.DASHBOARD_SECTIONS,
     []
   ) as DashboardSection[];
-  const { isPro } = useBoot();
+  const boot = useBoot();
   const { since } = stats.period;
   const [ metric, setMetric ] = useState< Metric >( 'views' );
 
@@ -150,7 +150,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
       { added.map( ( { id, element: Section } ) => (
         <Section key={ id } stats={ stats } />
       ) ) }
-      { isPro ? null : <DashboardSample /> }
+      { showsPro( boot ) ? <DashboardSample /> : null }
       { since ? (
         <p
           data-testid="wedocs-dashboard-since"
@@ -220,7 +220,9 @@ export function DashboardScreen( {
             'wedocs'
           ) }
           action={
-            <LinkButton data-testid="wedocs-dashboard-to-docs" to="/">{ __( 'Go to Docs', 'wedocs' ) }</LinkButton>
+            <LinkButton data-testid="wedocs-dashboard-to-docs" to="/">
+              { __( 'Go to Docs', 'wedocs' ) }
+            </LinkButton>
           }
         />
       </Card>

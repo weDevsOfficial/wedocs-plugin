@@ -29,6 +29,11 @@ export interface Boot {
   readonly nonce: string;
   readonly version: string;
   readonly isPro: boolean;
+  /**
+   * weDocs Pro is on the site and waits for its license: there is no key, or it is not valid any
+   * more. `hidden` for a user who cannot enter one, and is told nothing.
+   */
+  readonly proLock?: '' | 'missing' | 'inactive' | 'hidden';
   /** Whether Dokan is active: its vendors have docs of their own. */
   readonly isDokan?: boolean;
   /** Whether there is another documentation plugin to bring docs over from. */
@@ -66,6 +71,18 @@ export function readBoot(): Boot {
 
   return window.wedocsBoot;
 }
+
+/**
+ * Whether to show what weDocs Pro would add: to buy it, or to enter its license.
+ * @param boot
+ * @param boot.isPro
+ * @param boot.proLock
+ */
+export const showsPro = ( {
+  isPro,
+  proLock,
+}: Pick< Boot, 'isPro' | 'proLock' > ): boolean =>
+  ! isPro && proLock !== 'hidden';
 
 export function useBoot(): Boot {
   return readBoot();

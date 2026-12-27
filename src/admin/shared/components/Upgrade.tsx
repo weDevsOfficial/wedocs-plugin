@@ -12,11 +12,15 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Check } from 'lucide-react';
 import { createContext, useContext, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { useBoot } from '@/shared/hooks/useBoot';
 
 import { LinkButton } from './LinkButton';
 import { UpgradeSlides } from './UpgradeSlides';
+
+/** The screen of weDocs Pro for its key. */
+export const LICENSE_PATH = '/license';
 
 const UPGRADE_URL =
   'https://wedocs.co/pricing/?utm_source=wp-admin&utm_medium=admin-app&utm_campaign=upgrade';
@@ -69,7 +73,8 @@ export function UpgradeProvider( {
   readonly children: ReactNode;
 } ): JSX.Element {
   // The site can change its words with the PHP filter `wedocs_upgrade_popup_content`.
-  const { offer } = useBoot();
+  const { offer, proLock } = useBoot();
+  const navigate = useNavigate();
   const [ isOpen, setOpen ] = useState( false );
   // It stays while the window closes.
   const [ label, setLabel ] = useState< string >();
@@ -78,6 +83,15 @@ export function UpgradeProvider( {
   return (
     <Upgrade.Provider
       value={ ( name ) => {
+        // Pro is here: what it needs is its license. Who cannot enter one is told nothing.
+        if ( proLock ) {
+          if ( proLock !== 'hidden' ) {
+            navigate( LICENSE_PATH );
+          }
+
+          return;
+        }
+
         setLabel( name );
         setOpen( true );
       } }
