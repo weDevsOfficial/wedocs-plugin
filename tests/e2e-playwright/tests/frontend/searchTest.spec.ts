@@ -158,6 +158,17 @@ test.describe('Search of the doc page', () => {
     await page.waitForTimeout(2500);
     await expect(doc.searchResults()).toHaveCount(0);
     expect(counted).toEqual([]);
+
+    // A search the server did not answer is not one without a result.
+    await page.route('**/search/quick*', route => route.fulfill({ status: 429 }));
+    await doc.searchFor(`${word}nowhere`);
+    await page.waitForTimeout(2500);
+    expect(counted).toEqual([]);
+    await page.unroute('**/search/quick*');
+
+    await doc.searchFor(`${word}nowhere else`);
+    await expect.poll(() => counted.length).toBe(1);
+    expect(JSON.parse(counted[0])).toEqual({ query: `${word}nowhere else`, results: 0 });
     await page.unroute('**/search/count*');
   });
 
