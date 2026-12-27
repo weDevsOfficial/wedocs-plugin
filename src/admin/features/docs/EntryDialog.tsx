@@ -188,7 +188,8 @@ export function EntryDialog( {
   const save = async ( status?: DocStatus ): Promise< void > => {
     const values: EntryValues = entry
       ? {
-          ...( hasTitle ? { title } : {} ),
+          // Only what changed: a title with HTML in it loses that with a save from here.
+          ...( hasTitle && title !== storedTitle ? { title } : {} ),
           ...( slug === entry.slug ? {} : { slug } ),
           ...( place === entry.parent ? {} : { parent: place } ),
         }

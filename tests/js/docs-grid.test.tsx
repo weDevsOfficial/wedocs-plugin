@@ -26,12 +26,13 @@ async function click( id: string ): Promise< void > {
 }
 
 const order = jest.fn();
+const trash = jest.fn( async () => {} );
 let docs = DOCS;
 
 function Page( { canEdit }: { readonly canEdit: boolean } ): JSX.Element {
   const actions = {
     save: jest.fn(),
-    trash: jest.fn(),
+    trash,
     setPrivate: jest.fn(),
     order,
   };
@@ -186,7 +187,8 @@ test( 'the docs of one page keep their places among all docs when they are sorte
 test( 'no article moves while a search hides others', async () => {
   await open( `/section/${ doc.id }` );
   const handles = () =>
-    document.querySelectorAll( '[data-testid^="wedocs-docs-article-drag-"]' ).length;
+    document.querySelectorAll( '[data-testid^="wedocs-docs-article-drag-"]' )
+      .length;
   const before = handles();
   expect( before ).toBeGreaterThan( 0 );
 
@@ -206,4 +208,15 @@ test( 'no article moves while a search hides others', async () => {
 test( 'a doc that is gone says so and leads back', async () => {
   await open( '/section/999999' );
   expect( document.body.textContent ).toContain( 'This doc is not here' );
+} );
+
+test( 'the page of a doc closes when the doc goes to Trash', async () => {
+  docs = DOCS.map( ( one ) => ( { ...one, editUrl: '/edit' } ) );
+  await open( `/section/${ doc.id }` );
+  await click( `wedocs-doc-menu-${ doc.id }` );
+  await click( 'wedocs-action-trash' );
+  await click( 'wedocs-confirm-yes' );
+
+  expect( trash ).toHaveBeenCalledWith( doc.id );
+  expect( find( `wedocs-column-${ doc.id }` ) ).not.toBeNull();
 } );

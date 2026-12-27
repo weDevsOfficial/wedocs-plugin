@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import type { JSX } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { MovesProvider } from '@/shared/board/CardMenu';
 import { layoutOf, moveTo } from '@/shared/board/layout';
@@ -145,8 +146,26 @@ export function DocsScreen( {
   actions,
   ...props
 }: DocsScreenProps ): JSX.Element {
+  const { docId } = props;
+  const navigate = useNavigate();
+  const own = useMemo(
+    () =>
+      actions && {
+        ...actions,
+        // The page of a doc is gone with the doc.
+        trash: async ( id: number ) => {
+          await actions.trash( id );
+
+          if ( id === docId ) {
+            navigate( '/' );
+          }
+        },
+      },
+    [ actions, docId, navigate ]
+  );
+
   return (
-    <EditingProvider docs={ props.docs ?? [] } actions={ actions }>
+    <EditingProvider docs={ props.docs ?? [] } actions={ own }>
       <Screen { ...props } />
     </EditingProvider>
   );

@@ -172,3 +172,33 @@ test( 'a crash on the server is told in words, not in the HTML WordPress sends',
     status: 500,
   } );
 } );
+
+test( 'a write without an answer says that it may be saved, a load does not', async () => {
+  global.fetch = jest.fn().mockRejectedValue( new TypeError( 'cut' ) );
+
+  await expect(
+    request( restPath( '/docs' ), { method: 'POST', data: {} } )
+  ).rejects.toMatchObject( {
+    message: expect.stringContaining( 'may have been saved' ),
+  } );
+  await expect( request( restPath( '/docs' ) ) ).rejects.toMatchObject( {
+    message: expect.not.stringContaining( 'saved' ),
+  } );
+} );
+
+test( 'a login that is gone is told in words', async () => {
+  global.fetch = jest.fn().mockResolvedValue(
+    response( 403, {
+      code: 'rest_cookie_invalid_nonce',
+      message: 'Cookie check failed',
+      data: { status: 403 },
+    } )
+  );
+
+  await expect(
+    request( restPath( '/docs' ), { method: 'POST', data: {} } )
+  ).rejects.toMatchObject( {
+    message: expect.stringContaining( 'You are logged out.' ),
+    status: 403,
+  } );
+} );
