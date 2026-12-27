@@ -329,11 +329,9 @@
       $( this ).toggleClass( 'active' ).closest( 'li' ).next( '.children' ).toggleClass( 'active' );
     },
 
-    cleanDocSearchInput ( e ) {
-      $( this ).hide();
-      $( this ).prev( 'input[type="text"]' ).val( null ).focus();
-      $( '.doc-search-dropdown-container .doc-search-hits' )
-        .html( `<div class='doc-empty-search'>${ weDocs_Vars.searchBlankMsg }</div>` );
+    // As if the reader had deleted the words: that also stops a search on its way, and counts none.
+    cleanDocSearchInput () {
+      $( this ).prev( 'input[type="text"]' ).val( '' ).trigger( 'input' ).trigger( 'focus' );
     },
 
     detectDocSearchInput ( e ) {
