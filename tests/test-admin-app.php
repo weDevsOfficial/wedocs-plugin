@@ -98,7 +98,7 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 			( new \WeDevs\WeDocs\Admin\Menu() )->add_admin_submenu();
 			$rows = wp_list_pluck( $submenu['wedocs'], 1, 2 );
 
-			return [ current_user_can( $rows[ App::url( '/settings' ) ] ), current_user_can( $rows[ App::url() ] ) ];
+			return [ current_user_can( $rows[ App::url( '/settings' ) ] ), current_user_can( $rows[ App::url( '/docs' ) ] ) ];
 		};
 
 		$this->assertSame( [ false, true ], $entry( 'editor' ) );
@@ -119,7 +119,7 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 		( new \WeDevs\WeDocs\Admin\Menu() )->add_admin_submenu();
 
 		$this->assertSame(
-			[ '/dashboard', '/', 'tags', '/faq', '/glossaries', '/changelogs', '/migrate', '/settings', '/premium' ],
+			[ '/dashboard', '/docs', 'tags', '/faq', '/glossaries', '/changelogs', '/migrate', '/settings', '/premium' ],
 			array_map( fn( $row ) => str_contains( $row[2], 'doc_tag' ) ? 'tags' : ( explode( '#', $row[2] )[1] ?? '/' ), $submenu['wedocs'] )
 		);
 	}
@@ -208,7 +208,7 @@ class WeDocs_Admin_App_Test extends WeDocs_Security_TestCase {
 
 		$offered = array_filter( wp_list_pluck( $submenu['wedocs'], 1, 2 ), 'current_user_can' );
 
-		$this->assertArrayHasKey( App::url(), $offered );
+		$this->assertArrayHasKey( App::url( '/docs' ), $offered );
 
 		foreach ( [ App::url( '/dashboard' ), App::url( '/faq' ), App::url( '/settings' ), App::url( '/migrate' ), 'edit-tags.php?taxonomy=doc_tag&post_type=docs' ] as $screen ) {
 			$this->assertArrayNotHasKey( $screen, $offered );
