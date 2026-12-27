@@ -220,3 +220,50 @@ test( 'the page of a doc closes when the doc goes to Trash', async () => {
   expect( trash ).toHaveBeenCalledWith( doc.id );
   expect( find( `wedocs-column-${ doc.id }` ) ).not.toBeNull();
 } );
+
+test( 'a card moved on page 2 is saved with the order of every doc', async () => {
+  const ids = Array.from( { length: 25 }, ( _, place ) => 1000 + place );
+  docs = ids.map( ( id ) => ( { ...DOCS[ 1 ]!, id, editUrl: '/edit' } ) );
+  order.mockReset().mockResolvedValue( undefined );
+  jest
+    .spyOn( Element.prototype, 'getBoundingClientRect' )
+    .mockImplementation( function ( this: Element ) {
+      const card = this.closest( '[data-testid^="wedocs-column-"]' );
+      const place = card
+        ? [
+            ...document.querySelectorAll( '[data-testid^="wedocs-column-"]' ),
+          ].indexOf( card )
+        : 0;
+
+      return new DOMRect( place * 300, 0, 280, 200 );
+    } );
+  await open( '/' );
+  await click( 'wedocs-pager-2' );
+
+  const press = async ( code: string ) => {
+    await act( async () => {
+      // eslint-disable-next-line @wordpress/no-global-active-element -- a key goes to whatever has the focus.
+      ( document.activeElement ?? document.body ).dispatchEvent(
+        new KeyboardEvent( 'keydown', {
+          code,
+          bubbles: true,
+          cancelable: true,
+        } )
+      );
+    } );
+    await settle();
+  };
+
+  act( () => find( `wedocs-doc-drag-${ ids[ 20 ] }` )!.focus() );
+  await press( 'Space' );
+  await press( 'ArrowRight' );
+  await press( 'Space' );
+  jest.restoreAllMocks();
+
+  expect( order ).toHaveBeenCalledWith( [
+    ...ids.slice( 0, 20 ),
+    ids[ 21 ],
+    ids[ 20 ],
+    ...ids.slice( 22 ),
+  ] );
+} );
