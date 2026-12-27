@@ -67,7 +67,7 @@ export function FaqList( {
                   </li>
                 ) }
               </ul>
-              <div className="pb-3">{ foot( column ) }</div>
+              <div className="px-4 pb-4 md:px-5">{ foot( column ) }</div>
             </Card>
           </li>
         ) ) }
