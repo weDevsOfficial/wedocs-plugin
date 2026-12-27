@@ -310,3 +310,9 @@
 		transition: none !important;
 	}
 }
+
+/* Every button has a line around it. The filled ones have their colour, and a
+ * handle to drag by is no button. `group/button` is on every plugin-ui Button. */
+.pui-root .group\/button.border-transparent:not(.bg-primary, .bg-destructive, .bg-success, .cursor-grab, :focus-visible) {
+	border-color: var(--border) !important;
+}

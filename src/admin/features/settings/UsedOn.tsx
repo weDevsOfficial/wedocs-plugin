@@ -107,9 +107,9 @@ export function UsedOn( {
         <Button
           data-testid={ `wedocs-used-on-all-${ tag }` }
           type="button"
-          variant="link"
+          variant="outline"
           size="sm"
-          className="px-0"
+          className="mt-2"
           onClick={ () => setAll( true ) }
         >
           { __( 'Show all pages', 'wedocs' ) }

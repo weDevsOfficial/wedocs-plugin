@@ -139,6 +139,28 @@ test.describe('Search of the doc page', () => {
     await expect(answer).not.toHaveText(blank);
   });
 
+  test('SR0011 : The words are marked, and the cross ends a search that is on its way', async () => {
+    const counted: string[] = [];
+    await page.route('**/search/count*', route => {
+      counted.push(route.request().postData() ?? '');
+      return route.fulfill({ status: 204 });
+    });
+
+    await doc.openDoc(made[section].link);
+    await page.getByTestId(Selectors.docPage.search).click();
+    await doc.searchFor(word);
+    await expect(doc.searchResults()).toHaveCount(2);
+    await expect(doc.searchResults().first().locator('mark').first()).toHaveText(word, { ignoreCase: true });
+
+    await doc.searchFor(`${word} `);
+    await page.locator('.search-clean').click();
+    // Longer than an answer takes, and than a search waits before it is counted.
+    await page.waitForTimeout(2500);
+    await expect(doc.searchResults()).toHaveCount(0);
+    expect(counted).toEqual([]);
+    await page.unroute('**/search/count*');
+  });
+
   test('SR0007 : Enter keeps the page, the arrow keys walk through the results and Escape gives the focus back', async () => {
     await doc.openDoc(made[section].link);
     const opener = page.getByTestId(Selectors.docPage.searchSubmit);

@@ -356,9 +356,9 @@ export function SecretControl( {
         <Button
           data-testid={ `${ aria[ 'data-testid' ] }-remove` }
           type="button"
-          variant="link"
+          variant="outline"
           size="sm"
-          className="mt-1 px-0"
+          className="mt-1"
           onClick={ () => onChange( clearing ? undefined : null ) }
         >
           { clearing

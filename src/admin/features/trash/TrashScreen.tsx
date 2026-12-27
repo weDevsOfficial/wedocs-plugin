@@ -145,9 +145,8 @@ function Row( {
           </Button>
           <Button
             data-testid={ `wedocs-trash-delete-${ id }` }
-            variant="ghost"
+            variant="outline-destructive"
             size="sm"
-            className="text-destructive hover:text-destructive"
             aria-describedby={ title }
             disabled={ busy }
             onClick={ onDelete }

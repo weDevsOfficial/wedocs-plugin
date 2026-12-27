@@ -318,9 +318,8 @@ export function PeriodLists( {
             { canCreate ? (
               <LinkButton
                 data-testid={ `wedocs-dashboard-write-${ index + 1 }` }
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                className="text-primary"
                 href={ newDocUrl( urls.admin, term ) }
                 aria-label={ sprintf(
                   /* translators: %s: words somebody searched for. */

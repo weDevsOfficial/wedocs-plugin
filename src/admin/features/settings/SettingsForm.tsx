@@ -189,9 +189,9 @@ export function SettingsForm( {
             <Button
               data-testid={ `wedocs-settings-reset-${ section[ 0 ]!.key }` }
               type="button"
-              variant="link"
+              variant="outline"
               size="sm"
-              className="h-6 px-0"
+              className="h-6"
               aria-label={ sprintf(
                 /* translators: %s: title of a group of options, such as "Fonts". */
                 __( 'Reset to the defaults: %s', 'wedocs' ),
