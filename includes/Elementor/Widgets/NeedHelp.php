@@ -789,7 +789,7 @@ class NeedHelp extends Widget_Base {
                 });
 
                 $(document).on('keydown', function(e) {
-                    if (e.key === 'Escape' && $modal.is(':visible')) {
+                    if (e.key === 'Escape' ? $modal.is(':visible') : false) {
                         $modal.fadeOut(200);
                         $('body').css('overflow', '');
                     }

@@ -220,7 +220,7 @@ export function DashboardScreen( {
             'wedocs'
           ) }
           action={
-            <LinkButton to="/">{ __( 'Go to Docs', 'wedocs' ) }</LinkButton>
+            <LinkButton data-testid="wedocs-dashboard-to-docs" to="/">{ __( 'Go to Docs', 'wedocs' ) }</LinkButton>
           }
         />
       </Card>

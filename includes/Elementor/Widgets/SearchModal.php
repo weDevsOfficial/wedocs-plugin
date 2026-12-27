@@ -32,6 +32,11 @@ class SearchModal extends Widget_Base {
         return ['wedocs-category'];
     }
 
+    // Marks the words of a search in the results.
+    public function get_script_depends() {
+        return [ 'wedocs-mark' ];
+    }
+
     public function get_keywords() {
         return ['search', 'modal', 'find', 'wedocs', 'cmd+k', 'documentation'];
     }
@@ -715,6 +720,17 @@ class SearchModal extends Widget_Base {
                 min-width: 0;
             }
 
+            .wedocs-sm__hit .wedocs-mark {
+                border-radius: 3px;
+                background: rgba(59, 130, 246, .2);
+                color: inherit;
+                font-weight: 600;
+            }
+
+            .wedocs-sm__hit a:hover .wedocs-mark {
+                background: rgba(255, 255, 255, .3);
+            }
+
             .wedocs-sm__hit-title {
                 font-weight: 500;
                 font-size: 14px;
@@ -780,11 +796,11 @@ class SearchModal extends Widget_Base {
 
                 // Keyboard shortcut
                 $(document).on('keydown', function(e) {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    if (e.key === 'k' ? e.ctrlKey || e.metaKey : false) {
                         e.preventDefault();
                         openModal();
                     }
-                    if (e.key === 'Escape' && $modal.is(':visible')) {
+                    if (e.key === 'Escape' ? $modal.is(':visible') : false) {
                         closeModal();
                     }
                 });
@@ -822,7 +838,7 @@ class SearchModal extends Widget_Base {
                                     (doc.section ? doc.section.post_title : doc.parent.post_title);
                         var breadcrumb = '';
                         if (doc.parent) breadcrumb = doc.parent.post_title;
-                        if (doc.section && doc.article) breadcrumb += ' › ' + doc.section.post_title;
+                        if (doc.section ? doc.article : false) breadcrumb += ' › ' + doc.section.post_title;
 
                         html += '<li class="wedocs-sm__hit">' +
                             '<a href="' + url + '">' +
@@ -838,7 +854,7 @@ class SearchModal extends Widget_Base {
                     });
                     html += '</ul>';
                     $results.html(html);
-                    window.wedocsMark && window.wedocsMark($results[0], val);
+                    if (window.wedocsMark) window.wedocsMark($results[0], val);
                 });
 
                 // Clear
@@ -881,12 +897,12 @@ class SearchModal extends Widget_Base {
                             }
                         }
 
-                        if (!obj.section && !obj.parent && allDocs.articles) {
+                        if (obj.section || obj.parent ? false : allDocs.articles) {
                             var isArticle = allDocs.articles.find(function(a) { return a.ID === doc.ID; });
                             if (isArticle) {
                                 obj.article = doc;
                                 obj.section = allDocs.sections ? allDocs.sections.find(function(s) { return s.ID === doc.post_parent; }) : null;
-                                obj.parent = (obj.section && allDocs.parents) ? allDocs.parents.find(function(p) { return p.ID === obj.section.post_parent; }) : null;
+                                obj.parent = (obj.section ? allDocs.parents : false) ? allDocs.parents.find(function(p) { return p.ID === obj.section.post_parent; }) : null;
                             }
                         }
 
