@@ -33,6 +33,15 @@ class DocTemplates implements Hookable {
     const GROUP = 'templates';
 
     /**
+     * The width of the docs in pixels while a site has a width of its own but no number, and the limits of it.
+     *
+     * @var int
+     */
+    const WIDTH     = 1440;
+    const MIN_WIDTH = 600;
+    const MAX_WIDTH = 3000;
+
+    /**
      * Options a template of the docs home can follow, with their defaults.
      *
      * @var array<string, string|int>
@@ -264,6 +273,24 @@ class DocTemplates implements Hookable {
         $value = $this->value( $name, $fallback );
 
         return in_array( $value, [ 'on', 'off' ], true ) ? $value : $fallback;
+    }
+
+    /**
+     * Get how wide the docs may be.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return string A CSS value for `max-width`, '' to leave it to the theme.
+     */
+    public function max_width(): string {
+        switch ( $this->value( 'width', 'full' ) ) {
+            case 'theme':
+                return '';
+            case 'custom':
+                return min( self::MAX_WIDTH, max( self::MIN_WIDTH, (int) $this->value( 'max_width', self::WIDTH ) ) ) . 'px';
+            default:
+                return 'none';
+        }
     }
 
     /**

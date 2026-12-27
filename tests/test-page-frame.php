@@ -127,4 +127,40 @@ class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
 		$this->assertSame( '', $heading( $block( 'false' ) ) );
 		$this->assertSame( 'All docs from A to Z', $heading( $block( 'true' ) ) );
 	}
+
+	/**
+	 * The width of the docs: all of the window unless the settings say something else.
+	 *
+	 * @testWith [ null, "max-width:none" ]
+	 *           [ { "width": "nonsense" }, "max-width:none" ]
+	 *           [ { "width": "custom" }, "max-width:1440px" ]
+	 *           [ { "width": "custom", "max_width": 1000 }, "max-width:1000px" ]
+	 *           [ { "width": "custom", "max_width": 5 }, "max-width:600px" ]
+	 *           [ { "width": "theme" }, "" ]
+	 *
+	 * @param array|null $saved Saved settings.
+	 * @param string     $rule  What a doc page gets, '' for nothing.
+	 */
+	public function test_the_docs_have_the_width_of_the_settings( $saved, $rule ) {
+		update_option( 'wedocs_settings', $saved ? [ 'templates' => $saved ] : [] );
+		$head = function ( $post ) {
+			$this->go_to( get_permalink( $post ) );
+			remove_all_actions( 'wp_head' );
+			wedocs_get_container()->get( \WeDevs\WeDocs\Frontend\PageFrame::class )->start();
+			ob_start();
+			do_action( 'wp_head' );
+
+			return ob_get_clean();
+		};
+		$home = self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => '[wedocs]' ] );
+
+		foreach ( [ $home, self::factory()->post->create( [ 'post_type' => 'docs' ] ) ] as $post ) {
+			$rule
+				? $this->assertStringContainsString( ".wedocs-docpage:has(>.wedocs-sidebar){{$rule}!important", $head( $post ) )
+				: $this->assertStringNotContainsString( 'wedocs-width', $head( $post ) );
+		}
+
+		// Every other page keeps the width of the theme.
+		$this->assertStringNotContainsString( 'wedocs-width', $head( self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => 'About us' ] ) ) );
+	}
 }
