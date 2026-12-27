@@ -81,11 +81,31 @@ class TemplateFields {
             'default' => 'off',
         ];
 
+        $around = [ 'section' => __( 'Page around the docs', 'wedocs' ) ];
+
+        $fields['templates.width'] = [
+            'type'        => 'select',
+            'label'       => __( 'Width of the docs', 'wedocs' ),
+            'description' => __( 'For the docs home and every doc. The other pages of your site keep the width of your theme. The block template and Elementor have a width of their own.', 'wedocs' ),
+            'schema'      => [
+                'type' => 'string',
+                'enum' => [ 'full', 'custom', 'theme' ],
+            ],
+            'default'     => 'full',
+            'choices'     => [
+                'full'   => __( 'Full width', 'wedocs' ),
+                'custom' => __( 'A width of your own', 'wedocs' ),
+                'theme'  => __( 'As your theme has it', 'wedocs' ),
+            ],
+        ] + $around;
+
+        $fields['templates.max_width'] = self::number( __( 'Widest, in pixels', 'wedocs' ), __( 'On a narrower screen the docs take all of it.', 'wedocs' ), DocTemplates::MIN_WIDTH, DocTemplates::MAX_WIDTH ) + $around + [
+            'default' => DocTemplates::WIDTH,
+            'show_if' => [ 'templates.width' => [ 'custom' ] ],
+        ];
+
         foreach ( self::parts() as $name => $field ) {
-            $fields[ "templates.$name" ] = $field + [
-                'section' => __( 'Page around the docs', 'wedocs' ),
-                'default' => 'on',
-            ];
+            $fields[ "templates.$name" ] = $field + $around + [ 'default' => 'on' ];
         }
 
         $fields['templates.theme_color'] = self::on_off(

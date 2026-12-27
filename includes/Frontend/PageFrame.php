@@ -6,7 +6,8 @@ use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Services\DocTemplates;
 
 /**
- * Leaves the header and footer of the theme, and the title of the docs home, out of the pages of docs.
+ * Leaves the header and footer of the theme, and the title of the docs home, out of the pages of docs, and
+ * gives the docs their width.
  *
  * A block theme does not draw them. A classic theme prints them in files of its
  * own, so there a stylesheet hides them.
@@ -25,6 +26,13 @@ class PageFrame implements Hookable {
         'site_footer' => '#colophon,#site-footer,#main-footer,.site-footer,.fusion-footer,[data-elementor-type="footer"],body>footer,#page>footer',
         'page_title'  => '.entry-title,.page-title,.wp-block-post-title,.entry-header:not(:has(img))',
     ];
+
+    /**
+     * The widest the docs home gets: the window, without some room beside it.
+     *
+     * @var string
+     */
+    const BESIDE_HOME = 'calc(100vw - 2*clamp(20px,2.6vw,50px))';
 
     /**
      * Templates, which know the settings and what a preview tries out.
@@ -77,6 +85,8 @@ class PageFrame implements Hookable {
         if ( ! $is_home && ! is_singular( 'docs' ) ) {
             return;
         }
+
+        add_action( 'wp_head', [ $this, 'print_width' ] );
 
         $this->hidden = array_filter(
             array_keys( self::SELECTORS ),
@@ -173,6 +183,41 @@ class PageFrame implements Hookable {
         }
 
         return $template;
+    }
+
+    /**
+     * Let the docs be as wide as the settings say, whatever the theme gives a page.
+     *
+     * For `wp_head`. Only what the docs stand in gets room, not what stands beside or
+     * above them, and nothing on the other pages of the site.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function print_width(): void {
+        $width = $this->templates->max_width();
+
+        if ( '' === $width ) {
+            return;
+        }
+
+        // A doc without the list beside it stays at a width that can be read.
+        // `:has()` cannot stand in another one, so what is around the docs is asked for in other words.
+        $rules = [
+            'body :has(.wedocs-shortcode-wrap,.wedocs-docbanner,.wedocs-docpage>.wedocs-sidebar)' => 'max-width:none',
+            '.wedocs-docbanner,.wedocs-docpage:has(>.wedocs-sidebar)' => "max-width:$width",
+            // Some themes leave the room beside the text to the text: it must not touch the window.
+            '.wedocs-shortcode-wrap' => 'max-width:' . ( 'none' === $width ? self::BESIDE_HOME : "min($width," . self::BESIDE_HOME . ')' ),
+        ];
+        $css   = '';
+
+        foreach ( $rules as $selector => $rule ) {
+            $css .= $selector . '{' . $rule . '!important' . ( str_starts_with( $selector, 'body' ) ? '' : ';margin-inline:auto!important' ) . '}';
+        }
+
+        // The rules are our own, and the width is a number with px.
+        echo '<style id="wedocs-width">' . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
     /**

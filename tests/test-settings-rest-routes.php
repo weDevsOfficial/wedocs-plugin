@@ -40,6 +40,8 @@ class WeDocs_Settings_Rest_Routes_Test extends WeDocs_Settings_Api_TestCase {
 		'templates.new_tab'                     => 'off',
 		'templates.article'                     => 'classic',
 		'templates.resize'                      => 'off',
+		'templates.width'                       => 'full',
+		'templates.max_width'                   => 1440,
 		'templates.page_title'                  => 'on',
 		'templates.site_header'                 => 'on',
 		'templates.site_footer'                 => 'on',
