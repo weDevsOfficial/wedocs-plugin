@@ -79,6 +79,15 @@ test( 'what stands in for a missing title is not in the field, and is never save
   ] );
 } );
 
+test( 'a title that was not changed is not sent', async () => {
+  await open( section );
+  await type( 'wedocs-form-slug', 'other-address' );
+  await click( 'wedocs-form-save' );
+  expect( save.mock.calls ).toEqual( [
+    [ section.id, { slug: 'other-address' } ],
+  ] );
+} );
+
 test( 'a title cannot be taken away', async () => {
   await open( section );
   await type( 'wedocs-form-title', ' ' );

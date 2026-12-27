@@ -121,7 +121,14 @@ function TrashDialog( {
             toast.success( __( 'Moved to Trash.', 'wedocs' ) );
             onClose();
           } )
-          .catch( ( { message }: ApiError ) => toast.error( message ) )
+          .catch( ( { message, status }: ApiError ) => {
+            toast.error( message );
+
+            // Somebody else has deleted it: nothing is left to ask about.
+            if ( status === 404 ) {
+              onClose();
+            }
+          } )
           .finally( () => setBusy( false ) );
       } }
       onClose={ onClose }

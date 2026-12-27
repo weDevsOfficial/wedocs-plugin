@@ -57,7 +57,7 @@ export function bootRequest(): void {
     try {
       return await next( options );
     } catch ( raw ) {
-      throw normalizeError( raw );
+      throw normalizeError( raw, options.method );
     }
   } );
 
@@ -140,10 +140,12 @@ async function once(
     if ( timedOut ) {
       throw {
         code: 'wedocs_request_timeout',
-        message: __(
-          'The server took too long to respond. Please try again.',
-          'wedocs'
-        ),
+        message: isRead( options.method )
+          ? __(
+              'The server took too long to respond. Please try again.',
+              'wedocs'
+            )
+          : maybeSaved(),
         status: 0,
       } satisfies ApiError;
     }
@@ -155,7 +157,36 @@ async function once(
   }
 }
 
-function normalizeError( raw: unknown ): ApiError {
+const isRead = ( method = 'GET' ): boolean =>
+  [ 'GET', 'HEAD' ].includes( method.toUpperCase() );
+
+// The server can have done it before the connection broke: a second try would do it twice.
+const maybeSaved = (): string =>
+  __(
+    'The server did not answer. This may have been saved: look at the list before you try again.',
+    'wedocs'
+  );
+
+/**
+ * What WordPress says in a way nobody can act on, in other words.
+ * @param code
+ * @param method
+ */
+function inOtherWords( code?: string, method?: string ): string | undefined {
+  if ( code === 'rest_cookie_invalid_nonce' ) {
+    return __(
+      'You are logged out. Log in again in another tab, then come back here and try again.',
+      'wedocs'
+    );
+  }
+
+  return ( code === 'fetch_error' || code === 'invalid_json' ) &&
+    ! isRead( method )
+    ? maybeSaved()
+    : undefined;
+}
+
+function normalizeError( raw: unknown, method?: string ): ApiError {
   const error = (
     raw && typeof raw === 'object' ? raw : {}
   ) as Partial< ApiError > & {
@@ -169,7 +200,9 @@ function normalizeError( raw: unknown ): ApiError {
   return {
     code: error.code ?? 'wedocs_unknown_error',
     message:
-      message ?? __( 'Something went wrong. Please try again.', 'wedocs' ),
+      inOtherWords( error.code, method ) ??
+      message ??
+      __( 'Something went wrong. Please try again.', 'wedocs' ),
     status: error.data?.status ?? error.status ?? 0,
     data: error.data,
   };
