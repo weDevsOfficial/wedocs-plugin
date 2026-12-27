@@ -90,6 +90,44 @@ class WeDocs_Security_Request_In_Content_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * A browser can send a cookie as a list. A block that takes it for text ended the page with an error.
+	 */
+	public function test_no_block_breaks_on_a_cookie_that_is_a_list() {
+		$names = [];
+
+		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( WEDOCS_PATH . '/includes' ) ) as $file ) {
+			if ( 'php' === $file->getExtension() ) {
+				$names[] = $file->getPathname();
+			}
+		}
+
+		$code = implode( '', array_map( 'file_get_contents', array_merge( $names, glob( WEDOCS_PATH . '/src/blocks/*/render.php' ), glob( WEDOCS_PATH . '/templates/*.php' ) ) ) );
+		preg_match_all( '/\$_COOKIE\[\s*[\'"]([\w-]+)[\'"]/', $code, $found );
+		$cookies = array_unique( array_merge( $found[1], [ \WeDevs\WeDocs\Stores\FeedbackStore::VOTED_DOCS ] ) );
+
+		$this->assertContains( 'wedocs_response', $cookies );
+
+		$doc = $this->make_doc( 'ARTICLE', 'publish', $this->make_doc( 'SECTION', 'publish', $this->make_doc( 'DOC' ) ) );
+		$this->go_to( get_permalink( $doc ) );
+		the_post();
+
+		foreach ( [ [ '5' ], [ 'a' => [ 'b' => '5' ] ] ] as $list ) {
+			$_COOKIE = array_fill_keys( $cookies, $list );
+
+			foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $block ) {
+				if ( 0 === strpos( $name, 'wedocs/' ) ) {
+					$this->assertIsString( render_block( [ 'blockName' => $name, 'attrs' => [], 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => [] ] ), $name );
+				}
+			}
+
+			$this->assertIsString( do_shortcode( '[wedocs]' ) );
+			$this->assertFalse( wedocs_get_container()->get( \WeDevs\WeDocs\Stores\FeedbackStore::class )->has_voted( $doc, 0, '' ) );
+		}
+
+		$_COOKIE = [];
+	}
+
+	/**
 	 * Elementor gives the ID of an element as it was stored, and a contributor can store one.
 	 */
 	public function test_no_widget_prints_the_id_of_its_element_unescaped() {
