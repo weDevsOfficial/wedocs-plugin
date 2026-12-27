@@ -46,6 +46,10 @@ import { useMenuMode } from './useMenuMode';
 
 const FEEDBACK = 'https://feedback.wedevs.com/b/wedocs';
 
+// An entry below the menu.
+const FOOT_ENTRY =
+  'flex min-h-9.5 items-center gap-2.5 rounded-sm px-3.5 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring';
+
 // An entry at the foot of the strip of icons.
 const SLIM_ENTRY =
   'flex size-10 shrink-0 items-center justify-center rounded-sm outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring';
@@ -161,7 +165,7 @@ function Navigation( {
         <a
           data-testid="wedocs-admin-exit"
           href={ urls.admin }
-          className="flex min-h-9.5 items-center gap-2.5 rounded-sm px-3.5 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className={ FOOT_ENTRY }
         >
           <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
           { __( 'Back to WordPress', 'wedocs' ) }
@@ -171,27 +175,22 @@ function Navigation( {
           href={ HELP.docs }
           target="_blank"
           rel="noreferrer"
-          className="flex min-h-9.5 items-center gap-2.5 rounded-sm px-3.5 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className={ FOOT_ENTRY }
         >
           <LifeBuoy aria-hidden="true" className="size-4" />
           { __( 'Help', 'wedocs' ) }
         </a>
-        <div className="flex flex-wrap justify-between whitespace-nowrap">
-          <WhatsNew
-            side="right"
-            className="flex min-h-9.5 items-center gap-2 rounded-sm ps-3.5 pe-2 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-          />
-          <a
-            data-testid="wedocs-admin-feedback"
-            href={ FEEDBACK }
-            target="_blank"
-            rel="noreferrer"
-            className="flex min-h-9.5 items-center gap-2 rounded-sm px-2 outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-          >
-            <MessageSquareMore aria-hidden="true" className="size-4" />
-            { __( 'Feedback', 'wedocs' ) }
-          </a>
-        </div>
+        <WhatsNew side="right" className={ `w-full ${ FOOT_ENTRY }` } />
+        <a
+          data-testid="wedocs-admin-feedback"
+          href={ FEEDBACK }
+          target="_blank"
+          rel="noreferrer"
+          className={ FOOT_ENTRY }
+        >
+          <MessageSquareMore aria-hidden="true" className="size-4" />
+          { __( 'Feedback', 'wedocs' ) }
+        </a>
         <p className="mt-1 px-3.5 text-sidebar-foreground/75">
           { sprintf(
             /* translators: %s: version number of the plugin. */
