@@ -122,4 +122,60 @@ abstract class WeDocs_Security_TestCase extends WP_UnitTestCase {
 
 		$_COOKIE[ 'wp-postpass_' . COOKIEHASH ] = $hasher->HashPassword( $password );
 	}
+
+	/**
+	 * Ways out of HTML, an attribute, a stylesheet, a string and a template literal.
+	 *
+	 * @var string[]
+	 */
+	protected $attacks = [
+		'"><img src=x onerror=run(9)>',
+		'" onmouseover="run(9)" x="',
+		"' onmouseover='run(9)' x='",
+		'</style></script><script>run(9)</script>',
+		'";run(9);//',
+		"';run(9);//",
+		'`;run(9);//',
+		'${run(9)}',
+		'script',
+		'javascript:run(9)',
+	];
+
+	/**
+	 * What of the HTML would run the attack.
+	 *
+	 * @param string $html HTML of a block.
+	 *
+	 * @return string[]
+	 */
+	protected function running( $html ) {
+		$page = new DOMDocument();
+
+		libxml_use_internal_errors( true );
+		$page->loadHTML( '<?xml encoding="utf-8"?><body>' . $html . '</body>' );
+		libxml_clear_errors();
+
+		$found = [];
+		$xpath = new DOMXPath( $page );
+
+		foreach ( $xpath->query( '//@*' ) as $attribute ) {
+			$name = strtolower( $attribute->nodeName );
+
+			if ( false !== strpos( $attribute->nodeValue, 'run(9)' ) && ( 0 === strpos( $name, 'on' ) || ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'xlink:href' ], true ) && preg_match( '/^\s*javascript:/i', $attribute->nodeValue ) ) ) ) {
+				$found[] = "$name of <{$attribute->ownerElement->nodeName}>";
+			}
+		}
+
+		foreach ( $xpath->query( '//script[not(@type) or not(contains(@type, "json"))]' ) as $script ) {
+			// What is left once every whole string is gone got out of its string.
+			$code = preg_replace( '/"(?:[^"\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\n]|\\\\.)*\'/', '', $script->nodeValue );
+
+			if ( false !== strpos( $code, 'run(9)' ) ) {
+				$found[] = 'a script';
+			}
+		}
+
+		return $found;
+	}
+
 }

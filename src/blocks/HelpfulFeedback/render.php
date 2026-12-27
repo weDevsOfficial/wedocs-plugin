@@ -39,8 +39,9 @@ if (!defined('ABSPATH')) {
         $voted_option = '';
 
         // Check cookie-based tracking first (for compatibility with existing system)
-        $previous = isset($_COOKIE['wedocs_response']) ? explode(',', $_COOKIE['wedocs_response']) : [];
-        if (in_array($post_id, $previous)) {
+        // A browser can send any cookie as a list, which is no text to split.
+        $previous = isset($_COOKIE['wedocs_response']) && is_string($_COOKIE['wedocs_response']) ? wp_parse_id_list(wp_unslash($_COOKIE['wedocs_response'])) : [];
+        if (in_array((int) $post_id, $previous, true)) {
             $has_voted = true;
             // For cookie-based votes, we need to determine which option was voted
             // Check user-specific records to get the vote type

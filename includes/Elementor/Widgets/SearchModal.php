@@ -754,8 +754,9 @@ class SearchModal extends Widget_Base {
                 var $results = $modal.find('.wedocs-sm__results');
                 var $clear = $modal.find('.wedocs-sm__clear');
                 var allDocs = null;
-                var emptyMsg = <?php echo wp_json_encode($settings['empty_message']); ?>;
-                var blankMsg = <?php echo wp_json_encode($settings['blank_message']); ?>;
+                // Without a `<` in the page: the two texts are escaped again where they are shown.
+                var emptyMsg = <?php echo wp_json_encode( (string) ( $settings['empty_message'] ?? '' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+                var blankMsg = <?php echo wp_json_encode( (string) ( $settings['blank_message'] ?? '' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
 
                 // Load all docs
                 $.ajax({
