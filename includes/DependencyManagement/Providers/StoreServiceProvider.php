@@ -22,6 +22,7 @@ use WeDevs\WeDocs\Services\Migration;
 use WeDevs\WeDocs\Services\Promotion;
 use WeDevs\WeDocs\Services\RateLimiter;
 use WeDevs\WeDocs\Services\Search;
+use WeDevs\WeDocs\Services\SearchExcerpt;
 use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\ShortcodePages;
 use WeDevs\WeDocs\Services\Upgrader;
@@ -77,6 +78,7 @@ class StoreServiceProvider extends BaseServiceProvider {
         Voting::class,
         FeedbackMail::class,
         Search::class,
+        SearchExcerpt::class,
         Analytics::class,
         AiModelStore::class,
         AiSummaryStore::class,
@@ -125,7 +127,8 @@ class StoreServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( DocAccess::class )->addArgument( DocStore::class );
         $this->share_with_implements_tags( Voting::class )->addArguments( [ FeedbackStore::class, DocStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( FeedbackMail::class )->addArguments( [ FeedbackStore::class, WidgetStore::class, RateLimiter::class ] );
-        $this->share_with_implements_tags( Search::class )->addArguments( [ SearchStore::class, DocStore::class, WidgetStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class ] );
+        $this->share_with_implements_tags( SearchExcerpt::class )->addArgument( DocStore::class );
+        $this->share_with_implements_tags( Search::class )->addArguments( [ SearchStore::class, DocStore::class, WidgetStore::class, DocVisibility::class, DocAccess::class, RateLimiter::class, SearchExcerpt::class ] );
         $this->share_with_implements_tags( Analytics::class )->addArguments( [ AnalyticsStore::class, StatsStore::class, FeedbackStore::class, DocStore::class, SearchStore::class, DocAccess::class, RateLimiter::class ] );
         $this->share_with_implements_tags( AiModelStore::class );
         $this->share_with_implements_tags( AiSummaryStore::class );

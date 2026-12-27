@@ -69,6 +69,7 @@ export function UsedOn( {
               </span>
               { page.view ? (
                 <a
+                  data-testid={ `wedocs-used-on-view-${ page.id }` }
                   href={ page.view }
                   target="_blank"
                   rel="noreferrer"
@@ -84,6 +85,7 @@ export function UsedOn( {
                 </a>
               ) : null }
               <a
+                data-testid={ `wedocs-used-on-edit-${ page.id }` }
                 href={ page.edit }
                 target="_blank"
                 rel="noreferrer"
@@ -103,6 +105,7 @@ export function UsedOn( {
       </ul>
       { pages.length > FEW && ! all ? (
         <Button
+          data-testid={ `wedocs-used-on-all-${ tag }` }
           type="button"
           variant="link"
           size="sm"

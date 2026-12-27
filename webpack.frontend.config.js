@@ -18,6 +18,7 @@ module.exports = {
   entry: {
     site: path.resolve( __dirname, 'src/frontend/index.ts' ),
     'single-doc': path.resolve( __dirname, 'src/frontend/single-doc.ts' ),
+    mark: path.resolve( __dirname, 'src/frontend/mark-global.ts' ),
     // Stylesheets of the templates, each only on a page that uses it.
     'home-help-desk': path.resolve(
       __dirname,

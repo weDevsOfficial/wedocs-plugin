@@ -3509,7 +3509,7 @@ class DocsGrid extends Widget_Base {
                             nonce: '<?php echo wp_create_nonce('wedocs_load_more'); ?>'
                         },
                         success: function(response) {
-                            if (response.success && response.data.html) {
+                            if (response.success ? response.data.html : false) {
                                 var $newItems = $(response.data.html);
                                 $('.wedocs-docs-grid[data-grid-id="' + widgetId + '"]').append($newItems);
 
@@ -3572,7 +3572,7 @@ class DocsGrid extends Widget_Base {
                         entries.forEach(function(entry) {
                             if (entry.isIntersecting) {
                                 var $button = $(entry.target).find('.wedocs-load-more');
-                                if ($button.length && !$button.hasClass('loading')) {
+                                if ($button.not('.loading').length) {
                                     $button.trigger('click');
                                 }
                             }

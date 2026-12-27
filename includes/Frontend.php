@@ -160,7 +160,9 @@ class Frontend implements Hookable {
 
         // All scripts goes here
         wp_register_script( 'wedocs-anchorjs', WEDOCS_ASSETS . '/js/anchor.min.js', [ 'jquery' ], WEDOCS_VERSION, true );
-        wp_register_script( 'wedocs-scripts', WEDOCS_ASSETS . '/js/frontend.js', [ 'jquery', 'wedocs-anchorjs' ], filemtime( WEDOCS_PATH . '/assets/js/frontend.js' ), true );
+        // Marks the words of a search, for the searches that are not made with React.
+        wp_register_script( 'wedocs-mark', WEDOCS_ASSETS . '/dist/mark.js', [], filemtime( WEDOCS_PATH . '/assets/dist/mark.js' ), true );
+        wp_register_script( 'wedocs-scripts', WEDOCS_ASSETS . '/js/frontend.js', [ 'jquery', 'wedocs-anchorjs', 'wedocs-mark' ], filemtime( WEDOCS_PATH . '/assets/js/frontend.js' ), true );
 
         $faq_css_path = WEDOCS_PATH . '/assets/css/faq.css';
         $faq_js_path  = WEDOCS_PATH . '/assets/js/faq.js';
@@ -196,6 +198,8 @@ class Frontend implements Hookable {
             'sectionNavLabel'    => __( 'Section: ', 'wedocs' ),
             // Where to count a search. Empty for whoever is not counted: this script sends no REST nonce, so the route cannot tell.
             'countSearchUrl'     => current_user_can( 'edit_docs' ) || $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/count' ) ),
+            // Finds words in the text of the docs, too. The dashboard of a vendor has a list of its own.
+            'searchUrl'          => $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/quick' ) ),
             'sendErrorMsg'       => __( 'Your message could not be sent. Please try again.', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
             'nonce'             => wp_create_nonce( 'wedocs-ajax' ),

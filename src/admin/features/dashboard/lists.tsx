@@ -116,11 +116,19 @@ function List( {
   );
 }
 
-function DocTitle( { doc }: { readonly doc: DocLink } ): JSX.Element {
+function DocTitle( {
+  doc,
+  list,
+}: {
+  readonly doc: DocLink;
+  /** Name of the list it is in, for its test id. */
+  readonly list: string;
+} ): JSX.Element {
   const title = doc.title || __( '(no title)', 'wedocs' );
 
   return (
     <a
+      data-testid={ `wedocs-dashboard-open-${ list }-${ doc.id }` }
       // Null: text without a link.
       href={ doc.edit ?? undefined }
       title={ title }
@@ -156,7 +164,7 @@ function Ranked( {
   return (
     <li data-testid={ testId } className="py-3 last:pb-0">
       <div className="flex items-center gap-3">
-        <DocTitle doc={ doc } />
+        <DocTitle doc={ doc } list={ testId.split( '-' )[ 2 ]! } />
         { detail ? (
           <span className="shrink-0 text-[13px] text-muted-foreground">
             { detail }
@@ -270,7 +278,7 @@ export function PeriodLists( {
               className="flex flex-col py-2.5 last:pb-0"
             >
               <span className="flex">
-                <DocTitle doc={ doc } />
+                <DocTitle doc={ doc } list="needs-work" />
               </span>
               <span className="text-[13px] text-muted-foreground">
                 { doc.negative
@@ -357,7 +365,7 @@ export function ChangedLast( {
           data-testid={ `wedocs-dashboard-recent-${ doc.id }` }
           className="flex min-h-13 items-center gap-3"
         >
-          <DocTitle doc={ doc } />
+          <DocTitle doc={ doc } list="recent" />
           <span className="flex shrink-0 items-center gap-2 text-[13px] sm:w-32">
             <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
               { STATUS_LABELS[ doc.status ] }
@@ -374,6 +382,7 @@ export function ChangedLast( {
             <LastChange date={ doc.changed } />
           </span>
           <LinkButton
+            data-testid={ `wedocs-dashboard-view-${ doc.id }` }
             href={ doc.link }
             external
             variant="ghost"

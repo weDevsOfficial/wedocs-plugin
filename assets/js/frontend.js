@@ -350,7 +350,8 @@
       // Searched docs list.
       const $ulNode = this.getListTemplate( searchDocs );
 
-      countSearch( searchValue, () => this.docs ? this.getSearchDocs( searchValue ).length : undefined );
+      // Counted once the text of the docs was searched, too: what is on screen then was found.
+      countSearch( searchValue, () => ! this.docs || this.searchingText ? undefined : $( '#wedocs-single-doc-search-modal .doc-search-hit' ).length );
 
       // Render search cleaner icon.
       $( e.target ).next( '.search-clean' )[0].style.display = `${ searchValue ? 'block' : 'none' }`;
@@ -359,9 +360,92 @@
       $( '.doc-search-dropdown-container .doc-search-hits' ).html(
         ( searchValue ? ( searchDocs.length ? $ulNode : searchEmpty ) : searchKeyEmpty )
       );
+
+      this.markHits( searchValue );
+      this.searchText( searchValue );
     },
 
-    getListTemplate ( searchDocs ) {
+    // Mark the words of the search in the titles and texts that are shown.
+    markHits ( words ) {
+      document
+        .querySelectorAll( '#wedocs-single-doc-search-modal :is(.doc-search-hit-title, .doc-search-hit-excerpt)' )
+        .forEach( ( element ) => window.wedocsMark?.( element, words ) );
+    },
+
+    // The titles are searched in the browser. The server also finds the words in the text of
+    // a doc: that brings the piece around them, and docs that have them only there.
+    searchText ( words ) {
+      clearTimeout( this.textTimer );
+      this.textRequest?.abort();
+      this.searchingText = Boolean( weDocs_Vars.searchUrl ) && new TextEncoder().encode( words.trim() ).length > 1;
+
+      if ( ! this.searchingText ) {
+        return;
+      }
+
+      const request = this.textRequest = new AbortController();
+
+      this.textTimer = setTimeout( () => {
+        const url = new URL( weDocs_Vars.searchUrl );
+        url.searchParams.set( 'excerpt', '1' );
+        url.searchParams.set( 'per_page', '20' );
+        url.searchParams.set( 'query', words.trim() );
+
+        fetch( url, { signal: request.signal } )
+          .then( ( response ) => response.ok ? response.json() : [] )
+          .then( ( rows ) => ! request.signal.aborted && this.addTextHits( rows, words ) )
+          // Without an answer the titles stay.
+          .catch( () => {} )
+          .finally( () => {
+            if ( this.textRequest === request ) {
+              this.searchingText = false;
+            }
+          } );
+      }, 250 );
+    },
+
+    addTextHits ( rows, words ) {
+      const hits = document.querySelector( '#wedocs-single-doc-search-modal .doc-search-hits' );
+
+      if ( ! hits ) {
+        return;
+      }
+
+      rows.forEach( ( { id, excerpt } ) => {
+        let hit = hits.querySelector( `.doc-search-hit[data-doc="${ id }"]` );
+
+        if ( ! hit ) {
+          const doc = this.docs?.all_docs?.find( ( { ID } ) => ID === id );
+
+          if ( ! doc ) {
+            return;
+          }
+
+          const list = hits.querySelector( '#doc-search-list' );
+          const $more = this.getListTemplate( [ this.placeOf( doc ) ], list ? list.children.length : 0 );
+
+          hit = $more[0].firstElementChild;
+
+          if ( list ) {
+            list.append( hit );
+          } else {
+            $( hits ).html( $more );
+          }
+        }
+
+        if ( excerpt && ! hit.querySelector( '.doc-search-hit-excerpt' ) ) {
+          const text = document.createElement( 'div' );
+          text.className = 'doc-search-hit-excerpt';
+          text.dataset.testid = `wedocs-doc-search-excerpt-${ id }`;
+          text.textContent = excerpt;
+          hit.querySelector( '.doc-search-hit-title' ).after( text );
+        }
+      } );
+
+      this.markHits( words );
+    },
+
+    getListTemplate ( searchDocs, first = 0 ) {
       const ulNode = document.createElement( 'ul' );
       ulNode.setAttribute( 'id', 'doc-search-list' );
 
@@ -402,7 +486,9 @@
         // Make search results as list node.
         const liNode = document.createElement( 'li' );
         liNode.setAttribute( 'class', 'doc-search-hit' );
-        liNode.setAttribute( 'id', `doc-search-item-${index}` );
+        liNode.setAttribute( 'id', `doc-search-item-${ first + index }` );
+        liNode.dataset.doc = docItem?.ID;
+        liNode.dataset.testid = `wedocs-doc-search-result-${ docItem?.ID }`;
         liNode.setAttribute( 'role', 'option' );
         liNode.setAttribute( 'aria-selected', 'false' );
         const linkTarget = weDocs_Vars.isVendorDashboard ? '_self' : '_blank';
@@ -518,13 +604,16 @@
     },
 
     getSearchDocs( searchValue ) {
-      const searchDocs = [];
       const searchResult = this?.docs?.all_docs?.filter( doc => {
         if ( doc?.post_status !== 'publish' ) return;
         return doc?.post_title?.toLowerCase().includes( searchValue?.toLowerCase() );
       } );
 
-      searchResult?.map( doc => {
+      return ( searchResult ?? [] ).map( doc => this.placeOf( doc ) );
+    },
+
+    // A doc with the section and the doc it is in.
+    placeOf ( doc ) {
         const docObj = {};
         if ( doc?.post_parent === 0 ) {
           docObj.parent = doc;
@@ -551,10 +640,7 @@
           docObj.parent = this?.docs?.parents?.find( parentDoc => parentDoc?.ID === docObj.section?.post_parent );
         }
 
-        searchDocs.push( docObj );
-      } );
-
-      return searchDocs;
+        return docObj;
     },
 
     // The list of all docs, which can be long: only for a reader who searches.

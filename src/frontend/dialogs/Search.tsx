@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
 import { text } from '../config';
-import { Dialog, Icon, Skeleton } from '../kit';
+import { Dialog, Icon, Marked, Skeleton } from '../kit';
 import { useSearch } from '../search';
 
 export interface SearchProps {
@@ -82,7 +82,7 @@ export default function Search( {
             className="wedocs-fe-finder__results"
             data-testid="wedocs-search-results"
           >
-            { results.map( ( { id, title, link, path } ) => (
+            { results.map( ( { id, title, link, path, excerpt } ) => (
               <li key={ id } className="wedocs-fe-finder__item">
                 <a
                   className="wedocs-fe-result"
@@ -95,9 +95,19 @@ export default function Search( {
                 >
                   <Icon name="doc" />
                   <span className="wedocs-fe-result__text">
-                    <span className="wedocs-fe-result__title">{ title }</span>
+                    <span className="wedocs-fe-result__title">
+                      <Marked text={ title } words={ query } />
+                    </span>
                     { path && (
                       <span className="wedocs-fe-result__path">{ path }</span>
+                    ) }
+                    { excerpt && (
+                      <span
+                        className="wedocs-fe-result__excerpt"
+                        data-testid={ `wedocs-search-excerpt-${ id }` }
+                      >
+                        <Marked text={ excerpt } words={ query } />
+                      </span>
                     ) }
                   </span>
                 </a>

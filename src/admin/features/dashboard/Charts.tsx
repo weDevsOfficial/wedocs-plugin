@@ -47,7 +47,7 @@ function weeks( days: readonly Day[] ): Point[] {
 
   for ( let end = days.length; end > 0; end -= 7 ) {
     const week = days.slice( Math.max( 0, end - 7 ), end );
-    const sum = ( key: 'views' | 'yes' | 'no' ) =>
+    const sum = ( key: Exclude< keyof Day, 'day' > ) =>
       week.reduce( ( total, day ) => total + day[ key ], 0 );
 
     points.unshift( {
@@ -56,6 +56,8 @@ function weeks( days: readonly Day[] ): Point[] {
       views: sum( 'views' ),
       yes: sum( 'yes' ),
       no: sum( 'no' ),
+      searches: sum( 'searches' ),
+      missed: sum( 'missed' ),
     } );
   }
 
@@ -81,7 +83,10 @@ function Numbers( {
       data-testid={ `wedocs-dashboard-${ id }-table` }
       className="group mt-4"
     >
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary
+        data-testid={ `wedocs-dashboard-${ id }-fold` }
+        className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+      >
         <ChevronRight
           aria-hidden="true"
           className="size-4 group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90"

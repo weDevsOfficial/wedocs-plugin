@@ -13,7 +13,8 @@ export default function TrashPage(): JSX.Element {
     const store = select( trashStore );
     return { entries: store.getEntries(), error: store.getError() };
   }, [] );
-  const { load, restore, remove, empty } = useDispatch( trashStore );
+  const { load, restore, restoreAll, remove, removeAll, empty } =
+    useDispatch( trashStore );
 
   // On every visit: something may have been moved here since.
   useEffect( () => void load(), [ load ] );
@@ -24,7 +25,9 @@ export default function TrashPage(): JSX.Element {
       error={ error }
       onRetry={ () => void load() }
       onRestore={ restore }
+      onRestoreAll={ restoreAll }
       onDelete={ remove }
+      onDeleteAll={ removeAll }
       onEmpty={ empty }
     />
   );

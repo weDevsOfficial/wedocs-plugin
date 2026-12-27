@@ -20,6 +20,7 @@ export function HelpLink( {
 } ): JSX.Element {
   return (
     <a
+      data-testid="wedocs-help-link"
       href={ to }
       target="_blank"
       rel="noreferrer"

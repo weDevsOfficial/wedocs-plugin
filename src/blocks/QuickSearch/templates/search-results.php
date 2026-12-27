@@ -46,25 +46,9 @@ $result_image_type = $result_image_type ?? 'icon';
             $title = is_array( $doc['title'] ) ? $doc['title']['rendered'] : $doc['title'];
             $permalink = $doc['permalink'] ?? '#';
 
-            // Highlight search terms in title. Match against the raw title so we
-            // never match HTML entity names, then escape every fragment and wrap
-            // only the matched pieces in the trusted <mark> markup.
-            $highlighted_title = esc_html( $title );
-            if ( ! empty( $query ) && strlen( $query ) >= 2 ) {
-                $parts = preg_split(
-                    '/(' . preg_quote( $query, '/' ) . ')/i',
-                    $title,
-                    -1,
-                    PREG_SPLIT_DELIM_CAPTURE
-                );
-                $highlighted_title = '';
-                foreach ( $parts as $i => $part ) {
-                    // Odd indices are the captured (matched) delimiters.
-                    $highlighted_title .= ( $i % 2 )
-                        ? '<mark class="bg-yellow-200 px-1 rounded">' . esc_html( $part ) . '</mark>'
-                        : esc_html( $part );
-                }
-            }
+            // Both escape the text and mark the words in it.
+            $highlighted_title = \WeDevs\WeDocs\Services\SearchExcerpt::mark( $title, (string) ( $query ?? '' ) );
+            $excerpt = \WeDevs\WeDocs\Services\SearchExcerpt::mark( (string) ( $doc['excerpt'] ?? '' ), (string) ( $query ?? '' ) );
             ?>
 
             <div class="flex items-start cursor-pointer transition-colors"
@@ -132,6 +116,9 @@ $result_image_type = $result_image_type ?? 'icon';
                             <?php echo esc_html( $doc_type ); ?>
                         </span>
                     </div>
+                    <?php if ( $excerpt ) : ?>
+                        <p class="wedocs-search-excerpt" data-testid="wedocs-quick-search-excerpt-<?php echo esc_attr( (string) $doc['id'] ); ?>"><?php echo $excerpt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by mark(). ?></p>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endforeach; ?>

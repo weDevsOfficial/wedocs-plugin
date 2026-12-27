@@ -186,3 +186,79 @@ test( 'saved, but the Trash cannot be loaded: no old row stays, and it can be tr
   await click( 'wedocs-retry' );
   expect( text( 'wedocs-empty' ) ).toContain( 'Trash is empty' );
 } );
+
+test( 'several are restored at once, a doc before what was in it, and a refusal does not hold up the others', async () => {
+  const rows = [
+    row( 3, { type: 'article' } ),
+    row( 1 ),
+    row( 2, { type: 'section' } ),
+    row( 9 ),
+  ];
+  await open( rows );
+  expect( find( 'wedocs-trash-restore-picked' ) ).toBeNull();
+
+  for ( const id of [ 3, 1, 2 ] ) {
+    await click( `wedocs-trash-pick-${ id }` );
+  }
+
+  send.mockImplementation( ( path, options ) => {
+    if ( path.includes( '/docs/1/' ) ) {
+      return Promise.reject( { message: 'Not yours.', status: 403 } );
+    }
+    return Promise.resolve( options?.method ? {} : [ row( 1 ), row( 9 ) ] );
+  } );
+  await click( 'wedocs-trash-restore-picked' );
+
+  expect( writes() ).toEqual( [
+    'POST /wedocs/v1/docs/1/restore',
+    'POST /wedocs/v1/docs/2/restore',
+    'POST /wedocs/v1/docs/3/restore',
+  ] );
+  expect( document.body.textContent ).toContain(
+    '1 entry stays in Trash: Not yours.'
+  );
+  expect( find( 'wedocs-trash-row-2' ) ).toBeNull();
+  expect( find( 'wedocs-trash-row-1' ) ).not.toBeNull();
+} );
+
+test( 'only the picked ones are deleted, after a question that says how many', async () => {
+  await open( [ row( 1, { entries: 4 } ), row( 2 ), row( 3 ) ] );
+  await click( 'wedocs-trash-pick-1' );
+  await click( 'wedocs-trash-pick-2' );
+  await click( 'wedocs-trash-delete-picked' );
+  expect( writes() ).toEqual( [] );
+  expect( text( 'wedocs-confirm' ) ).toContain( 'Delete 2 entries' );
+  expect( text( 'wedocs-confirm' ) ).toContain( '6 entries are deleted' );
+
+  send.mockImplementation( ( path, options ) => {
+    // Somebody else was faster with the first one.
+    if ( options?.method && path.endsWith( '/1' ) ) {
+      return Promise.reject( { message: 'Gone.', status: 404 } );
+    }
+    return Promise.resolve( options?.method ? {} : [ row( 3 ) ] );
+  } );
+  await click( 'wedocs-confirm-yes' );
+
+  expect( writes() ).toEqual( [
+    'DELETE /wedocs/v1/docs/trash/1',
+    'DELETE /wedocs/v1/docs/trash/2',
+  ] );
+  expect( document.body.textContent ).toContain( 'Deleted permanently.' );
+  expect( find( 'wedocs-trash-row-3' ) ).not.toBeNull();
+} );
+
+test( 'what a search hides is not picked any more', async () => {
+  await open( [ row( 1 ), row( 2 ) ] );
+  await click( 'wedocs-trash-pick-all' );
+  const search = find( 'wedocs-admin-search' ) as HTMLInputElement;
+  await act( async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!.set!.call( search, 'Doc 2' );
+    search.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+  } );
+  await click( 'wedocs-trash-restore-picked' );
+
+  expect( writes() ).toEqual( [ 'POST /wedocs/v1/docs/2/restore' ] );
+} );

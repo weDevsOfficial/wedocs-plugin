@@ -31,6 +31,8 @@ export interface Boot {
   readonly isPro: boolean;
   /** Whether Dokan is active: its vendors have docs of their own. */
   readonly isDokan?: boolean;
+  /** Whether there is another documentation plugin to bring docs over from. */
+  readonly canMigrate?: boolean;
   /** The site's title, as plain text. */
   readonly siteName: string;
   readonly user: {

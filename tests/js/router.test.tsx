@@ -235,7 +235,7 @@ test( 'a settings panel has its own address, and a Pro panel is locked while Pro
   ).toBe( 'General' );
 
   const chat = await open( '/settings/assistant/ai-chat' );
-  await waitForText( chat, 'A.I. Chat is part of weDocs Pro' );
+  await waitForText( chat, 'AI Chat is part of weDocs Pro' );
 
   const missing = await open( '/settings/no-such-panel' );
   await waitForText( missing, 'Page not found' );

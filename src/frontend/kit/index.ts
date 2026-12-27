@@ -6,6 +6,7 @@ export { Dialog } from './Dialog';
 export { Drawing } from './Drawing';
 export { Icon } from './Icon';
 export { Input, Textarea } from './Input';
+export { Marked } from './Marked';
 export { Pagination } from './Pagination';
 export { Skeleton } from './Skeleton';
 export { Tabs } from './Tabs';

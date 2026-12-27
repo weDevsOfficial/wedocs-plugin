@@ -132,7 +132,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
     items: [
       {
         id: 'assistant-ai-chat',
-        label: __( 'A.I. Chat', 'wedocs' ),
+        label: __( 'AI Chat', 'wedocs' ),
         path: '/settings/assistant/ai-chat',
         icon: BotMessageSquare,
         pro: true,

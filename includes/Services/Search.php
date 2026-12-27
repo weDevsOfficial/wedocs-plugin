@@ -9,7 +9,8 @@ use WeDevs\WeDocs\Stores\SearchStore;
 use WeDevs\WeDocs\Stores\WidgetStore;
 
 /**
- * Finds docs for readers: only what the current one may read, and never its content.
+ * Finds docs for readers: only what the current one may read. Of its content no more than
+ * the piece around the words, see SearchExcerpt.
  *
  * @since WEDOCS_SINCE
  */
@@ -67,6 +68,13 @@ class Search {
     private $limiter;
 
     /**
+     * Piece of a doc around the words.
+     *
+     * @var SearchExcerpt
+     */
+    private $excerpt;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
@@ -77,14 +85,16 @@ class Search {
      * @param DocVisibility $visibility Doc visibility.
      * @param DocAccess     $access     Doc access.
      * @param RateLimiter   $limiter    Rate limiter.
+     * @param SearchExcerpt $excerpt    Piece of a doc around the words.
      */
-    public function __construct( SearchStore $store, DocStore $docs, WidgetStore $widgets, DocVisibility $visibility, DocAccess $access, RateLimiter $limiter ) {
+    public function __construct( SearchStore $store, DocStore $docs, WidgetStore $widgets, DocVisibility $visibility, DocAccess $access, RateLimiter $limiter, SearchExcerpt $excerpt ) {
         $this->store      = $store;
         $this->docs       = $docs;
         $this->widgets    = $widgets;
         $this->visibility = $visibility;
         $this->access     = $access;
         $this->limiter    = $limiter;
+        $this->excerpt    = $excerpt;
     }
 
     /**
@@ -146,13 +156,14 @@ class Search {
      *
      * @since WEDOCS_SINCE
      *
-     * @param string $text      Words.
-     * @param int    $limit     How many.
-     * @param bool   $with_path Whether each row also gets `path`, see rows().
+     * @param string $text         Words.
+     * @param int    $limit        How many.
+     * @param bool   $with_path    Whether each row also gets `path`, see rows().
+     * @param bool   $with_excerpt Whether each row also gets `excerpt`: plain text around the words.
      *
      * @return array[]|\WP_Error
      */
-    public function quick( string $text, int $limit, bool $with_path = false ) {
+    public function quick( string $text, int $limit, bool $with_path = false, bool $with_excerpt = false ) {
         $text = sanitize_text_field( $text );
 
         // Bytes on purpose: one Chinese or Japanese letter can be a word.
@@ -172,7 +183,15 @@ class Search {
             'no_found_rows'  => true,
         ];
 
-        return $this->rows( $this->store->matches( $text, $this->visibility->restrict_query_args( $args ) )['ids'], $with_path );
+        $rows = $this->rows( $this->store->matches( $text, $this->visibility->restrict_query_args( $args ) )['ids'], $with_path );
+
+        if ( $with_excerpt ) {
+            foreach ( $rows as $index => $row ) {
+                $rows[ $index ]['excerpt'] = $this->excerpt->around( $row['id'], $text );
+            }
+        }
+
+        return $rows;
     }
 
     /**

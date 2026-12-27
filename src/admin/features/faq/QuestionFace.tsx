@@ -19,12 +19,13 @@ interface QuestionFaceProps {
 }
 
 export function QuestionFace( {
-  question: { question, excerpt, open, status, modified },
+  question: { id, question, excerpt, open, status, modified },
   lifted = false,
   onOpen,
 }: QuestionFaceProps ): JSX.Element {
   return (
     <CardSurface
+      id={ `question-${ id }` }
       title={ question }
       icon={
         <CircleHelp

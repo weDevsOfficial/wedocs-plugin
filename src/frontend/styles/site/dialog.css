@@ -121,6 +121,12 @@
   @apply block text-sm text-muted;
 }
 
+.wedocs-fe-result__excerpt {
+  @apply mt-1 block text-sm text-text;
+
+  overflow-wrap: anywhere;
+}
+
 /* Below 16 pixels a phone zooms the page when a field gets the focus. */
 @media (max-width: 600px) {
   .wedocs-fe-input,

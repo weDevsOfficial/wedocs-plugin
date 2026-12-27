@@ -48,7 +48,7 @@ const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
         'Control how documentation URLs and breadcrumbs will be structured',
         'wedocs'
       ),
-      value: __( 'Before Doc', 'wedocs' ),
+      value: '/docs/{doc}/{section}/{article}/',
     },
   ],
   'ai.model': [
@@ -105,7 +105,7 @@ const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
     },
     {
       key: 'templates.ai_summary',
-      label: __( 'A.I. summary', 'wedocs' ),
+      label: __( 'AI summary', 'wedocs' ),
       help: __( 'The summary of a doc above its text.', 'wedocs' ),
       value: false,
     },

@@ -37,3 +37,6 @@ window.ResizeObserver = class {
 
 // jsdom does not scroll.
 window.Element.prototype.scrollIntoView = () => {};
+
+// jsdom has no PointerEvent. A checkbox of plugin-ui makes one with a click.
+window.PointerEvent ??= window.MouseEvent;

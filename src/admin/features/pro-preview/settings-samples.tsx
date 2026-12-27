@@ -79,7 +79,7 @@ export function Value( {
 
 function Widget(): JSX.Element {
   const tabs = [
-    { Icon: BotMessageSquare, name: __( 'A.I. Chat', 'wedocs' ) },
+    { Icon: BotMessageSquare, name: __( 'AI Chat', 'wedocs' ) },
     { Icon: Compass, name: __( 'Explore', 'wedocs' ) },
     { Icon: Mail, name: __( 'Message', 'wedocs' ) },
   ];
@@ -184,7 +184,7 @@ function Term(): JSX.Element {
 
 const ON: Option = [ __( 'Assistant Widget', 'wedocs' ), true ];
 const TITLE = __( 'Tab name', 'wedocs' );
-const SUBTITLE = __( 'Tab Subtitle 1', 'wedocs' );
+const SUBTITLE = __( 'Heading', 'wedocs' );
 
 /** By the id of the panel in `settings/panels.ts`. */
 const PANELS: Readonly< Record< string, Panel > > = {
@@ -221,9 +221,9 @@ const PANELS: Readonly< Record< string, Panel > > = {
   'assistant-ai-chat': {
     options: [
       ON,
-      [ __( 'Enable A.I.', 'wedocs' ), true ],
-      [ TITLE, __( 'A.I. Chat', 'wedocs' ) ],
-      [ SUBTITLE, __( 'Ask A.I. Assistant', 'wedocs' ) ],
+      [ __( 'Enable AI', 'wedocs' ), true ],
+      [ TITLE, __( 'AI Chat', 'wedocs' ) ],
+      [ SUBTITLE, __( 'Ask AI Assistant', 'wedocs' ) ],
     ],
     Picture: Widget,
   },
@@ -251,7 +251,7 @@ const PANELS: Readonly< Record< string, Panel > > = {
       [
         __( 'Order of the tabs', 'wedocs' ),
         [
-          __( 'A.I. Chat', 'wedocs' ),
+          __( 'AI Chat', 'wedocs' ),
           __( 'Explore', 'wedocs' ),
           __( 'Message', 'wedocs' ),
         ],
@@ -261,7 +261,7 @@ const PANELS: Readonly< Record< string, Panel > > = {
   },
   'assistant-preference': {
     options: [
-      [ __( 'Tab First Sub-Title Font Size', 'wedocs' ), '18 px' ],
+      [ __( 'Heading Font Size', 'wedocs' ), '18 px' ],
       [ __( 'Widget Background Color', 'wedocs' ), '#4f46e5' ],
       [ __( 'Inactive Tab Background Color', 'wedocs' ), '#3730a3' ],
       [ __( 'Bubble Background Color', 'wedocs' ), '#5774f1' ],

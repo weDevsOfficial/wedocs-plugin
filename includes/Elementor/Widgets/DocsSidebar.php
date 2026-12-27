@@ -963,7 +963,7 @@ class DocsSidebar extends Widget_Base {
                     });
 
                     $(document).on('keydown', function(e) {
-                        if (e.key === 'Escape' && $sidebar.hasClass('wedocs-el-sidebar--mobile-open')) {
+                        if (e.key === 'Escape' ? $sidebar.hasClass('wedocs-el-sidebar--mobile-open') : false) {
                             $sidebar.removeClass('wedocs-el-sidebar--mobile-open');
                             $('body').css('overflow', '');
                         }
