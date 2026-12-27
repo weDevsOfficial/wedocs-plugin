@@ -4,13 +4,13 @@ import { toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useMemo } from 'react';
 import type { JSX } from 'react';
-import { useParams } from 'react-router-dom';
 
 import type { ApiError } from '@/shared/utils/request';
 import { docsStore } from '@/stores/docs';
 
 import { DocsScreen } from './DocsScreen';
 import type { EntryActions, MoveSection } from './types';
+import { useDocAddress } from './useDocAddress';
 
 const messageOf = ( error: unknown ) => ( error as ApiError ).message;
 
@@ -19,7 +19,7 @@ export default function DocsPage(): JSX.Element {
     const store = select( docsStore );
     return { docs: store.getDocs(), error: store.getError() };
   }, [] );
-  const { id } = useParams();
+  const { docId } = useDocAddress( docs );
   const { load, moveSection, saveEntry, trashEntry, setPrivate, orderEntries } =
     useDispatch( docsStore );
 
@@ -27,7 +27,7 @@ export default function DocsPage(): JSX.Element {
   // still has stay on screen meanwhile.
   useEffect( () => {
     void load();
-  }, [ load ] );
+  }, [ load, docId ] );
 
   const onMoveSection: MoveSection = ( ...move ) => {
     moveSection( ...move ).catch( ( reason ) =>
@@ -47,8 +47,10 @@ export default function DocsPage(): JSX.Element {
 
   return (
     <DocsScreen
+      // The page of a doc starts with a search of its own.
+      key={ docId ?? 'all' }
       docs={ docs }
-      docId={ Number( id ) || undefined }
+      docId={ docId }
       error={ error }
       onRetry={ load }
       onMoveSection={ onMoveSection }

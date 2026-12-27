@@ -85,4 +85,35 @@ test.describe('FAQ item CRUD', () => {
     await expect(page.getByTestId(Selectors.admin.field('question'))).toHaveValue(tricky);
     await page.getByTestId(Selectors.admin.panelClose).click();
   });
+
+  test('FI0007 : An open question is in the address, and Back asks before it drops what was typed', async () => {
+    const form = page.getByTestId(Selectors.admin.form);
+    const field = page.getByTestId(Selectors.admin.field('question'));
+
+    await faq.editFaq(item.question);
+    await expect(page).toHaveURL(/#\/faq\/question\/\d+$/);
+    await faq.reloadAndWait();
+    await expect(field).toHaveValue(item.question);
+    await page.getByTestId(Selectors.admin.panelClose).click();
+    await expect(form).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/faq$/);
+
+    await faq.editFaq(item.question);
+    await field.fill('Not saved');
+    await page.goBack();
+    await page.getByTestId('wedocs-confirm-no').click();
+    await expect(field).toHaveValue('Not saved');
+    await page.goBack();
+    await page.getByTestId('wedocs-confirm-yes').click();
+    await expect(form).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/faq$/);
+
+    // A saved change asks nothing.
+    await faq.editFaq(item.question);
+    await field.fill(`${item.question} again`);
+    await page.getByTestId(Selectors.admin.save).click();
+    await expect(form).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/faq$/);
+    await expect(faq.question(`${item.question} again`)).toBeVisible();
+  });
 });

@@ -26,8 +26,8 @@ const useUnsavedSettings = (): boolean =>
 
 export function AppShell(): JSX.Element {
   const { pathname } = useLocation();
-  // A new screen replays the entrance; a panel inside Settings does not.
-  const screen = pathname.split( '/' )[ 1 ];
+  // A new screen replays the entrance; a panel inside Settings or a section of the docs does not.
+  const screen = pathname.split( '/' )[ 1 ]?.replace( /^section$/, '' );
   const offset = useMenuWidth();
   useMenuEntry();
   useUnloadGuard( useUnsavedSettings() );

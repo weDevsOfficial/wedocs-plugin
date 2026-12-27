@@ -5,7 +5,7 @@
 
 import { dispatch, select } from '@wordpress/data';
 import { act } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 import { Providers } from '@/app/Providers';
 import { DocsScreen } from '@/features/docs/DocsScreen';
@@ -104,6 +104,45 @@ async function pickUp( title: string ): Promise< void > {
   act( () => handle.focus() );
   await press( 'Space' );
 }
+
+test( 'an open section is in the address, and closing it goes back to the list', async () => {
+  let address = '';
+  const Address = () => {
+    address = useLocation().pathname;
+    return null;
+  };
+  const open = ( path: string ) =>
+    render(
+      <Providers>
+        <MemoryRouter initialEntries={ [ path ] }>
+          <DocsScreen docs={ DOCS } />
+          <Address />
+        </MemoryRouter>
+      </Providers>
+    );
+  const panel = () => document.querySelector( '[data-testid="wedocs-panel"]' );
+  const close = () =>
+    act( async () =>
+      document
+        .querySelector< HTMLElement >( '[data-testid="wedocs-panel-close"]' )!
+        .click()
+    );
+
+  await open( `/section/${ invoices }` );
+  expect( panel()?.textContent ).toContain( 'Invoices' );
+  await close();
+  // Under it is the page of its doc.
+  expect( address ).toBe( `/section/${ billing.id }` );
+  await unmountAll();
+
+  await open( '/' );
+  expect( panel() ).toBeNull();
+  await act( async () => button( 'Invoices' ).click() );
+  expect( address ).toBe( `/section/${ invoices }` );
+  expect( panel() ).not.toBeNull();
+  await close();
+  expect( address ).toBe( '/' );
+} );
 
 test( 'the keyboard moves a section within its doc and says so', async () => {
   const onMove = jest.fn();

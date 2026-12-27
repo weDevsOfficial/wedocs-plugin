@@ -14,7 +14,7 @@ import {
   SearchX,
   Trash2,
 } from 'lucide-react';
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -56,6 +56,7 @@ import type {
   MoveSection,
   Section,
 } from './types';
+import { useDocAddress } from './useDocAddress';
 
 interface DocsScreenProps {
   /** Every doc in the order of the site. Left out while they load. */
@@ -184,12 +185,19 @@ function Screen( {
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
   const [ view, setView ] = useView( 'docs', 'cards' );
-  const [ panel, setPanel ] = useState( { id: 0, open: false } );
+  const {
+    sectionId,
+    open: openPanel,
+    close: closePanel,
+  } = useDocAddress( docs );
+  // The section stays in the panel while that closes.
+  const [ lastId, setLastId ] = useState( sectionId );
   const [ announcer, announce ] = useAnnounce();
-  const openPanel = useCallback(
-    ( { id }: Section ) => setPanel( { id, open: true } ),
-    []
-  );
+
+  if ( sectionId && sectionId !== lastId ) {
+    setLastId( sectionId );
+  }
+
   const shown = useMemo(
     () => toColumns( visibleDocs( docs ?? [], search, status, sort ) ),
     [ docs, search, status, sort ]
@@ -310,15 +318,15 @@ function Screen( {
   // A search hides sections, and a place between hidden ones cannot be shown.
   const onMove = onMoveSection && ! search.trim() ? move : undefined;
   const openDoc = docs.find( ( { sections } ) =>
-    sections.some( ( { id } ) => id === panel.id )
+    sections.some( ( { id } ) => id === lastId )
   );
 
   const sectionPanel = (
     <SectionPanel
-      open={ panel.open }
+      open={ Boolean( sectionId ) }
       doc={ openDoc }
-      section={ openDoc?.sections.find( ( { id } ) => id === panel.id ) }
-      onClose={ () => setPanel( { ...panel, open: false } ) }
+      section={ openDoc?.sections.find( ( { id } ) => id === lastId ) }
+      onClose={ closePanel }
     />
   );
 

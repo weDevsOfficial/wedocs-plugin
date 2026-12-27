@@ -18,7 +18,7 @@ function LeaveGuard( {
 }: {
   readonly asked: boolean;
   readonly onStay: () => void;
-  readonly onLeave: () => void;
+  readonly onLeave: ( movedOn: boolean ) => void;
 } ): JSX.Element {
   const blocker = useBlocker( true );
   useUnloadGuard( true );
@@ -31,8 +31,10 @@ function LeaveGuard( {
       confirm={ __( 'Leave', 'wedocs' ) }
       destructive
       onConfirm={ () => {
+        const movedOn = blocker.state === 'blocked';
+
         blocker.proceed?.();
-        onLeave();
+        onLeave( movedOn );
       } }
       onClose={ () => {
         blocker.reset?.();
@@ -46,11 +48,11 @@ function LeaveGuard( {
  * The question, to render inside the dialog, and the function that closes the
  * dialog or asks first.
  * @param isDirty Whether the dialog is open and has something that is not saved.
- * @param onClose
+ * @param onClose Closes the dialog. Its parameter says that the reader is on the way to another address.
  */
 export function useLeaveGuard(
   isDirty: boolean,
-  onClose: () => void
+  onClose: ( movedOn?: boolean ) => void
 ): [ JSX.Element | null, () => void ] {
   const [ asked, setAsked ] = useState( false );
 
@@ -60,9 +62,9 @@ export function useLeaveGuard(
         key="leave"
         asked={ asked }
         onStay={ () => setAsked( false ) }
-        onLeave={ () => {
+        onLeave={ ( movedOn ) => {
           setAsked( false );
-          onClose();
+          onClose( movedOn );
         } }
       />
     ) : null,
