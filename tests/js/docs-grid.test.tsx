@@ -51,7 +51,7 @@ async function open( path: string, canEdit = true ): Promise< void > {
     <Providers>
       <MemoryRouter initialEntries={ [ path ] }>
         <Routes>
-          { [ '/', '/section/:id' ].map( ( one ) => (
+          { [ '/docs', '/docs/:id' ].map( ( one ) => (
             <Route
               key={ one }
               path={ one }
@@ -75,7 +75,7 @@ beforeEach( () => {
 } );
 
 test( 'the docs open as cards that say what is in them and lead to their page', async () => {
-  await open( '/' );
+  await open( '/docs' );
 
   const card = find( `wedocs-column-${ doc.id }` )!;
   expect( card.textContent ).toContain( `${ doc.sections.length } Sections` );
@@ -90,7 +90,7 @@ test( 'the docs open as cards that say what is in them and lead to their page', 
 } );
 
 test( 'the sections and articles of a card lead to its page too', async () => {
-  await open( '/' );
+  await open( '/docs' );
   const contents = find( `wedocs-doc-contents-${ doc.id }` )!;
   expect( contents.textContent ).toMatch( /Sections?.*Articles?/ );
 
@@ -100,7 +100,7 @@ test( 'the sections and articles of a card lead to its page too', async () => {
 } );
 
 test( 'a section opens to its articles and folds again', async () => {
-  await open( `/section/${ doc.id }` );
+  await open( `/docs/${ doc.id }` );
 
   const button = () => find( `wedocs-section-open-${ second!.id }` )!;
   const before = button().getAttribute( 'aria-expanded' );
@@ -121,7 +121,7 @@ test( 'a row says how many articles are in it at any depth, and stands in for it
     modified: '2026-12-02T10:00:00+00:00',
   } ) );
   docs = [ { ...doc, sections: [ { ...first!, articles: chain } ] } ];
-  await open( `/section/${ doc.id }` );
+  await open( `/docs/${ doc.id }` );
 
   const inside = ( level: number ) =>
     find( `wedocs-docs-fold-${ 9000 + level }` )?.textContent;
@@ -163,7 +163,7 @@ test( 'a row says how many articles are in it at any depth, and stands in for it
 } );
 
 test( 'who may only look has nothing to drag or add', async () => {
-  await open( '/', false );
+  await open( '/docs', false );
   expect( find( `wedocs-doc-drag-${ doc.id }` ) ).toBeNull();
   expect( find( `wedocs-docs-add-${ doc.id }` ) ).toBeNull();
 
@@ -185,7 +185,7 @@ test( 'the docs of one page keep their places among all docs when they are sorte
 } );
 
 test( 'no article moves while a search hides others', async () => {
-  await open( `/section/${ doc.id }` );
+  await open( `/docs/${ doc.id }` );
   const handles = () =>
     document.querySelectorAll( '[data-testid^="wedocs-docs-article-drag-"]' )
       .length;
@@ -206,13 +206,13 @@ test( 'no article moves while a search hides others', async () => {
 } );
 
 test( 'a doc that is gone says so and leads back', async () => {
-  await open( '/section/999999' );
+  await open( '/docs/999999' );
   expect( document.body.textContent ).toContain( 'This doc is not here' );
 } );
 
 test( 'the page of a doc closes when the doc goes to Trash', async () => {
   docs = DOCS.map( ( one ) => ( { ...one, editUrl: '/edit' } ) );
-  await open( `/section/${ doc.id }` );
+  await open( `/docs/${ doc.id }` );
   await click( `wedocs-doc-menu-${ doc.id }` );
   await click( 'wedocs-action-trash' );
   await click( 'wedocs-confirm-yes' );
@@ -237,7 +237,7 @@ test( 'a card moved on page 2 is saved with the order of every doc', async () =>
 
       return new DOMRect( place * 300, 0, 280, 200 );
     } );
-  await open( '/' );
+  await open( '/docs' );
   await click( 'wedocs-pager-2' );
 
   const press = async ( code: string ) => {

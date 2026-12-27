@@ -158,7 +158,7 @@ export function DocsScreen( {
           await actions.trash( id );
 
           if ( id === docId ) {
-            navigate( '/' );
+            navigate( '/docs' );
           }
         },
       },
@@ -342,7 +342,7 @@ function Screen( {
             <LinkButton
               data-testid="wedocs-docs-back"
               variant="link"
-              to="/"
+              to="/docs"
               className="h-8 gap-2 px-0 text-base text-foreground"
             >
               <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
@@ -382,7 +382,9 @@ function Screen( {
                   'wedocs'
                 ) }
                 action={
-                  <LinkButton to="/">{ __( 'All Docs', 'wedocs' ) }</LinkButton>
+                  <LinkButton to="/docs">
+                    { __( 'All Docs', 'wedocs' ) }
+                  </LinkButton>
                 }
               />
             </Card>

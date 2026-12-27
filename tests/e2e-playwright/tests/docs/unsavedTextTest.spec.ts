@@ -29,7 +29,7 @@ async function stay() {
   await page.getByTestId(S.confirmNo).click();
   await expect(page.getByTestId(S.confirm)).toHaveCount(0);
   await expect(page.getByTestId(S.field('title'))).toHaveValue(title);
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/docs$/);
 }
 
 async function assertNotStored() {
@@ -45,7 +45,7 @@ test.describe('Text that is not saved', () => {
     page = await context.newPage();
     docs = new DocsPage(page);
     await docs.openDashboard();
-    await docs.openInWordPressMenu('');
+    await docs.openInWordPressMenu('docs');
     await docs.assertScreen('All Docs');
     await docs.startDoc(title);
   });
@@ -91,14 +91,14 @@ test.describe('Text that is not saved', () => {
 
     await docs.openInWordPressMenu('dashboard');
     await docs.assertScreen('Dashboard');
-    await docs.openInWordPressMenu('');
+    await docs.openInWordPressMenu('docs');
     await docs.assertScreen('All Docs');
     await docs.startDoc(title);
 
     await page.goBack();
     await stay();
     // The open screen itself, for which the browser adds no step.
-    await docs.openInWordPressMenu('');
+    await docs.openInWordPressMenu('docs');
     await stay();
     await docs.openInWordPressMenu('dashboard');
     await stay();

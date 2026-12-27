@@ -1,5 +1,5 @@
 /**
- * What the address of the docs screen says: `#/section/<id>` with the ID of a
+ * What the address of the docs screen says: `#/docs/<id>` with the ID of a
  * doc is the page of that doc, and with the ID of a section it opens the panel
  * of the section over the list or over the page of its doc.
  */
@@ -19,7 +19,7 @@ interface CameFrom {
 export function useDocAddress( docs: readonly Doc[] = [] ) {
   const navigate = useNavigate();
   const state = useLocation().state as CameFrom | null;
-  const id = Number( useMatch( '/section/:id' )?.params.id ) || undefined;
+  const id = Number( useMatch( '/docs/:id' )?.params.id ) || undefined;
   const parent = docs.find( ( { sections } ) =>
     sections.some( ( section ) => section.id === id )
   )?.id;
@@ -37,7 +37,7 @@ export function useDocAddress( docs: readonly Doc[] = [] ) {
     sectionId: parent ? id : undefined,
     open: useCallback(
       ( section: Section ) =>
-        void navigate( `/section/${ section.id }`, {
+        void navigate( `/docs/${ section.id }`, {
           state: { openedHere: true, doc: docId } satisfies CameFrom,
         } ),
       [ navigate, docId ]
@@ -46,6 +46,6 @@ export function useDocAddress( docs: readonly Doc[] = [] ) {
     close: () =>
       void ( openedHere
         ? navigate( -1 )
-        : navigate( docId ? `/section/${ docId }` : '/', { replace: true } ) ),
+        : navigate( docId ? `/docs/${ docId }` : '/docs', { replace: true } ) ),
   };
 }

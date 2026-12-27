@@ -19,7 +19,7 @@ export const Users = {
 };
 
 export const AdminPaths = {
-  docs: '/wp-admin/admin.php?page=wedocs#/',
+  docs: '/wp-admin/admin.php?page=wedocs#/docs',
   dashboard: '/wp-admin/admin.php?page=wedocs#/dashboard',
   settings: '/wp-admin/admin.php?page=wedocs#/settings',
   faq: '/wp-admin/admin.php?page=wedocs#/faq',

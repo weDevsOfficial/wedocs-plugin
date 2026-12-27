@@ -46,8 +46,8 @@ test.describe('The docs as cards, and the page of a doc', () => {
     await expect(page.getByTestId(Selectors.admin.columnOf(made[title].id))).toContainText('2 Sections');
 
     await page.getByTestId(S.openDoc(made[title].id)).click();
-    await expect(page).toHaveURL(new RegExp(`#/section/${made[title].id}$`));
-    await docs.assertLit('');
+    await expect(page).toHaveURL(new RegExp(`#/docs/${made[title].id}$`));
+    await docs.assertLit('docs');
     await expect(page.getByTestId(S.article(made[article].id))).toBeVisible();
   });
 

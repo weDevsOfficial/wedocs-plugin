@@ -128,20 +128,20 @@ test( 'an open section is in the address, and closing it goes back to the list',
         .click()
     );
 
-  await open( `/section/${ invoices }` );
+  await open( `/docs/${ invoices }` );
   expect( panel()?.textContent ).toContain( 'Invoices' );
   await close();
   // Under it is the page of its doc.
-  expect( address ).toBe( `/section/${ billing.id }` );
+  expect( address ).toBe( `/docs/${ billing.id }` );
   await unmountAll();
 
-  await open( '/' );
+  await open( '/docs' );
   expect( panel() ).toBeNull();
   await act( async () => button( 'Invoices' ).click() );
-  expect( address ).toBe( `/section/${ invoices }` );
+  expect( address ).toBe( `/docs/${ invoices }` );
   expect( panel() ).not.toBeNull();
   await close();
-  expect( address ).toBe( '/' );
+  expect( address ).toBe( '/docs' );
 } );
 
 test( 'the keyboard moves a section within its doc and says so', async () => {

@@ -77,7 +77,7 @@ afterEach( () => removeAllFilters( FILTERS.ROUTES ) );
 const menu = document.createElement( 'ul' );
 menu.id = 'toplevel_page_wedocs';
 menu.innerHTML = `<div class="wp-submenu">
-  <li><a href="admin.php?page=wedocs#/">Docs</a></li>
+  <li><a href="admin.php?page=wedocs#/docs">Docs</a></li>
   <li><a href="admin.php?page=wedocs#/settings">Settings</a></li>
 </div>`;
 

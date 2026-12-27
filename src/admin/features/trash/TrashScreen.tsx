@@ -384,7 +384,7 @@ export function TrashScreen( {
           data-testid="wedocs-trash-back"
           variant="ghost"
           className={ HEADER_PILL }
-          to="/"
+          to="/docs"
         >
           <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
           { __( 'Back to Docs', 'wedocs' ) }

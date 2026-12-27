@@ -94,7 +94,7 @@ function Contents( {
 
   return live ? (
     <Link
-      to={ `/section/${ id }` }
+      to={ `/docs/${ id }` }
       data-testid={ `wedocs-doc-contents-${ id }` }
       className={ `${ looks } rounded-sm outline-none after:absolute after:inset-0 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring` }
     >
@@ -131,7 +131,7 @@ function Face( {
         <h2 className="min-w-0 flex-1 truncate text-lg leading-7 font-medium">
           { live ? (
             <Link
-              to={ `/section/${ doc.id }` }
+              to={ `/docs/${ doc.id }` }
               title={ doc.title }
               data-testid={ `wedocs-doc-open-${ doc.id }` }
               className="rounded-sm outline-none hover:underline! focus-visible:ring-2 focus-visible:ring-ring"

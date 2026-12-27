@@ -78,8 +78,8 @@ const MAIN: NavGroup = {
     {
       id: 'docs',
       label: __( 'Docs', 'wedocs' ),
-      path: '/',
-      match: [ '/trash', '/section' ],
+      path: '/docs',
+      match: [ '/trash' ],
       icon: BookOpen,
       caps: [ CAPS.MANAGE_DOCS ],
     },
@@ -166,10 +166,8 @@ export const PREMIUM: NavItem = {
 // Whether `pathname` is the entry's route, a screen below it or one of its
 // `match` routes.
 export function isNavItemActive( item: NavItem, pathname: string ): boolean {
-  return [ item.path, ...( item.match ?? [] ) ].some( ( path ) =>
-    path === '/'
-      ? pathname === '/'
-      : pathname === path || pathname.startsWith( `${ path }/` )
+  return [ item.path, ...( item.match ?? [] ) ].some(
+    ( path ) => pathname === path || pathname.startsWith( `${ path }/` )
   );
 }
 

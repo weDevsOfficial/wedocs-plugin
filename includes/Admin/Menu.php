@@ -148,7 +148,7 @@ class Menu implements Hookable {
             array(
                 __( 'Docs', 'wedocs' ),
                 wedocs_get_container()->get( DocAccess::class )->can_list() ? wedocs_get_publish_cap() : 'do_not_allow',
-                App::url(),
+                App::url( '/docs' ),
             ),
             array(
                 __( 'Tags', 'wedocs' ),
