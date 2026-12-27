@@ -277,6 +277,8 @@ interface ArticleTreeProps {
   readonly level?: number;
   /** On the page of a doc: wide rows, with what is known of each. */
   readonly rows?: boolean;
+  /** Nothing moves: a search hides some of them, and a place between hidden ones cannot be shown. */
+  readonly fixed?: boolean;
 }
 
 export function ArticleTree( {
@@ -284,6 +286,7 @@ export function ArticleTree( {
   inside,
   level = 2,
   rows: isRows = false,
+  fixed = false,
 }: ArticleTreeProps ): JSX.Element | null {
   const editing = useEditing();
   // The new order, until it is saved and the articles are loaded again.
@@ -381,7 +384,10 @@ export function ArticleTree( {
                 isParent={ below > 0 }
                 article={ article }
                 movable={
-                  Boolean( editing ) && editUrl !== null && rows.length > 1
+                  Boolean( editing ) &&
+                  editUrl !== null &&
+                  rows.length > 1 &&
+                  ! fixed
                 }
                 picture={
                   <Picture article={ article } articles={ articles } />
@@ -443,7 +449,7 @@ export function ArticleTree( {
                         entry={ article }
                         level={ level }
                       />
-                      { editing && editUrl ? (
+                      { editing && editUrl && ! fixed ? (
                         <>
                           <DropdownMenuItem
                             data-testid="wedocs-action-move-up"
@@ -473,6 +479,7 @@ export function ArticleTree( {
                     inside={ article }
                     level={ level + 1 }
                     rows={ isRows }
+                    fixed={ fixed }
                   />
                 ) : null }
               </Row>

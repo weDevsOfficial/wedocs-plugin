@@ -137,3 +137,19 @@ export function findIcons(
       )
   );
 }
+
+/**
+ * The order of every doc once some of them, the ones of a page, got a new
+ * order: they keep their places among all. The server counts from the first
+ * id it gets, so it needs them all.
+ * @param all  Every id in the order so far.
+ * @param some The ids of a page in their new order.
+ */
+export function orderAmongAll(
+  all: readonly number[],
+  some: readonly number[]
+): number[] {
+  const next = [ ...some ];
+
+  return all.map( ( id ) => ( some.includes( id ) ? next.shift()! : id ) );
+}

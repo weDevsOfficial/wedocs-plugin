@@ -185,6 +185,7 @@ export function DocPage( {
                   key={ String( searching ) }
                   articles={ section.articles }
                   rows
+                  fixed={ searching }
                 />
               ) : (
                 <p className="pt-1 text-muted-foreground">

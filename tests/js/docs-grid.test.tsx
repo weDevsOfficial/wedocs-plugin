@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 
 import { Providers } from '@/app/Providers';
 import { DocsScreen } from '@/features/docs/DocsScreen';
+import { orderAmongAll } from '@/features/docs/model';
 
 import { DOCS } from './fixtures/docs';
 import { render } from './render';
@@ -169,6 +170,37 @@ test( 'who may only look has nothing to drag or add', async () => {
   await settle();
   expect( find( `wedocs-card-drag-${ first!.id }` ) ).toBeNull();
   expect( find( `wedocs-docs-add-${ first!.id }` ) ).toBeNull();
+} );
+
+test( 'the docs of one page keep their places among all docs when they are sorted', () => {
+  // Page 2 of a site with six docs, three to a page: 4 and 6 change places.
+  expect( orderAmongAll( [ 1, 2, 3, 4, 5, 6 ], [ 6, 5, 4 ] ) ).toEqual( [
+    1, 2, 3, 6, 5, 4,
+  ] );
+  // Not side by side among all: a filter was on.
+  expect( orderAmongAll( [ 1, 2, 3, 4, 5 ], [ 5, 1 ] ) ).toEqual( [
+    5, 2, 3, 4, 1,
+  ] );
+} );
+
+test( 'no article moves while a search hides others', async () => {
+  await open( `/section/${ doc.id }` );
+  const handles = () =>
+    document.querySelectorAll( '[data-testid^="wedocs-docs-article-drag-"]' ).length;
+  const before = handles();
+  expect( before ).toBeGreaterThan( 0 );
+
+  const search = find( 'wedocs-admin-search' ) as HTMLInputElement;
+  await act( async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!.set!.call( search, 'a' );
+    search.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+  } );
+  await settle();
+
+  expect( handles() ).toBe( 0 );
 } );
 
 test( 'a doc that is gone says so and leads back', async () => {

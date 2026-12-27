@@ -439,6 +439,7 @@ function Screen( {
           { shown.length && view === 'cards' ? (
             <DocsGrid
               docs={ pages.rows }
+              all={ docs.map( ( { id } ) => id ) }
               sortable={
                 sort === 'site' && status === 'any' && ! search.trim()
               }

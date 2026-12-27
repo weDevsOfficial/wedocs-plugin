@@ -36,7 +36,7 @@ import { count } from '@/shared/utils/numbers';
 import { useEditing } from './editing';
 import { EntryItems, TrashItem, useCanAdd } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
-import { articleCount } from './model';
+import { articleCount, orderAmongAll } from './model';
 import type { DocColumn } from './model';
 import { EntryIcon } from './parts';
 import type { Section } from './types';
@@ -262,10 +262,13 @@ function GridCard( {
 
 export function DocsGrid( {
   docs,
+  all,
   sortable,
 }: {
   /** The docs of this page. */
   readonly docs: readonly DocColumn[];
+  /** Every doc of the site in its order: a new order is saved for all of them, as the server counts from the first. */
+  readonly all: readonly number[];
   /** Whether they are in the order of the site, and none is hidden. */
   readonly sortable: boolean;
 } ): JSX.Element {
@@ -301,8 +304,11 @@ export function DocsGrid( {
           if ( from >= 0 && to >= 0 && to !== from ) {
             const next = moved( rows, from, to ).map( ( { id } ) => id );
 
+            // The docs of this page keep their places among all, in the new order.
+            const whole = orderAmongAll( all, next );
+
             setOrder( next );
-            void editing?.order( next ).then( () => setOrder( undefined ) );
+            void editing?.order( whole ).then( () => setOrder( undefined ) );
           }
         } }
       >
