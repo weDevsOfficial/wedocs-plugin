@@ -7,6 +7,7 @@ use WeDevs\WeDocs\Core\Plugin;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\Migration;
 use WeDevs\WeDocs\Services\Settings;
 use WeDevs\WeDocs\Services\Upgrader;
 
@@ -170,6 +171,8 @@ class App implements Hookable {
             'version'  => WEDOCS_VERSION,
             'isPro'    => $is_pro,
             'isDokan'  => function_exists( 'dokan' ),
+            // Another documentation plugin runs here, so its docs can be brought over.
+            'canMigrate' => wedocs_get_container()->get( Migration::class )->is_source_on(),
             'siteName' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
             'user'     => [
                 'id'   => $user->ID,

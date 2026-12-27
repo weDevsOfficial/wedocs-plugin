@@ -7,6 +7,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { CircleAlert, Lock } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX, ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { lockedFields } from '@/features/pro-preview/locked-fields';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -19,6 +20,7 @@ import { settingsStore } from '@/stores/settings';
 import type { Field, Value } from '@/stores/settings';
 
 import { SettingsField } from './SettingsField';
+import { showField } from './SettingsSearch';
 import { TemplateSection } from './TemplateSection';
 
 /**
@@ -57,6 +59,21 @@ export function SettingsForm( {
   useEffect( () => {
     void load();
   }, [ load ] );
+
+  // The option that was chosen in the search. Again when the same one is chosen again.
+  const { key: visit, state } = useLocation();
+  const wanted = ( state as { field?: string } | null )?.field;
+  const isLoaded = Boolean( settings );
+
+  useEffect( () => {
+    if ( wanted && isLoaded && form.current ) {
+      showField(
+        form.current,
+        wanted,
+        select( settingsStore ).getSettings()!.groups
+      );
+    }
+  }, [ visit, wanted, isLoaded ] );
 
   if ( ! settings ) {
     return loadError ? (

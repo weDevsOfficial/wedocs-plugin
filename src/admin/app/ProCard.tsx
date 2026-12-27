@@ -36,7 +36,7 @@ export function ProCard( {
         className={ `mt-2.5 mb-3 text-[13px] leading-5 text-sidebar-foreground ${ LOW }` }
       >
         { __(
-          'A.I. chat, permissions, glossaries, changelogs and more templates.',
+          'AI chat, permissions, glossaries, changelogs and more templates.',
           'wedocs'
         ) }
       </p>

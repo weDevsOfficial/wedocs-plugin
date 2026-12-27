@@ -82,7 +82,6 @@ function NewDocButton( {
   const newDocUrl = `${ useBoot().urls.admin }post-new.php?post_type=docs`;
   const looks = inHeader
     ? ( {
-        variant: 'outline',
         className: 'h-12 px-5 text-[15px] font-semibold',
       } as const )
     : {};

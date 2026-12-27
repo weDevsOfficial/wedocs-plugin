@@ -1,4 +1,4 @@
-/** The graphs of the dashboard, in a file of their own: views, and votes. */
+/** The graph of the dashboard, in a file of its own: the number whose card is chosen. */
 
 import {
   ChartContainer,
@@ -17,6 +17,7 @@ import { language } from '@/shared/utils/dates';
 import { compact, count } from '@/shared/utils/numbers';
 import type { Day, Stats } from '@/stores/analytics';
 
+import type { Metric } from './cards';
 import { Panel } from './lists';
 
 const { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } =
@@ -47,7 +48,7 @@ function weeks( days: readonly Day[] ): Point[] {
 
   for ( let end = days.length; end > 0; end -= 7 ) {
     const week = days.slice( Math.max( 0, end - 7 ), end );
-    const sum = ( key: 'views' | 'yes' | 'no' ) =>
+    const sum = ( key: Series ) =>
       week.reduce( ( total, day ) => total + day[ key ], 0 );
 
     points.unshift( {
@@ -56,13 +57,15 @@ function weeks( days: readonly Day[] ): Point[] {
       views: sum( 'views' ),
       yes: sum( 'yes' ),
       no: sum( 'no' ),
+      searches: sum( 'searches' ),
+      missed: sum( 'missed' ),
     } );
   }
 
   return points;
 }
 
-type Series = 'views' | 'yes' | 'no';
+type Series = Exclude< keyof Day, 'day' >;
 type ChartConfig = ComponentProps< typeof ChartContainer >[ 'config' ];
 
 function Numbers( {
@@ -133,7 +136,11 @@ function Numbers( {
   );
 }
 
-const PLOT = 'mt-4 aspect-auto h-60 w-full';
+const PLOT = 'mt-4 aspect-auto h-72 w-full';
+
+// It grows into place when another number is chosen, unless somebody asked for no motion.
+const moves = () =>
+  ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 const drawing = ( isRtl: boolean ) => ( {
   accessibilityLayer: true,
@@ -199,43 +206,49 @@ function tooltip( config: ChartConfig, cursor: object ): JSX.Element {
   );
 }
 
-function Views( { points }: { readonly points: Point[] } ): JSX.Element {
+function PerDay( {
+  id,
+  points,
+  series,
+  config,
+  label,
+}: {
+  readonly id: string;
+  readonly points: Point[];
+  readonly series: Series;
+  readonly config: ChartConfig;
+  readonly label: string;
+} ): JSX.Element {
   const { isRtl } = useBoot();
-  const config: ChartConfig = {
-    views: { label: __( 'Views', 'wedocs' ), color: 'var(--primary)' },
-  };
 
   return (
     <>
       <ChartContainer config={ config } className={ PLOT }>
-        <AreaChart
-          { ...drawing( isRtl ) }
-          data={ points }
-          aria-label={ __( 'Views per day', 'wedocs' ) }
-        >
+        <AreaChart { ...drawing( isRtl ) } data={ points } aria-label={ label }>
           { axes( isRtl ) }
           { tooltip( config, { stroke: 'var(--dashes)' } ) }
           <Area
-            dataKey="views"
+            dataKey={ series }
             // Straight from day to day: a curve would show views nobody made.
             type="linear"
-            stroke="var(--color-views)"
+            stroke={ `var(--color-${ series })` }
             strokeWidth={ 2 }
             strokeLinejoin="round"
             strokeLinecap="round"
-            fill="var(--color-views)"
+            fill={ `var(--color-${ series })` }
             fillOpacity={ 0.1 }
             // One day alone makes no line.
             dot={ points.length < 2 && { r: 4, fillOpacity: 1 } }
             activeDot={ { r: 5, stroke: 'var(--card)', strokeWidth: 2 } }
-            isAnimationActive={ false }
+            isAnimationActive={ moves() }
+            animationDuration={ 500 }
           />
         </AreaChart>
       </ChartContainer>
       <Numbers
-        id="views-chart"
+        id={ id }
         points={ points }
-        series={ [ 'views' ] }
+        series={ [ series ] }
         config={ config }
       />
     </>
@@ -278,7 +291,8 @@ function Votes( {
               fill={ `var(--color-${ key })` }
               radius={ [ 4, 4, 0, 0 ] }
               maxBarSize={ 24 }
-              isAnimationActive={ false }
+              isAnimationActive={ moves() }
+              animationDuration={ 500 }
             />
           ) ) }
         </BarChart>
@@ -295,27 +309,21 @@ function Votes( {
 
 export default function Charts( {
   stats: { daily, period, counts },
+  metric,
 }: {
   readonly stats: Stats;
+  readonly metric: Metric;
 } ): JSX.Element {
   const days = daily.map( ( day ) => ( { ...day, last: day.day } ) );
-  // Ninety pairs of bars do not fit in a card.
-  const weekly = period.days === 90;
-  const perVote = weekly
-    ? __( 'Votes per week', 'wedocs' )
-    : __( 'Votes per day', 'wedocs' );
 
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Panel
-        id="views-chart"
-        title={ __( 'Views', 'wedocs' ) }
-        note={ __( 'Views per day', 'wedocs' ) }
-        empty={ __( 'No views in these days', 'wedocs' ) }
-        hint={ __( 'A line with the views of each day shows here.', 'wedocs' ) }
-      >
-        { counts.view.now ? <Views points={ days } /> : null }
-      </Panel>
+  if ( metric === 'helpful' ) {
+    // Ninety pairs of bars do not fit in a card.
+    const weekly = period.days === 90;
+    const perVote = weekly
+      ? __( 'Votes per week', 'wedocs' )
+      : __( 'Votes per day', 'wedocs' );
+
+    return (
       <Panel
         id="votes-chart"
         title={ __( 'Was it helpful?', 'wedocs' ) }
@@ -330,6 +338,73 @@ export default function Charts( {
           <Votes points={ weekly ? weeks( daily ) : days } label={ perVote } />
         ) : null }
       </Panel>
-    </div>
+    );
+  }
+
+  const { id, series, title, note, empty, hint, total } = {
+    views: {
+      id: 'views-chart',
+      series: 'views',
+      title: __( 'Views', 'wedocs' ),
+      note: __( 'Views per day', 'wedocs' ),
+      empty: __( 'No views in these days', 'wedocs' ),
+      hint: __( 'A line with the views of each day shows here.', 'wedocs' ),
+      total: counts.view.now,
+    },
+    searches: {
+      id: 'searches-chart',
+      series: 'searches',
+      title: __( 'Searches', 'wedocs' ),
+      note: __( 'Searches per day', 'wedocs' ),
+      empty: __( 'No searches in these days', 'wedocs' ),
+      hint: __( 'A line with the searches of each day shows here.', 'wedocs' ),
+      total: counts.search.now,
+    },
+    'not-found': {
+      id: 'missed-chart',
+      series: 'missed',
+      title: __( 'Searches without a result', 'wedocs' ),
+      note: __( 'Searches without a result per day', 'wedocs' ),
+      empty: __( 'No search without a result in these days', 'wedocs' ),
+      hint: __( 'Days on which readers found nothing show here.', 'wedocs' ),
+      total: counts.search_none.now,
+    },
+  }[ metric ] as {
+    readonly id: string;
+    readonly series: Series;
+    readonly title: string;
+    readonly note: string;
+    readonly empty: string;
+    readonly hint: string;
+    readonly total: number;
+  };
+
+  return (
+    <Panel
+      id={ id }
+      title={ title }
+      note={ note }
+      empty={ empty }
+      hint={ hint }
+    >
+      { total ? (
+        <PerDay
+          key={ metric }
+          id={ id }
+          points={ days }
+          series={ series }
+          config={ {
+            [ series ]: {
+              label: title,
+              color:
+                metric === 'not-found'
+                  ? 'var(--destructive)'
+                  : 'var(--primary)',
+            },
+          } }
+          label={ note }
+        />
+      ) : null }
+    </Panel>
   );
 }

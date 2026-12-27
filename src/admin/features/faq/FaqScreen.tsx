@@ -108,14 +108,13 @@ export function FaqScreen( {
   const columns = toColumns( shown );
   const pages = usePages( columns, search );
 
-  const newGroup = ( variant?: 'outline' ) => (
+  const newGroup = ( inHeader = false ) => (
     <Button
       data-testid="wedocs-faq-new"
-      variant={ variant }
       onClick={ () => show( { kind: 'group' } ) }
-      className={ variant && 'h-12 px-5 text-[15px] font-semibold' }
+      className={ inHeader ? 'h-12 px-5 text-[15px] font-semibold' : undefined }
     >
-      <Plus aria-hidden="true" className={ variant && 'size-5' } />
+      <Plus aria-hidden="true" className={ inHeader ? 'size-5' : undefined } />
       { __( 'New group', 'wedocs' ) }
     </Button>
   );
@@ -221,7 +220,7 @@ export function FaqScreen( {
               }
             : undefined
         }
-        actions={ groups?.length ? newGroup( 'outline' ) : null }
+        actions={ groups?.length ? newGroup( true ) : null }
       >
         { groups?.length ? (
           <>

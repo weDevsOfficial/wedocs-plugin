@@ -491,7 +491,7 @@ class Analytics implements Hookable {
      * @param array  $by_day See StatsStore::by_day().
      * @param string $from   First day, `Y-m-d`.
      *
-     * @return array[] `{ day, views, yes, no }`
+     * @return array[] `{ day, views, yes, no, searches, missed }`
      */
     private function daily( array $by_day, string $from ): array {
         $today = $this->days_ago( 0 );
@@ -503,6 +503,9 @@ class Analytics implements Hookable {
                 'views' => $by_day[ $day ]['view'] ?? 0,
                 'yes'   => $by_day[ $day ]['vote_yes'] ?? 0,
                 'no'    => $by_day[ $day ]['vote_no'] ?? 0,
+                'searches' => $by_day[ $day ]['search'] ?? 0,
+                // Searches without a result.
+                'missed' => $by_day[ $day ]['search_none'] ?? 0,
             ];
         }
 

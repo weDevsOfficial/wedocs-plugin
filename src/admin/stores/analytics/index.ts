@@ -26,6 +26,9 @@ export interface Day {
   readonly views: number;
   readonly yes: number;
   readonly no: number;
+  readonly searches: number;
+  /** Searches without a result. */
+  readonly missed: number;
 }
 
 export interface Count {

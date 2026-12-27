@@ -773,7 +773,9 @@ test( 'with the dark look chosen, a template without one says so', async () => {
 test( 'a panel the user may not see says so and has no form', async () => {
   const app = await render(
     <Providers>
-      <SettingsForm group="locked" title="Locked" />
+      <MemoryRouter>
+        <SettingsForm group="locked" title="Locked" />
+      </MemoryRouter>
     </Providers>
   );
   await waitForText( app, 'For administrators only' );

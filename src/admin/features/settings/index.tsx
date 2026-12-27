@@ -8,10 +8,10 @@
 import { Card } from '@wedevs/plugin-ui';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { ProLocked } from '@/features/pro-preview/ProLocked';
 import { SettingsSample } from '@/features/pro-preview/settings-samples';
@@ -21,12 +21,14 @@ import { PageBody } from '@/shared/components/PageBody';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ProBadge } from '@/shared/components/ProBadge';
 import { useBoot } from '@/shared/hooks/useBoot';
+import { CAPS, useCan } from '@/shared/hooks/useCan';
 import { NavMenu } from '@/shared/nav/NavMenu';
 import { settingsStore } from '@/stores/settings';
 
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
 import { SettingsForm } from './SettingsForm';
+import { SettingsSearch } from './SettingsSearch';
 import { ShortcodeHelp } from './ShortcodeHelp';
 
 // `NavMenu` is drawn for the dark frame. On a card its colours are the light ones.
@@ -45,6 +47,8 @@ export default function SettingsPage( {
   readonly groups: readonly SettingsGroup[];
 } ): JSX.Element {
   const { pathname } = useLocation();
+  const { canMigrate } = useBoot();
+  const canOpenMigration = useCan( CAPS.MANAGE_MIGRATION );
   const { settings, draft } = useSelect( ( select ) => {
     const store = select( settingsStore );
     return { settings: store.getSettings(), draft: store.getDraft() };
@@ -71,16 +75,28 @@ export default function SettingsPage( {
             }` }
           >
             <div ref={ showCurrent }>
-              <NavMenu
-                label={ __( 'Settings', 'wedocs' ) }
-                groups={ groups }
-                fallbackId={ fallbackId }
-                unsaved={ settings?.groups
-                  .filter( ( { fields } ) =>
-                    fields.some( ( { key } ) => key in draft )
-                  )
-                  .map( ( { id } ) => id ) }
-              />
+              <SettingsSearch panels={ groups } settings={ settings }>
+                <NavMenu
+                  label={ __( 'Settings', 'wedocs' ) }
+                  groups={ groups }
+                  fallbackId={ fallbackId }
+                  unsaved={ settings?.groups
+                    .filter( ( { fields } ) =>
+                      fields.some( ( { key } ) => key in draft )
+                    )
+                    .map( ( { id } ) => id ) }
+                />
+                { canOpenMigration && ! canMigrate ? (
+                  <Link
+                    data-testid="wedocs-settings-migration"
+                    to="/migrate"
+                    className="mt-5 flex min-h-9.5 items-center gap-2.5 rounded-sm border-t px-3.5 pt-3 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ArrowRightLeft aria-hidden="true" className="size-4" />
+                    { __( 'Migrate from another plugin', 'wedocs' ) }
+                  </Link>
+                ) : null }
+              </SettingsSearch>
             </div>
           </Card>
           <div className={ `min-w-0 ${ onList ? 'hidden lg:block' : '' }` }>
@@ -119,14 +135,17 @@ export function SettingsPanelPage( {
     );
 
   const card = useRef< HTMLDivElement >( null );
+  const wanted = ( useLocation().state as { field?: string } | null )?.field;
 
   // The list stays beside a long panel, so another one can be opened from far down in it.
   useEffect( () => {
     const area = card.current?.closest( '[data-scroll-area]' );
 
-    if ( area ) {
+    // An option from the search is brought into view by the form.
+    if ( area && ! wanted ) {
       area.scrollTop = 0;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when another panel opens.
   }, [ panel.id ] );
 
   return (

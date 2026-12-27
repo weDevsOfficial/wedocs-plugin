@@ -23,7 +23,7 @@ interface PageHeaderProps {
     readonly value: string;
     readonly onChange: ( value: string ) => void;
   };
-  /** The screen's action: an outline Button or LinkButton of size `lg`. */
+  /** The screen's action: a Button or LinkButton. An outline one when it is not what people come for. */
   readonly actions?: ReactNode;
   /** The pills: `HeaderMenu`s, or controls with the `HEADER_PILL` classes. */
   readonly children?: ReactNode;
@@ -74,9 +74,8 @@ export function PageHeader( {
         { actions }
       </div>
       { children ? (
-        // Negative margins: the row scrolls to the edge of a phone, and a
-        // focus ring is not cut off.
-        <div className="-mx-5 -mb-1 mt-4 flex items-center gap-3 overflow-x-auto px-5 py-1 md:-mx-7.5 md:px-7.5">
+        // What does not fit goes to the next line: nothing is out of sight on a phone.
+        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2.5 max-sm:gap-x-2">
           { children }
         </div>
       ) : null }

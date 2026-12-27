@@ -10,8 +10,12 @@ import { LastChange } from '@/shared/components/LastChange';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 import { timeSince } from '@/shared/utils/dates';
+import { useBoot } from '@/shared/hooks/useBoot';
+import { CAPS, useCan } from '@/shared/hooks/useCan';
 import { count, percent } from '@/shared/utils/numbers';
 import type { DocLink, Stats } from '@/stores/analytics';
+
+import { newDocUrl } from './newDocUrl';
 
 /**
  * A card with a title. It fills its place in the grid, and says what will be
@@ -92,7 +96,7 @@ function DocTitle( { doc }: { readonly doc: DocLink } ): JSX.Element {
       // Null: text without a link.
       href={ doc.edit ?? undefined }
       title={ title }
-      className="min-w-0 flex-1 truncate rounded-sm text-[15px] font-medium outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+      className="min-w-0 flex-1 truncate rounded-sm py-1 text-[15px] font-medium outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
     >
       { title }
     </a>
@@ -155,6 +159,8 @@ export function PeriodLists( {
 }: {
   readonly stats: Stats;
 } ): JSX.Element {
+  const { urls } = useBoot();
+  const canCreate = useCan( CAPS.CREATE_DOCS );
   const { days } = stats.period;
   const mostViews = Math.max( ...stats.popular.map( ( { views } ) => views ) );
   const inDays = sprintf(
@@ -301,6 +307,21 @@ export function PeriodLists( {
             <span className="shrink-0 text-[13px] text-muted-foreground sm:w-18">
               <LastChange date={ last } />
             </span>
+            { canCreate ? (
+              <LinkButton
+                variant="ghost"
+                size="sm"
+                className="text-primary"
+                href={ newDocUrl( urls.admin, term ) }
+                aria-label={ sprintf(
+                  /* translators: %s: words somebody searched for. */
+                  __( 'Write about “%s”', 'wedocs' ),
+                  term
+                ) }
+              >
+                { __( 'Write it', 'wedocs' ) }
+              </LinkButton>
+            ) : null }
           </li>
         ) ) }
       </List>

@@ -111,7 +111,7 @@ function Levels(): JSX.Element {
 function Chat(): JSX.Element {
   return (
     <>
-      <Head icon={ <Bot /> }>{ __( 'A.I. Chat', 'wedocs' ) }</Head>
+      <Head icon={ <Bot /> }>{ __( 'AI Chat', 'wedocs' ) }</Head>
       <div className="flex flex-col gap-2.5 p-4 text-[11px] leading-4">
         <p className="ms-auto max-w-[80%] rounded-xl rounded-ee-sm bg-primary px-3 py-2 text-primary-foreground">
           { __( 'How do I get a refund?', 'wedocs' ) }
@@ -180,7 +180,7 @@ const SLIDES = [
     'border-[#B98BDB] bg-[#E8CDFD]',
   ],
   [
-    __( 'A.I. Chat', 'wedocs' ),
+    __( 'AI Chat', 'wedocs' ),
     Chat,
     'bg-[#DCE4FF]',
     'border-[#8A9FE0] bg-[#CBD7FF]',

@@ -9,7 +9,7 @@ import {
 import { applyFilters } from '@wordpress/hooks';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ChartNoAxesColumn } from 'lucide-react';
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type { ComponentType, JSX } from 'react';
 
 import { DashboardSample } from '@/features/pro-preview/DashboardSample';
@@ -27,7 +27,9 @@ import { RANGES } from '@/stores/analytics';
 import type { Range, Stats } from '@/stores/analytics';
 
 import { DocCards, StatCards } from './cards';
+import type { Metric } from './cards';
 import { ChangedLast, PeriodLists } from './lists';
+import { NextSteps } from './NextSteps';
 
 const Charts = lazy(
   () => import( /* webpackChunkName: "dashboard-charts" */ './Charts' )
@@ -84,16 +86,12 @@ function RangeSwitch( {
   );
 }
 
-function ChartsLoading(): JSX.Element {
+function ChartLoading(): JSX.Element {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      { [ 1, 2 ].map( ( card ) => (
-        <Card key={ card } className="gap-5 p-5 shadow-card ring-0">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-60 w-full" />
-        </Card>
-      ) ) }
-    </div>
+    <Card className="gap-5 p-5 shadow-card ring-0">
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-72 w-full" />
+    </Card>
   );
 }
 
@@ -114,7 +112,7 @@ function Loading(): JSX.Element {
           </Card>
         ) ) }
       </div>
-      <ChartsLoading />
+      <ChartLoading />
     </div>
   );
 }
@@ -126,6 +124,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
   ) as DashboardSection[];
   const { isPro } = useBoot();
   const { since } = stats.period;
+  const [ metric, setMetric ] = useState< Metric >( 'views' );
 
   return (
     <div className="flex flex-col gap-4">
@@ -140,11 +139,12 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
           ) }
         </p>
       ) }
-      <StatCards stats={ stats } />
-      <DocCards totals={ stats.totals } />
-      <Suspense fallback={ <ChartsLoading /> }>
-        <Charts stats={ stats } />
+      <NextSteps stats={ stats } />
+      <StatCards stats={ stats } metric={ metric } onMetric={ setMetric } />
+      <Suspense fallback={ <ChartLoading /> }>
+        <Charts stats={ stats } metric={ metric } />
       </Suspense>
+      <DocCards totals={ stats.totals } />
       <PeriodLists stats={ stats } />
       <ChangedLast docs={ stats.recent } />
       { added.map( ( { id, element: Section } ) => (
@@ -184,6 +184,7 @@ export function DashboardScreen( {
   error,
   onRetry,
 }: DashboardScreenProps ): JSX.Element {
+  const { user } = useBoot();
   const outdated = stats?.period.days !== range;
   let body = <Loading />;
 
@@ -230,7 +231,11 @@ export function DashboardScreen( {
     <>
       <PageHeader
         title={ __( 'Dashboard', 'wedocs' ) }
-        description={ __( 'How your documentation is doing.', 'wedocs' ) }
+        description={ sprintf(
+          /* translators: %s: name of the user. */
+          __( 'Hi %s, this is how your docs are doing.', 'wedocs' ),
+          user.name
+        ) }
       >
         <RangeSwitch range={ range } onRange={ onRange } />
       </PageHeader>

@@ -17,9 +17,13 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { JSX } from 'react';
+import { Link } from 'react-router-dom';
 
 import { count, percent } from '@/shared/utils/numbers';
 import type { Count, Stats } from '@/stores/analytics';
+
+/** From how many percent, or points, on a change gets a colour. */
+const NEWS = 5;
 
 const share = ( part: number, all: number ) =>
   all ? ( part / all ) * 100 : null;
@@ -129,7 +133,12 @@ function Change( {
 
   if ( change ) {
     Icon = change > 0 ? TrendingUp : TrendingDown;
-    colour = change > 0 === lessIsBetter ? 'text-destructive' : 'text-success';
+
+    // A few percent up or down is how weeks differ, not news.
+    if ( Math.abs( change ) >= NEWS ) {
+      colour =
+        change > 0 === lessIsBetter ? 'text-destructive' : 'text-success';
+    }
   }
 
   return (
@@ -140,6 +149,51 @@ function Change( {
   );
 }
 
+/** The number the large graph is about. */
+export type Metric = 'views' | 'helpful' | 'searches' | 'not-found';
+
+/**
+ * How the days went, without numbers: the graph under the cards has those.
+ * @param root0
+ * @param root0.values
+ */
+function Trend( {
+  values,
+}: {
+  readonly values: readonly number[];
+} ): JSX.Element | null {
+  const most = Math.max( ...values );
+
+  if ( values.length < 2 || ! most ) {
+    return null;
+  }
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 28"
+      preserveAspectRatio="none"
+      className="mt-3 h-7 w-full text-primary rtl:-scale-x-100"
+    >
+      <polyline
+        points={ values
+          .map(
+            ( value, index ) =>
+              `${ ( index / ( values.length - 1 ) ) * 100 },${
+                26 - ( value / most ) * 24
+              }`
+          )
+          .join( ' ' ) }
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 function StatCard( {
   id,
   icon: Icon,
@@ -147,33 +201,45 @@ function StatCard( {
   value,
   change,
   help,
+  trend,
+  isOpen,
+  onOpen,
 }: {
-  readonly id: string;
+  readonly id: Metric;
   readonly icon: LucideIcon;
   readonly label: string;
   readonly value: string;
   readonly change: JSX.Element | null;
   readonly help: string;
+  /** The number of each day. */
+  readonly trend: readonly number[];
+  /** Whether the graph is about it. */
+  readonly isOpen: boolean;
+  readonly onOpen: ( id: Metric ) => void;
 } ): JSX.Element {
   return (
-    <Card
+    <button
+      type="button"
       data-testid={ `wedocs-dashboard-card-${ id }` }
-      className="gap-0 p-4 shadow-card ring-0 sm:p-5"
+      aria-pressed={ isOpen }
+      onClick={ () => onOpen( id ) }
+      className="flex cursor-pointer flex-col rounded-xl bg-card p-4 text-start shadow-card outline-none transition-shadow ring-primary hover:ring-1 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 sm:p-5"
     >
-      <dt className="flex items-center gap-2.5 text-[15px] font-medium">
+      <span className="flex items-center gap-2.5 text-[15px] font-medium">
         <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
         { label }
-      </dt>
-      <dd className="mt-3">
-        <span className="block text-2xl leading-10 font-semibold text-success sm:text-3xl sm:leading-10">
-          { value }
-        </span>
-        { change }
-        <span className="mt-1 block text-[13px] text-muted-foreground">
-          { help }
-        </span>
-      </dd>
-    </Card>
+      </span>
+      <span className="mt-3 block text-2xl leading-10 font-semibold text-success sm:text-3xl sm:leading-10">
+        { value }
+      </span>
+      { change }
+      <span className="mt-1 block text-[13px] text-muted-foreground">
+        { help }
+      </span>
+      <span className="mt-auto block w-full">
+        <Trend values={ trend } />
+      </span>
+    </button>
   );
 }
 
@@ -193,14 +259,20 @@ function SmallCard( {
   return (
     <Card
       data-testid={ `wedocs-dashboard-card-${ id }` }
-      className="gap-0 px-4 py-3.5 shadow-card ring-0 sm:px-5"
+      className="relative gap-0 px-4 py-3.5 shadow-card ring-primary has-[a:hover]:ring-1 sm:px-5"
     >
       <dt className="flex items-center gap-2.5 font-medium">
         <Icon
           aria-hidden="true"
           className="size-4.5 shrink-0 text-muted-foreground"
         />
-        { label }
+        { /* All of the card is the link. */ }
+        <Link
+          to="/"
+          className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+        >
+          { label }
+        </Link>
       </dt>
       <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
         <span className="text-xl leading-8 font-semibold text-success">
@@ -216,11 +288,17 @@ function SmallCard( {
  * What readers did in the chosen days.
  * @param root0
  * @param root0.stats
+ * @param root0.metric
+ * @param root0.onMetric
  */
 export function StatCards( {
-  stats: { counts, totals, period },
+  stats: { counts, totals, period, daily },
+  metric,
+  onMetric,
 }: {
   readonly stats: Stats;
+  readonly metric: Metric;
+  readonly onMetric: ( metric: Metric ) => void;
 } ): JSX.Element {
   const {
     view,
@@ -241,9 +319,16 @@ export function StatCards( {
   const missed = share( none.now, search.now );
 
   return (
-    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div
+      role="group"
+      aria-label={ __( 'What the graph shows', 'wedocs' ) }
+      className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+    >
       <StatCard
         id="views"
+        trend={ daily.map( ( day ) => day.views ) }
+        isOpen={ metric === 'views' }
+        onOpen={ onMetric }
         icon={ Eye }
         label={ __( 'Views', 'wedocs' ) }
         value={ count( view.now ) }
@@ -256,6 +341,9 @@ export function StatCards( {
       />
       <StatCard
         id="helpful"
+        trend={ daily.map( ( day ) => day.yes ) }
+        isOpen={ metric === 'helpful' }
+        onOpen={ onMetric }
         icon={ ThumbsUp }
         label={ __( 'Found helpful', 'wedocs' ) }
         value={ rate === null ? __( 'No votes', 'wedocs' ) : percent( rate ) }
@@ -290,6 +378,9 @@ export function StatCards( {
       />
       <StatCard
         id="searches"
+        trend={ daily.map( ( day ) => day.searches ) }
+        isOpen={ metric === 'searches' }
+        onOpen={ onMetric }
         icon={ Search }
         label={ __( 'Searches', 'wedocs' ) }
         value={ count( search.now ) }
@@ -298,6 +389,9 @@ export function StatCards( {
       />
       <StatCard
         id="not-found"
+        trend={ daily.map( ( day ) => day.missed ) }
+        isOpen={ metric === 'not-found' }
+        onOpen={ onMetric }
         icon={ SearchX }
         label={ __( 'Searches without a result', 'wedocs' ) }
         value={ count( none.now ) }
@@ -312,7 +406,7 @@ export function StatCards( {
               )
         }
       />
-    </dl>
+    </div>
   );
 }
 

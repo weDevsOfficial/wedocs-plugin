@@ -28,6 +28,7 @@ test( 'window.wedocs keeps its key set', () => {
     'FormDialog',
     'HEADER_PILL',
     'HeaderMenu',
+    'HeaderMore',
     'LinkButton',
     'LoadError',
     'PageBody',

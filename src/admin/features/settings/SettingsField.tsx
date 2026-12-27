@@ -60,6 +60,7 @@ export function SettingsField( {
 
   return (
     <div
+      data-field={ field.key }
       className={
         stacked
           ? `grid items-start gap-x-4 gap-y-3 py-4 ${

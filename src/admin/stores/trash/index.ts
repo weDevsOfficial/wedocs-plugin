@@ -5,7 +5,7 @@
  */
 
 import { createReduxStore, register } from '@wordpress/data';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 import { request, restPath } from '@/shared/utils/request';
 import type { ApiError } from '@/shared/utils/request';
@@ -107,6 +107,46 @@ const change =
       );
   };
 
+/**
+ * The same for some of them, one after another. One that is refused does not
+ * hold up the others: at the end it is said how many were.
+ * @param ids
+ * @param send
+ */
+async function each(
+  ids: readonly number[],
+  send: ( id: number ) => Promise< unknown >
+): Promise< void > {
+  const refused: ApiError[] = [];
+
+  for ( const id of ids ) {
+    await send( id ).catch( ( error: ApiError ) => refused.push( error ) );
+  }
+
+  if ( refused.length ) {
+    throw {
+      ...refused[ 0 ]!,
+      message: sprintf(
+        /* translators: 1: number of docs, sections or articles, 2: why the first of them was refused. */
+        _n(
+          '%1$s entry stays in Trash: %2$s',
+          '%1$s entries stay in Trash. The first one: %2$s',
+          refused.length,
+          'wedocs'
+        ),
+        String( refused.length ),
+        refused[ 0 ]!.message
+      ),
+    };
+  }
+}
+
+const restoreOne = ( id: number ) =>
+  request( restPath( `/docs/${ id }/restore` ), { method: 'POST' } );
+
+const removeOne = ( id: number ) =>
+  request( restPath( `/docs/trash/${ id }` ), { method: 'DELETE' } );
+
 /** The server deletes a part with each request, and says what is left. */
 async function deleteAll(): Promise< void > {
   for (;;) {
@@ -140,17 +180,24 @@ export const trashStore = createReduxStore( 'wedocs/trash', {
         );
       };
     },
-    restore: ( id: number ) =>
-      change( () =>
-        request( restPath( `/docs/${ id }/restore` ), { method: 'POST' } )
-      ),
+    restore: ( id: number ) => change( () => restoreOne( id ) ),
+    restoreAll: ( ids: readonly number[] ) =>
+      change( () => each( ids, restoreOne ) ),
     /**
      * Deletes one for good, with what went along.
      * @param id
      */
-    remove: ( id: number ) =>
+    remove: ( id: number ) => change( () => removeOne( id ) ),
+    removeAll: ( ids: readonly number[] ) =>
       change( () =>
-        request( restPath( `/docs/trash/${ id }` ), { method: 'DELETE' } )
+        each( ids, ( id ) =>
+          // Gone already, with the one it was in or by somebody else.
+          removeOne( id ).catch( ( error: ApiError ) => {
+            if ( error.status !== 404 ) {
+              throw error;
+            }
+          } )
+        )
       ),
     empty: () => change( deleteAll ),
   },

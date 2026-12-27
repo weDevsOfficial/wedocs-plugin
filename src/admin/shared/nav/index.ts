@@ -206,7 +206,7 @@ export function visibleGroups< Group extends NavGroup >(
 
 /** The sidebar navigation for the current user. */
 export function useNav(): NavGroup[] {
-  const { isPro } = useBoot();
+  const { isPro, canMigrate } = useBoot();
   const me = useSelect( ( data ) => data( meStore ).getMe(), [] );
 
   return useMemo(
@@ -221,12 +221,13 @@ export function useNav(): NavGroup[] {
         select( meStore ).hasCap
       ).map( ( group ) => ( {
         ...group,
-        items: [ ...group.items ].sort(
-          ( a, b ) => placeOf( a ) - placeOf( b )
-        ),
+        items: group.items
+          // Settings has a link to it while there is nothing to bring over.
+          .filter( ( { id } ) => id !== 'migration' || canMigrate )
+          .sort( ( a, b ) => placeOf( a ) - placeOf( b ) ),
       } ) ),
     // `me` is what `hasCap` reads: a new user object means new answers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ isPro, me ]
+    [ isPro, canMigrate, me ]
   );
 }

@@ -128,10 +128,18 @@ test( 'the menu goes from what is written to what runs the site, and an entry no
       items: [ { id: 'other', label: 'Other', path: '/other' }, ...main.items ],
     },
   ] );
+  // Migration is in the menu only where there is something to bring over.
+  const boot = window.wedocsBoot!;
+  window.wedocsBoot = { ...boot, canMigrate: true };
   const Order = () =>
     createElement( 'i', null, ids( useNav() ).flat().join( ' ' ) );
 
   expect( ( await render( createElement( Order ) ) ).textContent ).toBe(
     'dashboard docs faq glossaries changelogs permissions migration settings premium other'
   );
+
+  window.wedocsBoot = boot;
+  expect(
+    ( await render( createElement( Order ) ) ).textContent
+  ).not.toContain( 'migration' );
 } );

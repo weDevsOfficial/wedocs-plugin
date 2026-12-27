@@ -4,7 +4,7 @@
  * or save anything.
  */
 
-import { Button, Card, toast } from '@wedevs/plugin-ui';
+import { Button, Card, Checkbox, toast } from '@wedevs/plugin-ui';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ArrowLeft, SearchX, Trash2 } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
@@ -32,7 +32,9 @@ interface TrashScreenProps {
   readonly onRetry: () => void;
   /** These reject with an `ApiError`. */
   readonly onRestore: ( id: number ) => Promise< void >;
+  readonly onRestoreAll: ( ids: readonly number[] ) => Promise< void >;
   readonly onDelete: ( id: number ) => Promise< void >;
+  readonly onDeleteAll: ( ids: readonly number[] ) => Promise< void >;
   readonly onEmpty: () => Promise< void >;
 }
 
@@ -41,6 +43,9 @@ const TYPES = {
   section: __( 'Section', 'wedocs' ),
   article: __( 'Article', 'wedocs' ),
 } as const;
+
+// A doc before what was in it: the server restores nothing into one that is in Trash.
+const PLACES = [ 'doc', 'section', 'article' ];
 
 // What it is, and where it was.
 function placeOf( { type, parent }: TrashEntry ): string {
@@ -65,10 +70,14 @@ function placeOf( { type, parent }: TrashEntry ): string {
 
 function Row( {
   entry,
+  picked,
+  onPick,
   onRestore,
   onDelete,
 }: {
   readonly entry: TrashEntry;
+  readonly picked: boolean;
+  readonly onPick: ( picked: boolean ) => void;
   readonly onRestore: () => Promise< void >;
   readonly onDelete: () => void;
 } ): JSX.Element {
@@ -79,63 +88,73 @@ function Row( {
   return (
     <li
       data-testid={ `wedocs-trash-row-${ id }` }
-      className="flex flex-col gap-3 border-b px-4 py-4 last:border-b-0 md:px-5 lg:flex-row lg:items-center lg:gap-5"
+      className="flex gap-3.5 border-b px-4 py-4 last:border-b-0 md:px-5"
     >
-      <div className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
-        <h2
-          id={ title }
-          className="inline text-[15px] font-medium text-foreground"
-        >
-          { entry.title }
-        </h2>{ ' ' }
-        { entries ? (
-          <span className="whitespace-nowrap">
-            { sprintf(
-              /* translators: %s: number of sections and articles that are in Trash with a doc. */
-              _n( 'and %s entry', 'and %s entries', entries, 'wedocs' ),
-              count( entries )
-            ) }
-          </span>
-        ) : null }
-        <p className="mt-1">{ placeOf( entry ) }</p>
-        { trashedAt && deletedAt ? (
-          <p>
-            { sprintf(
-              /* translators: 1: date, 2: date. */
-              __(
-                'Moved to Trash on %1$s. Deleted for good after %2$s.',
-                'wedocs'
-              ),
-              day( trashedAt ),
-              day( deletedAt )
-            ) }
-          </p>
-        ) : null }
-      </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        <Button
-          data-testid={ `wedocs-trash-restore-${ id }` }
-          variant="outline"
-          size="sm"
-          aria-describedby={ title }
-          disabled={ busy }
-          onClick={ () => {
-            setBusy( true );
-            void onRestore().finally( () => setBusy( false ) );
-          } }
-        >
-          { busy ? __( 'Restoring…', 'wedocs' ) : __( 'Restore', 'wedocs' ) }
-        </Button>
-        <Button
-          data-testid={ `wedocs-trash-delete-${ id }` }
-          variant="outline-destructive"
-          size="sm"
-          aria-describedby={ title }
-          disabled={ busy }
-          onClick={ onDelete }
-        >
-          { __( 'Delete permanently', 'wedocs' ) }
-        </Button>
+      <Checkbox
+        data-testid={ `wedocs-trash-pick-${ id }` }
+        aria-labelledby={ title }
+        checked={ picked }
+        onCheckedChange={ onPick }
+        className="mt-0.5"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
+        <div className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+          <h2
+            id={ title }
+            className="inline text-[15px] font-medium text-foreground"
+          >
+            { entry.title }
+          </h2>{ ' ' }
+          { entries ? (
+            <span className="whitespace-nowrap">
+              { sprintf(
+                /* translators: %s: number of sections and articles that are in Trash with a doc. */
+                _n( 'and %s entry', 'and %s entries', entries, 'wedocs' ),
+                count( entries )
+              ) }
+            </span>
+          ) : null }
+          <p className="mt-1">{ placeOf( entry ) }</p>
+          { trashedAt && deletedAt ? (
+            <p>
+              { sprintf(
+                /* translators: 1: date, 2: date. */
+                __(
+                  'Moved to Trash on %1$s. Deleted for good after %2$s.',
+                  'wedocs'
+                ),
+                day( trashedAt ),
+                day( deletedAt )
+              ) }
+            </p>
+          ) : null }
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button
+            data-testid={ `wedocs-trash-restore-${ id }` }
+            variant="outline"
+            size="sm"
+            aria-describedby={ title }
+            disabled={ busy }
+            onClick={ () => {
+              setBusy( true );
+              void onRestore().finally( () => setBusy( false ) );
+            } }
+          >
+            { busy ? __( 'Restoring…', 'wedocs' ) : __( 'Restore', 'wedocs' ) }
+          </Button>
+          <Button
+            data-testid={ `wedocs-trash-delete-${ id }` }
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+            aria-describedby={ title }
+            disabled={ busy }
+            onClick={ onDelete }
+          >
+            { __( 'Delete permanently', 'wedocs' ) }
+          </Button>
+        </div>
       </div>
     </li>
   );
@@ -144,6 +163,7 @@ function Row( {
 // Asks before something is deleted for good, and says how much.
 function DeleteDialog( {
   entry,
+  picked,
   total,
   onDelete,
   ...dialog
@@ -151,7 +171,9 @@ function DeleteDialog( {
   readonly open: boolean;
   /** Left out, it is everything. */
   readonly entry?: TrashEntry;
-  /** Entries in Trash, with what went along. */
+  /** How many were picked. Left out, none. */
+  readonly picked?: number;
+  /** Entries in Trash or among the picked ones, with what went along. */
   readonly total: number;
   readonly onDelete: () => Promise< void >;
   readonly onClose: () => void;
@@ -185,22 +207,36 @@ function DeleteDialog( {
     );
   }
 
-  const label = entry
-    ? __( 'Delete permanently', 'wedocs' )
-    : __( 'Empty Trash', 'wedocs' );
+  const label =
+    entry || picked
+      ? __( 'Delete permanently', 'wedocs' )
+      : __( 'Empty Trash', 'wedocs' );
+
+  let heading: string = __( 'Empty Trash?', 'wedocs' );
+
+  if ( entry ) {
+    heading = sprintf(
+      /* translators: %s: title of a doc, a section or an article. */
+      __( 'Delete “%s” permanently?', 'wedocs' ),
+      entry.title
+    );
+  } else if ( picked ) {
+    heading = sprintf(
+      /* translators: %s: number of docs, sections and articles. */
+      _n(
+        'Delete %s entry permanently?',
+        'Delete %s entries permanently?',
+        picked,
+        'wedocs'
+      ),
+      count( picked )
+    );
+  }
 
   return (
     <ConfirmDialog
       { ...dialog }
-      title={
-        entry
-          ? sprintf(
-              /* translators: %s: title of a doc, a section or an article. */
-              __( 'Delete “%s” permanently?', 'wedocs' ),
-              entry.title
-            )
-          : __( 'Empty Trash?', 'wedocs' )
-      }
+      title={ heading }
       description={ consequence }
       confirm={ busy ? __( 'Deleting…', 'wedocs' ) : label }
       destructive
@@ -210,7 +246,7 @@ function DeleteDialog( {
         onDelete()
           .then( () => {
             toast.success(
-              entry
+              entry || picked
                 ? __( 'Deleted permanently.', 'wedocs' )
                 : __( 'Trash emptied.', 'wedocs' )
             );
@@ -228,7 +264,9 @@ export function TrashScreen( {
   error,
   onRetry,
   onRestore,
+  onRestoreAll,
   onDelete,
+  onDeleteAll,
   onEmpty,
 }: TrashScreenProps ): JSX.Element {
   const [ search, setSearch ] = useState( '' );
@@ -236,7 +274,11 @@ export function TrashScreen( {
   const [ dialog, setDialog ] = useState< {
     readonly open: boolean;
     readonly entry?: TrashEntry;
+    /** The picked ones instead of all. */
+    readonly picked?: readonly TrashEntry[];
   } >( { open: false } );
+  const [ marked, setMarked ] = useState< readonly number[] >( [] );
+  const [ restoring, setRestoring ] = useState( false );
   const list = useRef< HTMLDivElement >( null );
   const words = search.trim().toLocaleLowerCase();
   const shown = ( entries ?? [] ).filter( ( { title } ) =>
@@ -244,9 +286,30 @@ export function TrashScreen( {
   );
   const pages = usePages( shown, search );
   // Gone once it was deleted, here or by somebody else: nothing is left to ask about.
-  const isThere = dialog.entry
-    ? entries?.some( ( { id } ) => id === dialog.entry?.id )
+  const asked = dialog.entry ? [ dialog.entry ] : dialog.picked;
+  const isThere = asked
+    ? entries?.some( ( { id } ) => asked.some( ( one ) => one.id === id ) )
     : entries?.length;
+  // Only what is on this page and in sight: nobody deletes what they do not see.
+  const picked = pages.rows.filter( ( { id } ) => marked.includes( id ) );
+  const isAll = picked.length > 0 && picked.length === pages.rows.length;
+
+  const restorePicked = () => {
+    setRestoring( true );
+    onRestoreAll(
+      [ ...picked ]
+        .sort( ( a, b ) => PLACES.indexOf( a.type ) - PLACES.indexOf( b.type ) )
+        .map( ( { id } ) => id )
+    )
+      .then(
+        () => {
+          toast.success( __( 'Restored.', 'wedocs' ) );
+          list.current?.focus();
+        },
+        ( { message }: ApiError ) => toast.error( message )
+      )
+      .finally( () => setRestoring( false ) );
+  };
 
   let instead: ReactNode = null;
 
@@ -332,27 +395,92 @@ export function TrashScreen( {
         <div ref={ list } tabIndex={ -1 } className="outline-none">
           <Card className="gap-0 py-0 shadow-card ring-0">
             { instead ?? (
-              <ul data-testid="wedocs-trash-list">
-                { pages.rows.map( ( entry ) => (
-                  <Row
-                    key={ entry.id }
-                    entry={ entry }
-                    onRestore={ () =>
-                      onRestore( entry.id ).then(
-                        () => {
-                          toast.success( __( 'Restored.', 'wedocs' ) );
-                          // The button went away with its row.
-                          list.current?.focus();
-                        },
-                        ( { message }: ApiError ) => {
-                          toast.error( message );
-                        }
+              <>
+                <div className="flex min-h-15 flex-wrap items-center gap-x-3.5 gap-y-2 border-b px-4 py-3 md:px-5">
+                  <Checkbox
+                    data-testid="wedocs-trash-pick-all"
+                    aria-label={ __(
+                      'Select everything on this page',
+                      'wedocs'
+                    ) }
+                    checked={ isAll }
+                    indeterminate={ picked.length > 0 && ! isAll }
+                    disabled={ restoring }
+                    onCheckedChange={ ( checked ) =>
+                      setMarked(
+                        checked ? pages.rows.map( ( { id } ) => id ) : []
                       )
                     }
-                    onDelete={ () => setDialog( { open: true, entry } ) }
                   />
-                ) ) }
-              </ul>
+                  <span role="status" className="text-sm text-muted-foreground">
+                    { picked.length
+                      ? sprintf(
+                          /* translators: %s: number of docs, sections and articles. */
+                          _n(
+                            '%s selected',
+                            '%s selected',
+                            picked.length,
+                            'wedocs'
+                          ),
+                          count( picked.length )
+                        )
+                      : __( 'Select all', 'wedocs' ) }
+                  </span>
+                  { picked.length ? (
+                    <div className="ms-auto flex flex-wrap gap-2">
+                      <Button
+                        data-testid="wedocs-trash-restore-picked"
+                        variant="outline"
+                        size="sm"
+                        disabled={ restoring }
+                        onClick={ restorePicked }
+                      >
+                        { restoring
+                          ? __( 'Restoring…', 'wedocs' )
+                          : __( 'Restore', 'wedocs' ) }
+                      </Button>
+                      <Button
+                        data-testid="wedocs-trash-delete-picked"
+                        variant="outline-destructive"
+                        size="sm"
+                        disabled={ restoring }
+                        onClick={ () => setDialog( { open: true, picked } ) }
+                      >
+                        { __( 'Delete permanently', 'wedocs' ) }
+                      </Button>
+                    </div>
+                  ) : null }
+                </div>
+                <ul data-testid="wedocs-trash-list">
+                  { pages.rows.map( ( entry ) => (
+                    <Row
+                      key={ entry.id }
+                      entry={ entry }
+                      picked={ marked.includes( entry.id ) }
+                      onPick={ ( checked ) =>
+                        setMarked( ( ids ) =>
+                          checked
+                            ? [ ...ids, entry.id ]
+                            : ids.filter( ( id ) => id !== entry.id )
+                        )
+                      }
+                      onRestore={ () =>
+                        onRestore( entry.id ).then(
+                          () => {
+                            toast.success( __( 'Restored.', 'wedocs' ) );
+                            // The button went away with its row.
+                            list.current?.focus();
+                          },
+                          ( { message }: ApiError ) => {
+                            toast.error( message );
+                          }
+                        )
+                      }
+                      onDelete={ () => setDialog( { open: true, entry } ) }
+                    />
+                  ) ) }
+                </ul>
+              </>
             ) }
           </Card>
         </div>
@@ -365,13 +493,20 @@ export function TrashScreen( {
       <DeleteDialog
         open={ dialog.open && Boolean( isThere ) }
         entry={ dialog.entry }
-        total={ ( entries ?? [] ).reduce(
+        picked={ dialog.picked?.length }
+        total={ ( dialog.picked ?? entries ?? [] ).reduce(
           ( sum, entry ) => sum + 1 + entry.entries,
           0
         ) }
-        onDelete={ () =>
-          dialog.entry ? onDelete( dialog.entry.id ) : onEmpty()
-        }
+        onDelete={ () => {
+          if ( dialog.entry ) {
+            return onDelete( dialog.entry.id );
+          }
+
+          return dialog.picked
+            ? onDeleteAll( dialog.picked.map( ( { id } ) => id ) )
+            : onEmpty();
+        } }
         onClose={ () => setDialog( { ...dialog, open: false } ) }
         finalFocus={ () => Boolean( isThere ) || list.current }
       />
