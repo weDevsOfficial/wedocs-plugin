@@ -25,6 +25,7 @@ The REST routes are in [REST-API.md](REST-API.md).
 | `wedocs_doc_created` (action) | `int $id`, `int $parent` | A doc, section or article was created in the admin app. `$parent` is 0 for a doc. |
 | `wedocs_user_can_create_docs` | `bool $can_create` | Who may start a new doc. The user also needs `edit_docs`. |
 | `wedocs_user_can_list_docs` | `bool $can_list` | Who may open the list of docs. |
+| `wedocs_can_read_vendor_docs` | `bool $can_read`, `int $user_id` | Whether a user may read the docs of Dokan vendors outside the vendor dashboard. |
 | `wedocs_unlisted_doc_ids` | `int[] $ids`, `string[] $statuses` | Docs that are left out of the list for the current user. |
 | `wedocs_rest_controllers` | `RestRoute[] $controllers` | The REST controllers of `wedocs/v1`. |
 | `wedocs_settings_groups` | `array[] $groups` | The groups and fields of the settings. Only a field that is described here can be read or saved through `wedocs/v1/settings`. |
