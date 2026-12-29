@@ -128,13 +128,6 @@ test( 'an open section is in the address, and closing it goes back to the list',
         .click()
     );
 
-  await open( `/docs/${ invoices }` );
-  expect( panel()?.textContent ).toContain( 'Invoices' );
-  await close();
-  // Under it is the page of its doc.
-  expect( address ).toBe( `/docs/${ billing.id }` );
-  await unmountAll();
-
   await open( '/docs' );
   expect( panel() ).toBeNull();
   await act( async () => button( 'Invoices' ).click() );

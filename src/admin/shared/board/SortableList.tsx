@@ -123,6 +123,7 @@ function ListRow( {
   return (
     <li
       data-testid={ testId }
+      data-slide={ testId }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
       className={

@@ -1,11 +1,12 @@
 /** The docs as cards, and the page of one doc. */
 
 import { act } from 'react';
-import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { JSX } from 'react';
 
 import { Providers } from '@/app/Providers';
 import { DocsScreen } from '@/features/docs/DocsScreen';
+import { useDocAddress } from '@/features/docs/useDocAddress';
 import { orderAmongAll } from '@/features/docs/model';
 
 import { DOCS } from './fixtures/docs';
@@ -40,7 +41,7 @@ function Page( { canEdit }: { readonly canEdit: boolean } ): JSX.Element {
   return (
     <DocsScreen
       docs={ docs }
-      docId={ Number( useParams().id ) || undefined }
+      docId={ useDocAddress( docs ).docId }
       actions={ canEdit ? actions : undefined }
     />
   );
@@ -266,4 +267,17 @@ test( 'a card moved on page 2 is saved with the order of every doc', async () =>
     ids[ 20 ],
     ...ids.slice( 22 ),
   ] );
+} );
+
+test( 'the address of a section is the page of its doc with that section open, and no panel', async () => {
+  const seen = jest.fn();
+  Element.prototype.scrollIntoView = seen;
+  await open( `/docs/${ second!.id }` );
+
+  const isOpen = ( id: number ) =>
+    find( `wedocs-section-open-${ id }` )!.getAttribute( 'aria-expanded' );
+  expect( isOpen( second!.id ) ).toBe( 'true' );
+  expect( isOpen( first!.id ) ).toBe( 'false' );
+  expect( seen ).toHaveBeenCalled();
+  expect( find( 'wedocs-panel' ) ).toBeNull();
 } );

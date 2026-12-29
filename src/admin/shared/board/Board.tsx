@@ -117,6 +117,7 @@ function ColumnFrame( {
   return (
     <section
       data-testid={ `wedocs-column-${ column.id }` }
+      data-slide={ `column-${ column.id }` }
       ref={ setNodeRef }
       aria-label={ column.title }
       className="flex w-[calc(100vw-2.5rem)] shrink-0 snap-center flex-col md:w-74.5"

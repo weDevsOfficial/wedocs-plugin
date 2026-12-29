@@ -28,6 +28,7 @@ export function CardGrid<
         { columns.map( ( column ) => (
           <section
             data-testid={ `wedocs-column-${ column.id }` }
+            data-slide={ `column-${ column.id }` }
             key={ column.id }
             aria-label={ column.title }
           >
@@ -39,6 +40,7 @@ export function CardGrid<
                 { column.cards.map( ( card ) => (
                   <li
                     data-testid={ `wedocs-card-${ card.id }` }
+                    data-slide={ `card-${ card.id }` }
                     key={ card.id }
                     className="relative min-w-0"
                   >

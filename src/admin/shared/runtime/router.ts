@@ -2,6 +2,7 @@
 
 export {
   Link,
+  useMatch,
   useNavigate,
   useParams,
   useSearchParams,

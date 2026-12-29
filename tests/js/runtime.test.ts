@@ -43,6 +43,7 @@ test( 'window.wedocs keeps its key set', () => {
     'StatusDot',
     'TableSkeleton',
     'moved',
+    'slide',
     'usePages',
   ] );
   expect( keys( runtime.hooks ) ).toEqual( [
@@ -61,6 +62,7 @@ test( 'window.wedocs keeps its key set', () => {
   ] );
   expect( keys( runtime.router ) ).toEqual( [
     'Link',
+    'useMatch',
     'useNavigate',
     'useParams',
     'useSearchParams',

@@ -6,12 +6,11 @@ import {
   ChevronDown,
   ExternalLink,
   FolderOpen,
-  PanelRightOpen,
   Plus,
   SearchX,
   SquarePen,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
 import { SortableList } from '@/shared/board/SortableList';
@@ -114,24 +113,34 @@ function AddArticle( {
 export function DocPage( {
   doc,
   searching,
-  onOpen,
+  openId,
 }: {
   readonly doc: DocColumn;
   /** Whether a search hides some of it. */
   readonly searching: boolean;
-  /** Opens the side panel of a section. */
-  readonly onOpen: ( section: Section ) => void;
+  /** The section the address asks for. */
+  readonly openId?: number;
 } ): JSX.Element {
   const editing = useEditing();
-  // The first one with articles is open, and with a search all of them are.
+  // The one of the address is open or the first one with articles, and with a search all of them are.
   const [ toggled, setToggled ] = useState<
     Readonly< Record< number, boolean > >
   >( {} );
-  const first = doc.sections.find( ( { articles } ) => articles.length )?.id;
+  const first =
+    openId ?? doc.sections.find( ( { articles } ) => articles.length )?.id;
   const isOpen = ( { id }: Section ) =>
     toggled[ id ] ?? ( searching || id === first );
   // The new order, until it is saved and the docs are loaded again.
   const [ order, setOrder ] = useState< readonly Section[] >();
+
+  useEffect( () => {
+    if ( openId ) {
+      document
+        .getElementById( `wedocs-section-${ openId }` )
+        ?.closest( 'li' )
+        ?.scrollIntoView( { block: 'nearest' } );
+    }
+  }, [ openId ] );
 
   if ( ! doc.sections.length ) {
     return (
@@ -244,20 +253,6 @@ export function DocPage( {
             <span className="hidden text-[13px] text-muted-foreground lg:block">
               <LastChange date={ section.modified } />
             </span>
-            <Button
-              data-testid={ `wedocs-section-panel-${ section.id }` }
-              variant="ghost"
-              size="icon-sm"
-              aria-label={ sprintf(
-                /* translators: %s: title of a section. */
-                __( 'About %s', 'wedocs' ),
-                section.title
-              ) }
-              onClick={ () => onOpen( section ) }
-              className="text-muted-foreground max-sm:hidden"
-            >
-              <PanelRightOpen aria-hidden="true" />
-            </Button>
             <SectionMenu section={ section } doc={ doc } />
             <ChevronDown
               aria-hidden="true"

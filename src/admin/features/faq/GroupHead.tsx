@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { JSX } from 'react';
 
+import { slide } from '@/shared/board/slide';
 import { Dot } from '@/shared/components/StatusDot';
 
 import type { Group } from './model';
@@ -115,7 +116,7 @@ export function GroupHead( {
               <DropdownMenuItem
                 data-testid="wedocs-action-move-back"
                 disabled={ isFirst }
-                onClick={ () => onShift( -1 ) }
+                onClick={ () => slide( () => onShift( -1 ) ) }
               >
                 <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
                 { __( 'Move earlier', 'wedocs' ) }
@@ -123,7 +124,7 @@ export function GroupHead( {
               <DropdownMenuItem
                 data-testid="wedocs-action-move-on"
                 disabled={ isLast }
-                onClick={ () => onShift( 1 ) }
+                onClick={ () => slide( () => onShift( 1 ) ) }
               >
                 <ArrowRight aria-hidden="true" className="rtl:rotate-180" />
                 { __( 'Move later', 'wedocs' ) }

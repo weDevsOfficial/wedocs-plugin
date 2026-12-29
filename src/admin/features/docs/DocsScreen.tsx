@@ -185,17 +185,13 @@ function Screen( {
   const [ status, setStatus ] = useState< StatusFilter >( 'any' );
   const [ sort, setSort ] = useState< DocSort >( 'site' );
   const [ view, setView ] = useView( 'docs', 'cards' );
-  const {
-    sectionId,
-    open: openPanel,
-    close: closePanel,
-  } = useDocAddress( docs );
+  const { openId, panelId, openPanel, closePanel } = useDocAddress( docs );
   // The section stays in the panel while that closes.
-  const [ lastId, setLastId ] = useState( sectionId );
+  const [ lastId, setLastId ] = useState( panelId );
   const [ announcer, announce ] = useAnnounce();
 
-  if ( sectionId && sectionId !== lastId ) {
-    setLastId( sectionId );
+  if ( panelId && panelId !== lastId ) {
+    setLastId( panelId );
   }
 
   const shown = useMemo(
@@ -323,7 +319,7 @@ function Screen( {
 
   const sectionPanel = (
     <SectionPanel
-      open={ Boolean( sectionId ) }
+      open={ Boolean( panelId ) }
       doc={ openDoc }
       section={ openDoc?.sections.find( ( { id } ) => id === lastId ) }
       onClose={ closePanel }
@@ -368,7 +364,7 @@ function Screen( {
               key={ `${ docId }-${ searching }` }
               doc={ toColumns( [ matching( whole, search ) ] )[ 0 ]! }
               searching={ searching }
-              onOpen={ openPanel }
+              openId={ openId }
             />
           </MovesProvider>
         ) : (
@@ -390,7 +386,6 @@ function Screen( {
             </Card>
           </PageBody>
         ) }
-        { sectionPanel }
         { announcer }
       </>
     );
