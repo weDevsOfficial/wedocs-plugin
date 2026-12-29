@@ -52,7 +52,7 @@ export function CardGrid<
                 ) ) }
               </ul>
             ) : (
-              <EmptyState size="compact" title={ emptyLabel } />
+              <EmptyState size="compact" title={ emptyLabel( column ) } />
             ) }
             { foot?.( column ) }
           </section>

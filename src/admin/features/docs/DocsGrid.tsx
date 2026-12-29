@@ -36,7 +36,7 @@ import { count } from '@/shared/utils/numbers';
 import { useEditing } from './editing';
 import { EntryItems, TrashItem, useCanAdd } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
-import { articleCount, orderAmongAll } from './model';
+import { articleCount, isKeptBack, orderAmongAll } from './model';
 import type { DocColumn } from './model';
 import { EntryIcon, VendorMark } from './parts';
 import type { Section } from './types';
@@ -155,7 +155,7 @@ function Face( {
       </div>
       <div className="relative flex min-h-36 flex-col items-start gap-3 px-9 pt-1.5 pb-7 text-sm">
         <Contents doc={ doc } live={ live }>
-          { doc.editUrl === null && ! doc.sections.length ? (
+          { isKeptBack( doc ) ? (
             <span className="text-muted-foreground">
               { __( 'Nothing for you to edit here', 'wedocs' ) }
             </span>

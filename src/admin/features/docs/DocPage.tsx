@@ -24,6 +24,7 @@ import { ArticleTree } from './ArticleTree';
 import { useEditing } from './editing';
 import { EntryItems, TrashItem, useCanAdd } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
+import { isKeptBack } from './model';
 import type { DocColumn } from './model';
 import { ArticleCount, EntryIcon, VendorMark } from './parts';
 import { SectionMenu } from './SectionMenu';
@@ -157,12 +158,12 @@ export function DocPage( {
             <EmptyState
               icon={ FolderOpen }
               title={
-                doc.editUrl === null
+                isKeptBack( doc )
                   ? __( 'Nothing for you to edit here', 'wedocs' )
                   : __( 'No sections yet', 'wedocs' )
               }
               description={
-                doc.editUrl === null
+                isKeptBack( doc )
                   ? __( 'Somebody else works on this doc.', 'wedocs' )
                   : __(
                       'Articles stand in sections. Start with the first one.',

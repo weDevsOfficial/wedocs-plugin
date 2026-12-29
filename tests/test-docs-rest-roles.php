@@ -229,6 +229,32 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * Without weDocs Pro an editor can see the list and still have no say over the docs of others.
+	 */
+	public function test_the_list_leaves_out_unpublished_docs_the_caller_may_not_read() {
+		$editor = get_userdata( $this->user_id( 'editor' ) );
+
+		foreach ( [ 'edit_docs', 'edit_others_docs', 'edit_private_docs', 'read_private_docs' ] as $cap ) {
+			$editor->add_cap( $cap, false );
+		}
+
+		$this->act_as( 'editor' );
+		$own = $this->make_doc( 'OWN', 'draft', 0, [ 'post_author' => $editor->ID ] );
+
+		foreach ( [ '', '/board' ] as $route ) {
+			$answer = $this->rest( 'GET', "/wedocs/v1/docs$route" );
+			$ids    = $this->rest_ids( $answer );
+
+			$this->assertSame( 200, $answer->get_status() );
+			$this->assertContains( $this->docs['PUBLISHED'], $ids );
+			$this->assertContains( $own, $ids );
+			$this->assertSame( [], array_intersect( $this->ids_of( 'DRAFT', 'PENDING', 'PRIVATE' ), $ids ), $route );
+		}
+
+		$this->assertSame( 403, $this->rest( 'GET', '/wedocs/v1/docs', [ 'status' => 'trash' ] )->get_status() );
+	}
+
+	/**
 	 * An author gets no say over a doc for having written it: weDocs gives the
 	 * docs capabilities to administrators and editors only.
 	 */

@@ -14,7 +14,7 @@ import { StatusDot } from '@/shared/components/StatusDot';
 import { useEditing } from './editing';
 import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
-import { articleCount } from './model';
+import { articleCount, isKeptBack } from './model';
 import type { DocColumn } from './model';
 import { ArticleCount, EntryIcon, VendorMark } from './parts';
 import { CardFace } from './SectionCard';
@@ -56,9 +56,11 @@ const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
       title={ doc.title }
       facts={
         <>
-          <span className="shrink-0">
-            <ArticleCount count={ count } className="" />
-          </span>
+          { isKeptBack( doc ) ? null : (
+            <span className="shrink-0">
+              <ArticleCount count={ count } className="" />
+            </span>
+          ) }
           { doc.status === 'publish' ? null : (
             <StatusDot status={ doc.status } />
           ) }
@@ -95,7 +97,10 @@ export function DocsBoard( {
       ),
       menu: ( section, doc ) => <SectionMenu section={ section } doc={ doc } />,
       foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
-      emptyLabel: __( 'No sections yet', 'wedocs' ),
+      emptyLabel: ( doc ) =>
+        isKeptBack( doc )
+          ? __( 'Nothing for you to edit here', 'wedocs' )
+          : __( 'No sections yet', 'wedocs' ),
     } ),
     [ docs, onOpen ]
   );

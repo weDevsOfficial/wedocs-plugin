@@ -415,13 +415,15 @@ class DocStore implements DataStoreInterface {
      *
      * @since WEDOCS_SINCE
      *
+     * @param string[] $statuses Post statuses, without `publish`.
+     *
      * @return int[]
      */
-    public function unpublished_ids(): array {
+    public function unpublished_ids( array $statuses = [ 'draft', 'pending', 'private', 'future' ] ): array {
         $ids = get_posts(
             [
                 'post_type'                  => Doc::POST_TYPE,
-                'post_status'                => [ 'draft', 'pending', 'private', 'future' ],
+                'post_status'                => $statuses,
                 'posts_per_page'             => -1,
                 'fields'                     => 'ids',
                 'no_found_rows'              => true,

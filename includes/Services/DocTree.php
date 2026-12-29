@@ -430,6 +430,9 @@ class DocTree {
      * @return array
      */
     private function listed( array $args ): array {
+        $unpublished = array_diff( $args['statuses'], [ 'publish' ] );
+        $unreadable  = array_filter( $unpublished ? $this->store->unpublished_ids( $unpublished ) : [], static fn( $id ) => ! current_user_can( 'read_post', $id ) );
+
         /**
          * Filters the docs that are left out of the list for the current user.
          *
@@ -438,7 +441,7 @@ class DocTree {
          * @param int[]    $ids      Post IDs.
          * @param string[] $statuses Statuses the list is made of.
          */
-        return $args + [ 'exclude' => array_map( 'absint', (array) apply_filters( 'wedocs_unlisted_doc_ids', [], $args['statuses'] ) ) ];
+        return $args + [ 'exclude' => array_map( 'absint', (array) apply_filters( 'wedocs_unlisted_doc_ids', array_values( $unreadable ), $args['statuses'] ) ) ];
     }
 
     /**

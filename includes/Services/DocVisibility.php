@@ -124,6 +124,32 @@ class DocVisibility implements Hookable {
     }
 
     /**
+     * IDs of docs that no list or search of the site holds for a user.
+     *
+     * A vendor may read the docs for vendors, but finds them in the vendor
+     * dashboard. In a list they are only for who works on the docs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int|null $user_id User. Defaults to the current user.
+     *
+     * @return int[]
+     */
+    private function unlisted_ids( ?int $user_id = null ): array {
+        $user_id = $user_id ?? get_current_user_id();
+        $hidden  = $this->hidden_ids( $user_id );
+
+        if ( user_can( $user_id, 'edit_docs' ) ) {
+            return $hidden;
+        }
+
+        // None is left for a visitor: they may not read them either.
+        $for_vendors = array_diff( $this->store->vendor_ids(), $hidden );
+
+        return $for_vendors ? array_values( array_unique( array_merge( $hidden, $for_vendors, $this->store->descendant_ids( $for_vendors ) ) ) ) : $hidden;
+    }
+
+    /**
      * Whether a doc may be shown to the current user.
      *
      * @since WEDOCS_SINCE
@@ -151,7 +177,7 @@ class DocVisibility implements Hookable {
     }
 
     /**
-     * Take hidden docs out of WP_Query args.
+     * Take the docs out of WP_Query args that no list holds for a user.
      *
      * WP_Query ignores post__not_in as soon as post__in is set, so the hidden
      * ids are removed from post__in as well. A post__in left empty would mean
@@ -165,7 +191,7 @@ class DocVisibility implements Hookable {
      * @return array
      */
     public function restrict_query_args( array $args, ?int $user_id = null ): array {
-        $hidden = $this->hidden_ids( $user_id );
+        $hidden = $this->unlisted_ids( $user_id );
 
         if ( ! $hidden ) {
             return $args;
@@ -405,11 +431,15 @@ class DocVisibility implements Hookable {
      *
      * @since WEDOCS_SINCE
      *
-     * @param \WP_REST_Response $response Response.
+     * @param mixed $response Response, or what another plugin made of it.
      *
-     * @return \WP_REST_Response
+     * @return mixed
      */
     public function hide_vendor_flag( $response ) {
+        if ( ! $response instanceof \WP_REST_Response ) {
+            return $response;
+        }
+
         $data = $response->get_data();
 
         if ( isset( $data['meta']['_is_vendor_doc'] ) && ! $this->access->finds_vendor_docs() ) {

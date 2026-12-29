@@ -14,7 +14,7 @@ import { StatusDot } from '@/shared/components/StatusDot';
 import { useEditing } from './editing';
 import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
-import { articleCount } from './model';
+import { articleCount, isKeptBack } from './model';
 import type { DocColumn } from './model';
 import {
   ArticleCount,
@@ -60,13 +60,14 @@ const DocRow = memo(
                 { doc.title }
               </h2>
               <DocBadges item={ docItem( doc ) } />
-              <Badge
-                variant="secondary"
-                // Room for the menu, which may not be inside the summary.
-                className="me-9 h-7 px-3 text-[13px]"
-              >
-                <ArticleCount count={ articleCount( doc ) } className="" />
-              </Badge>
+              { /* Room for the menu, which may not be inside the summary. */ }
+              <span className="me-9">
+                { isKeptBack( doc ) ? null : (
+                  <Badge variant="secondary" className="h-7 px-3 text-[13px]">
+                    <ArticleCount count={ articleCount( doc ) } className="" />
+                  </Badge>
+                ) }
+              </span>
             </summary>
             <ul className="border-t">
               { doc.sections.map( ( section ) => (
@@ -105,11 +106,16 @@ const DocRow = memo(
                   <SectionMenu section={ section } doc={ doc } />
                 </li>
               ) ) }
-              { doc.sections.length || editing ? null : (
+              { doc.sections.length ||
+              ( editing && ! isKeptBack( doc ) ) ? null : (
                 <li>
                   <EmptyState
                     size="compact"
-                    title={ __( 'No sections yet', 'wedocs' ) }
+                    title={
+                      isKeptBack( doc )
+                        ? __( 'Nothing for you to edit here', 'wedocs' )
+                        : __( 'No sections yet', 'wedocs' )
+                    }
                   />
                 </li>
               ) }
