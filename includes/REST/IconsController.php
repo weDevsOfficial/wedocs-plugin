@@ -3,6 +3,7 @@
 namespace WeDevs\WeDocs\REST;
 
 use WeDevs\WeDocs\Frontend\Icons;
+use WeDevs\WeDocs\Services\DocAccess;
 
 /**
  * The icons a doc can have, for the picker of the admin app: `wedocs/v1/icons`.
@@ -17,6 +18,24 @@ class IconsController extends RestController {
      * @var string
      */
     protected $rest_base = 'icons';
+
+    /**
+     * Who may do what with docs.
+     *
+     * @var DocAccess
+     */
+    private $access;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param DocAccess $access Who may do what with docs.
+     */
+    public function __construct( DocAccess $access ) {
+        $this->access = $access;
+    }
 
     /**
      * Register the route.
@@ -45,7 +64,7 @@ class IconsController extends RestController {
      * @return bool|\WP_Error
      */
     public function get_items_permissions_check( $request ) {
-        return current_user_can( wedocs_get_publish_cap() ) ? true : $this->permission_cap( 'edit_docs' );
+        return $this->access->can_list() ? true : $this->permission_cap( 'edit_docs' );
     }
 
     /**

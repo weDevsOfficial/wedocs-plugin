@@ -67,6 +67,7 @@ export function bootRequest(): void {
     const method = ( options.method ?? 'GET' ).toUpperCase();
     const canRetry = method === 'GET' || method === 'HEAD';
     const callerSignal = options.signal ?? undefined;
+    // eslint-disable-next-line @wordpress/no-unused-vars-before-return -- it waits while the request runs; `finally` ends it.
     const stopWaiting = startWaiting();
 
     try {

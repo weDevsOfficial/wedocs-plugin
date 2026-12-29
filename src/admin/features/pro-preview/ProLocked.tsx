@@ -30,14 +30,19 @@ export function ProLocked( {
     <>
       <EmptyState
         icon={ Lock }
-        title={ sprintf(
+        title={
           proLock
-            ? /* translators: %s: name of a screen or a settings panel, for example "Changelogs". */
-              __( '%s needs an active license', 'wedocs' )
-            : /* translators: %s: name of a screen or a settings panel, for example "Changelogs". */
-              __( '%s is part of weDocs Pro', 'wedocs' ),
-          label
-        ) }
+            ? sprintf(
+                /* translators: %s: name of a screen or a settings panel, for example "Changelogs". */
+                __( '%s needs an active license', 'wedocs' ),
+                label
+              )
+            : sprintf(
+                /* translators: %s: name of a screen or a settings panel, for example "Changelogs". */
+                __( '%s is part of weDocs Pro', 'wedocs' ),
+                label
+              )
+        }
         description={
           proLock
             ? __(

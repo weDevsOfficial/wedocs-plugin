@@ -8,7 +8,7 @@ import type { JSX, ReactNode } from 'react';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LinkButton } from '@/shared/components/LinkButton';
 import { SidePanel } from '@/shared/components/SidePanel';
-import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
+import { statusName, StatusDot } from '@/shared/components/StatusDot';
 import { dateTime } from '@/shared/utils/dates';
 
 import { ArticleTree } from './ArticleTree';
@@ -94,7 +94,7 @@ export function SectionPanel( {
               <span aria-hidden="true" className="flex">
                 <StatusDot status={ section.status } />
               </span>
-              { STATUS_LABELS[ section.status ] }
+              { statusName( section.status ) }
             </span>
           </Fact>
           <Fact name={ __( 'Doc', 'wedocs' ) }>{ doc.title }</Fact>

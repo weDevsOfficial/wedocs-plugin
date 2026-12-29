@@ -25,4 +25,5 @@ test( 'a status of another plugin is a plain dot', async () => {
 
   expect( mark.querySelector( 'svg' ) ).toBeNull();
   expect( mark.innerHTML ).toContain( 'bg-muted-foreground' );
+  expect( mark.textContent ).toBe( 'embargo' );
 } );

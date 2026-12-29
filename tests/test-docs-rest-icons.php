@@ -91,6 +91,10 @@ class WeDocs_Docs_Rest_Icons_Test extends WeDocs_Docs_Api_TestCase {
 		}
 
 		$this->assertSame( [ 'name', 'words', 'shapes' ], array_keys( $answer['data'][0] ) );
+		// Whom an add-on lets into the list of docs sees its icons too.
+		add_filter( 'wedocs_user_can_list_docs', '__return_true' );
+		$this->act_as( 'subscriber' );
+		$this->assertSame( 200, $this->rest_result( $this->rest( 'GET', '/wedocs/v1/icons' ) )['status'] );
 		$this->assertContains( 'rocket', array_column( $answer['data'], 'name' ) );
 		// The admin app draws no other tag.
 		$tags = array_unique( array_merge( ...array_map( static fn( $icon ) => array_column( $icon['shapes'], 0 ), $answer['data'] ) ) );

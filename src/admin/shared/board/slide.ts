@@ -31,6 +31,7 @@ function places(): Map< string, readonly [ HTMLElement, DOMRect ] > {
  * @param change
  */
 export function slide( change: () => void ): void {
+  // eslint-disable-next-line @wordpress/no-unused-vars-before-return -- the places before the change can only be read before it.
   const before = places();
 
   change();

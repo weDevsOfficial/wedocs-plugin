@@ -184,11 +184,7 @@ export function LastEditor( {
   );
 }
 
-/**
- * Says that readers of the site do not see a doc, because it is for Dokan vendors.
- * @param root0
- * @param root0.doc
- */
+// Says that readers of the site do not see a doc, because it is for Dokan vendors.
 export function VendorMark( {
   doc,
 }: {

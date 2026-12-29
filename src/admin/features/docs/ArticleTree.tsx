@@ -75,7 +75,7 @@ function countInside( id: number, articles: readonly Article[] ): number {
     .reduce( ( sum, one ) => sum + 1 + countInside( one.id, articles ), 0 );
 }
 
-/** Beside the title: how many articles are in it, which opens and closes them. */
+// Beside the title: how many articles are in it, which opens and closes them.
 function Marks( {
   article: { id, title },
   inside,

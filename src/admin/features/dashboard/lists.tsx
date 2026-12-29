@@ -8,7 +8,7 @@ import type { JSX, ReactNode } from 'react';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LastChange } from '@/shared/components/LastChange';
 import { LinkButton } from '@/shared/components/LinkButton';
-import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
+import { statusName, StatusDot } from '@/shared/components/StatusDot';
 import { timeSince } from '@/shared/utils/dates';
 import { useBoot } from '@/shared/hooks/useBoot';
 import { CAPS, useCan } from '@/shared/hooks/useCan';
@@ -359,7 +359,7 @@ export function ChangedLast( {
             <StatusDot status={ doc.status } />
             { /* The dot says it to screen readers. */ }
             <span aria-hidden="true" className="hidden sm:inline">
-              { STATUS_LABELS[ doc.status ] }
+              { statusName( doc.status ) }
             </span>
           </span>
           <span className="hidden w-28 shrink-0 text-[13px] sm:block">
