@@ -88,7 +88,7 @@ class DocVisibility {
      * Whether a user may read vendor docs: someone who manages docs, or a
      * Dokan vendor.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.7
      *
      * @param int|null $user_id User. Defaults to the current user.
      *
@@ -106,7 +106,7 @@ class DocVisibility {
         /**
          * Filters whether a user may read vendor docs outside the vendor dashboard.
          *
-         * @since WEDOCS_SINCE
+         * @since 2.6.7
          *
          * @param bool $can_read Whether the user may read vendor docs.
          * @param int  $user_id  User id, 0 for a logged-out visitor.
@@ -122,7 +122,7 @@ class DocVisibility {
      * doc created or moved outside the REST API may miss it, so the tree
      * under each flagged doc is walked as well.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.7
      *
      * @return int[]
      */
@@ -167,7 +167,7 @@ class DocVisibility {
      * A vendor may read vendor docs, but in the vendor dashboard: public
      * listings show them only to someone who manages docs.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.7
      *
      * @return int[]
      */
@@ -382,7 +382,7 @@ class DocVisibility {
     /**
      * Keep the vendor doc flag out of REST responses for anyone who cannot edit docs.
      *
-     * @since WEDOCS_SINCE
+     * @since 2.6.7
      *
      * @param \WP_REST_Response $response Response.
      *
