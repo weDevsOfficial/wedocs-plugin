@@ -25,7 +25,7 @@ import type { JSX } from 'react';
 
 import { ColumnHead } from '@/shared/board/ColumnHead';
 import { slide } from '@/shared/board/slide';
-import { Dot } from '@/shared/components/StatusDot';
+import { Dot, Mark } from '@/shared/components/StatusDot';
 
 import type { Group } from './model';
 
@@ -164,14 +164,17 @@ export function GroupHead( {
 
   return (
     <>
-      <Dot
-        label={
-          active
-            ? __( 'Shown on the site', 'wedocs' )
-            : __( 'Hidden from the site', 'wedocs' )
-        }
-        className={ active ? 'bg-status-publish' : 'bg-muted-foreground' }
-      />
+      { active ? (
+        <Dot
+          label={ __( 'Shown on the site', 'wedocs' ) }
+          className="bg-status-publish"
+        />
+      ) : (
+        <Mark
+          icon={ EyeOff }
+          label={ __( 'Hidden from the site', 'wedocs' ) }
+        />
+      ) }
       { icon ? (
         <img src={ icon } alt="" className="size-6 shrink-0 object-contain" />
       ) : null }

@@ -25,7 +25,7 @@ import { useEditing } from './editing';
 import { EntryItems, TrashItem, useCanAdd } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
 import type { DocColumn } from './model';
-import { ArticleCount, EntryIcon } from './parts';
+import { ArticleCount, EntryIcon, VendorMark } from './parts';
 import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
 
@@ -38,6 +38,7 @@ export function DocTitle( { doc }: { readonly doc: DocColumn } ): JSX.Element {
   return (
     <div className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-2">
       { doc.status === 'publish' ? null : <StatusDot status={ doc.status } /> }
+      <VendorMark doc={ doc } />
       <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
       <h2 className="min-w-0 text-xl leading-7 font-medium text-primary [overflow-wrap:anywhere]">
         { doc.title }

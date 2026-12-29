@@ -9,21 +9,21 @@
 
 import { __ } from '@wordpress/i18n';
 import {
-  BookA,
   BotMessageSquare,
   Braces,
   Compass,
   History,
   House,
   LayoutTemplate,
+  LibraryBig,
   Mail,
   PanelBottomOpen,
   Plug,
   Settings,
   Share2,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  UsersRound,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -94,7 +94,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         label: __( 'Permission Management', 'wedocs' ),
         path: '/settings/permission',
         caps: [ CAPS.ADMINISTER ],
-        icon: UsersRound,
+        icon: ShieldCheck,
         pro: true,
         description: __(
           'Which roles can read, write and manage your docs.',
@@ -213,7 +213,7 @@ export const SETTINGS_PANELS: readonly SettingsGroup[] = [
         id: 'styles-glossary',
         label: __( 'Glossary', 'wedocs' ),
         path: '/settings/styles/glossary',
-        icon: BookA,
+        icon: LibraryBig,
         pro: true,
         description: __(
           'How a term and its explanation look inside your docs.',

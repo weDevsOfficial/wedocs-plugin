@@ -9,14 +9,14 @@ import { Board } from '@/shared/board/Board';
 import type { BoardProps } from '@/shared/board/Board';
 import { ColumnHead } from '@/shared/board/ColumnHead';
 import type { Move } from '@/shared/board/layout';
-import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
+import { StatusDot } from '@/shared/components/StatusDot';
 
 import { useEditing } from './editing';
 import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
-import { ArticleCount, EntryIcon } from './parts';
+import { ArticleCount, EntryIcon, VendorMark } from './parts';
 import { CardFace } from './SectionCard';
 import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
@@ -60,13 +60,9 @@ const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
             <ArticleCount count={ count } className="" />
           </span>
           { doc.status === 'publish' ? null : (
-            <>
-              <StatusDot status={ doc.status } />
-              <span aria-hidden="true" className="truncate">
-                { STATUS_LABELS[ doc.status ] }
-              </span>
-            </>
+            <StatusDot status={ doc.status } />
           ) }
+          <VendorMark doc={ doc } />
         </>
       }
       marks={ <DocBadges item={ item } /> }

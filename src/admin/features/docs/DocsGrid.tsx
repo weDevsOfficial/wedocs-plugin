@@ -38,7 +38,7 @@ import { EntryItems, TrashItem, useCanAdd } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount, orderAmongAll } from './model';
 import type { DocColumn } from './model';
-import { EntryIcon } from './parts';
+import { EntryIcon, VendorMark } from './parts';
 import type { Section } from './types';
 
 const SHOWN_PEOPLE = 5;
@@ -127,6 +127,7 @@ function Face( {
         { doc.status === 'publish' ? null : (
           <StatusDot status={ doc.status } />
         ) }
+        <VendorMark doc={ doc } />
         <EntryIcon name={ doc.icon } className="size-5 text-primary" />
         <h2 className="min-w-0 flex-1 truncate text-lg leading-7 font-medium">
           { live ? (

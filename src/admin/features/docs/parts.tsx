@@ -3,11 +3,12 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@wedevs/plugin-ui';
 import { useSelect } from '@wordpress/data';
 import { createInterpolateElement } from '@wordpress/element';
-import { _n, sprintf } from '@wordpress/i18n';
-import { Folder } from 'lucide-react';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { Folder, Store } from 'lucide-react';
 import { createElement } from 'react';
 import type { JSX } from 'react';
 
+import { Mark } from '@/shared/components/StatusDot';
 import { docsStore } from '@/stores/docs';
 
 import type { Section, Shape } from './types';
@@ -181,4 +182,19 @@ export function LastEditor( {
       <span className="truncate">{ editor.name }</span>
     </span>
   );
+}
+
+/**
+ * Says that readers of the site do not see a doc, because it is for Dokan vendors.
+ * @param root0
+ * @param root0.doc
+ */
+export function VendorMark( {
+  doc,
+}: {
+  readonly doc: { readonly isVendor?: boolean };
+} ): JSX.Element | null {
+  return doc.isVendor ? (
+    <Mark icon={ Store } label={ __( 'Only for vendors', 'wedocs' ) } />
+  ) : null;
 }

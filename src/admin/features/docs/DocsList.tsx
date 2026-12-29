@@ -16,7 +16,13 @@ import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
 import { articleCount } from './model';
 import type { DocColumn } from './model';
-import { ArticleCount, EntryIcon, LastEditor, SectionIcon } from './parts';
+import {
+  ArticleCount,
+  EntryIcon,
+  LastEditor,
+  SectionIcon,
+  VendorMark,
+} from './parts';
 import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
 
@@ -45,6 +51,7 @@ const DocRow = memo(
                 className="size-4 shrink-0 text-muted-foreground transition-transform group-not-open/doc:-rotate-90 rtl:group-not-open/doc:rotate-90"
               />
               <StatusDot status={ doc.status } />
+              <VendorMark doc={ doc } />
               <EntryIcon name={ doc.icon } className="size-5 text-primary" />
               <h2
                 title={ doc.title }
