@@ -65,6 +65,7 @@ const DocRow = memo(
               { doc.sections.map( ( section ) => (
                 <li
                   data-testid={ `wedocs-card-${ section.id }` }
+                  data-slide={ `card-${ section.id }` }
                   key={ section.id }
                   className="flex min-h-13 items-center gap-3 border-b px-4 last:border-b-0 md:ps-11 md:pe-5"
                 >

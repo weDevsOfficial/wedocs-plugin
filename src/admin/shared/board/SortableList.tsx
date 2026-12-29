@@ -104,6 +104,7 @@ function ListRow( {
   return (
     <li
       data-testid={ `wedocs-card-${ id }` }
+      data-slide={ `card-${ id }` }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
       className="border-b border-border bg-card first:rounded-t-xl last:rounded-b-xl last:border-b-0"

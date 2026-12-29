@@ -31,7 +31,11 @@ export function FaqList( {
     <PageBody>
       <ul className="flex flex-col gap-3">
         { columns.map( ( column ) => (
-          <li data-testid={ `wedocs-column-${ column.id }` } key={ column.id }>
+          <li
+            data-testid={ `wedocs-column-${ column.id }` }
+            data-slide={ `column-${ column.id }` }
+            key={ column.id }
+          >
             <Card className="gap-0 py-0 shadow-card ring-0">
               <div className="flex min-h-15 items-center gap-2 px-4 md:px-5">
                 { head( column ) }
@@ -40,6 +44,7 @@ export function FaqList( {
                 { column.cards.map( ( card ) => (
                   <li
                     data-testid={ `wedocs-card-${ card.id }` }
+                    data-slide={ `card-${ card.id }` }
                     key={ card.id }
                     className="flex min-h-13 items-center gap-3 border-b px-4 last:border-b-0 md:px-5"
                   >

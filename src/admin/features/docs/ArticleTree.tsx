@@ -26,6 +26,7 @@ import {
   spoken,
   useDragSensors,
 } from '@/shared/board/drag';
+import { slide } from '@/shared/board/slide';
 import { DashedPlace, HELD, InHand } from '@/shared/board/SortableCard';
 import { keepPanelOpen } from '@/shared/components/SidePanel';
 import { StatusDot } from '@/shared/components/StatusDot';
@@ -204,6 +205,7 @@ function Row( {
 
   return (
     <li
+      data-slide={ `article-${ id }` }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
       className={ isInside ? LINES : 'py-0.5' }
@@ -401,7 +403,9 @@ export function ArticleTree( {
                           <DropdownMenuItem
                             data-testid="wedocs-action-move-up"
                             disabled={ place === 0 }
-                            onClick={ () => move( place, place - 1 ) }
+                            onClick={ () =>
+                              slide( () => move( place, place - 1 ) )
+                            }
                           >
                             <ArrowUp aria-hidden="true" />
                             { __( 'Move up', 'wedocs' ) }
@@ -409,7 +413,9 @@ export function ArticleTree( {
                           <DropdownMenuItem
                             data-testid="wedocs-action-move-down"
                             disabled={ place === rows.length - 1 }
-                            onClick={ () => move( place, place + 1 ) }
+                            onClick={ () =>
+                              slide( () => move( place, place + 1 ) )
+                            }
                           >
                             <ArrowDown aria-hidden="true" />
                             { __( 'Move down', 'wedocs' ) }

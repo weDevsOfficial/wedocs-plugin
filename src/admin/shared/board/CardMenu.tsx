@@ -29,6 +29,7 @@ import type { JSX, ReactNode } from 'react';
 import { SEARCH_FROM, SearchSelect } from '@/shared/components/SearchSelect';
 
 import type { BoardCard, BoardColumn, BoardId, Move } from './layout';
+import { slide } from './slide';
 
 /**
  * All columns a card can move to, and how. A context and not props, so a move
@@ -48,7 +49,7 @@ const menuButtonId = ( cardId: BoardId ): string =>
 // To the end of another column. The focus goes back to the button of the menu,
 // which is a new one there: the card is a new element in the other column.
 function moveToColumn( card: BoardCard, column: BoardColumn, onMove: Move ) {
-  onMove( card, column.id, column.cards.length );
+  slide( () => onMove( card, column.id, column.cards.length ) );
   requestAnimationFrame(
     () => document.getElementById( menuButtonId( card.id ) )?.focus()
   );
@@ -210,7 +211,7 @@ function MoveItems( {
       <DropdownMenuItem
         data-testid="wedocs-action-move-up"
         disabled={ index === 0 }
-        onClick={ () => onMove( card, column.id, index - 1 ) }
+        onClick={ () => slide( () => onMove( card, column.id, index - 1 ) ) }
       >
         <ArrowUp aria-hidden="true" />
         { __( 'Move up', 'wedocs' ) }
@@ -218,7 +219,7 @@ function MoveItems( {
       <DropdownMenuItem
         data-testid="wedocs-action-move-down"
         disabled={ index === column.cards.length - 1 }
-        onClick={ () => onMove( card, column.id, index + 1 ) }
+        onClick={ () => slide( () => onMove( card, column.id, index + 1 ) ) }
       >
         <ArrowDown aria-hidden="true" />
         { __( 'Move down', 'wedocs' ) }

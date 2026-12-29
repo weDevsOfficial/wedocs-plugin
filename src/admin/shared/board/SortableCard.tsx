@@ -271,6 +271,7 @@ export function SortableCard( {
   return (
     <li
       data-testid={ `wedocs-card-${ card.id }` }
+      data-slide={ `card-${ card.id }` }
       ref={ setNodeRef }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
       className="group/card relative"

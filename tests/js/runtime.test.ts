@@ -43,6 +43,7 @@ test( 'window.wedocs keeps its key set', () => {
     'StatusDot',
     'TableSkeleton',
     'moved',
+    'slide',
     'usePages',
   ] );
   expect( keys( runtime.hooks ) ).toEqual( [

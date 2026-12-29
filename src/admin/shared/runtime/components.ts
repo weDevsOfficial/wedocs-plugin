@@ -14,6 +14,7 @@ export { PagePreview } from '@/shared/components/PagePreview';
 export { PageHeader } from '@/shared/components/PageHeader';
 export { ProBadge } from '@/shared/components/ProBadge';
 export { moved, SortableList } from '@/shared/board/SortableList';
+export { slide } from '@/shared/board/slide';
 export { SearchMultiSelect } from '@/shared/components/SearchMultiSelect';
 export { SEARCH_FROM } from '@/shared/components/SearchSelect';
 export { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
