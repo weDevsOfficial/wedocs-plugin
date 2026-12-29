@@ -323,11 +323,6 @@ export function Board<
                   movable={ Boolean( onMove ) }
                   picture={ inHand?.id === id ? face( inHand, {} ) : null }
                   menu={ parts.menu }
-                  landing={
-                    homeColumn === column
-                      ? undefined
-                      : __( 'Drop here', 'wedocs' )
-                  }
                 >
                   { parts.live }
                 </SortableCard>
@@ -344,7 +339,7 @@ export function Board<
                 column.cards.indexOf( inHand ),
                 0,
                 <li key="old-place">
-                  <DashedPlace>{ face( inHand, {} ) }</DashedPlace>
+                  <DashedPlace label="">{ face( inHand, {} ) }</DashedPlace>
                 </li>
               );
             }

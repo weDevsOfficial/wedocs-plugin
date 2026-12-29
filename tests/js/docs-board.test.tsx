@@ -198,6 +198,22 @@ test( 'the keyboard moves a section within its doc and says so', async () => {
   ] );
 } );
 
+const landings = () =>
+  [ ...document.querySelectorAll( '[data-testid="wedocs-dashed-place"]' ) ].map(
+    ( place ) => place.querySelector( ':scope > span' )?.textContent ?? ''
+  );
+
+test( 'the place where a section would land in its own doc says so', async () => {
+  await show( DOCS, jest.fn() );
+
+  await pickUp( 'Invoices' );
+  expect( landings() ).toEqual( [ 'Drop here' ] );
+  await press( 'ArrowDown' );
+  expect( landings() ).toEqual( [ 'Drop here' ] );
+  await press( 'Escape' );
+  expect( landings() ).toEqual( [] );
+} );
+
 test( 'the keyboard moves a section into another doc, with its old place marked on the way', async () => {
   const onMove = jest.fn();
   await show( DOCS, onMove );
@@ -214,6 +230,7 @@ test( 'the keyboard moves a section into another doc, with its old place marked 
     place.closest( 'section' )!.getAttribute( 'aria-label' )
   );
   expect( dashed ).toEqual( [ 'Billing', 'Developer docs' ] );
+  expect( landings() ).toEqual( [ '', 'Drop here' ] );
 
   await press( 'Space' );
   const [ first, ...rest ] = developer.sections.map( ( { id } ) => id );
