@@ -47,9 +47,11 @@ export function ConfirmDialog( {
       <AlertDialogContent
         data-testid="wedocs-confirm"
         finalFocus={ finalFocus }
+        // However long a title is, the buttons can be reached.
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       >
         <AlertDialogHeader>
-          <AlertDialogTitle className="[overflow-wrap:anywhere]">
+          <AlertDialogTitle className="line-clamp-4 [overflow-wrap:anywhere]">
             { title }
           </AlertDialogTitle>
           <AlertDialogDescription>{ description }</AlertDialogDescription>

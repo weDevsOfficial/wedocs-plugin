@@ -97,7 +97,7 @@ export function QuestionPanel( {
         setErrors( refused );
 
         // Beside its field the message is read out with the focus.
-        if ( ! Object.keys( refused ).length ) {
+        if ( ! refused.question && ! refused.answer ) {
           toast.error( error.message );
         }
       } )

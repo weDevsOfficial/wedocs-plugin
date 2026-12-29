@@ -99,22 +99,24 @@ function Row( {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
         <div className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
-          <h2
-            id={ title }
-            className="inline text-[15px] font-medium text-foreground"
-          >
-            { entry.title }
-          </h2>{ ' ' }
-          { entries ? (
-            <span className="whitespace-nowrap">
-              { sprintf(
-                /* translators: %s: number of sections and articles that are in Trash with a doc. */
-                _n( 'and %s entry', 'and %s entries', entries, 'wedocs' ),
-                count( entries )
-              ) }
-            </span>
-          ) : null }
-          <p className="mt-1">{ placeOf( entry ) }</p>
+          <div className="line-clamp-3">
+            <h2
+              id={ title }
+              className="inline text-[15px] font-medium text-foreground"
+            >
+              { entry.title }
+            </h2>{ ' ' }
+            { entries ? (
+              <span className="whitespace-nowrap">
+                { sprintf(
+                  /* translators: %s: number of sections and articles that are in Trash with a doc. */
+                  _n( 'and %s entry', 'and %s entries', entries, 'wedocs' ),
+                  count( entries )
+                ) }
+              </span>
+            ) : null }
+          </div>
+          <p className="mt-1 line-clamp-2">{ placeOf( entry ) }</p>
           { trashedAt && deletedAt ? (
             <p>
               { sprintf(

@@ -147,11 +147,14 @@ export function SettingsForm( {
     return list;
   }, [] );
   // A choice can bring values for other fields, such as the colours of a palette.
-  const choose = ( { key, sets }: Field, value: Value | undefined ) =>
+  const choose = ( { key, sets }: Field, value: Value | undefined ) => {
+    // What was wrong is being put right.
+    setErrors( {} );
     Object.entries( { [ key ]: value, ...sets?.[ String( value ) ] } ).forEach(
       ( [ changedKey, changedValue ] ) =>
         void change( changedKey, changedValue )
     );
+  };
 
   const draw = ( field: Field, stacked = false ) => (
     <SettingsField
@@ -270,9 +273,20 @@ export function SettingsForm( {
         const refused = fields.find(
           ( { key } ) => params.values?.includes( `values[${ key }]` )
         );
+        const { minimum, maximum } = refused?.schema ?? {};
         const text =
-          refused &&
-          params.values!.replace( `values[${ refused.key }]`, refused.label );
+          minimum !== undefined && maximum !== undefined
+            ? sprintf(
+                /* translators: 1: smallest number, 2: largest number. */
+                __( 'Enter a whole number from %1$d to %2$d.', 'wedocs' ),
+                minimum,
+                maximum
+              )
+            : refused &&
+              params.values!.replace(
+                `values[${ refused.key }]`,
+                refused.label
+              );
         setErrors( refused && text ? { [ refused.key ]: text } : params );
         toast.error( text ?? error.message );
       } )

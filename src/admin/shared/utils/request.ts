@@ -180,10 +180,16 @@ function inOtherWords( code?: string, method?: string ): string | undefined {
     );
   }
 
-  return ( code === 'fetch_error' || code === 'invalid_json' ) &&
-    ! isRead( method )
-    ? maybeSaved()
-    : undefined;
+  if ( code !== 'fetch_error' && code !== 'invalid_json' ) {
+    return undefined;
+  }
+
+  return isRead( method )
+    ? __(
+        'The server did not send a proper answer. Check your connection and try again. If it stays, ask your host.',
+        'wedocs'
+      )
+    : maybeSaved();
 }
 
 function normalizeError( raw: unknown, method?: string ): ApiError {

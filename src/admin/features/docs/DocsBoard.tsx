@@ -2,14 +2,16 @@
 
 import { Badge } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
+import { BookOpen } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import type { JSX } from 'react';
 
 import { Board } from '@/shared/board/Board';
 import type { BoardProps } from '@/shared/board/Board';
 import { CardGrid } from '@/shared/board/CardGrid';
+import { ColumnHead } from '@/shared/board/ColumnHead';
 import type { Move } from '@/shared/board/layout';
-import { StatusDot } from '@/shared/components/StatusDot';
+import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 import type { View } from '@/shared/components/ViewSwitch';
 
 import { useEditing } from './editing';
@@ -43,6 +45,47 @@ const Head = memo(
   } ): JSX.Element => {
     const count = articleCount( doc );
     const item = docItem( doc );
+    const editing = useEditing();
+    const menu = (
+      <DocMenu
+        item={ item }
+        after={ editing && <TrashItem type="doc" entry={ doc } /> }
+      >
+        <EntryItems type="doc" entry={ doc } />
+      </DocMenu>
+    );
+
+    if ( ! wide ) {
+      return (
+        <ColumnHead
+          icon={
+            <EntryIcon
+              name={ doc.icon }
+              className="size-5"
+              fallback={ <BookOpen aria-hidden="true" className="size-5" /> }
+            />
+          }
+          title={ doc.title }
+          facts={
+            <>
+              <span className="shrink-0">
+                <ArticleCount count={ count } className="" />
+              </span>
+              { doc.status === 'publish' ? null : (
+                <>
+                  <StatusDot status={ doc.status } />
+                  <span aria-hidden="true" className="truncate">
+                    { STATUS_LABELS[ doc.status ] }
+                  </span>
+                </>
+              ) }
+            </>
+          }
+          marks={ <DocBadges item={ item } /> }
+          menu={ menu }
+        />
+      );
+    }
 
     return (
       <>
@@ -50,30 +93,18 @@ const Head = memo(
         <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
         <h2
           title={ doc.title }
-          className={ `min-w-0 truncate text-xl leading-7.5 font-medium ${
-            wide ? '' : 'flex-1'
-          }` }
+          className="min-w-0 truncate text-xl leading-7.5 font-medium"
         >
           { doc.title }
         </h2>
-        { wide ? <DocBadges item={ item } /> : null }
+        <DocBadges item={ item } />
         <Badge variant="secondary" className="ms-auto h-7.5 px-3.5 text-sm">
           <span aria-hidden="true">{ count }</span>
           <span className="sr-only">
             <ArticleCount count={ count } className="" />
           </span>
         </Badge>
-        <DocMenu
-          item={ item }
-          after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
-        >
-          <EntryItems type="doc" entry={ doc } />
-        </DocMenu>
-        { wide ? null : (
-          <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
-            <DocBadges item={ item } />
-          </div>
-        ) }
+        { menu }
       </>
     );
   }
