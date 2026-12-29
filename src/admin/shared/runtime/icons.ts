@@ -21,6 +21,7 @@ export {
   Mail,
   MessageCircle,
   Pencil,
+  PencilOff,
   Plug,
   Plus,
   RefreshCw,
@@ -29,8 +30,10 @@ export {
   Send,
   ShieldCheck,
   SlidersHorizontal,
+  SquarePen,
   Tags,
   Trash2,
   TriangleAlert,
+  UsersRound,
   X,
 } from 'lucide-react';

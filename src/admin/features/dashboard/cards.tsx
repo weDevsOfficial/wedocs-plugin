@@ -5,10 +5,10 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import {
   BookOpen,
   Eye,
+  FilePenLine,
   FileText,
   Layers,
   Minus,
-  PencilLine,
   Search,
   SearchX,
   ThumbsUp,
@@ -455,7 +455,7 @@ export function DocCards( { totals }: Pick< Stats, 'totals' > ): JSX.Element {
       />
       <SmallCard
         id="drafts"
-        icon={ PencilLine }
+        icon={ FilePenLine }
         label={ __( 'Drafts', 'wedocs' ) }
         value={ totals.unpublished }
         help={ __( 'Not published yet', 'wedocs' ) }

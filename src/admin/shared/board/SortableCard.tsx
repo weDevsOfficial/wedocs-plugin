@@ -106,7 +106,9 @@ export function CardSurface( {
       </h3>
       { lifted ? (
         // The menu itself stays behind; the picture of the card is complete.
-        <span className="absolute end-0 top-0 flex size-10 items-center justify-center rounded-full bg-card shadow-card">
+        <span
+          className={ `absolute end-0 top-0 flex size-10 items-center justify-center rounded-full shadow-card ${ HELD }` }
+        >
           <EllipsisVertical aria-hidden="true" className="size-4" />
         </span>
       ) : null }
