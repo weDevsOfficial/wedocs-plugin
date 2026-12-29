@@ -86,7 +86,7 @@ class Ajax {
             'order'          => 'ASC',
             'meta_query'     => wedocs_exclude_vendor_doc_meta_query(),
             // Sections and articles of a doc this visitor cannot read stay hidden.
-            'post__not_in'   => DocVisibility::hidden_ids(),
+            'post__not_in'   => DocVisibility::listing_hidden_ids(),
         ]);
 
         wp_send_json_success( $this->build_search_docs_tree( $docs ) );
@@ -395,6 +395,10 @@ class Ajax {
             $args['post__not_in'] = array_map('intval', (array) $exclude_docs);
         }
 
+        // admin-ajax never loads the front-end query filters, so docs this
+        // visitor may not read (vendor docs among them) are left out here.
+        $args['post__not_in'] = array_values( array_unique( array_merge( $args['post__not_in'] ?? [], DocVisibility::listing_hidden_ids() ) ) );
+
         $docs_query = new \WP_Query($args);
 
         if (!$docs_query->have_posts()) {
@@ -625,8 +629,9 @@ class Ajax {
             'posts_per_page' => $per_page,
             's'              => $query,
             'post_status'    => 'publish',
-            // Leave out sections and articles under a doc the user cannot read.
-            'post__not_in'   => DocVisibility::hidden_ids(),
+            // Leave out vendor docs, and sections and articles under a doc the
+            // user cannot read.
+            'post__not_in'   => DocVisibility::listing_hidden_ids(),
         ];
 
         $query_obj = new \WP_Query( $args );
