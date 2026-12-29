@@ -54,6 +54,7 @@ export function SettingsRow( {
   text,
   below,
   testId,
+  field,
   children,
 }: {
   readonly kind: RowKind;
@@ -64,6 +65,8 @@ export function SettingsRow( {
   /** Under both, for example an error. */
   readonly below?: ReactNode;
   readonly testId?: string;
+  /** Key of its option, by which the search finds it. */
+  readonly field?: string;
   /** The control. */
   readonly children: ReactNode;
 } ): JSX.Element {
@@ -78,6 +81,7 @@ export function SettingsRow( {
   return (
     <div
       data-testid={ testId }
+      data-field={ field }
       className={ `relative ${ stacked ? 'py-1.5' : FRAME }` }
     >
       <div className={ beside }>

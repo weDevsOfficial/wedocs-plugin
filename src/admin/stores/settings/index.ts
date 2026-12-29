@@ -130,7 +130,7 @@ export interface ShortcodePages {
 }
 
 /** What `GET /settings` and a save answer. */
-interface Settings {
+export interface Settings {
   readonly groups: readonly {
     readonly id: string;
     readonly fields: readonly Field[];

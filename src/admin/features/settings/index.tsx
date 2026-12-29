@@ -27,6 +27,7 @@ import { settingsStore } from '@/stores/settings';
 import { DEFAULT_PANEL } from './panels';
 import type { SettingsGroup, SettingsPanel } from './panels';
 import { SettingsForm } from './SettingsForm';
+import { SettingsSearch } from './SettingsSearch';
 import { ShortcodeHelp } from './ShortcodeHelp';
 
 // The list scrolls by itself when it is higher than the screen, and an address can open a panel far down in it.
@@ -74,16 +75,18 @@ export default function SettingsPage( {
               // It stays beside a long panel. 4rem: the admin bar, and the space above and below.
               className="lg:sticky lg:top-0 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto"
             >
-              <NavMenu
-                label={ __( 'Settings', 'wedocs' ) }
-                groups={ groups }
-                fallbackId={ fallbackId }
-                unsaved={ settings?.groups
-                  .filter( ( { fields } ) =>
-                    fields.some( ( { key } ) => key in draft )
-                  )
-                  .map( ( { id } ) => id ) }
-              />
+              <SettingsSearch panels={ groups } settings={ settings }>
+                <NavMenu
+                  label={ __( 'Settings', 'wedocs' ) }
+                  groups={ groups }
+                  fallbackId={ fallbackId }
+                  unsaved={ settings?.groups
+                    .filter( ( { fields } ) =>
+                      fields.some( ( { key } ) => key in draft )
+                    )
+                    .map( ( { id } ) => id ) }
+                />
+              </SettingsSearch>
             </div>
           </aside>
           <div
@@ -124,14 +127,17 @@ export function SettingsPanelPage( {
     );
 
   const pane = useRef< HTMLDivElement >( null );
+  const wanted = ( useLocation().state as { field?: string } | null )?.field;
 
   // The list stays beside a long panel, so another one can be opened from far down in it.
   useEffect( () => {
     const area = pane.current?.closest( '[data-scroll-area]' );
 
-    if ( area ) {
+    // An option from the search is brought into view by the form.
+    if ( area && ! wanted ) {
       area.scrollTop = 0;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when another panel opens.
   }, [ panel.id ] );
 
   return (

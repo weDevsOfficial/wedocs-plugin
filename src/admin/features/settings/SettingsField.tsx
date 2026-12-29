@@ -63,6 +63,7 @@ export function SettingsField( {
 
   return (
     <SettingsRow
+      field={ field.key }
       kind={
         field.type === 'switch' ? 'switch' : ( isWide && 'wide' ) || 'field'
       }
