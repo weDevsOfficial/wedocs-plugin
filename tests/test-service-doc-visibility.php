@@ -143,6 +143,42 @@ class WeDocs_Service_Doc_Visibility_Test extends WeDocs_Visibility_TestCase {
 	}
 
 	/**
+	 * A shop can let more people in, or fewer.
+	 */
+	public function test_a_filter_decides_who_reads_the_docs_of_vendors() {
+		$article = $this->make_doc( 'V_A', 'publish', $this->make_vendor_doc(), [ 'post_content' => 'VENDORTEXT of the article' ] );
+		$seen    = [];
+		$filter  = function ( $can_read, $user_id ) use ( &$seen ) {
+			$seen[ $user_id ] = $can_read;
+
+			return ! $can_read;
+		};
+		add_filter( 'wedocs_can_read_vendor_docs', $filter, 10, 2 );
+
+		$this->act_as( 'subscriber' );
+		$this->assertStringContainsString( 'VENDORTEXT', $this->rest_result( $this->rest( 'GET', "/wp/v2/docs/$article" ) )['text'] );
+		$this->assertSame( [ get_current_user_id() => false ], $seen );
+
+		$this->act_as( 'administrator' );
+		$this->assertStringNotContainsString( 'VENDORTEXT', $this->rest_result( $this->rest( 'GET', "/wp/v2/docs/$article" ) )['text'] );
+	}
+
+	/**
+	 * Which docs are for vendors is told to who works on the docs, and to nobody else.
+	 */
+	public function test_only_who_works_on_the_docs_sees_the_flag_of_vendors() {
+		$article = $this->make_doc( 'V_A', 'publish', $this->make_vendor_doc() );
+		get_userdata( $this->user_id( 'subscriber' ) )->add_cap( 'dokandar' );
+
+		foreach ( [ 'subscriber' => false, 'editor' => true, 'administrator' => true ] as $role => $told ) {
+			$this->act_as( $role );
+			$data = $this->rest( 'GET', "/wp/v2/docs/$article" )->get_data();
+
+			$this->assertSame( $told, isset( $data['meta']['_is_vendor_doc'] ), $role );
+		}
+	}
+
+	/**
 	 * A customer of a shop is no vendor, and each vendor doc is checked for them.
 	 */
 	public function test_the_number_of_vendor_docs_does_not_change_the_number_of_queries() {

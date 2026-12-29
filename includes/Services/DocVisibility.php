@@ -79,6 +79,7 @@ class DocVisibility implements Hookable {
         add_action( 'pre_get_posts', [ $this, 'exclude_from_main_query' ], 20 );
         add_filter( 'wp_sitemaps_posts_query_args', [ $this, 'exclude_from_sitemap' ], 10, 2 );
         add_filter( 'rest_request_before_callbacks', [ $this, 'guard_rest_item' ], 10, 3 );
+        add_filter( 'rest_prepare_docs', [ $this, 'hide_vendor_flag' ], 20 );
         add_filter( 'rest_comment_query', [ $this, 'exclude_comments_from_rest' ] );
         add_filter( 'comment_feed_where', [ $this, 'exclude_comments_from_feed' ] );
         add_filter( 'oembed_request_post_id', [ $this, 'exclude_from_oembed' ] );
@@ -395,6 +396,28 @@ class DocVisibility implements Hookable {
             __( 'Sorry, you are not allowed to do that.', 'wedocs' ),
             [ 'status' => rest_authorization_required_code() ]
         );
+    }
+
+    /**
+     * Tell only who works on the docs which ones are for Dokan vendors.
+     *
+     * For `rest_prepare_docs`.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_REST_Response $response Response.
+     *
+     * @return \WP_REST_Response
+     */
+    public function hide_vendor_flag( $response ) {
+        $data = $response->get_data();
+
+        if ( isset( $data['meta']['_is_vendor_doc'] ) && ! $this->access->finds_vendor_docs() ) {
+            unset( $data['meta']['_is_vendor_doc'] );
+            $response->set_data( $data );
+        }
+
+        return $response;
     }
 
     /**

@@ -175,15 +175,24 @@ class DocAccess implements Hookable {
      * @return bool
      */
     public function can_read_vendor_doc( int $doc_id, ?int $user_id = null ): bool {
-        $user_id = $user_id ?? get_current_user_id();
-
-        return $user_id && (
+        $user_id  = $user_id ?? get_current_user_id();
+        $can_read = $user_id && (
             // With the doc: asked without one, weDocs Pro answers for whatever doc the page is about.
             user_can( $user_id, 'edit_docs', $doc_id )
             || user_can( $user_id, 'dokandar' )
             || user_can( $user_id, 'manage_options' )
             || user_can( $user_id, 'edit_post', $doc_id )
         );
+
+        /**
+         * Filters whether a user may read the docs of Dokan vendors outside the vendor dashboard.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param bool $can_read Whether the user may.
+         * @param int  $user_id  User, 0 for a visitor.
+         */
+        return (bool) apply_filters( 'wedocs_can_read_vendor_docs', $can_read, $user_id );
     }
 
     /**

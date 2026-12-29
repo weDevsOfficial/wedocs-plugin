@@ -60,7 +60,7 @@ class Post_Types implements Hookable {
 
         // Propagate _is_vendor_doc meta to descendants.
         add_action( 'rest_after_insert_docs', [ $this, 'inherit_vendor_doc_meta' ], 10, 2 );
-        // added_postmeta fires the first time the flag is written (new row);
+        // added_post_meta fires the first time the flag is written (new row);
         // updated_postmeta fires on subsequent changes. Listen to both.
         add_action( 'added_post_meta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
         add_action( 'updated_postmeta', [ $this, 'propagate_vendor_doc_meta' ], 10, 4 );
