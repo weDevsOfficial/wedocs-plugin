@@ -122,9 +122,13 @@ function ColumnFrame( {
       aria-label={ column.title }
       className="flex w-[calc(100vw-2.5rem)] shrink-0 snap-center flex-col md:w-74.5"
     >
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background pt-5.5 pb-6">
-        { head }
+      { /* It stays while the cards go by, and they fade out below it. Wider than the column, for the shadow of the cards. */ }
+      <div className="sticky top-0 z-10 -mx-2 bg-background px-2 pt-5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-background after:to-transparent">
+        <div className="flex items-center gap-3 rounded-xl bg-card py-3 ps-3 pe-2 shadow-card">
+          { head }
+        </div>
       </div>
+      <div aria-hidden="true" className="h-4 shrink-0" />
       { children }
     </section>
   );

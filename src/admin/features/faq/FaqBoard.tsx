@@ -65,6 +65,7 @@ export function FaqBoard( {
     head: ( { group }: GroupColumn ) => (
       <GroupHead
         group={ group }
+        inColumn={ view === 'board' }
         isFirst={ group === allColumns[ 0 ]?.group }
         isLast={ group === allColumns[ allColumns.length - 1 ]?.group }
         onShift={ onShiftGroup && ( ( by ) => onShiftGroup( group, by ) ) }

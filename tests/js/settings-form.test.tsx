@@ -183,6 +183,9 @@ const answer = {
         field( 'general.print', 'switch' ),
         field( 'general.email_to', 'text' ),
         field( 'general.docs_home', 'page' ),
+        field( 'general.columns', 'number', {
+          schema: { minimum: 2, maximum: 4 },
+        } ),
       ],
     },
     {
@@ -217,6 +220,7 @@ const answer = {
     'general.print': 'on',
     'general.email_to': '',
     'general.docs_home': 7,
+    'general.columns': 3,
     'ai.default_provider': 'openai',
     'ai.model': 'own-model',
     'ai.size': 1024,
@@ -353,6 +357,10 @@ test( 'a refused value stays on screen with its reason', async () => {
   // eslint-disable-next-line @wordpress/no-global-active-element -- the focus is what is checked.
   expect( document.activeElement ).toBe( input );
   expect( app.textContent ).toContain( 'Enter a valid email address.' );
+
+  // It is being put right.
+  await typeIn( input, 'nobody@' );
+  expect( input.getAttribute( 'aria-invalid' ) ).toBeNull();
   await click( app, 'Discard' );
 } );
 
@@ -780,6 +788,21 @@ test( 'a panel the user may not see says so and has no form', async () => {
   );
   await waitForText( app, 'For administrators only' );
   expect( app.querySelector( 'form' ) ).toBeNull();
+} );
+
+test( 'a number outside its limits is told which ones fit', async () => {
+  const app = await open( 'general' );
+  send.mockRejectedValueOnce( {
+    message: 'Invalid parameter(s): values',
+    data: {
+      params: { values: 'values[general.columns] is not of type integer.' },
+    },
+  } );
+
+  await typeIn( control( app, 'general.columns' ), '' );
+  await click( app, 'Save changes' );
+  expect( app.textContent ).toContain( 'Enter a whole number from 2 to 4.' );
+  await click( app, 'Discard' );
 } );
 
 test( 'a value outside its limits is named at its field', async () => {

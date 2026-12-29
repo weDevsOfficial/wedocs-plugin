@@ -182,7 +182,7 @@ test( 'a write without an answer says that it may be saved, a load does not', as
     message: expect.stringContaining( 'may have been saved' ),
   } );
   await expect( request( restPath( '/docs' ) ) ).rejects.toMatchObject( {
-    message: expect.not.stringContaining( 'saved' ),
+    message: expect.stringContaining( 'Check your connection' ),
   } );
 } );
 

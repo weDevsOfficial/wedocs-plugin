@@ -178,7 +178,7 @@ export function NextSteps( { stats }: { readonly stats: Stats } ): JSX.Element {
             className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
           >
             <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-            <span className="min-w-0 flex-1 basis-56 text-sm leading-6 [overflow-wrap:anywhere]">
+            <span className="line-clamp-3 min-w-0 flex-1 basis-56 text-sm leading-6 [overflow-wrap:anywhere]">
               { text }
             </span>
             { button ? (

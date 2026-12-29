@@ -1,14 +1,15 @@
 /** The docs as a board: a column per doc, a card per section. */
 
-import { Badge } from '@wedevs/plugin-ui';
 import { __ } from '@wordpress/i18n';
+import { BookOpen } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import type { JSX } from 'react';
 
 import { Board } from '@/shared/board/Board';
 import type { BoardProps } from '@/shared/board/Board';
+import { ColumnHead } from '@/shared/board/ColumnHead';
 import type { Move } from '@/shared/board/layout';
-import { StatusDot } from '@/shared/components/StatusDot';
+import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
 
 import { useEditing } from './editing';
 import { AddButton, EntryItems, TrashItem } from './EntryMenu';
@@ -33,32 +34,44 @@ const Head = memo( ( { doc }: { readonly doc: DocColumn } ): JSX.Element => {
   const count = articleCount( doc );
   const item = docItem( doc );
 
+  const editing = useEditing();
+  const menu = (
+    <DocMenu
+      item={ item }
+      after={ editing && <TrashItem type="doc" entry={ doc } /> }
+    >
+      <EntryItems type="doc" entry={ doc } />
+    </DocMenu>
+  );
+
   return (
-    <>
-      <StatusDot status={ doc.status } />
-      <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
-      <h2
-        title={ doc.title }
-        className="min-w-0 flex-1 truncate text-lg leading-7.5 font-medium"
-      >
-        { doc.title }
-      </h2>
-      <Badge variant="secondary" className="ms-auto h-6 px-2.5 text-[13px]">
-        <span aria-hidden="true">{ count }</span>
-        <span className="sr-only">
-          <ArticleCount count={ count } className="" />
-        </span>
-      </Badge>
-      <DocMenu
-        item={ item }
-        after={ useEditing() && <TrashItem type="doc" entry={ doc } /> }
-      >
-        <EntryItems type="doc" entry={ doc } />
-      </DocMenu>
-      <div className="flex basis-full items-center gap-2 ps-4.5 empty:hidden">
-        <DocBadges item={ item } />
-      </div>
-    </>
+    <ColumnHead
+      icon={
+        <EntryIcon
+          name={ doc.icon }
+          className="size-5"
+          fallback={ <BookOpen aria-hidden="true" className="size-5" /> }
+        />
+      }
+      title={ doc.title }
+      facts={
+        <>
+          <span className="shrink-0">
+            <ArticleCount count={ count } className="" />
+          </span>
+          { doc.status === 'publish' ? null : (
+            <>
+              <StatusDot status={ doc.status } />
+              <span aria-hidden="true" className="truncate">
+                { STATUS_LABELS[ doc.status ] }
+              </span>
+            </>
+          ) }
+        </>
+      }
+      marks={ <DocBadges item={ item } /> }
+      menu={ menu }
+    />
   );
 } );
 
