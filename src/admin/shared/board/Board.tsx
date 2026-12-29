@@ -58,7 +58,7 @@ export interface BoardProps<
   /** Under the cards of a column. */
   readonly foot?: ( column: Column ) => ReactNode;
   /** Shown in a column without cards. */
-  readonly emptyLabel: string;
+  readonly emptyLabel: ( column: Column ) => string;
   /** How to move a card with the keyboard, for screen readers. */
   readonly dragHelp: string;
   /** Left out, the cards stay where they are. */
@@ -362,7 +362,7 @@ export function Board<
                   { items.length ? (
                     <ul className="flex flex-col gap-4">{ items }</ul>
                   ) : (
-                    <DashedPlace label={ emptyLabel } quiet>
+                    <DashedPlace label={ emptyLabel( column ) } quiet>
                       <div className="h-20" />
                     </DashedPlace>
                   ) }

@@ -176,6 +176,10 @@ class WeDocs_Service_Doc_Visibility_Test extends WeDocs_Visibility_TestCase {
 
 			$this->assertSame( $told, isset( $data['meta']['_is_vendor_doc'] ), $role );
 		}
+
+		// Another plugin can put something else in the place of the answer.
+		$error = new WP_Error( 'other_plugin' );
+		$this->assertSame( $error, $this->service->hide_vendor_flag( $error ) );
 	}
 
 	/**

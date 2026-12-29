@@ -113,7 +113,7 @@ export function FaqBoard( {
         { __( 'Add question', 'wedocs' ) }
       </Button>
     ),
-    emptyLabel: __( 'No questions yet', 'wedocs' ),
+    emptyLabel: () => __( 'No questions yet', 'wedocs' ),
   };
   const face: BoardProps< QuestionCard, GroupColumn >[ 'face' ] = (
     card,

@@ -616,3 +616,31 @@ test( 'the filter says how many docs each status has', async () => {
     )
   ).toEqual( [ '3', '2', '1', '0' ] );
 } );
+
+test( 'a doc whose content was kept back is not called empty', async () => {
+  // Whoever may edit other docs is offered buttons in those.
+  const actions = {
+    save: jest.fn(),
+    trash: jest.fn(),
+    setPrivate: jest.fn(),
+    order: jest.fn(),
+  };
+  await render(
+    <Providers>
+      <MemoryRouter>
+        <DocsScreen
+          docs={ [ { ...billing, editUrl: null, sections: [] } ] }
+          actions={ actions }
+        />
+      </MemoryRouter>
+    </Providers>
+  );
+
+  for ( const view of [ 'Cards', 'List', 'Board' ] ) {
+    await click( button( view ) );
+    const text = document.body.textContent;
+    expect( text ).toContain( 'Nothing for you to edit here' );
+    expect( text ).not.toContain( 'No sections yet' );
+    expect( text ).not.toMatch( /\b0 (article|section)/i );
+  }
+} );

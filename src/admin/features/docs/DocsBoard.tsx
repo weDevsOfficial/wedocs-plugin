@@ -17,7 +17,7 @@ import type { View } from '@/shared/components/ViewSwitch';
 import { useEditing } from './editing';
 import { AddButton, EntryItems, TrashItem } from './EntryMenu';
 import { DocBadges, DocMenu, docItem } from './extras';
-import { articleCount } from './model';
+import { articleCount, isKeptBack } from './model';
 import type { DocColumn } from './model';
 import { ArticleCount, EntryIcon, VendorMark } from './parts';
 import { CardFace } from './SectionCard';
@@ -68,9 +68,11 @@ const Head = memo(
           title={ doc.title }
           facts={
             <>
-              <span className="shrink-0">
-                <ArticleCount count={ count } className="" />
-              </span>
+              { isKeptBack( doc ) ? null : (
+                <span className="shrink-0">
+                  <ArticleCount count={ count } className="" />
+                </span>
+              ) }
               { doc.status === 'publish' ? null : (
                 <StatusDot status={ doc.status } />
               ) }
@@ -85,22 +87,27 @@ const Head = memo(
 
     return (
       <>
-        <StatusDot status={ doc.status } />
-        <VendorMark doc={ doc } />
-        <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
-        <h2
-          title={ doc.title }
-          className="min-w-0 truncate text-xl leading-7.5 font-medium"
-        >
-          { doc.title }
-        </h2>
-        <DocBadges item={ item } />
-        <Badge variant="secondary" className="ms-auto h-7.5 px-3.5 text-sm">
-          <span aria-hidden="true">{ count }</span>
-          <span className="sr-only">
-            <ArticleCount count={ count } className="" />
-          </span>
-        </Badge>
+        { /* Together, so that a long title does not push the menu onto a line of its own. */ }
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <StatusDot status={ doc.status } />
+          <VendorMark doc={ doc } />
+          <EntryIcon name={ doc.icon } className="size-5.5 text-primary" />
+          <h2
+            title={ doc.title }
+            className="min-w-0 truncate text-xl leading-7.5 font-medium"
+          >
+            { doc.title }
+          </h2>
+          <DocBadges item={ item } />
+        </div>
+        { isKeptBack( doc ) ? null : (
+          <Badge variant="secondary" className="h-7.5 px-3.5 text-sm">
+            <span aria-hidden="true">{ count }</span>
+            <span className="sr-only">
+              <ArticleCount count={ count } className="" />
+            </span>
+          </Badge>
+        ) }
         { menu }
       </>
     );
@@ -132,7 +139,10 @@ export function DocsBoard( {
       ),
       menu: ( section, doc ) => <SectionMenu section={ section } doc={ doc } />,
       foot: ( doc ) => <AddButton type="doc" entry={ doc } />,
-      emptyLabel: __( 'No sections yet', 'wedocs' ),
+      emptyLabel: ( doc ) =>
+        isKeptBack( doc )
+          ? __( 'Nothing for you to edit here', 'wedocs' )
+          : __( 'No sections yet', 'wedocs' ),
     } ),
     [ docs, onOpen, view ]
   );

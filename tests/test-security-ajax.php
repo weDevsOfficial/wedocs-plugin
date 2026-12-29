@@ -361,6 +361,24 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
+	 * A vendor finds them in the vendor dashboard, and nobody finds them because an add-on lets everybody read them.
+	 */
+	public function test_who_only_reads_vendor_docs_does_not_find_them_through_quick_search() {
+		$vendor_doc = $this->make_vendor_doc( 'V', [ 'post_title' => 'Vendor guide' ] );
+		$this->make_doc( 'V_A', 'publish', $vendor_doc, [ 'post_title' => 'Vendor article' ] );
+		delete_post_meta( $this->docs['V_A'], '_is_vendor_doc' );
+		$this->make_doc( 'PUB', 'publish', 0, [ 'post_title' => 'Vendor directory, public' ] );
+		get_userdata( $this->user_id( 'subscriber' ) )->add_cap( 'dokandar' );
+
+		$this->act_as( 'subscriber' );
+		$this->assertSame( [ $this->docs['PUB'] ], wp_list_pluck( $this->quick_search( 'Vendor' )['json']['data'], 'id' ) );
+
+		add_filter( 'wedocs_can_read_vendor_docs', '__return_true' );
+		$this->act_as( 'guest' );
+		$this->assertSame( [ $this->docs['PUB'] ], wp_list_pluck( $this->quick_search( 'Vendor' )['json']['data'], 'id' ) );
+	}
+
+	/**
 	 * Invariant 22, the admin-ajax part.
 	 */
 	public function test_editor_finds_vendor_docs_through_quick_search() {

@@ -23,6 +23,13 @@ function toColumn( doc: Doc ): DocColumn {
 export const toColumns = ( docs: readonly Doc[] ): readonly DocColumn[] =>
   docs.map( toColumn );
 
+/**
+ * Whether the server kept back what is in a doc: it is shown only to who may edit the doc.
+ * @param doc
+ */
+export const isKeptBack = ( doc: Doc ): boolean =>
+  doc.editUrl === null && ! doc.sections.length;
+
 export function articleCount( doc: Doc ): number {
   return doc.sections.reduce(
     ( count, section ) => count + section.articles.length,

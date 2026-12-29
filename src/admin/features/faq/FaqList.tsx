@@ -15,7 +15,7 @@ interface FaqListProps {
   readonly head: ( column: GroupColumn ) => ReactNode;
   readonly menu: ( card: QuestionCard, column: GroupColumn ) => ReactNode;
   readonly foot: ( column: GroupColumn ) => ReactNode;
-  readonly emptyLabel: string;
+  readonly emptyLabel: () => string;
   readonly onOpen: ( question: Question, column: GroupColumn ) => void;
 }
 
@@ -68,7 +68,7 @@ export function FaqList( {
                 ) ) }
                 { column.cards.length ? null : (
                   <li>
-                    <EmptyState size="compact" title={ emptyLabel } />
+                    <EmptyState size="compact" title={ emptyLabel() } />
                   </li>
                 ) }
               </ul>
