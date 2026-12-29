@@ -35,11 +35,13 @@ class DocVisibility {
         add_action( 'pre_get_posts', [ $this, 'exclude_from_main_query' ], 20 );
         add_filter( 'wp_sitemaps_posts_query_args', [ $this, 'exclude_from_sitemap' ], 10, 2 );
         add_filter( 'rest_request_before_callbacks', [ $this, 'guard_rest_item' ], 10, 3 );
+        add_filter( 'rest_prepare_docs', [ $this, 'hide_vendor_flag' ], 20 );
     }
 
     /**
-     * IDs of docs the current user may not see because a doc above them is
-     * unpublished and not readable to them.
+     * IDs of docs the current user may not see: those under a doc that is
+     * unpublished and not readable to them, and vendor docs unless the user
+     * may read those.
      *
      * @since 2.6.2
      *
@@ -72,9 +74,111 @@ class DocVisibility {
             $hidden = array_merge( $hidden, wedocs_get_doc_descendant_ids( $doc_id ) );
         }
 
+        // Vendor docs are for the Dokan vendor dashboard only.
+        if ( ! self::can_read_vendor_docs( $user_id ) ) {
+            $hidden = array_merge( $hidden, self::vendor_ids() );
+        }
+
         self::$hidden[ $user_id ] = array_values( array_unique( array_map( 'intval', $hidden ) ) );
 
         return self::$hidden[ $user_id ];
+    }
+
+    /**
+     * Whether a user may read vendor docs: someone who manages docs, or a
+     * Dokan vendor.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int|null $user_id User. Defaults to the current user.
+     *
+     * @return bool
+     */
+    public static function can_read_vendor_docs( $user_id = null ) {
+        $user_id = null === $user_id ? get_current_user_id() : (int) $user_id;
+
+        $can_read = $user_id && (
+            user_can( $user_id, 'edit_docs' )
+            || user_can( $user_id, 'dokandar' )
+            || user_can( $user_id, 'manage_options' )
+        );
+
+        /**
+         * Filters whether a user may read vendor docs outside the vendor dashboard.
+         *
+         * @since WEDOCS_SINCE
+         *
+         * @param bool $can_read Whether the user may read vendor docs.
+         * @param int  $user_id  User id, 0 for a logged-out visitor.
+         */
+        return (bool) apply_filters( 'wedocs_can_read_vendor_docs', $can_read, $user_id );
+    }
+
+    /**
+     * IDs of vendor docs: every doc flagged with _is_vendor_doc and everything
+     * under it.
+     *
+     * The flag is copied down to sections and articles when it is set, but a
+     * doc created or moved outside the REST API may miss it, so the tree
+     * under each flagged doc is walked as well.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int[]
+     */
+    public static function vendor_ids() {
+        $query = [
+            'post_type'                  => 'docs',
+            'post_status'                => 'any',
+            'posts_per_page'             => -1,
+            'fields'                     => 'ids',
+            'no_found_rows'              => true,
+            'suppress_filters'           => true,
+            // Frontend::exclude_vendor_docs() would take vendor docs out of
+            // the very queries that look for them.
+            'wedocs_include_vendor_docs' => true,
+        ];
+
+        $ids = get_posts(
+            array_merge(
+                $query,
+                [
+                    'meta_key'   => '_is_vendor_doc', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+                    'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+                ]
+            )
+        );
+
+        $ids     = array_map( 'intval', $ids );
+        $parents = $ids;
+
+        while ( ! empty( $parents ) ) {
+            $children = get_posts( array_merge( $query, [ 'post_parent__in' => $parents ] ) );
+            $parents  = array_values( array_diff( array_map( 'intval', $children ), $ids ) );
+            $ids      = array_merge( $ids, $parents );
+        }
+
+        return array_values( array_unique( $ids ) );
+    }
+
+    /**
+     * IDs to leave out of a public listing or search for the current user.
+     *
+     * A vendor may read vendor docs, but in the vendor dashboard: public
+     * listings show them only to someone who manages docs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int[]
+     */
+    public static function listing_hidden_ids() {
+        $hidden = self::hidden_ids();
+
+        if ( self::can_read_vendor_docs() && ! current_user_can( 'edit_docs' ) ) {
+            $hidden = array_values( array_unique( array_merge( $hidden, self::vendor_ids() ) ) );
+        }
+
+        return $hidden;
     }
 
     /**
@@ -242,6 +346,9 @@ class DocVisibility {
     /**
      * Refuse a single hidden doc over REST, the way its unpublished parent is refused.
      *
+     * Covers vendor docs too: loading a doc by id skips the query filter that
+     * keeps them out of collections.
+     *
      * @since 2.6.2
      *
      * @param mixed            $response Result so far.
@@ -270,5 +377,29 @@ class DocVisibility {
             __( 'Sorry, you are not allowed to do that.', 'wedocs' ),
             [ 'status' => rest_authorization_required_code() ]
         );
+    }
+
+    /**
+     * Keep the vendor doc flag out of REST responses for anyone who cannot edit docs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_REST_Response $response Response.
+     *
+     * @return \WP_REST_Response
+     */
+    public function hide_vendor_flag( $response ) {
+        if ( current_user_can( 'edit_docs' ) || ! $response instanceof \WP_REST_Response ) {
+            return $response;
+        }
+
+        $data = $response->get_data();
+
+        if ( is_array( $data ) && isset( $data['meta'] ) && is_array( $data['meta'] ) ) {
+            unset( $data['meta']['_is_vendor_doc'] );
+            $response->set_data( $data );
+        }
+
+        return $response;
     }
 }
