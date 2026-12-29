@@ -263,6 +263,10 @@ Please report security bugs found in the source code of the weDocs plugin throug
 
 ## Changelog
 
+**v2.6.7 (29 Dec, 2026)**
+- **Security:** Visitors could find docs marked as vendor docs through the Quick Search block and the Docs Grid "load more" button, and read them by asking the docs REST routes for them by ID. Vendor docs are now hidden there, and in the sitemap, for everyone except doc managers and Dokan vendors.
+- **Fix:** Marking a doc as a vendor doc for the first time did not carry the setting down to its existing sections and articles, so they stayed publicly listed.
+
 **v2.6.6 (24 Dec, 2026)**
 - **Security:** Visitors could still read sections and articles under a draft, pending or private doc by asking the docs REST route for them by ID, by narrowing the docs search to that doc, or through the WordPress search route. They also showed up in the site search results and the docs RSS feed. They are now hidden in all of these.
 

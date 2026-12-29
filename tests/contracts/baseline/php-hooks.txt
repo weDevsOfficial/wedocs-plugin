@@ -15,6 +15,7 @@ filter wedocs_anonymous_vote_ttl 1
 filter wedocs_breadcrumbs 1
 filter wedocs_breadcrumbs_html 2
 filter wedocs_breadcrumbs_items 1
+filter wedocs_can_read_vendor_docs 2
 filter wedocs_client_ip 1
 filter wedocs_current_user_can_manage_settings 1
 filter wedocs_dashboard_stats 1

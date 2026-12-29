@@ -187,7 +187,7 @@ class DocAccess implements Hookable {
         /**
          * Filters whether a user may read the docs of Dokan vendors outside the vendor dashboard.
          *
-         * @since WEDOCS_SINCE
+         * @since 2.6.7
          *
          * @param bool $can_read Whether the user may.
          * @param int  $user_id  User, 0 for a visitor.
