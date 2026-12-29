@@ -241,6 +241,41 @@ class WeDocs_Security_Ajax_Test extends WeDocs_Ajax_TestCase {
 	}
 
 	/**
+	 * A section that was imported below a vendor doc can lack the flag. It is for vendors all the same.
+	 */
+	public function test_a_section_without_the_flag_is_listed_with_its_vendor_doc() {
+		$this->make_doc( 'PUB' );
+		$this->make_doc( 'V_S', 'publish', $this->make_vendor_doc() );
+		delete_post_meta( $this->docs['V_S'], '_is_vendor_doc' );
+		$this->act_as_vendor();
+
+		$lists = [];
+
+		foreach ( [ 'wedocs_get_docs', 'wedocs_get_vendor_docs' ] as $action ) {
+			$lists[ $action ] = $this->listed_ids( $this->ajax( $action, [ '_ajax_nonce' => $this->nonce() ] ) );
+			sort( $lists[ $action ] );
+		}
+
+		$this->assertSame(
+			[
+				'wedocs_get_docs'        => [ $this->docs['PUB'] ],
+				'wedocs_get_vendor_docs' => [ $this->docs['V'], $this->docs['V_S'] ],
+			],
+			$lists
+		);
+	}
+
+	/**
+	 * Without a vendor doc the list of the vendor dashboard is empty, and not every doc.
+	 */
+	public function test_a_site_without_vendor_docs_has_none_to_list() {
+		$this->make_doc( 'PUB' );
+		$this->act_as_vendor();
+
+		$this->assertSame( [], $this->listed_ids( $this->ajax( 'wedocs_get_vendor_docs', [ '_ajax_nonce' => $this->nonce() ] ) ) );
+	}
+
+	/**
 	 * Run a Quick Search as the current user.
 	 *
 	 * @param string $query  Search words.
