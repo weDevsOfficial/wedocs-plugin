@@ -7,6 +7,8 @@
  *     `apiFetch` or `fetch`.
  *  3. The default colours of the site are in two stylesheets only.
  *  4. Two counters beside each other are no keys for React.
+ *  5. The layers point one way: a screen uses the shared parts and the stores,
+ *     and these know no screen.
  */
 
 import fs from 'fs';
@@ -95,4 +97,45 @@ test( 'a key that is only a counter has a word with it', () => {
   expect( matches( files, /key=\{ (?!field\.)\w+\.(?:key|page) \}/g ) ).toEqual(
     []
   );
+} );
+
+// Screens that show a part of another one: what weDocs Pro would add there.
+const BETWEEN_SCREENS = [
+  'dashboard > pro-preview',
+  'pro-preview > settings',
+  'settings > pro-preview',
+];
+
+test( 'the layers of the app point one way', () => {
+  const wrong = files.flatMap( ( file ) => {
+    const place = path.relative( root, file );
+    const [ layer, screen ] = place.split( path.sep );
+
+    return [
+      ...fs
+        .readFileSync( file, 'utf8' )
+        .matchAll(
+          /^(?:import|export)(?! type)[^;'"]*from ['"]([^'"]+)['"]/gm
+        ),
+    ].flatMap( ( [ , from = '' ] ) => {
+      const [ target, other ] = (
+        from.startsWith( '.' )
+          ? path.relative( root, path.resolve( path.dirname( file ), from ) )
+          : from.replace( /^@\//, '' )
+      ).split( /[\\/]/ );
+      const isWrong =
+        layer === 'features'
+          ? target === 'app' ||
+            ( target === 'features' &&
+              other !== screen &&
+              ! BETWEEN_SCREENS.includes( `${ screen } > ${ other }` ) )
+          : // What every screen is made of, and the data, know no screen.
+            [ 'shared', 'stores' ].includes( layer! ) &&
+            [ 'features', 'app' ].includes( target! );
+
+      return isWrong ? [ `${ place } takes ${ from }` ] : [];
+    } );
+  } );
+
+  expect( wrong ).toEqual( [] );
 } );

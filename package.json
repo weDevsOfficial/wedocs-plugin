@@ -48,6 +48,7 @@
     "autoprefixer": "^10.4.13",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.4",
+    "less-loader": "^13.0.0",
     "postcss": "^8.4.21",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -76,16 +77,15 @@
     "@wordpress/hooks": "^5.1.0",
     "@wordpress/html-entities": "^4.54.0",
     "@wordpress/i18n": "^6.27.0",
-    "less-loader": "^13.0.0",
     "lucide-react": "^1.72.0",
-    "react-router-dom": "^7.18.2"
+    "react-router-dom": "^7.18.5"
   },
   "overrides": {
-    "fast-uri": "4.1.2"
+    "fast-uri": "4.2.3"
   },
   "pnpm": {
     "overrides": {
-      "fast-uri": "4.1.2"
+      "fast-uri": "4.2.3"
     },
     "ignoredBuiltDependencies": [
       "@parcel/watcher",
