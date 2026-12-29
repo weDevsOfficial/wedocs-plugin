@@ -28,6 +28,7 @@ import type { Range, Stats } from '@/stores/analytics';
 
 import { DocCards, StatCards } from './cards';
 import { ChangedLast, PeriodLists } from './lists';
+import { NextSteps } from './NextSteps';
 
 const Charts = lazy(
   () => import( /* webpackChunkName: "dashboard-charts" */ './Charts' )
@@ -140,6 +141,7 @@ function Numbers( { stats }: { readonly stats: Stats } ): JSX.Element {
           ) }
         </p>
       ) }
+      <NextSteps stats={ stats } />
       <StatCards stats={ stats } />
       <DocCards totals={ stats.totals } />
       <Suspense fallback={ <ChartsLoading /> }>

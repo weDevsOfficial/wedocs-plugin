@@ -26,7 +26,7 @@ import {
   useDragSensors,
   withinReach,
 } from '@/shared/board/drag';
-import { HELD, InHand } from '@/shared/board/SortableCard';
+import { DashedPlace, HELD, InHand } from '@/shared/board/SortableCard';
 import { moved } from '@/shared/board/SortableList';
 import { PageBody } from '@/shared/components/PageBody';
 import { StatusDot } from '@/shared/components/StatusDot';
@@ -228,34 +228,41 @@ function GridCard( {
       ref={ setNodeRef }
       data-testid={ `wedocs-column-${ doc.id }` }
       style={ { transform: CSS.Translate.toString( transform ), transition } }
-      className={ isDragging ? 'opacity-40' : undefined }
     >
-      <Card className={ CARD }>
-        <Face
-          live
-          doc={ doc }
-          handle={
-            movable ? (
-              <Button
-                data-testid={ `wedocs-doc-drag-${ doc.id }` }
-                ref={ setActivatorNodeRef }
-                { ...attributes }
-                { ...listeners }
-                variant="ghost"
-                size="icon-sm"
-                aria-label={ sprintf(
-                  /* translators: %s: title of a doc. */
-                  __( 'Drag %s', 'wedocs' ),
-                  doc.title
-                ) }
-                className="cursor-grab touch-manipulation text-muted-foreground"
-              >
-                <MoveIcon aria-hidden="true" />
-              </Button>
-            ) : null
-          }
-        />
-      </Card>
+      { isDragging ? (
+        <DashedPlace>
+          <Card className={ CARD }>
+            <Face doc={ doc } />
+          </Card>
+        </DashedPlace>
+      ) : (
+        <Card className={ CARD }>
+          <Face
+            live
+            doc={ doc }
+            handle={
+              movable ? (
+                <Button
+                  data-testid={ `wedocs-doc-drag-${ doc.id }` }
+                  ref={ setActivatorNodeRef }
+                  { ...attributes }
+                  { ...listeners }
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={ sprintf(
+                    /* translators: %s: title of a doc. */
+                    __( 'Drag %s', 'wedocs' ),
+                    doc.title
+                  ) }
+                  className="cursor-grab touch-manipulation text-muted-foreground"
+                >
+                  <MoveIcon aria-hidden="true" />
+                </Button>
+              ) : null
+            }
+          />
+        </Card>
+      ) }
     </li>
   );
 }

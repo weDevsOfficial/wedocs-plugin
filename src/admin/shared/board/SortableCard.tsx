@@ -113,16 +113,23 @@ export function CardSurface( {
  */
 export function DashedPlace( {
   children,
-  label,
+  // Every place where something can land says so.
+  label = __( 'Drop here', 'wedocs' ),
   quiet = false,
+  isRow = false,
 }: {
   readonly children?: ReactNode;
   readonly label?: string;
   /** A small label, where nothing is on its way. */
   readonly quiet?: boolean;
+  /** A row of a list, which has less room. */
+  readonly isRow?: boolean;
 } ): JSX.Element {
   return (
-    <div className="relative">
+    <div
+      data-testid={ quiet ? 'wedocs-empty-place' : 'wedocs-dashed-place' }
+      className="relative h-full"
+    >
       <div className="invisible">{ children }</div>
       <svg
         aria-hidden="true"
@@ -141,10 +148,12 @@ export function DashedPlace( {
       </svg>
       { label ? (
         <span
-          className={ `absolute inset-0 flex items-center justify-center p-4 text-center ${
+          className={ `absolute inset-0 flex items-center justify-center text-center ${
             quiet
-              ? 'text-sm font-medium text-muted-foreground'
-              : 'text-2xl font-semibold text-primary'
+              ? 'p-4 text-sm font-medium text-muted-foreground'
+              : `font-semibold text-primary ${
+                  isRow ? 'text-base' : 'p-4 text-2xl'
+                }`
           }` }
         >
           { label }
@@ -195,8 +204,6 @@ interface SortableCardProps {
   /** The card with nothing to press, for the size of its dashed place while it is dragged. */
   readonly picture: ReactNode;
   readonly menu: ReactNode;
-  /** Written in the place it would land, once that is in another column. */
-  readonly landing?: string;
   readonly children: ReactNode;
 }
 
@@ -205,7 +212,6 @@ export function SortableCard( {
   movable,
   picture,
   menu,
-  landing,
   children,
 }: SortableCardProps ): JSX.Element {
   const {
@@ -227,7 +233,7 @@ export function SortableCard( {
       className="group/card relative"
     >
       { isDragging ? (
-        <DashedPlace label={ landing }>{ picture }</DashedPlace>
+        <DashedPlace>{ picture }</DashedPlace>
       ) : (
         <>
           { /* A mouse or a finger drags the card anywhere; the keyboard has the handle beside the menu. */ }

@@ -133,7 +133,7 @@ function ListRow( {
       }
     >
       { isDragging ? (
-        <DashedPlace>
+        <DashedPlace isRow>
           <Picture>{ children }</Picture>
         </DashedPlace>
       ) : (

@@ -219,7 +219,7 @@ function Row( {
       className={ isInside ? LINES : 'py-0.5' }
     >
       { isDragging ? (
-        <DashedPlace>{ picture }</DashedPlace>
+        <DashedPlace isRow>{ picture }</DashedPlace>
       ) : (
         <>
           { /* A mouse or a finger drags the row anywhere; the keyboard has the handle. */ }
