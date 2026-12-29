@@ -431,7 +431,9 @@ class DocTree {
      */
     private function listed( array $args ): array {
         $unpublished = array_diff( $args['statuses'], [ 'publish' ] );
-        $unreadable  = array_filter( $unpublished ? $this->store->unpublished_ids( $unpublished, 0 ) : [], static fn( $id ) => ! current_user_can( 'read_post', $id ) );
+        // Trash lists sections and articles too, the others only what is at the top.
+        $parent     = in_array( 'trash', $unpublished, true ) ? null : 0;
+        $unreadable = array_filter( $unpublished ? $this->store->unpublished_ids( $unpublished, $parent ) : [], static fn( $id ) => ! current_user_can( 'read_post', $id ) );
 
         /**
          * Filters the docs that are left out of the list for the current user.

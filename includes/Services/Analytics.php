@@ -7,7 +7,6 @@ use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Stores\AnalyticsStore;
 use WeDevs\WeDocs\Stores\DocStore;
 use WeDevs\WeDocs\Stores\FeedbackStore;
-use WeDevs\WeDocs\Stores\SearchStore;
 use WeDevs\WeDocs\Stores\StatsStore;
 
 /**
@@ -80,13 +79,6 @@ class Analytics implements Hookable {
     private $docs;
 
     /**
-     * Search store.
-     *
-     * @var SearchStore
-     */
-    private $search;
-
-    /**
      * Who may read which doc.
      *
      * @var DocAccess
@@ -116,16 +108,14 @@ class Analytics implements Hookable {
      * @param StatsStore     $stats    Stats store.
      * @param FeedbackStore  $feedback Feedback store.
      * @param DocStore       $docs     Doc store.
-     * @param SearchStore    $search   Search store.
      * @param DocAccess      $access   Who may read which doc.
      * @param RateLimiter    $limiter  Rate limiter.
      */
-    public function __construct( AnalyticsStore $store, StatsStore $stats, FeedbackStore $feedback, DocStore $docs, SearchStore $search, DocAccess $access, RateLimiter $limiter ) {
+    public function __construct( AnalyticsStore $store, StatsStore $stats, FeedbackStore $feedback, DocStore $docs, DocAccess $access, RateLimiter $limiter ) {
         $this->store    = $store;
         $this->stats    = $stats;
         $this->feedback = $feedback;
         $this->docs     = $docs;
-        $this->search   = $search;
         $this->access   = $access;
         $this->limiter  = $limiter;
     }

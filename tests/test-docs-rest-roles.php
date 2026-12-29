@@ -255,6 +255,23 @@ class WeDocs_Docs_Rest_Roles_Test extends WeDocs_Docs_Api_TestCase {
 	}
 
 	/**
+	 * A role that edits only its own docs sees Trash, but not what others put there. Sections are listed in it too.
+	 */
+	public function test_trash_leaves_out_docs_the_caller_may_not_read() {
+		$editor = get_userdata( $this->user_id( 'editor' ) );
+
+		foreach ( [ 'edit_others_docs', 'edit_private_docs', 'read_private_docs' ] as $cap ) {
+			$editor->add_cap( $cap, false );
+		}
+
+		$this->make_doc( 'OTHERS', 'trash', $this->docs['PUBLISHED'] );
+		$own = $this->make_doc( 'OWN', 'trash', $this->docs['PUBLISHED'], [ 'post_author' => $editor->ID ] );
+		$this->act_as( 'editor' );
+
+		$this->assertSame( [ $own ], $this->rest_ids( $this->rest( 'GET', '/wedocs/v1/docs', [ 'status' => 'trash' ] ) ) );
+	}
+
+	/**
 	 * An author gets no say over a doc for having written it: weDocs gives the
 	 * docs capabilities to administrators and editors only.
 	 */
