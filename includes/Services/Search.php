@@ -211,7 +211,7 @@ class Search {
         // Whoever edits docs also finds the unpublished ones.
         $statuses = current_user_can( 'edit_docs' ) ? [ 'publish', 'draft', 'pending' ] : [ 'publish' ];
 
-        return $this->modal_lists( $this->store->all( $statuses ) );
+        return $this->modal_lists( array_diff( $this->store->all( $statuses ), $this->for_vendors() ) );
     }
 
     /**
@@ -222,7 +222,20 @@ class Search {
      * @return array See modal_lists().
      */
     public function vendor_modal_docs(): array {
-        return $this->modal_lists( $this->store->all( [ 'publish' ], true ) );
+        return $this->modal_lists( $this->store->all( [ 'publish' ], $this->for_vendors() ) );
+    }
+
+    /**
+     * Get the docs for Dokan vendors with everything below them: a section that was imported can lack the flag.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return int[] Post IDs.
+     */
+    private function for_vendors(): array {
+        $ids = $this->docs->vendor_ids();
+
+        return array_merge( $ids, $this->docs->descendant_ids( $ids ) );
     }
 
     /**
@@ -319,7 +332,7 @@ class Search {
      */
     private function rows( array $ids, bool $with_path = false ): array {
         if ( $with_path ) {
-            $this->store->load_ancestors( $ids, true );
+            DocStore::load_ancestors( $ids, true );
         }
 
         return array_map(

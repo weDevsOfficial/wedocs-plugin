@@ -98,6 +98,8 @@ class WeDocs_Docs_Rest_Queries_Test extends WeDocs_Docs_Api_TestCase {
 		// The first unpublished doc adds the queries that load them, all at once.
 		$this->make_doc( 'DRAFT', 'draft', 0 );
 		$this->make_doc( 'PRIVATE', 'private', 0 );
+		// The first one in a section those that load what is above it, one for each level.
+		$this->make_doc( 'NESTED', 'draft', $this->docs['R0_S1'] );
 
 		foreach ( $requests as $name => $request ) {
 			$before[ $name ] = $this->queries( $request );

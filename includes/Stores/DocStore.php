@@ -416,14 +416,16 @@ class DocStore implements DataStoreInterface {
      * @since WEDOCS_SINCE
      *
      * @param string[] $statuses Post statuses, without `publish`.
+     * @param int|null $parent   Post ID to get only what is directly below it, 0 for the docs at the top.
      *
      * @return int[]
      */
-    public function unpublished_ids( array $statuses = [ 'draft', 'pending', 'private', 'future' ] ): array {
+    public function unpublished_ids( array $statuses = [ 'draft', 'pending', 'private', 'future' ], ?int $parent = null ): array {
         $ids = get_posts(
             [
                 'post_type'                  => Doc::POST_TYPE,
                 'post_status'                => $statuses,
+                'post_parent'                => $parent ?? '',
                 'posts_per_page'             => -1,
                 'fields'                     => 'ids',
                 'no_found_rows'              => true,
@@ -432,10 +434,39 @@ class DocStore implements DataStoreInterface {
             ]
         );
 
-        // The callers check each of them for a user, which reads the post.
-        _prime_post_caches( $ids, false, false );
+        // The callers check each of them for a user: that reads the post, and with weDocs Pro its meta and the docs above it.
+        _prime_post_caches( $ids, false, true );
+        self::load_ancestors( $ids, true );
 
         return array_map( 'intval', $ids );
+    }
+
+    /**
+     * Load the docs above some docs, a level at a time: a permalink holds the
+     * slug of each, and would run a query for every one.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int[] $ids   Post IDs of docs that are loaded.
+     * @param bool  $flags Whether to load the meta of each too: the flag of vendors, and the rules of weDocs Pro.
+     *
+     * @return void
+     */
+    public static function load_ancestors( array $ids, bool $flags = false ): void {
+        $level = $ids;
+
+        while ( true ) {
+            // The difference ends the walk when two docs are each other's parent.
+            $level = array_diff( array_unique( array_filter( array_map( 'wp_get_post_parent_id', $level ) ) ), $ids );
+
+            if ( ! $level ) {
+                return;
+            }
+
+            _prime_post_caches( $level, false, $flags );
+
+            $ids = array_merge( $ids, $level );
+        }
     }
 
     /**
@@ -459,8 +490,9 @@ class DocStore implements DataStoreInterface {
             ]
         );
 
-        // The callers check each of them for a user: that reads the post, and with weDocs Pro its meta.
+        // The callers check each of them for a user: that reads the post, and with weDocs Pro its meta and the docs above it.
         _prime_post_caches( $ids, false, true );
+        self::load_ancestors( $ids, true );
 
         return array_map( 'intval', $ids );
     }

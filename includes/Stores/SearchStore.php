@@ -51,19 +51,12 @@ class SearchStore {
      *
      * @since WEDOCS_SINCE
      *
-     * @param string[] $statuses Post statuses.
-     * @param bool     $vendor   Whether to get the docs of Dokan vendors, or the others.
+     * @param string[]   $statuses Post statuses.
+     * @param int[]|null $among    Post IDs of the docs to take them from. Left out, all but those for Dokan vendors.
      *
      * @return int[] Post IDs.
      */
-    public function all( array $statuses, bool $vendor = false ): array {
-        $vendor_docs = [
-            [
-                'key'   => DocStore::VENDOR_META,
-                'value' => '1',
-            ],
-        ];
-
+    public function all( array $statuses, ?array $among = null ): array {
         $posts = get_posts(
             [
                 'post_type'                  => Doc::POST_TYPE,
@@ -71,16 +64,18 @@ class SearchStore {
                 'posts_per_page'             => -1,
                 'orderby'                    => 'menu_order',
                 'order'                      => 'ASC',
-                'meta_query'                 => $vendor ? $vendor_docs : DocStore::without_vendor_docs(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                // Without an ID WP_Query would take every doc.
+                'post__in'                   => null === $among ? [] : array_merge( $among, [ 0 ] ),
+                'meta_query'                 => null === $among ? DocStore::without_vendor_docs() : [], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 'update_post_term_cache'     => false,
                 // Frontend leaves vendor docs out of a query that does not say so.
-                'wedocs_include_vendor_docs' => $vendor,
+                'wedocs_include_vendor_docs' => null !== $among,
             ]
         );
 
         $ids = wp_list_pluck( $posts, 'ID' );
 
-        $this->load_ancestors( $ids );
+        DocStore::load_ancestors( $ids );
 
         return $ids;
     }
@@ -110,39 +105,11 @@ class SearchStore {
 
         $ids = wp_list_pluck( $query->posts, 'ID' );
 
-        $this->load_ancestors( $ids );
+        DocStore::load_ancestors( $ids );
 
         return [
             'ids'   => $ids,
             'total' => (int) $total,
         ];
-    }
-
-    /**
-     * Load the docs above some docs, a level at a time: a permalink holds the
-     * slug of each, and would run a query for every one.
-     *
-     * @since WEDOCS_SINCE
-     *
-     * @param int[] $ids   Post IDs of docs that are loaded.
-     * @param bool  $flags Whether to load the flag of vendors of each too, for DocAccess::can_read().
-     *
-     * @return void
-     */
-    public function load_ancestors( array $ids, bool $flags = false ): void {
-        $level = $ids;
-
-        while ( true ) {
-            // The difference ends the walk when two docs are each other's parent.
-            $level = array_diff( array_unique( array_filter( array_map( 'wp_get_post_parent_id', $level ) ) ), $ids );
-
-            if ( ! $level ) {
-                return;
-            }
-
-            _prime_post_caches( $level, false, $flags );
-
-            $ids = array_merge( $ids, $level );
-        }
     }
 }
