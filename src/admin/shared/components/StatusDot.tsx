@@ -15,6 +15,13 @@ export const STATUS_LABELS: Readonly< Record< DocStatus, string > > = {
   future: __( 'Scheduled', 'wedocs' ),
 };
 
+/**
+ * What a status is called. Another plugin can have one of its own, which has no name here.
+ * @param status
+ */
+export const statusName = ( status: string ): string =>
+  STATUS_LABELS[ status as DocStatus ] ?? status;
+
 const ICONS: Readonly<
   Partial< Record< DocStatus, readonly [ LucideIcon, string ] > >
 > = {
@@ -80,7 +87,7 @@ export function StatusDot( {
 }: {
   readonly status: DocStatus;
 } ): JSX.Element {
-  const label = STATUS_LABELS[ status ];
+  const label = statusName( status );
   const icon = ICONS[ status ];
 
   return icon ? (

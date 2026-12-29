@@ -18,7 +18,7 @@ import type { JSX, ReactNode } from 'react';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LastChange } from '@/shared/components/LastChange';
 import { LinkButton } from '@/shared/components/LinkButton';
-import { STATUS_LABELS } from '@/shared/components/StatusDot';
+import { statusName } from '@/shared/components/StatusDot';
 import { timeSince } from '@/shared/utils/dates';
 import { count, percent } from '@/shared/utils/numbers';
 import type { DocLink, Stats } from '@/stores/analytics';
@@ -368,7 +368,7 @@ export function ChangedLast( {
           <DocTitle doc={ doc } list="recent" />
           <span className="flex shrink-0 items-center gap-2 text-[13px] sm:w-32">
             <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
-              { STATUS_LABELS[ doc.status ] }
+              { statusName( doc.status ) }
             </span>
           </span>
           <span className="hidden w-28 shrink-0 text-[13px] sm:block">

@@ -20,8 +20,8 @@ beforeEach( () => {
   Element.prototype.getBoundingClientRect = function () {
     return { left: 0, top: top( this ) } as DOMRect;
   };
-  Element.prototype.animate = function ( this: HTMLElement, frames: never ) {
-    slid( this.dataset.slide, frames[ 0 ][ 'transform' ] );
+  Element.prototype.animate = function ( this: HTMLElement, frames ) {
+    slid( this.dataset.slide, ( frames as Keyframe[] )[ 0 ]!.transform );
     return {} as Animation;
   };
   document.body.innerHTML =

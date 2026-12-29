@@ -45,7 +45,7 @@ const SHOWN_PEOPLE = 5;
 
 const nearest = withinReach( closestCenter );
 
-/** Who changed its sections last, each once. */
+// Who changed its sections last, each once.
 function editorsOf( { sections }: DocColumn ) {
   const people = new Map< string, NonNullable< Section[ 'editor' ] > >();
 
@@ -155,28 +155,41 @@ function Face( {
       </div>
       <div className="relative flex min-h-36 flex-col items-start gap-3 px-9 pt-1.5 pb-7 text-sm">
         <Contents doc={ doc } live={ live }>
-          <span className="flex items-center gap-3">
-            <Folder
-              aria-hidden="true"
-              className="size-5 stroke-[1.75] text-muted-foreground"
-            />
-            { sprintf(
-              /* translators: %s: number of sections. */
-              _n( '%s Section', '%s Sections', doc.sections.length, 'wedocs' ),
-              count( doc.sections.length )
-            ) }
-          </span>
-          <span className="flex items-center gap-3">
-            <FileText
-              aria-hidden="true"
-              className="size-5 stroke-[1.75] text-muted-foreground"
-            />
-            { sprintf(
-              /* translators: %s: number of articles. */
-              _n( '%s Article', '%s Articles', articles, 'wedocs' ),
-              count( articles )
-            ) }
-          </span>
+          { doc.editUrl === null && ! doc.sections.length ? (
+            <span className="text-muted-foreground">
+              { __( 'Nothing for you to edit here', 'wedocs' ) }
+            </span>
+          ) : (
+            <>
+              <span className="flex items-center gap-3">
+                <Folder
+                  aria-hidden="true"
+                  className="size-5 stroke-[1.75] text-muted-foreground"
+                />
+                { sprintf(
+                  /* translators: %s: number of sections. */
+                  _n(
+                    '%s Section',
+                    '%s Sections',
+                    doc.sections.length,
+                    'wedocs'
+                  ),
+                  count( doc.sections.length )
+                ) }
+              </span>
+              <span className="flex items-center gap-3">
+                <FileText
+                  aria-hidden="true"
+                  className="size-5 stroke-[1.75] text-muted-foreground"
+                />
+                { sprintf(
+                  /* translators: %s: number of articles. */
+                  _n( '%s Article', '%s Articles', articles, 'wedocs' ),
+                  count( articles )
+                ) }
+              </span>
+            </>
+          ) }
         </Contents>
         <div className="pointer-events-none relative mt-auto flex min-h-7 w-full items-center gap-2 *:pointer-events-auto">
           { /* weDocs Pro shows everybody who wrote the doc, among its own marks. */ }

@@ -110,6 +110,7 @@ export function CardSurface( {
  * @param root0.children
  * @param root0.label
  * @param root0.quiet
+ * @param root0.isRow
  */
 export function DashedPlace( {
   children,
@@ -128,7 +129,8 @@ export function DashedPlace( {
   return (
     <div
       data-testid={ quiet ? 'wedocs-empty-place' : 'wedocs-dashed-place' }
-      className="relative h-full"
+      // As high as the card beside it, but not as a whole empty column.
+      className={ `relative ${ quiet ? '' : 'h-full' }` }
     >
       <div className="invisible">{ children }</div>
       <svg

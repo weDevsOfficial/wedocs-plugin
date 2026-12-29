@@ -147,12 +147,14 @@ export function GroupHead( {
           <>
             <span className="shrink-0">{ size }</span>
             { active ? null : (
-              <span
-                title={ __( 'Hidden from the site', 'wedocs' ) }
-                className="flex min-w-0 items-center gap-1.5"
-              >
-                <EyeOff aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="truncate">{ __( 'Hidden', 'wedocs' ) }</span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Mark
+                  icon={ EyeOff }
+                  label={ __( 'Hidden from the site', 'wedocs' ) }
+                />
+                <span aria-hidden="true" className="truncate">
+                  { __( 'Hidden', 'wedocs' ) }
+                </span>
               </span>
             ) }
           </>

@@ -101,7 +101,7 @@ class RestServiceProvider extends BaseServiceProvider {
         $this->share_with_implements_tags( AiSummaryController::class )->addArgument( Summary::class );
         $this->share_with_implements_tags( FaqGroupsController::class )->addArgument( Faqs::class );
         $this->share_with_implements_tags( FaqsController::class )->addArgument( Faqs::class );
-        $this->share_with_implements_tags( IconsController::class );
+        $this->share_with_implements_tags( IconsController::class )->addArgument( DocAccess::class );
         $this->share_with_implements_tags( ShortcodePagesController::class )->addArguments( [ ShortcodePages::class, Settings::class ] );
         $this->share_with_implements_tags( MigrationController::class )->addArgument( Migration::class );
 

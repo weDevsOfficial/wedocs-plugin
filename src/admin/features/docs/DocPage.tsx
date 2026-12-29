@@ -29,7 +29,7 @@ import { ArticleCount, EntryIcon, VendorMark } from './parts';
 import { SectionMenu } from './SectionMenu';
 import type { Section } from './types';
 
-/** The name of the doc under the header, with the ways to its editor and its page. */
+// The name of the doc under the header, with the ways to its editor and its page.
 export function DocTitle( { doc }: { readonly doc: DocColumn } ): JSX.Element {
   const editing = useEditing();
   const canAdd = useCanAdd( doc );
@@ -156,11 +156,19 @@ export function DocPage( {
           ) : (
             <EmptyState
               icon={ FolderOpen }
-              title={ __( 'No sections yet', 'wedocs' ) }
-              description={ __(
-                'Articles stand in sections. Start with the first one.',
-                'wedocs'
-              ) }
+              title={
+                doc.editUrl === null
+                  ? __( 'Nothing for you to edit here', 'wedocs' )
+                  : __( 'No sections yet', 'wedocs' )
+              }
+              description={
+                doc.editUrl === null
+                  ? __( 'Somebody else works on this doc.', 'wedocs' )
+                  : __(
+                      'Articles stand in sections. Start with the first one.',
+                      'wedocs'
+                    )
+              }
             />
           ) }
         </Card>

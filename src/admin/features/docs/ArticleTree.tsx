@@ -29,7 +29,7 @@ import {
 import { slide } from '@/shared/board/slide';
 import { DashedPlace, HELD, InHand } from '@/shared/board/SortableCard';
 import { keepPanelOpen } from '@/shared/components/SidePanel';
-import { STATUS_LABELS, StatusDot } from '@/shared/components/StatusDot';
+import { statusName, StatusDot } from '@/shared/components/StatusDot';
 import { day } from '@/shared/utils/dates';
 import { count } from '@/shared/utils/numbers';
 
@@ -76,7 +76,7 @@ function countInside( id: number, articles: readonly Article[] ): number {
     .reduce( ( sum, one ) => sum + 1 + countInside( one.id, articles ), 0 );
 }
 
-/** Beside the title: how many articles are in it, which opens and closes them, and that it is not public. */
+// Beside the title: how many articles are in it, which opens and closes them, and that it is not public.
 function Marks( {
   article: { id, status, title },
   inside,
@@ -117,7 +117,7 @@ function Marks( {
       ) : null }
       { hasStatus && status !== 'publish' ? (
         <Badge variant="outline" className="h-5.5 px-2 text-xs font-normal">
-          { STATUS_LABELS[ status ] }
+          { statusName( status ) }
         </Badge>
       ) : null }
     </span>

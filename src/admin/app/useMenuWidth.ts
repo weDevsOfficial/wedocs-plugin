@@ -1,4 +1,4 @@
-/** The menu of WordPress beside the app: the room it takes, and which entry is lit. */
+/** The menu of WordPress beside the app: the room it takes. */
 
 import {
   useEffect,

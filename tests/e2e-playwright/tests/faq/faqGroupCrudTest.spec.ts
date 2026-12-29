@@ -60,7 +60,8 @@ test.describe('FAQ group CRUD', () => {
 
     await faq.toggleGroupStatus(renamed);
     await faq.reloadAndWait();
-    await expect(faq.group(renamed).getByText('Shown on the site'), 'group should be shown again').toHaveCount(1);
+    await faq.assertGroupVisible(renamed);
+    await expect(faq.group(renamed).getByText('Hidden from the site'), 'group should be shown again').toHaveCount(0);
   });
 
   test('FG0005 : Admin duplicates the group', async () => {

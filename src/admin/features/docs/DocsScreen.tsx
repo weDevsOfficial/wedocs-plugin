@@ -289,14 +289,14 @@ function Screen( {
 
   const move: Move< Section > = ( section, columnId, index ) => {
     // The columns are the docs, and their ids the ids of the docs.
-    const docId = Number( columnId );
+    const targetId = Number( columnId );
     const before = layoutOf( toColumns( docs ) );
     const order = (
-      moveTo( before, section.id, docId, index )[ docId ] ?? []
+      moveTo( before, section.id, targetId, index )[ targetId ] ?? []
     ).map( Number );
 
-    if ( String( order ) !== String( before[ docId ] ) ) {
-      onMoveSection?.( section.id, docId, order );
+    if ( String( order ) !== String( before[ targetId ] ) ) {
+      onMoveSection?.( section.id, targetId, order );
     }
 
     announce(
@@ -306,7 +306,7 @@ function Screen( {
         section.title,
         order.indexOf( section.id ) + 1,
         order.length,
-        docs.find( ( doc ) => doc.id === docId )?.title ?? ''
+        docs.find( ( doc ) => doc.id === targetId )?.title ?? ''
       )
     );
   };
