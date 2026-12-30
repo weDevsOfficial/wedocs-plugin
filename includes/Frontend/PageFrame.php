@@ -22,9 +22,9 @@ class PageFrame implements Hookable {
      * @var array<string, string>
      */
     const SELECTORS = [
-        'site_header' => '#masthead,#site-header,#main-header,#top-header,.site-header,.fusion-header-wrapper,[data-elementor-type="header"],body>header,#page>header',
-        'site_footer' => '#colophon,#site-footer,#main-footer,.site-footer,.fusion-footer,[data-elementor-type="footer"],body>footer,#page>footer',
-        'page_title'  => '.entry-title,.page-title,.wp-block-post-title,.entry-header:not(:has(img))',
+        'site_header' => '#masthead,#site-header,#main-header,#top-header,.site-header,.fusion-header-wrapper,.ct-header,.tc-header,#page-wrap>#page-header,[data-elementor-type="header"],body>header,#page>header',
+        'site_footer' => '#colophon,#site-footer,#main-footer,.site-footer,.fusion-footer,.ct-footer,.footer__wrapper,#page-footer,.footer-nav-widgets-wrapper,[data-elementor-type="footer"],body>footer,#page>footer',
+        'page_title'  => '.entry-title,.page-title,.wp-block-post-title,.nv-page-title-wrap,:is(.entry-header,.page-header,.hero-section[data-type]):not(:has(img))',
     ];
 
     /**
@@ -238,23 +238,47 @@ class PageFrame implements Hookable {
     }
 
     /**
+     * Whether nothing stands above the docs home: no header, no title, and nothing of the page itself.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return bool
+     */
+    private function is_at_top(): bool {
+        return ! array_diff( [ 'site_header', 'page_title' ], $this->hidden )
+            && preg_match( '~^(?:\s|<p>|<!-- wp:(?:shortcode|paragraph)\b[^>]*>)*(?:\[wedocs[\s\]/]|<!-- wp:wedocs/wedocs-docs-grid\s)~', get_queried_object()->post_content );
+    }
+
+    /**
      * Get the rules that take the docs home to the edges of the window.
      *
-     * The templates read the two values: the room their text keeps from the edge, and their corners.
+     * The templates read the values: the room their text keeps from the edge at the sides and above, and their corners.
      *
      * @since WEDOCS_SINCE
      *
      * @return array<string, string>
      */
     private function full_home(): array {
-        $edge = 'max-width:none!important;--wedocs-fe-beside:' . self::BESIDE . ';--wedocs-fe-corner:0px;--wedocs-fe-ground:clamp(12px,3cqi,40px)';
+        $edge   = 'max-width:none!important;--wedocs-fe-beside:' . self::BESIDE . ';--wedocs-fe-corner:0px;--wedocs-fe-ground:clamp(12px,3cqi,40px)';
+        $is_top = $this->is_at_top();
+        // The room of the theme above the docs goes. What the owner gave the block or a page builder stays.
+        $above = ' :has(.wedocs-shortcode-wrap):not(.wp-block-wedocs-wedocs-docs-grid:is([style],.has-background),.elementor,.elementor *)';
+        $none  = 'margin-top:0!important;padding-top:0';
+
+        if ( $is_top ) {
+            $edge .= '!important;margin-block-start:0!important;--wedocs-fe-top:var(--wedocs-fe-ground)';
+        }
 
         if ( wp_is_block_theme() ) {
             return [
                 // In a group or a column it is as wide as that is.
-                ':not(.wp-block-post-content,.alignfull)>.wedocs-shortcode-wrap' => 'margin-inline:auto!important;max-width:' . self::BESIDE_HOME,
+                ':not(.wp-block-post-content,.alignfull)>.wedocs-shortcode-wrap' => 'margin-inline:auto!important;max-width:' . self::BESIDE_HOME . ( $is_top ? '!important;margin-block-start:' . self::BESIDE : '' ),
                 '.wp-block-post-content>.wedocs-shortcode-wrap,.alignfull>.wedocs-shortcode-wrap' => $edge,
-            ];
+            ] + ( $is_top ? [
+                "body$above" => $none,
+                // Spacers around the title that is not there.
+                '.wp-block-spacer:has(~.wp-block-post-content),:has(~.wp-block-post-content)>.wp-block-spacer' => 'display:none',
+            ] : [] );
         }
 
         // Next to a sidebar the docs have the room the theme leaves them.
@@ -267,7 +291,7 @@ class PageFrame implements Hookable {
             // The title of the page and a text around the docs do not touch the edge. A picture or band with the title does.
             "$around>:not(.wedocs-shortcode-wrap,[class*=hero],style,script):not(:has(.wedocs-shortcode-wrap))" => 'box-sizing:border-box!important;padding-inline:' . self::BESIDE,
             "body:not(:has($side)) .wedocs-shortcode-wrap" => "width:100%!important;margin-inline:0!important;$edge",
-        ];
+        ] + ( $is_top ? [ "body:not(:has($side))$above" => $none ] : [] );
     }
 
     /**
