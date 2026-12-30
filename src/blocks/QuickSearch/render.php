@@ -64,6 +64,7 @@ if ( ! function_exists( 'wedocs_get_modal_docs_data' ) ) {
             'type' => $modal_docs_source,
             'items' => []
         ];
+        $visibility = wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class );
 
         switch ( $modal_docs_source ) {
             case 'none':
@@ -135,7 +136,7 @@ if ( ! function_exists( 'wedocs_get_modal_docs_data' ) ) {
 
                 // Loop through each post and calculate the vote count
                 foreach ( $docs as $doc ) {
-                    if ( empty( $doc->ID ) ) {
+                    if ( empty( $doc->ID ) || ! $visibility->is_visible( $doc->ID ) ) {
                         continue;
                     }
 
@@ -184,6 +185,9 @@ if ( ! function_exists( 'wedocs_get_modal_docs_data' ) ) {
                 }
                 break;
         }
+
+        // A published doc below a closed one is closed as well.
+        $modal_docs_data['items'] = array_values( array_filter( $modal_docs_data['items'], static fn( $item ) => $visibility->is_visible( $item['id'] ) ) );
 
         return $modal_docs_data;
     }
