@@ -63,7 +63,7 @@ test.describe('Settings: Shortcodes panel', () => {
     const cards = await settings.shortcodeCards();
 
     const docs = cards.find((c) => c.title === 'Documentation List')!;
-    expect(docs.attributes).toEqual(['template', 'heading', 'include', 'exclude', 'col', 'items', 'paginate', 'more', 'new_tab']);
+    expect(docs.attributes).toEqual(['template', 'heading', 'include', 'exclude', 'col', 'items', 'paginate', 'more', 'new_tab', 'trending', 'recent', 'products', 'dark_topics', 'categories']);
 
     const faq = cards.find((c) => c.title === 'FAQ Section')!;
     expect(faq.attributes).toEqual(['group', 'limit', 'orderby', 'order']);
