@@ -163,6 +163,8 @@ class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
 		// Only at full width the docs lose the frame that some templates have.
 		$this->assertSame( 'max-width:none' === $rule, str_contains( $head( $home ), 'margin-block:0!important;border-radius:0!important' ) );
 
+		$this->assertSame( '' !== $rule, str_contains( $head( $home ), ')){width:100%!important;padding-inline:0!important;margin-inline:0!important}' ), 'Whatever width and room the theme gives its wrapper.' );
+
 		// Every other page keeps the width of the theme.
 		$this->assertStringNotContainsString( 'wedocs-width', $head( self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => 'About us' ] ) ) );
 	}

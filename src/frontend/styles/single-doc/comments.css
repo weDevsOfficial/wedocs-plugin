@@ -59,6 +59,8 @@
   }
 
   a {
+    /* A theme can draw "Reply" as a button in nearly the same colour. */
+    background: none;
     color: var(--wedocs-fe-accent);
     text-decoration: none;
 

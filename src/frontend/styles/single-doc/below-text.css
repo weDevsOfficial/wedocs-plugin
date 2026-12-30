@@ -212,6 +212,7 @@
       padding: 5px 12px;
       border: 1px solid var(--doc-line);
       border-radius: 9999px;
+      background: none;
       color: var(--doc-quiet);
       font-size: 14px;
       line-height: 20px;
