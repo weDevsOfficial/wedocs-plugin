@@ -28,11 +28,25 @@ class PageFrame implements Hookable {
     ];
 
     /**
-     * The widest the docs home gets: the window, without some room beside it.
+     * The room between the text of the docs home and the edge of the window.
      *
      * @var string
      */
-    const BESIDE_HOME = 'calc(100vw - 2*clamp(20px,2.6vw,50px))';
+    const BESIDE = 'clamp(20px,2.6vw,50px)';
+
+    /**
+     * The widest the docs home gets where it stays off the edges of the window.
+     *
+     * @var string
+     */
+    const BESIDE_HOME = 'calc(100vw - 2*' . self::BESIDE . ')';
+
+    /**
+     * Sidebars of themes, which may stand beside the docs. Not every name with "sidebar": there is `no-sidebar`, too.
+     *
+     * @var string
+     */
+    const SIDEBARS = '#secondary,#sidebar,#right-sidebar,#left-sidebar,.sidebar,.sidebar-left-wrap,.sidebar-right-wrap,.nv-sidebar-wrap';
 
     /**
      * Templates, which know the settings and what a preview tries out.
@@ -87,6 +101,11 @@ class PageFrame implements Hookable {
         }
 
         add_action( 'wp_head', [ $this, 'print_width' ] );
+
+        if ( $is_home && wp_is_block_theme() && 'none' === $this->templates->max_width() ) {
+            add_filter( 'do_shortcode_tag', [ $this, 'widen_shortcode' ], 20, 2 );
+            add_filter( 'render_block_wedocs/wedocs-docs-grid', [ $this, 'widen_block' ], 20 );
+        }
 
         $this->hidden = array_filter(
             array_keys( self::SELECTORS ),
@@ -186,6 +205,72 @@ class PageFrame implements Hookable {
     }
 
     /**
+     * Give the docs home the class with which a block theme lets a block reach the edges of the window.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $html HTML of a shortcode.
+     * @param string $tag  Name of the shortcode.
+     *
+     * @return string
+     */
+    public function widen_shortcode( $html, $tag ) {
+        return 'wedocs' === $tag ? str_replace( 'class="wedocs-frontend wedocs-shortcode-wrap', 'class="wedocs-frontend alignfull wedocs-shortcode-wrap', (string) $html ) : $html;
+    }
+
+    /**
+     * The same for a Docs Grid block, unless its owner chose another width.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $html HTML of the block.
+     *
+     * @return string
+     */
+    public function widen_block( $html ) {
+        $tags = new \WP_HTML_Tag_Processor( (string) $html );
+
+        if ( $tags->next_tag( [ 'class_name' => 'wp-block-wedocs-wedocs-docs-grid' ] ) && ! $tags->has_class( 'alignwide' ) ) {
+            $tags->add_class( 'alignfull' );
+        }
+
+        return $tags->get_updated_html();
+    }
+
+    /**
+     * Get the rules that take the docs home to the edges of the window.
+     *
+     * The templates read the two values: the room their text keeps from the edge, and their corners.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return array<string, string>
+     */
+    private function full_home(): array {
+        $edge = 'max-width:none!important;--wedocs-fe-beside:' . self::BESIDE . ';--wedocs-fe-corner:0px;--wedocs-fe-ground:clamp(12px,3cqi,40px)';
+
+        if ( wp_is_block_theme() ) {
+            return [
+                // In a group or a column it is as wide as that is.
+                ':not(.wp-block-post-content,.alignfull)>.wedocs-shortcode-wrap' => 'margin-inline:auto!important;max-width:' . self::BESIDE_HOME,
+                '.wp-block-post-content>.wedocs-shortcode-wrap,.alignfull>.wedocs-shortcode-wrap' => $edge,
+            ];
+        }
+
+        // Next to a sidebar the docs have the room the theme leaves them.
+        $side   = self::SIDEBARS;
+        $around = "body:not(:has($side)) :has(.wedocs-shortcode-wrap):not(:has([role=banner],.site-header))";
+
+        return [
+            "body:has($side) .wedocs-shortcode-wrap"     => 'margin-inline:auto!important;max-width:' . self::BESIDE_HOME,
+            $around                                      => 'width:100%!important;padding-inline:0!important;margin-inline:0',
+            // The title of the page and a text around the docs do not touch the edge. A picture or band with the title does.
+            "$around>:not(.wedocs-shortcode-wrap,[class*=hero],style,script):not(:has(.wedocs-shortcode-wrap))" => 'box-sizing:border-box!important;padding-inline:' . self::BESIDE,
+            "body:not(:has($side)) .wedocs-shortcode-wrap" => "width:100%!important;margin-inline:0!important;$edge",
+        ];
+    }
+
+    /**
      * Let the docs be as wide as the settings say, whatever the theme gives a page.
      *
      * For `wp_head`. Only what the docs stand in gets room, not what stands beside or
@@ -208,21 +293,26 @@ class PageFrame implements Hookable {
             'body :has(.wedocs-shortcode-wrap,.wedocs-docbanner,.wedocs-docpage>.wedocs-sidebar)' => 'max-width:none',
             '.wedocs-docbanner,.wedocs-docpage:has(>.wedocs-sidebar)' => "max-width:$width",
             // Some themes leave the room beside the text to the text: it must not touch the window.
-            '.wedocs-shortcode-wrap' => 'max-width:' . ( 'none' === $width ? self::BESIDE_HOME : "min($width," . self::BESIDE_HOME . ')' ),
+            '.wedocs-shortcode-wrap' => "max-width:min($width," . self::BESIDE_HOME . ')',
         ];
         $css   = '';
 
         // Themes give what is around a doc a width in pixels and room at its sides, or keep a part of it for a
         // sidebar that no doc has. Not where that holds the header or a sidebar of the theme too.
-        $rules['body:not(:has(#secondary,.sidebar)) :has(.wedocs-docbanner,.wedocs-docpage>.wedocs-sidebar):not(:has([role=banner],.site-header,header.wp-block-template-part))'] = 'width:100%!important;padding-inline:0!important;margin-inline:0';
+        $rules['body:not(:has(' . self::SIDEBARS . ')) :has(.wedocs-docbanner,.wedocs-docpage>.wedocs-sidebar):not(:has([role=banner],.site-header,header.wp-block-template-part))'] = 'width:100%!important;padding-inline:0!important;margin-inline:0';
 
         if ( 'none' === $width ) {
             // Up to the edges of the window: no frame, as where the docs are a card on the page.
             $rules['.wedocs-docbanner,.wedocs-docpage:has(>.wedocs-sidebar)'] = 'max-width:none!important;width:100%!important;margin-block:0!important;border-radius:0';
+            unset( $rules['.wedocs-shortcode-wrap'] );
         }
 
         foreach ( $rules as $selector => $rule ) {
             $css .= $selector . '{' . $rule . '!important' . ( str_starts_with( $selector, 'body' ) ? '' : ';margin-inline:auto!important' ) . '}';
+        }
+
+        foreach ( 'none' === $width ? $this->full_home() : [] as $selector => $rule ) {
+            $css .= "$selector{{$rule}!important}";
         }
 
         // The rules are our own, and the width is a number with px.

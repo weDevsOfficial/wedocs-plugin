@@ -13,8 +13,10 @@
 .wedocs-fe-desk__band {
   @apply relative mb-10 bg-primary text-primary-text;
   overflow: hidden;
-  border-radius: 24px;
-  padding: 36px 24px;
+  /* From edge to edge where the docs have the whole window. */
+  margin-inline: calc(-1 * var(--wedocs-fe-beside, 0px));
+  border-radius: var(--wedocs-fe-corner, 24px);
+  padding: 36px var(--wedocs-fe-beside, 24px);
 
   .wedocs-fe-search {
     @apply relative mb-0;
@@ -230,7 +232,7 @@
 
 @container wedocs-desk (min-width: 820px) {
   .wedocs-fe-desk__band {
-    padding: 64px 56px;
+    padding: 64px var(--wedocs-fe-beside, 56px);
   }
 
   .wedocs-fe-desk__heading {
