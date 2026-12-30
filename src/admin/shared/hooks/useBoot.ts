@@ -34,6 +34,12 @@ export interface Boot {
    * more. `hidden` for a user who cannot enter one, and is told nothing.
    */
   readonly proLock?: '' | 'missing' | 'inactive' | 'hidden';
+  /** weDocs Pro is too old for this weDocs and paused. Null for a user who cannot update it. */
+  readonly proUpdate?: {
+    readonly title: string;
+    readonly text: string;
+    readonly url: string;
+  } | null;
   /** Whether Dokan is active: its vendors have docs of their own. */
   readonly isDokan?: boolean;
   /** Whether there is another documentation plugin to bring docs over from. */

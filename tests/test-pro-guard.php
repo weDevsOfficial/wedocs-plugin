@@ -285,6 +285,34 @@ class WeDocs_Pro_Guard_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * The page of weDocs prints no admin notices, so its app gets the same offer.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_the_app_gets_the_offer_for_users_who_can_update_plugins() {
+		wedocs_tests_load_outdated_pro();
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+		$app    = wedocs_get_container()->get( WeDevs\WeDocs\Admin\App::class );
+		$offers = [];
+
+		foreach ( [ 'editor', 'administrator' ] as $role ) {
+			$GLOBALS['wp_scripts'] = null;
+			$this->act_as( $role );
+			$app->enqueue( $app::HOOK_SUFFIX );
+
+			$script          = implode( '', wp_scripts()->get_data( $app::HANDLE, 'before' ) );
+			$offers[ $role ] = json_decode( substr( $script, strlen( 'window.wedocsBoot = ' ), -1 ), true )['proUpdate'];
+		}
+
+		$this->assertNull( $offers['editor'] );
+		$this->assertSame( 'weDocs Pro needs an update.', $offers['administrator']['title'] );
+		$this->assertStringContainsString( 'version 1.4.4 is installed', $offers['administrator']['text'] );
+		$this->assertSame( admin_url( 'admin-post.php?action=wedocs_update_pro_now&_wpnonce=' . wp_create_nonce( 'wedocs_update_pro_now' ) ), $offers['administrator']['url'] );
+	}
+
+	/**
 	 * Pro shows a private doc to logged-in users. While Pro is stopped that
 	 * widening is gone, and nothing Pro kept from visitors becomes readable:
 	 * WordPress hides the private doc, weDocs hides what is below it.
