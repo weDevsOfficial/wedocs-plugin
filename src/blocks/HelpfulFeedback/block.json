@@ -26,6 +26,7 @@
 			"__experimentalFontFamily": true,
 			"__experimentalFontWeight": true,
 			"__experimentalDefaultControls": {
+				"fontFamily": true,
 				"fontSize": true
 			}
 		},

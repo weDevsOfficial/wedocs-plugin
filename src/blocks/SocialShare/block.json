@@ -25,6 +25,12 @@
 	},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"anchor": true
 	},
 	"editorScript": "file:./index.js",

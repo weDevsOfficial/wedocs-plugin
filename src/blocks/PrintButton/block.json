@@ -16,7 +16,13 @@
 		}
 	},
 	"supports": {
-		"html": false
+		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		}
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",

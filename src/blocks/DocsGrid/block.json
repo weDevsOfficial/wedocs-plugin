@@ -17,6 +17,12 @@
 	},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"align": ["wide", "full"],
 		"anchor": true,
 		"color": {

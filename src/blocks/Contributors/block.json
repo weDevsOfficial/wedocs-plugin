@@ -30,7 +30,12 @@
 				"text": false
 			}
 		},
-		"typography": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"spacing": {
 			"margin": true,
 			"padding": true,

@@ -31,6 +31,7 @@
 			"__experimentalTextDecoration": true,
 			"__experimentalLetterSpacing": true,
 			"__experimentalDefaultControls": {
+				"fontFamily": true,
 				"fontSize": true
 			}
 		},

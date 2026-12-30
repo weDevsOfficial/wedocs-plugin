@@ -10,6 +10,12 @@
 	"example": {},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"anchor": true,
 		"align": ["left", "center", "right", "wide", "full"],
 		"spacing": {
