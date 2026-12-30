@@ -172,6 +172,42 @@ test.describe('Search of the doc page', () => {
     await page.unroute('**/search/count*');
   });
 
+  test('SR0012 : A result can be read under the pointer and after it has left', async () => {
+    await doc.openDoc(made[section].link);
+    await page.getByTestId(Selectors.docPage.search).click();
+    await doc.searchFor(word);
+    await expect(doc.searchResults()).toHaveCount(2);
+
+    // The lowest contrast of a text in the result with the ground behind it.
+    const contrast = () =>
+      doc.searchResults().first().evaluate(result => {
+        const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+        const paint = (colours: string[]) => {
+          pen.clearRect(0, 0, 1, 1);
+          for (const colour of ['#fff', ...colours]) {
+            pen.fillStyle = colour;
+            pen.fillRect(0, 0, 1, 1);
+          }
+          const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map(v => (v / 255 <= 0.03928 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const texts = [...result.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()));
+        return Math.min(
+          ...texts.map(e => {
+            const grounds: string[] = [];
+            for (let at: Element | null = e; at; at = at.parentElement) grounds.unshift(getComputedStyle(at).backgroundColor);
+            const [low, high] = [paint(grounds), paint([...grounds, getComputedStyle(e).color])].sort((x, y) => x - y);
+            return (high + 0.05) / (low + 0.05);
+          }),
+        );
+      });
+
+    await doc.searchResults().first().hover();
+    await expect.poll(contrast, { message: 'under the pointer' }).toBeGreaterThanOrEqual(4.5);
+    await page.locator(Selectors.docPage.searchField).hover();
+    await expect.poll(contrast, { message: 'after it has left' }).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('SR0007 : Enter keeps the page, the arrow keys walk through the results and Escape gives the focus back', async () => {
     await doc.openDoc(made[section].link);
     const opener = page.getByTestId(Selectors.docPage.searchSubmit);
