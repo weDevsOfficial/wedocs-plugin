@@ -190,7 +190,6 @@ class Frontend implements Hookable {
             'nonce'              => wp_create_nonce( 'wedocs-ajax' ),
             'ajaxurl'            => admin_url( 'admin-ajax.php' ),
             'powered'            => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),
-            'isSingleDoc'        => is_singular( 'docs' ),
             'isVendorDashboard'  => $this->is_dokan_vendor_dashboard(),
             'vendorDocsBaseUrl'  => $this->is_dokan_vendor_dashboard() && function_exists( 'dokan_get_navigation_url' )
                 ? trailingslashit( dokan_get_navigation_url( 'docs' ) )
@@ -206,18 +205,9 @@ class Frontend implements Hookable {
             'searchUrl'          => $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/quick' ) ),
             'sendErrorMsg'       => __( 'Your message could not be sent. Please try again.', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
-            'nonce'             => wp_create_nonce( 'wedocs-ajax' ),
             'style'             => WEDOCS_ASSETS . '/dist/print.css?v=11',
             'assetsUrl'         => WEDOCS_ASSETS,
-            'ajaxurl'           => admin_url( 'admin-ajax.php' ),
-            'powered'           => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),
             'isSingleDoc'       => true, // Always enable search modal functionality
-            'searchModal'       => $searchModal,
-            'docNavLabel'       => __( 'Doc: ', 'wedocs' ),
-            'searchBlankMsg'    => wedocs_get_search_note( __( 'Search the docs', 'wedocs' ), __( 'Type a word or a question to find an article.', 'wedocs' ) ),
-            'searchEmptyMsg'    => wedocs_get_search_note( __( 'Your search didn\'t match any documents', 'wedocs' ), __( 'Check the spelling, or try other words.', 'wedocs' ), true ),
-            'sectionNavLabel'   => __( 'Section: ', 'wedocs' ),
-            'searchModalColors' => wedocs_get_search_modal_active_colors(),
         ] );
     }
 
