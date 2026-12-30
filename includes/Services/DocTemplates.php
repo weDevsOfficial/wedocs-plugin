@@ -65,6 +65,13 @@ class DocTemplates implements Hookable {
     ];
 
     /**
+     * Options that a shortcode or a block can say for itself, with `on` or `off`.
+     *
+     * @var string[]
+     */
+    const OWN = [ 'show_heading', 'trending', 'recent', 'products', 'dark_topics', 'categories' ];
+
+    /**
      * Name of the parameter with the settings a preview tries out, and action of its nonce.
      *
      * @var string

@@ -105,6 +105,31 @@ class WeDocs_Docs_Grid_Block_Test extends WeDocs_Security_TestCase {
 	}
 
 	/**
+	 * What a block or a shortcode says goes for it alone, whatever the settings say.
+	 */
+	public function test_a_block_and_a_shortcode_choose_their_own_parts_of_help_desk() {
+		self::factory()->post->create( [ 'post_type' => 'docs', 'post_title' => 'Section', 'post_parent' => $this->docs['Alpha'] ] );
+
+		$parts = static function ( $html ) {
+			return array_keys( array_filter( [
+				'recent'      => str_contains( $html, 'data-testid="wedocs-home-recent"' ),
+				'products'    => str_contains( $html, 'data-testid="wedocs-home-list"' ),
+				'dark_topics' => str_contains( $html, 'topics--dark' ),
+				'categories'  => str_contains( $html, 'data-testid="wedocs-home-categories"' ),
+			] ) );
+		};
+
+		$desk = [ 'template' => 'help-desk' ];
+		$this->assertSame( [ 'products' ], $parts( $this->draw( $desk ) ) );
+		$this->assertSame( [ 'recent', 'products', 'dark_topics', 'categories' ], $parts( $this->draw( $desk + [ 'recent' => 'on', 'darkTopics' => 'on', 'categories' => 'on' ] ) ) );
+		$this->assertSame( [ 'categories' ], $parts( do_shortcode( '[wedocs template="help-desk" products="off" categories="on"]' ) ) );
+
+		update_option( 'wedocs_settings', [ 'templates' => [ 'recent' => 'on', 'categories' => 'on' ] ] );
+		$this->assertSame( [ 'recent', 'products', 'categories' ], $parts( $this->draw( $desk + [ 'recent' => '"><b>' ] ) ), 'Anything else is as in the settings.' );
+		$this->assertSame( [ 'products' ], $parts( $this->draw( $desk + [ 'recent' => 'off', 'categories' => 'off' ] ) ) );
+	}
+
+	/**
 	 * Fonts of a theme have quotes in their name, and the font is written into a stylesheet.
 	 */
 	public function test_the_font_of_the_page_numbers_reaches_the_site() {

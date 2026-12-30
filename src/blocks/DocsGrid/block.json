@@ -51,6 +51,31 @@
       "type": "string",
       "default": ""
     },
+    "trending": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "recent": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "products": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "darkTopics": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "categories": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
     "showHeading": {
       "type": "boolean",
       "default": true
