@@ -3,7 +3,7 @@ id: wedocs-ref-ai
 title: "AI"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [ai]
@@ -134,4 +134,4 @@ None in what they do. The window in the block editor is the same.
 - "Accept & Insert" puts the text at the end of the doc and not at the cursor.
 - The limits count requests and not what they cost.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

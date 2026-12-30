@@ -3,7 +3,7 @@ id: wedocs-ref-settings
 title: "Every setting"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [settings]
@@ -77,4 +77,4 @@ The AI provider, its model and its API key.
 
 40 settings.
 
-_Generated from free 7bc2e39c on 2026-12-30._
+_Generated from free 9f6c92ed on 2026-12-30._

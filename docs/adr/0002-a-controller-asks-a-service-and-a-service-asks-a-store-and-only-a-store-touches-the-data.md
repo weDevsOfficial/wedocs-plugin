@@ -3,7 +3,7 @@ id: wedocs-adr-0002
 title: "A controller asks a service and a service asks a store and only a store touches the data"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -90,4 +90,4 @@ Templates and block files are outside of the check, and some still read meta the
 
 ADR 0001, ADR 0003, ADR 0006, ADR 0018, ADR 0022, ADR 0026. Reference pages: [data and stores](reference/data-and-stores.md), [REST and permissions](reference/rest-and-permissions.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

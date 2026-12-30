@@ -3,7 +3,7 @@ id: wedocs-ref-bootstrap-and-container
 title: "Bootstrap and container"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [architecture, bootstrap]
@@ -107,4 +107,4 @@ An add-on that needs a service of weDocs asks `wedocs_get_container()` for it af
 
 `free:tests/support/boot-probe.php` prints every hook of a request, so that two versions can be compared. This is a tool to run by hand.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

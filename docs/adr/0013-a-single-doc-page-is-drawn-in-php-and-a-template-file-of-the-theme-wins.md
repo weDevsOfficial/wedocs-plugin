@@ -3,7 +3,7 @@ id: wedocs-adr-0013
 title: "A single doc page is drawn in PHP and a template file of the theme wins"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -95,4 +95,4 @@ The admin does not tell an owner that a theme overrides a template of weDocs.
 
 ADR 0012, ADR 0014, ADR 0016, ADR 0033, ADR 0034, ADR 0035, ADR 0044. Reference pages: [the site frontend](reference/site-frontend.md), [every hook](reference/hooks.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

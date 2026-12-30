@@ -3,7 +3,7 @@ id: wedocs-ref-engagement
 title: "Engagement"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [search, feedback, dashboard, faq]
@@ -159,4 +159,4 @@ The numbers and the routes are the same.
 - The widget "Was This Helpful" and the block "Need More Help" do not follow the switches under General, see ADR 0040 and ADR 0042.
 - FAQ are not part of the search, see ADR 0039.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

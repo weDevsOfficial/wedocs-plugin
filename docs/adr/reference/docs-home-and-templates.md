@@ -3,7 +3,7 @@ id: wedocs-ref-docs-home-and-templates
 title: "Docs home and templates"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [docs-home, templates]
@@ -137,4 +137,4 @@ The settings hold the same options and the same preview, only the frame around t
 - The block without a template does not follow the settings under Templates, see ADR 0030.
 - With `paginate`, Directory sorts the docs of one page only, see ADR 0031.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

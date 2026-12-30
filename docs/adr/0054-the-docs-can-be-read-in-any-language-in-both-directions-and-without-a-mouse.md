@@ -3,7 +3,7 @@ id: wedocs-adr-0054
 title: "The docs can be read in any language in both directions and without a mouse"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -98,4 +98,4 @@ The block "Last Updated" has words that cannot be translated, see ADR 0044. The 
 
 ADR 0010, ADR 0015, ADR 0037, ADR 0038, ADR 0044, ADR 0046; [single doc page](reference/single-doc-page.md), [docs home and templates](reference/docs-home-and-templates.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

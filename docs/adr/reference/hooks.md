@@ -3,7 +3,7 @@ id: wedocs-ref-hooks
 title: "Every PHP and JavaScript hook"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [hooks]
@@ -105,4 +105,4 @@ This page is generated from the running plugin and its code. Do not edit it by h
 3 in all.
 
 
-_Generated from free 7bc2e39c on 2026-12-30._
+_Generated from free 9f6c92ed on 2026-12-30._

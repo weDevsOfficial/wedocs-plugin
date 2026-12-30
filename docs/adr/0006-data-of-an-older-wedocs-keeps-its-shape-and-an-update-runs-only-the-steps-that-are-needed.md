@@ -3,7 +3,7 @@ id: wedocs-adr-0006
 title: "Data of an older weDocs keeps its shape and an update runs only the steps that are needed"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -92,4 +92,4 @@ There is no code that removes the tables or options when weDocs is deleted. That
 
 ADR 0002, ADR 0005, ADR 0007, ADR 0011, ADR 0025, ADR 0048. Reference pages: [upgrades and guards](reference/upgrades-and-guards.md), [blocks and data](reference/blocks-and-data.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

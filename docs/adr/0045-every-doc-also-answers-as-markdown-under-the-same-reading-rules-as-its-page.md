@@ -3,7 +3,7 @@ id: wedocs-adr-0045
 title: "Every doc also answers as Markdown under the same reading rules as its page"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -89,4 +89,4 @@ None found while verifying.
 
 ADR 0022, ADR 0023, ADR 0024, ADR 0041, ADR 0046, ADR 0053; [single doc page](reference/single-doc-page.md), [settings](reference/settings.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
