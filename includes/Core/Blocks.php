@@ -22,6 +22,8 @@ class Blocks implements Hookable {
         add_action( 'init', [ $this, 'register_blocks' ] );
         add_filter( 'block_categories_all', [ $this, 'register_block_category' ] );
         add_filter( 'render_block', [ $this, 'gate_pro_blocks' ], 10, 2 );
+        add_filter( 'render_block', [ $this, 'apply_font' ], 11, 2 );
+        add_action( 'enqueue_block_assets', [ $this, 'load_font_style' ] );
     }
 
     /**
@@ -104,6 +106,75 @@ class Blocks implements Hookable {
         }
 
         return $block_content;
+    }
+
+    /**
+     * Give a block the font its owner chose in the editor.
+     *
+     * For `render_block`. WordPress adds the class of the font to a block that
+     * prints its wrapper attributes. Some of ours draw their frame by hand.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param string $html  Rendered block.
+     * @param array  $block Block data.
+     *
+     * @return string
+     */
+    public function apply_font( $html, $block ) {
+        $font = $block['attrs']['fontFamily'] ?? '';
+
+        if ( ! is_string( $font ) || '' === $font || 0 !== strpos( (string) ( $block['blockName'] ?? '' ), 'wedocs/' ) ) {
+            return $html;
+        }
+
+        $tags = new \WP_HTML_Tag_Processor( (string) $html );
+
+        while ( $tags->next_tag() ) {
+            // A block can print its own styles before its frame.
+            if ( in_array( $tags->get_tag(), [ 'STYLE', 'SCRIPT' ], true ) ) {
+                continue;
+            }
+
+            $tags->add_class( 'has-' . sanitize_html_class( _wp_to_kebab_case( $font ) ) . '-font-family' );
+            $tags->add_class( 'wedocs-has-font' );
+            $this->print_font_style();
+
+            return $tags->get_updated_html();
+        }
+
+        return $html;
+    }
+
+    /**
+     * Load the rule for the font of a block into the editor.
+     *
+     * For `enqueue_block_assets`. On the site it comes with the first block that has a font.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function load_font_style() {
+        if ( is_admin() ) {
+            $this->print_font_style();
+        }
+    }
+
+    /**
+     * Load the rule that titles, buttons and fields of a block follow its font.
+     *
+     * A theme can give them a font of their own, which would win over the block.
+     *
+     * @return void
+     */
+    private function print_font_style() {
+        if ( ! wp_style_is( 'wedocs-block-font', 'registered' ) ) {
+            wp_register_style( 'wedocs-block-font', false, [], WEDOCS_VERSION );
+            wp_add_inline_style( 'wedocs-block-font', ':is(.wedocs-has-font,[class*="wp-block-wedocs-"][class*="-font-family"]) :is(h1,h2,h3,h4,h5,h6,button,input,textarea,select){font-family:inherit}' );
+        }
+
+        wp_enqueue_style( 'wedocs-block-font' );
     }
 
     /**

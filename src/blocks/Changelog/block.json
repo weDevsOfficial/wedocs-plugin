@@ -23,6 +23,12 @@
 	},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"multiple": false,
 		"anchor": true,
 		"align": ["wide", "full"],

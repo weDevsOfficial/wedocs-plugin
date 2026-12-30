@@ -325,13 +325,14 @@
 		},
 		"typography": {
 			"fontSize": true,
-			"fontFamily": true,
+			"__experimentalFontFamily": true,
 			"lineHeight": true,
 			"__experimentalFontWeight": true,
 			"__experimentalFontStyle": true,
 			"__experimentalTextTransform": true,
 			"__experimentalLetterSpacing": true,
 			"__experimentalDefaultControls": {
+				"fontFamily": true,
 				"fontSize": true,
 				"fontAppearance": true
 			}
