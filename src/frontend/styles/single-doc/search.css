@@ -81,8 +81,10 @@
               border-radius: 8px;
               box-shadow: none;
               font-size: 15px;
+              /* The script of the window paints it white when the pointer has left. */
+              background: none !important;
 
-              /* The script of the window paints a result under the pointer in the picked colour. */
+              /* And in the picked colour under the pointer. */
               &:is(:hover, :focus-visible) {
                 background: var(--wedocs-fe-hover) !important;
 
@@ -90,7 +92,7 @@
                   color: var(--wedocs-fe-accent) !important;
                 }
 
-                :is(.parent-doc-nav, .section-doc-nav, .doc-search-hit-path) {
+                :is(.doc-search-hit-excerpt, .parent-doc-nav, .section-doc-nav, .doc-search-hit-path) {
                   color: var(--wedocs-fe-muted) !important;
                 }
 
@@ -126,6 +128,16 @@
                   font-weight: 500;
                   line-height: 22px;
                   text-align: start;
+                }
+
+                .doc-search-hit-excerpt {
+                  color: var(--wedocs-fe-muted);
+                }
+
+                /* Its own colour, so that the ground behind it costs no contrast. */
+                .wedocs-mark {
+                  background: color-mix(in srgb, var(--wedocs-fe-accent) 20%, transparent) !important;
+                  color: var(--wedocs-fe-text);
                 }
 
                 .wd-docs-navigation {

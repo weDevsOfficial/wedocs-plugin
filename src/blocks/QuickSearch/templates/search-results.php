@@ -112,7 +112,7 @@ $result_image_type = $result_image_type ?? 'icon';
                     </p>
                     <div class="mt-1 flex flex-wrap gap-1">
                         <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
-                              style="background-color: <?php echo esc_attr( $doc_type_color ); ?>20; color: <?php echo esc_attr( $doc_type_color ); ?>;">
+                              style="background-color: <?php echo esc_attr( $doc_type_color ); ?>20; color: color-mix(in srgb, <?php echo esc_attr( $doc_type_color ); ?> 60%, var(--wedocs-modal-field-text-color, #111827));">
                             <?php echo esc_html( $doc_type ); ?>
                         </span>
                     </div>

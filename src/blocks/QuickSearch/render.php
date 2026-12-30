@@ -483,7 +483,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
                     <?php foreach ( $modal_docs_data['items'] as $item ) : ?>
                         <a href="<?php echo esc_url( $item['permalink'] ); ?>"
                            class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium mr-2 mb-2 transition-colors hover:opacity-80 no-underline"
-                           style="background-color: <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?>20; color: <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?>;"
+                           style="background-color: <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?>20; color: color-mix(in srgb, <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?> 60%, var(--wedocs-modal-field-text-color, #111827));"
                            target="_blank">
                             <?php echo esc_html( $item['title'] ); ?>
                         </a>

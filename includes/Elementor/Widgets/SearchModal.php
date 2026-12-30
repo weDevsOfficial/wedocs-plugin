@@ -395,7 +395,7 @@ class SearchModal extends Widget_Base {
             [
                 'label' => __('Result Hover Background', 'wedocs'),
                 'type' => Controls_Manager::COLOR,
-                'default' => '#3B82F6',
+                'default' => '#2563EB',
             ]
         );
 
@@ -442,7 +442,7 @@ class SearchModal extends Widget_Base {
         $modal_radius_unit = $settings['modal_border_radius']['unit'] ?? 'px';
         $modal_radius = "{$modal_radius_top}{$modal_radius_unit} {$modal_radius_right}{$modal_radius_unit} {$modal_radius_bottom}{$modal_radius_unit} {$modal_radius_left}{$modal_radius_unit}";
 
-        $result_hover = $settings['result_hover_color'] ?? '#3B82F6';
+        $result_hover = $settings['result_hover_color'] ?? '#2563EB';
         $result_icon_bg = $settings['result_icon_bg'] ?? '#D9EBFF';
         $result_icon_color = $settings['result_icon_color'] ?? '#3B82F6';
         ?>
@@ -699,7 +699,7 @@ class SearchModal extends Widget_Base {
             }
 
             .wedocs-sm__hit a:hover .wedocs-sm__hit-breadcrumb {
-                color: rgba(255, 255, 255, 0.7);
+                color: inherit;
             }
 
             .wedocs-sm__hit-icon {
@@ -730,7 +730,7 @@ class SearchModal extends Widget_Base {
             }
 
             .wedocs-sm__hit a:hover .wedocs-mark {
-                background: rgba(255, 255, 255, .3);
+                background: rgba(0, 0, 0, .25);
             }
 
             .wedocs-sm__hit-title {
@@ -743,7 +743,7 @@ class SearchModal extends Widget_Base {
 
             .wedocs-sm__hit-breadcrumb {
                 font-size: 12px;
-                color: #94a3b8;
+                color: #475569;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
