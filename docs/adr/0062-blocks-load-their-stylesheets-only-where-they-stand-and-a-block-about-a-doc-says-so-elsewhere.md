@@ -3,7 +3,7 @@ id: wedocs-adr-0062
 title: "Blocks load their stylesheets only where they stand and a block about a doc says so elsewhere"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -86,4 +86,4 @@ None found while verifying.
 
 ADR 0015, ADR 0030, ADR 0034, ADR 0044, ADR 0052; [blocks, shortcodes and Elementor](reference/blocks-shortcodes-and-elementor.md), [blocks and data](reference/blocks-and-data.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

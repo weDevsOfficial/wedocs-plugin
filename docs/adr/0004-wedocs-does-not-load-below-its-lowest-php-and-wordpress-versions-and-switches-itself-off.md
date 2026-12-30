@@ -3,7 +3,7 @@ id: wedocs-adr-0004
 title: "weDocs does not load below its lowest PHP and WordPress versions and switches itself off"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: architecture
@@ -84,4 +84,4 @@ The case of an old PHP needs an old PHP to be tested. It is a separate call of `
 
 ADR 0001, ADR 0005, ADR 0006, ADR 0017. Reference pages: [upgrades and guards](reference/upgrades-and-guards.md), [bootstrap and container](reference/bootstrap-and-container.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

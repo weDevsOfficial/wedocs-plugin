@@ -3,7 +3,7 @@ id: wedocs-adr-0030
 title: "The docs home is a shortcode or a block and one parameter list decides what it holds"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -102,4 +102,4 @@ A block without a template does not follow the settings for templates. This is o
 
 ADR 0022, ADR 0031, ADR 0032, ADR 0034, ADR 0039, ADR 0043, ADR 0056; [docs home and templates](reference/docs-home-and-templates.md), [blocks, shortcodes and Elementor](reference/blocks-shortcodes-and-elementor.md), [settings](reference/settings.md), [blocks and data](reference/blocks-and-data.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

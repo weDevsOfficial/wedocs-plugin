@@ -3,7 +3,7 @@ id: wedocs-adr-0067
 title: "Every block with a text offers the fonts of WordPress and all its text follows"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -39,7 +39,7 @@ In 2.6.6 some blocks had the picker and most had none. weDocs sets no font of it
 - **[Free]** On the site the frame of the block gets the class WordPress uses for the font. Blocks that draw their frame by hand get it from `free:includes/Core/Blocks.php::apply_font()`, which also skips the styles a block prints before its frame.
 - **[Free]** Titles, buttons and fields inside the block follow the font, also where the theme gives them another one: `::print_font_style()`. The rule is a few bytes and is loaded only with a block that has a font, and in the editor.
 - **[Free]** Code keeps its own font. A block inside the article that has a font of its own keeps it.
-- **[Free]** A block without a chosen font is printed exactly as before.
+- **[Free]** Without a choice the text of a block, its fields and the windows it opens have the font of the theme. The stylesheets with a reset say so for `.wedocs-document`, for example `free:src/blocks/QuickSearch/style.css`. The block itself is printed exactly as before.
 - **[Free]** Sizes are not part of it. The docs home and the doc page have sizes set by their template, and the single blocks have their own controls for them.
 
 ## Settings that change it
@@ -87,4 +87,4 @@ None found while verifying.
 
 ADR 0015, ADR 0030, ADR 0034, ADR 0062, ADR 0066; [blocks, shortcodes and Elementor](reference/blocks-shortcodes-and-elementor.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

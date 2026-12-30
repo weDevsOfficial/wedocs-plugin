@@ -3,7 +3,7 @@ id: wedocs-adr-0061
 title: "The list of docs that WordPress has stays open beside the screen of weDocs"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -88,4 +88,4 @@ Setting the parent with the quick edit of this list does not pass the check for 
 
 ADR 0008, ADR 0025, ADR 0026, ADR 0040, ADR 0063; [docs and sections](reference/docs-and-sections.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

@@ -3,7 +3,7 @@ id: wedocs-ref-overview
 title: "The whole system in pictures and tables"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [overview, architecture]
@@ -223,4 +223,4 @@ Every key is in [blocks and data](blocks-and-data.md).
 
 The table is written by hand. A new folder has to be added here.
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

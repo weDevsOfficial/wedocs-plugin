@@ -3,7 +3,7 @@ id: wedocs-adr-0011
 title: "A setting is described once in PHP and the screen draws itself from that"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: architecture
@@ -96,4 +96,4 @@ The app has the names and the order of its panels in a list of its own, `free:sr
 
 ADR 0003, ADR 0006, ADR 0008, ADR 0019, ADR 0020, ADR 0026, ADR 0051. Reference pages: [every setting](reference/settings.md), [data and stores](reference/data-and-stores.md), [the admin app](reference/admin-app.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

@@ -3,7 +3,7 @@ id: wedocs-adr-0058
 title: "Every open request has a limit for one address and a full limit answers 429"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -104,4 +104,4 @@ None found while verifying.
 
 ADR 0003, ADR 0039, ADR 0040, ADR 0041, ADR 0042, ADR 0047; [engagement](reference/engagement.md), [AI](reference/ai.md), [REST routes](reference/rest-routes.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

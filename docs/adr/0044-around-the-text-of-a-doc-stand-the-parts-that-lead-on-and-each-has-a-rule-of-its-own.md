@@ -3,7 +3,7 @@ id: wedocs-adr-0044
 title: "Around the text of a doc stand the parts that lead on and each has a rule of its own"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -104,4 +104,4 @@ The block "Last Updated" writes the words " ago" and its first text in English o
 
 ADR 0021, ADR 0023, ADR 0027, ADR 0033, ADR 0052, ADR 0054, ADR 0063; [single doc page](reference/single-doc-page.md), [settings](reference/settings.md), [hooks](reference/hooks.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
