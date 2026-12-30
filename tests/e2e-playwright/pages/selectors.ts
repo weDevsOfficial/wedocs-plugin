@@ -131,6 +131,7 @@ export const Selectors = {
     tilesPart: '[data-wedocs-part="docs-home-tiles"]',
     section: (id: number) => `wedocs-home-section-${id}`,
     band: 'wedocs-home-band',
+    trending: 'wedocs-home-trending',
     docOf: (id: number) => `wedocs-home-doc-${id}`,
 
     // The search dialog of the docs home.

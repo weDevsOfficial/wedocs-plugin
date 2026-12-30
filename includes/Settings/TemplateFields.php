@@ -49,9 +49,8 @@ class TemplateFields {
             $users  = array_keys( array_filter( $homes, static fn( $template ) => in_array( $option, $template->options(), true ) ) );
 
             if ( $users ) {
-                $fields[ "templates.$name" ] = $field + $home + [
+                $fields[ "templates.$name" ] = [ 'show_if' => [ 'templates.home' => $users ] + ( $field['show_if'] ?? [] ) ] + $field + $home + [
                     'default' => DocTemplates::OPTIONS[ $name ],
-                    'show_if' => [ 'templates.home' => $users ],
                 ];
             }
         }
@@ -262,6 +261,11 @@ class TemplateFields {
             ],
             'popular'   => self::on_off( __( 'Most-read articles', 'wedocs' ), __( 'Links to the four articles with the most views.', 'wedocs' ) ),
             'pattern'   => self::on_off( __( 'Icon pattern', 'wedocs' ), __( 'The icons of your docs in the background of the band.', 'wedocs' ) ),
+            'trending'  => self::on_off( __( 'Trending articles', 'wedocs' ), __( 'The ten articles with the most views as cards below the band, in place of the links in it.', 'wedocs' ) ),
+            'recent'    => self::on_off( __( 'Recently updated', 'wedocs' ), __( 'The ten articles that were changed last, as cards.', 'wedocs' ) ),
+            'products'  => self::on_off( __( 'Browse by product', 'wedocs' ), __( 'The list of your docs.', 'wedocs' ) ),
+            'dark_topics' => self::on_off( __( 'Dark background for the docs', 'wedocs' ), __( 'The list of your docs stands as cards on a dark band.', 'wedocs' ) ) + [ 'show_if' => [ 'templates.products' => [ 'on' ] ] ],
+            'categories' => self::on_off( __( 'Browse by category', 'wedocs' ), __( 'The sections of all your docs as cards.', 'wedocs' ) ),
             'columns'   => self::number( __( 'Columns', 'wedocs' ), __( 'On a wide screen. A narrow one has fewer.', 'wedocs' ), 2, 4 ),
             'articles'  => self::number( __( 'Articles per section', 'wedocs' ), __( 'The rest is one click away.', 'wedocs' ), 1, 8 ),
             'icons'     => self::on_off( __( 'Icons', 'wedocs' ), __( 'The icon you pick for a doc in the Docs screen. Gallery shows it only where a doc has no featured image.', 'wedocs' ) ),

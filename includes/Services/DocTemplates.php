@@ -57,6 +57,11 @@ class DocTemplates implements Hookable {
         'text'         => 'on',
         'count'        => 'on',
         'one_color'    => 'off',
+        'trending'     => 'off',
+        'recent'       => 'off',
+        'products'     => 'on',
+        'categories'   => 'off',
+        'dark_topics'  => 'off',
     ];
 
     /**
