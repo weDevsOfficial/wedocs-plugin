@@ -70,7 +70,7 @@
           font-size: 15px;
 
           .doc-empty-search {
-            padding: 40px 16px;
+            padding: 0;
           }
 
           #doc-search-list {

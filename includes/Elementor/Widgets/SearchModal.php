@@ -37,6 +37,10 @@ class SearchModal extends Widget_Base {
         return [ 'wedocs-mark' ];
     }
 
+    public function get_style_depends() {
+        return [ 'wedocs-search-note' ];
+    }
+
     public function get_keywords() {
         return ['search', 'modal', 'find', 'wedocs', 'cmd+k', 'documentation'];
     }
@@ -158,7 +162,7 @@ class SearchModal extends Widget_Base {
             [
                 'label' => __('Blank Search Message', 'wedocs'),
                 'type' => Controls_Manager::TEXT,
-                'default' => __('Search field cannot be blank', 'wedocs'),
+                'default' => __('Search the docs', 'wedocs'),
             ]
         );
 
@@ -419,6 +423,11 @@ class SearchModal extends Widget_Base {
     protected function render() {
         $settings = $this->get_settings_for_display();
 
+        // The hint fits our own words. An owner who wrote others said it there.
+        $blank      = (string) ( $settings['blank_message'] ?? '' );
+        $blank_note = wedocs_get_search_note( $blank, __( 'Search the docs', 'wedocs' ) === $blank ? __( 'Type a word or a question to find an article.', 'wedocs' ) : '' );
+        $empty_note = wedocs_get_search_note( (string) ( $settings['empty_message'] ?? '' ), __( 'Check the spelling, or try other words.', 'wedocs' ), true );
+
         $trigger_type = $settings['trigger_type'] ?? 'input';
         $show_shortcut = ($settings['show_shortcut'] ?? 'yes') === 'yes';
         $widget_id = $this->get_id();
@@ -497,7 +506,7 @@ class SearchModal extends Widget_Base {
                 </div>
                 <div class="wedocs-sm__body">
                     <div class="wedocs-sm__results">
-                        <div class="wedocs-sm__empty"><?php echo esc_html($settings['blank_message']); ?></div>
+                        <div class="wedocs-sm__empty"><?php echo $blank_note; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in wedocs_get_search_note(). ?></div>
                     </div>
                 </div>
             </div>
@@ -654,13 +663,6 @@ class SearchModal extends Widget_Base {
                 min-height: 60px;
             }
 
-            .wedocs-sm__empty {
-                text-align: center;
-                padding: 20px;
-                color: #94a3b8;
-                font-size: 14px;
-            }
-
             .wedocs-sm__list {
                 list-style: none;
                 margin: 0;
@@ -770,9 +772,9 @@ class SearchModal extends Widget_Base {
                 var $results = $modal.find('.wedocs-sm__results');
                 var $clear = $modal.find('.wedocs-sm__clear');
                 var allDocs = null;
-                // Without a `<` in the page: the two texts are escaped again where they are shown.
-                var emptyMsg = <?php echo wp_json_encode( (string) ( $settings['empty_message'] ?? '' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
-                var blankMsg = <?php echo wp_json_encode( (string) ( $settings['blank_message'] ?? '' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+                // HTML from wedocs_get_search_note(), which escapes the two texts. Without a `<` in the page.
+                var emptyMsg = <?php echo wp_json_encode( $empty_note, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+                var blankMsg = <?php echo wp_json_encode( $blank_note, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
 
                 // Load all docs
                 $.ajax({
@@ -820,13 +822,13 @@ class SearchModal extends Widget_Base {
                     $clear.toggle(val.length > 0);
 
                     if (!val) {
-                        $results.html('<div class="wedocs-sm__empty">' + escHtml(blankMsg) + '</div>');
+                        $results.html('<div class="wedocs-sm__empty">' + blankMsg + '</div>');
                         return;
                     }
 
                     var matches = searchDocs(val);
                     if (!matches.length) {
-                        $results.html('<div class="wedocs-sm__empty">' + escHtml(emptyMsg) + '</div>');
+                        $results.html('<div class="wedocs-sm__empty">' + emptyMsg + '</div>');
                         return;
                     }
 
@@ -861,14 +863,14 @@ class SearchModal extends Widget_Base {
                 $clear.on('click', function() {
                     $input.val('').focus();
                     $(this).hide();
-                    $results.html('<div class="wedocs-sm__empty">' + escHtml(blankMsg) + '</div>');
+                    $results.html('<div class="wedocs-sm__empty">' + blankMsg + '</div>');
                 });
 
                 function openModal() {
                     $modal.fadeIn(150);
                     $input.val('').focus();
                     $clear.hide();
-                    $results.html('<div class="wedocs-sm__empty">' + escHtml(blankMsg) + '</div>');
+                    $results.html('<div class="wedocs-sm__empty">' + blankMsg + '</div>');
                     $('body').css('overflow', 'hidden');
                 }
 

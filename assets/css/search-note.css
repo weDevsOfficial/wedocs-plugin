@@ -1,0 +1,56 @@
+/* What a search window shows in place of results. Made by wedocs_get_search_note(). */
+.wedocs-search-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 36px 16px 40px;
+  color: var(--wedocs-modal-field-text-color, var(--wedocs-fe-text, #16181d));
+  text-align: center;
+}
+
+.wedocs-search-note__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wedocs-fe-accent, #2563eb) 12%, transparent);
+  color: var(--wedocs-fe-accent, #2563eb);
+}
+
+.wedocs-search-note__icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.wedocs-search-note__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.wedocs-search-note__hint {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+/* The words may still be found in the text of a doc: no "nothing found" that is gone a moment later. */
+.wedocs-search-note--none {
+  animation: wedocs-search-note 0.2s 0.5s both;
+}
+
+.wedocs-search-note--none .wedocs-search-note__icon {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+}
+
+@keyframes wedocs-search-note {
+  from {
+    opacity: 0;
+  }
+}

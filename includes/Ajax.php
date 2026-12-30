@@ -304,7 +304,7 @@ class Ajax implements Hookable {
         $modal_styles      = wp_unslash( $_POST['modal_styles'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         $modal_styles      = is_string( $modal_styles ) ? json_decode( $modal_styles, true ) : $modal_styles;
         $modal_styles      = is_array( $modal_styles ) ? $modal_styles : [];
-        $empty_message     = __( 'No results found. Try different keywords.', 'wedocs' );
+        $empty_message     = __( 'No results found.', 'wedocs' );
         $result_image_type = isset( $_POST['result_image_type'] ) ? sanitize_text_field( $this->text( 'result_image_type' ) ) : 'icon';
         // phpcs:enable
 

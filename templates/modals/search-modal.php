@@ -48,7 +48,7 @@
             <div class='doc-search-dropdown-container'>
                 <section class='doc-search-hits'>
                     <div class='doc-empty-search'>
-                        <?php esc_html_e( 'Search field cannot be blank', 'wedocs' ); ?>
+                        <?php echo wedocs_get_search_note( __( 'Search the docs', 'wedocs' ), __( 'Type a word or a question to find an article.', 'wedocs' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?>
                     </div>
                 </section>
             </div>
