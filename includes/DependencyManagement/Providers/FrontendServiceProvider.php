@@ -21,6 +21,7 @@ use WeDevs\WeDocs\Services\SingleDoc;
 use WeDevs\WeDocs\Services\Voting;
 use WeDevs\WeDocs\Shortcode;
 use WeDevs\WeDocs\Stores\DocListStore;
+use WeDevs\WeDocs\Stores\DocStore;
 use WeDevs\WeDocs\Stores\TemplateStore;
 use WeDevs\WeDocs\Templates\TemplateManager;
 use WeDevs\WeDocs\Theme_Support;
@@ -65,7 +66,7 @@ class FrontendServiceProvider extends BaseServiceProvider {
      */
     public function register(): void {
         $this->share_with_implements_tags( DocListStore::class );
-        $this->share_with_implements_tags( DocsHome::class )->addArguments( [ DocListStore::class, DocAccess::class ] );
+        $this->share_with_implements_tags( DocsHome::class )->addArguments( [ DocListStore::class, DocAccess::class, DocStore::class ] );
         $this->share_with_implements_tags( DocTemplates::class )->addArgument( Settings::class );
         $this->share_with_implements_tags( SingleDoc::class )->addArguments( [ DocListStore::class, DocsHome::class ] );
         $this->share_with_implements_tags( Renderer::class )->addArguments( [ DocsHome::class, Voting::class, DocTemplates::class ] );

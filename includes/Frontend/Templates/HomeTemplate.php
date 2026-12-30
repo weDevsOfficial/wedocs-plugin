@@ -134,7 +134,7 @@ abstract class HomeTemplate {
      *
      * @param array    $data    See DocsHomePart::data().
      * @param array[]  $docs    See DocsHome::page().
-     * @param array    $options Values of its options, see DocTemplates::options().
+     * @param array    $options Values of its options, see DocTemplates::options(), and the `include` and `exclude` of the list.
      * @param DocsHome $home    Docs home.
      *
      * @return array
@@ -172,7 +172,7 @@ abstract class HomeTemplate {
         if ( isset( $uses['popular'] ) ) {
             $data['popular'] = [
                 'label' => Html::plain( __( 'Most read', 'wedocs' ) ),
-                'docs'  => 'on' === $options['popular'] ? array_map( [ self::class, 'article' ], $home->popular( 4 ) ) : [],
+                'docs'  => 'on' === $options['popular'] ? array_map( [ self::class, 'article' ], $home->popular( 4, $options ) ) : [],
             ];
         }
 

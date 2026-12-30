@@ -4,6 +4,7 @@ namespace WeDevs\WeDocs\Services;
 
 use WeDevs\WeDocs\Frontend\Icons;
 use WeDevs\WeDocs\Stores\DocListStore;
+use WeDevs\WeDocs\Stores\DocStore;
 
 /**
  * What the docs home, `[wedocs]`, shows to the current reader.
@@ -27,16 +28,25 @@ class DocsHome {
     private $access;
 
     /**
+     * Doc store.
+     *
+     * @var DocStore
+     */
+    private $tree;
+
+    /**
      * Constructor.
      *
      * @since WEDOCS_SINCE
      *
      * @param DocListStore $store  Doc list store.
      * @param DocAccess    $access Doc access.
+     * @param DocStore     $tree   Doc store.
      */
-    public function __construct( DocListStore $store, DocAccess $access ) {
+    public function __construct( DocListStore $store, DocAccess $access, DocStore $tree ) {
         $this->store  = $store;
         $this->access = $access;
+        $this->tree   = $tree;
     }
 
     /**
@@ -247,13 +257,14 @@ class DocsHome {
      *
      * @since WEDOCS_SINCE
      *
-     * @param int $limit Most articles.
+     * @param int   $limit Most articles.
+     * @param array $args  The `include` and `exclude` of page().
      *
      * @return \WP_Post[]
      */
-    public function popular( int $limit ): array {
+    public function popular( int $limit, array $args = [] ): array {
         // Some more, because the reader may not be allowed to read each.
-        return array_slice( array_values( $this->readable( $this->store->most_viewed( $limit * 5 ) ) ), 0, $limit );
+        return array_slice( array_values( $this->readable( $this->store->most_viewed( $limit * 5, $this->within( $args ) ) ) ), 0, $limit );
     }
 
     /**
@@ -261,12 +272,37 @@ class DocsHome {
      *
      * @since WEDOCS_SINCE
      *
-     * @param int $limit Most articles.
+     * @param int   $limit Most articles.
+     * @param array $args  The `include` and `exclude` of page().
      *
      * @return \WP_Post[]
      */
-    public function recent( int $limit ): array {
-        return array_slice( array_values( $this->readable( $this->store->last_changed( $limit * 5 ) ) ), 0, $limit );
+    public function recent( int $limit, array $args = [] ): array {
+        return array_slice( array_values( $this->readable( $this->store->last_changed( $limit * 5, $this->within( $args ) ) ) ), 0, $limit );
+    }
+
+    /**
+     * Get the arguments of WP_Query for the articles of the docs that page() lists.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param array $args The `include` and `exclude` of page().
+     *
+     * @return array<string, int[]>
+     */
+    private function within( array $args ): array {
+        $include = array_filter( wp_parse_id_list( $args['include'] ?? '' ) );
+        $exclude = array_filter( wp_parse_id_list( $args['exclude'] ?? '' ) );
+
+        // As get_pages(): next to `include`, `exclude` does not count.
+        if ( $include ) {
+            $below = $this->tree->descendant_ids( $include );
+
+            // WordPress reads an empty list as no limit.
+            return [ 'post__in' => $below ? $below : [ 0 ] ];
+        }
+
+        return $exclude ? [ 'post__not_in' => array_merge( $exclude, $this->tree->descendant_ids( $exclude ) ) ] : [];
     }
 
     /**

@@ -108,6 +108,8 @@ class Shortcode implements Hookable {
                 'total_pages'   => $page['pages'],
                 'template'      => (string) $args['template'],
                 'heading'       => sanitize_text_field( $args['heading'] ),
+                'include'       => $args['include'],
+                'exclude'       => $args['exclude'],
                 /**
                  * Filters whether docs home links open in a new tab.
                  *
