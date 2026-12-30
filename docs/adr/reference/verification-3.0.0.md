@@ -3,7 +3,7 @@ id: wedocs-ref-verification
 title: "Claims checked against the code (3.0.0)"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [verification]
@@ -12,7 +12,7 @@ last_verified: 2026-12-30
 
 # Claims checked against the code (3.0.0)
 
-Every citation of this folder was looked up in the code at free 7bc2e39c. Line numbers stand only here, because they move.
+Every citation of this folder was looked up in the code at free 9f6c92ed. Line numbers stand only here, because they move.
 
 ## How it was checked
 
@@ -37,7 +37,7 @@ Every citation of this folder was looked up in the code at free 7bc2e39c. Line n
 
 ## Citations
 
-611 places in the code are cited, 864 times, and all of them exist.
+613 places in the code are cited, 866 times, and all of them exist.
 
 | Place | Line | Cited in |
 |---|---|---|
@@ -67,12 +67,12 @@ Every citation of this folder was looked up in the code at free 7bc2e39c. Line n
 | `free:includes/Admin.php::trashed_docs_redirect()` | 65 | 0008, 0061 |
 | `free:includes/Admin/Admin.php::admin_footer_text()` | 61 | 0061 |
 | `free:includes/Admin/Admin.php::fix_tag_menu()` | 59 | 0008 |
-| `free:includes/Admin/App.php::app_capabilities()` | 183 | admin-app |
-| `free:includes/Admin/App.php::boot_data()` | 150 | 0008, 0020, admin-app |
-| `free:includes/Admin/App.php::enqueue()` | 42 | 0054, admin-app |
-| `free:includes/Admin/App.php::open()` | 41 | 0005, 0007 |
-| `free:includes/Admin/App.php::redirect_old_page()` | 44 | 0008 |
-| `free:includes/Admin/App.php::render()` | 116 | 0008, admin-app |
+| `free:includes/Admin/App.php::app_capabilities()` | 186 | admin-app |
+| `free:includes/Admin/App.php::boot_data()` | 151 | 0008, 0020, admin-app |
+| `free:includes/Admin/App.php::enqueue()` | 43 | 0054, admin-app |
+| `free:includes/Admin/App.php::open()` | 42 | 0005, 0007 |
+| `free:includes/Admin/App.php::redirect_old_page()` | 45 | 0008 |
+| `free:includes/Admin/App.php::render()` | 117 | 0008, admin-app |
 | `free:includes/Admin/Docs_List_Table.php::docs_list_columns_row()` | 40 | 0061 |
 | `free:includes/Admin/Docs_List_Table.php::helpfulness_metabox()` | 59 | 0061 |
 | `free:includes/Admin/Docs_List_Table.php::register_hooks()` | 38 | eval/business-questions, docs-and-sections |
@@ -116,6 +116,7 @@ Every citation of this folder was looked up in the code at free 7bc2e39c. Line n
 | `free:includes/Core/ProGuard.php::is_outdated()` | 76 | 0005 |
 | `free:includes/Core/ProGuard.php::pro_update_notice()` | 38 | 0005 |
 | `free:includes/Core/ProGuard.php::stop_outdated_pro()` | 110 | 0005, bootstrap-and-container |
+| `free:includes/Core/ProGuard.php::update_offer()` | 136 | 0005 |
 | `free:includes/Core/ProGuard.php::update_pro_now()` | 39 | 0005 |
 | `free:includes/Core/Widgets.php::Widgets` | 12 | bootstrap-and-container |
 | `free:includes/Core/Widgets.php::register_widget()` | 22 | blocks-shortcodes-and-elementor |
@@ -522,6 +523,7 @@ Every citation of this folder was looked up in the code at free 7bc2e39c. Line n
 | `free:src/admin/features/docs/model.ts::visibleDocs()` | 64 | 0065 |
 | `free:src/admin/features/faq/FaqScreen.tsx` | 1 | engagement |
 | `free:src/admin/features/migration/MigrationSteps.tsx` | 1 | docs-and-sections |
+| `free:src/admin/features/notices/Notices.tsx::ProUpdateNotice` | 154 | 0005 |
 | `free:src/admin/features/settings/PageCheck.tsx::PageCheck` | 16 | 0056, eval/business-questions |
 | `free:src/admin/features/settings/SettingsSearch.tsx::findSettings()` | 36 | 0011 |
 | `free:src/admin/features/settings/ShortcodeHelp.tsx` | 1 | docs-home-and-templates |
@@ -630,7 +632,7 @@ Every citation of this folder was looked up in the code at free 7bc2e39c. Line n
 | `free:tests/test-core-boot.php::test_boot_added_the_hooks_of_each_service_in_the_old_order()` | 94 | bootstrap-and-container |
 | `free:tests/test-db-version.php` | 1 | upgrades-and-guards |
 | `free:tests/test-doc-visibility.php` | 1 | 0023 |
-| `free:tests/test-pro-guard.php::test_private_docs_stay_hidden_from_visitors_while_pro_is_stopped()` | 295 | 0005 |
+| `free:tests/test-pro-guard.php::test_private_docs_stay_hidden_from_visitors_while_pro_is_stopped()` | 323 | 0005 |
 | `free:tests/test-security-block-settings.php` | 1 | security-model |
 | `free:tests/test-security-blocks-hidden-docs.php` | 1 | 0023 |
 | `free:tests/test-security-elementor-settings.php` | 1 | security-model |
@@ -653,4 +655,4 @@ Every citation of this folder was looked up in the code at free 7bc2e39c. Line n
 | `free:wedocs.php::wedocs_check_environment()` | 85 | 0004, bootstrap-and-container |
 | `free:wedocs.php::wedocs_get_container()` | 271 | 0001, bootstrap-and-container |
 
-_Generated from free 7bc2e39c on 2026-12-30._
+_Generated from free 9f6c92ed on 2026-12-30._

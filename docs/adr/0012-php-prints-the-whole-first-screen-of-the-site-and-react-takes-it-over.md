@@ -3,7 +3,7 @@ id: wedocs-adr-0012
 title: "PHP prints the whole first screen of the site and React takes it over"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -97,4 +97,4 @@ Only the feedback part has a test that React finds the drawing of PHP unchanged,
 
 ADR 0002, ADR 0013, ADR 0014, ADR 0015, ADR 0016, ADR 0030, ADR 0039, ADR 0040, ADR 0043, ADR 0046. Reference pages: [the site frontend](reference/site-frontend.md), [every REST route](reference/rest-routes.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

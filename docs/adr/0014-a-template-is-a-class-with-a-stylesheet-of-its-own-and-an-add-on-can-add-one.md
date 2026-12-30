@@ -3,7 +3,7 @@ id: wedocs-adr-0014
 title: "A template is a class with a stylesheet of its own and an add-on can add one"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -98,4 +98,4 @@ None found while verifying.
 
 ADR 0012, ADR 0013, ADR 0015, ADR 0019, ADR 0030, ADR 0031, ADR 0032, ADR 0033, ADR 0051. Reference pages: [the site frontend](reference/site-frontend.md), [every setting](reference/settings.md), [every hook](reference/hooks.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

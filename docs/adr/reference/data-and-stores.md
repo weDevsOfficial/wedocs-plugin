@@ -3,7 +3,7 @@ id: wedocs-ref-data-and-stores
 title: "Data and stores"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [storage, architecture]
@@ -120,4 +120,4 @@ There is no filter to replace a store. An add-on asks the service, or uses the f
 - The tables, options and meta keys stay when weDocs is deleted.
 - Some template files and Elementor widgets still read meta without a store.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

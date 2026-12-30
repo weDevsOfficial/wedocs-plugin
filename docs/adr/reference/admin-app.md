@@ -3,7 +3,7 @@ id: wedocs-ref-admin-app
 title: "The admin app"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [admin, architecture]
@@ -141,4 +141,4 @@ ADR 0010 lists them. A screen of an add-on is a route like any other.
 - Notices of WordPress and of other plugins do not show on this page.
 - A panel of the settings needs an entry in the list of the app as well as its description in PHP, see ADR 0011.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

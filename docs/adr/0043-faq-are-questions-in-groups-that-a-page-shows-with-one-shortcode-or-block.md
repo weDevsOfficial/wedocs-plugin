@@ -3,7 +3,7 @@ id: wedocs-adr-0043
 title: "FAQ are questions in groups that a page shows with one shortcode or block"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -100,4 +100,4 @@ None found while verifying.
 
 ADR 0026, ADR 0028, ADR 0030, ADR 0045; [engagement](reference/engagement.md), [REST routes](reference/rest-routes.md), [blocks, shortcodes and Elementor](reference/blocks-shortcodes-and-elementor.md), [blocks and data](reference/blocks-and-data.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

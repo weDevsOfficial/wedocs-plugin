@@ -3,7 +3,7 @@ id: wedocs-adr-0049
 title: "Elementor gets widgets for the parts of the docs and one ready template for the page"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -92,4 +92,4 @@ The widget "Was This Helpful" does not look at `general.helpful`. The file for a
 
 ADR 0034, ADR 0039, ADR 0040, ADR 0042, ADR 0052; [blocks, shortcodes and Elementor](reference/blocks-shortcodes-and-elementor.md), [settings](reference/settings.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

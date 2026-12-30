@@ -3,7 +3,7 @@ id: wedocs-adr-0035
 title: "The docs fill the window or keep a width that the owner chooses while the theme keeps the rest"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -90,4 +90,4 @@ The rules were tested with a number of themes, not with all.
 
 ADR 0015, ADR 0033, ADR 0034, ADR 0036, ADR 0038, ADR 0060; [single doc page](reference/single-doc-page.md), [docs home and templates](reference/docs-home-and-templates.md), [settings](reference/settings.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

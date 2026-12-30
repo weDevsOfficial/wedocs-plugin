@@ -3,7 +3,7 @@ id: wedocs-ref-docs-and-sections
 title: "Docs and sections"
 status: Accepted
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 areas: [docs, visibility]
@@ -162,4 +162,4 @@ Routes, rights and data are the same.
 - Setting a parent in the list of WordPress does not check the number of levels, see ADR 0061.
 - weDocs makes no redirects when an address changes, see ADR 0053.
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

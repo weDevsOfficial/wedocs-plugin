@@ -3,7 +3,7 @@ id: wedocs-adr-0007
 title: "PHP hooks are a promise and a contract check guards every public name"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -88,4 +88,4 @@ The baseline is that of 2.6.6. A hook that is new in 3.0.0 can still be renamed 
 
 ADR 0003, ADR 0006, ADR 0010, ADR 0018, ADR 0019. Reference pages: [every hook](reference/hooks.md), [build, release and tests](reference/build-release-and-tests.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

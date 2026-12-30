@@ -3,7 +3,7 @@ id: wedocs-adr-0033
 title: "The page of a doc has three looks that share one markup"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -95,4 +95,4 @@ None found while verifying.
 
 ADR 0013, ADR 0014, ADR 0034, ADR 0035, ADR 0038, ADR 0052; [single doc page](reference/single-doc-page.md), [settings](reference/settings.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

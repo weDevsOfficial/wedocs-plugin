@@ -3,7 +3,7 @@ id: wedocs-adr-0005
 title: "weDocs and its Pro add-on run only as a matching pair"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -42,8 +42,9 @@ A site updates weDocs and the Pro add-on at different times. When the add-on is 
 - **[Free]** `::stop_outdated_pro()` runs on `plugins_loaded` at priority 1, before any release of the add-on starts. It takes back the start of the add-on. The licence check and the updater of the add-on stay, because the site needs them to get the new release.
 - **[Free]** A stopped add-on counts as absent: `free:includes/functions.php::wedocs_is_pro_active()` and `::wedocs_pro_exists()` answer false, and the filter `wedocs_is_pro_exists` stays false because only a running add-on answers it.
 - **[Free]** The other direction is the job of the add-on: it makes the same check against weDocs and does not start on one that is too old. The comment of `free:includes/Core/ProGuard.php::ProGuard` names this.
-- **[Free]** `::pro_update_notice()` shows "weDocs Pro needs an update" with both version numbers and a button. Only a user with `update_plugins` sees it.
-- **[Free]** The button calls `::update_pro_now()`: it checks the nonce and `update_plugins`, asks for a fresh update offer and hands over to the plugin update of WordPress. Without an offer the user goes back to the plugins screen and reads that the license has to be active.
+- **[Free]** `::update_offer()` holds what to say: "weDocs Pro needs an update", both version numbers and the address of the update. Only a user with `update_plugins` gets it.
+- **[Free]** `::pro_update_notice()` prints it as a notice on the pages of WordPress. The page of weDocs prints no notices (`free:includes/Admin/App.php::open()`), so the app gets the same offer with its start data and shows it as a bar above every screen (`free:src/admin/features/notices/Notices.tsx::ProUpdateNotice`).
+- **[Free]** The button calls `free:includes/Core/ProGuard.php::update_pro_now()`: it checks the nonce and `update_plugins`, asks for a fresh update offer and hands over to the plugin update of WordPress. Without an offer the user goes back to the plugins screen and reads that the license has to be active.
 - **[Free]** Nothing is updated without that click.
 
 ## Settings that change it
@@ -71,11 +72,11 @@ A plugin that half works is worse than one that is off, because its parts count 
 
 ## Recommendations
 
-Show the state in the app of weDocs too. See the known gap.
+Do not offer an upgrade inside the app while an add-on is paused. See the known gap.
 
 ## Known gaps
 
-The notice is an admin notice of WordPress. The page of weDocs removes all admin notices when it opens (`free:includes/Admin/App.php::open()`), so the notice is seen on every other admin screen but not there. Inside the app the screens of the add-on look as on a site that never had it.
+Below the bar, the screens of the add-on and the button "Upgrade to Pro" look as on a site that never had it.
 
 ## Rules for agents
 
@@ -88,4 +89,4 @@ The notice is an admin notice of WordPress. The page of weDocs removes all admin
 
 ADR 0001, ADR 0004, ADR 0006, ADR 0019, ADR 0052, ADR 0055. Reference pages: [upgrades and guards](reference/upgrades-and-guards.md), [bootstrap and container](reference/bootstrap-and-container.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

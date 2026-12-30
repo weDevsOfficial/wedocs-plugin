@@ -3,7 +3,7 @@ id: wedocs-adr-0026
 title: "Administrators and editors work on the docs and each doc is asked for its own rights"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -103,4 +103,4 @@ None found while verifying.
 
 ADR 0003, ADR 0008, ADR 0022, ADR 0025, ADR 0043, ADR 0050, ADR 0052; [docs and sections](reference/docs-and-sections.md), [REST routes](reference/rest-routes.md), [settings](reference/settings.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

@@ -3,7 +3,7 @@ id: wedocs-adr-0015
 title: "Site styles stay inside weDocs and never restyle the theme"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: architecture
@@ -94,4 +94,4 @@ The old stylesheet `src/assets/less/frontend.less` of the doc page and of theme 
 
 ADR 0012, ADR 0013, ADR 0014, ADR 0035, ADR 0036, ADR 0037. Reference pages: [the site frontend](reference/site-frontend.md), [the admin app](reference/admin-app.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

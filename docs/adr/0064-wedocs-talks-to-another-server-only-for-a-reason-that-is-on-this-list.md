@@ -3,7 +3,7 @@ id: wedocs-adr-0064
 title: "weDocs talks to another server only for a reason that is on this list"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 7bc2e39c"
+as_of: "free 9f6c92ed"
 scope: free
 look: both
 kind: business-rule
@@ -93,4 +93,4 @@ None found while verifying.
 
 ADR 0029, ADR 0041, ADR 0047, ADR 0052, ADR 0055, ADR 0057; [AI](reference/ai.md), [engagement](reference/engagement.md).
 
-_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
