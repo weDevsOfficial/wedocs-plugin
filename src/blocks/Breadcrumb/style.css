@@ -127,8 +127,8 @@
   word-break: normal;
 }
 
-/* The font of the theme, as the text around it. The reset above sets one of its own. */
-.wedocs-document:has(> .wedocs-breadcrumb),
-.wedocs-document.wedocs-breadcrumb-block {
+/* The font of the theme, as the text around it. The reset above sets one of its own.
+   Twice the class: the reset comes later in the built file. */
+.wedocs-document.wedocs-document {
     font-family: inherit;
 }
