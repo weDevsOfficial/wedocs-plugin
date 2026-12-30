@@ -1,0 +1,359 @@
+/* ─── List of docs ─── */
+
+.wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
+  position: sticky;
+  /* A popover brings a frame and a place of its own. */
+  inset: auto;
+  top: var(--wp-admin--admin-bar--height, 0px);
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  grid-column: 1;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
+  margin: 0;
+  padding: 32px 0;
+  padding-inline-end: 28px;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--doc-quiet);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.wedocs-frontend.wedocs-docpage :is(.wedocs-docpage__open, .wedocs-docpage__close) {
+  display: none;
+}
+
+.wedocs-frontend.wedocs-docpage > .wedocs-sidebar {
+  h3.widget-title {
+    flex: none;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    color: var(--doc-title);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: inherit;
+    text-align: start;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  /* The way to the other docs: looks like a select, and is a list of links. */
+  .wedocs-docpage__picker {
+    position: relative;
+    flex: none;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin: 0;
+      padding: 9px 12px;
+      border: 1px solid var(--wedocs-fe-field-border);
+      border-radius: 8px;
+      background: var(--wedocs-fe-surface);
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: '';
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin-inline-start: auto;
+        background: var(--doc-quiet);
+        mask: var(--doc-chevron) center / contain no-repeat;
+      }
+
+      &:hover {
+        border-color: var(--wedocs-fe-control-border);
+      }
+    }
+
+    &[open] summary::after {
+      rotate: 180deg;
+    }
+
+    h3.widget-title {
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    ul {
+      position: absolute;
+      z-index: 20;
+      inset-inline: 0;
+      top: calc(100% + 6px);
+      max-height: min(360px, 60vh);
+      margin: 0;
+      padding: 6px;
+      border: 1px solid var(--doc-line);
+      border-radius: 10px;
+      overflow-y: auto;
+      background: var(--wedocs-fe-surface);
+      box-shadow: 0 12px 32px rgb(17 24 39 / 0.12);
+      list-style: none;
+    }
+
+    li {
+      margin: 0;
+      padding: 0;
+    }
+
+    li a {
+      display: block;
+      padding: 9px 10px;
+      border-radius: 6px;
+      color: var(--doc-quiet);
+      font-size: 15px;
+      line-height: 22px;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      &:hover {
+        background: var(--wedocs-fe-hover);
+        color: var(--doc-title);
+      }
+    }
+  }
+
+  .wedocs-single-search-input {
+    position: relative;
+    flex: none;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+
+    .search-field {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      margin: 0;
+      padding: 0;
+      padding-inline: 38px 52px;
+      border: 1px solid var(--wedocs-fe-field-border);
+      border-radius: 8px;
+      background: var(--wedocs-fe-surface);
+      color: var(--doc-title);
+      font-size: 15px;
+      box-shadow: none;
+      appearance: none;
+      cursor: pointer;
+
+      &::placeholder {
+        color: var(--wedocs-fe-muted);
+        opacity: 1;
+      }
+
+      &:hover {
+        border-color: var(--wedocs-fe-control-border);
+      }
+    }
+
+    .search-submit {
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      min-width: 0;
+      height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      cursor: pointer;
+
+      path {
+        fill: var(--wedocs-fe-muted);
+      }
+    }
+
+    .short-key {
+      position: absolute;
+      inset-block: 10px;
+      inset-inline: auto 10px;
+      display: flex;
+      align-items: center;
+      width: auto;
+      height: 24px;
+      margin: 0;
+      padding: 0 7px;
+      border: 1px solid var(--doc-line);
+      border-radius: 6px;
+      background: var(--wedocs-fe-surface);
+      color: var(--wedocs-fe-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+  }
+
+  ul.doc-nav-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    /* Room for the focus ring, which the scrolling would cut. */
+    margin: 0 -4px;
+    padding: 0 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    list-style: none;
+
+    li {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      > a {
+        display: flex;
+        align-items: flex-start;
+        margin: 0;
+        padding: 6px 8px;
+        padding-inline-start: 32px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--doc-quiet);
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 22px;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: color 0.15s;
+
+        &::before {
+          content: none;
+        }
+
+        &:hover {
+          background: none;
+          color: var(--doc-title);
+        }
+      }
+
+      /* The arrow is the last thing in the link and stands first, in the room before the title. */
+      > a > .wedocs-caret {
+        display: flex;
+        order: -1;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        float: none;
+        align-self: flex-start;
+        width: 28px;
+        height: 28px;
+        margin-block: -3px;
+        margin-inline: -30px 2px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: inherit;
+
+        &::before {
+          content: '';
+          width: 16px;
+          height: 16px;
+          background: currentcolor;
+          mask: var(--doc-chevron) center / contain no-repeat;
+        }
+
+        &:hover {
+          background: var(--wedocs-fe-hover);
+          color: var(--doc-title);
+        }
+      }
+
+      &.wd-state-open > a > .wedocs-caret::before {
+        rotate: 180deg;
+      }
+
+      &.wd-state-closed > ul.children {
+        display: none;
+      }
+
+      /* Folder and page, while the settings of weDocs Pro ask for icons. */
+      > a.on::before {
+        content: '\f0f6';
+        flex: none;
+        width: 24px;
+        margin: 0;
+        color: inherit;
+        font-family: wedocs;
+        font-weight: 400;
+        opacity: 0.75;
+      }
+
+      &.page_item_has_children > a.on::before {
+        content: '\f07c';
+      }
+
+      > a.on > .wedocs-caret {
+        order: -2;
+      }
+    }
+
+    > li + li {
+      margin-top: 6px;
+    }
+
+    > li > a {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    > li.wd-state-open > a,
+    li:is(.current_page_parent, .current_page_ancestor) > a {
+      color: var(--doc-title);
+    }
+
+    ul.children {
+      margin: 2px 0 6px;
+      margin-inline: 24px 0;
+      padding: 0;
+      border: 0;
+      list-style: none;
+
+      li > a {
+        padding-inline-start: 8px;
+      }
+
+      li.page_item_has_children > a {
+        padding-inline-start: 32px;
+      }
+    }
+
+    li.current_page_item > a,
+    li.current_page_item > a:hover {
+      background: var(--wedocs-fe-nav-bg, none);
+      color: var(--wedocs-fe-nav-text, var(--wedocs-fe-accent));
+      font-weight: 600;
+
+      > .wedocs-caret:hover {
+        background: none;
+        color: inherit;
+      }
+    }
+  }
+}

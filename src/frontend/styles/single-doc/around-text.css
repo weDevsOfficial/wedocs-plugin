@@ -1,0 +1,223 @@
+/* ─── Around the text ─── */
+
+.wedocs-frontend.wedocs-docpage .wedocs-doc-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: auto;
+  margin: 44px 0 0;
+  padding: 28px 0;
+  border: 0;
+  border-block: 1px solid var(--doc-line);
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  > span {
+    float: none;
+    width: auto;
+
+    &::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--wedocs-fe-muted);
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+
+  .nav-next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--doc-heading);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--wedocs-fe-accent);
+    }
+  }
+
+  .wedocs-doc-nav__arrow {
+    display: none;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage footer.entry-footer.wedocs-entry-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px 0 0;
+  border: 0;
+  text-align: start;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+
+  .help-content,
+  .feedback-content {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--doc-quiet);
+    font-size: 15px;
+  }
+
+  .help-button {
+    display: block;
+    margin: 0;
+  }
+
+  .help-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: inherit;
+    line-height: 24px;
+  }
+
+  /* The date stands above the text. */
+  :is(.help-icon, time, .wedocs-article-author) {
+    display: none;
+  }
+
+  .wedocs-help-link {
+    display: block;
+    font-size: inherit;
+  }
+
+  .wedocs-feedback-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    line-height: 24px;
+    text-align: start;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  .vote-link-wrap {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .vote-link-wrap a.wedocs-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    min-height: 40px;
+    margin: 0;
+    padding: 7px 16px;
+    border: 1px solid var(--wedocs-fe-field-border);
+    border-radius: 8px;
+    background: var(--wedocs-fe-surface);
+    /* The old rules for the two colours are `!important`. */
+    color: var(--doc-heading) !important;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--wedocs-fe-accent);
+      background: var(--wedocs-fe-surface);
+      color: var(--wedocs-fe-accent) !important;
+    }
+
+    &:empty {
+      display: none;
+    }
+
+    .count {
+      width: auto;
+      height: auto;
+      margin-inline: 8px 0;
+      border-radius: 0;
+      background: none;
+      color: var(--wedocs-fe-muted);
+      font-size: 13px;
+      line-height: 24px;
+    }
+  }
+
+  .wedocs-alert {
+    width: auto;
+    margin: 0;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 24px;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage > .wedocs-single-content footer.entry-footer.wedocs-entry-footer .help-content .help-panel #wedocs-stuck-modal {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  /* As above. */
+  color: var(--wedocs-fe-accent) !important;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.wedocs-frontend.wedocs-docpage :is(.wedocs-alert-success, .wedocs-alert-danger) {
+  border: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 24px;
+
+  &.wedocs-alert-success {
+    background: #ecf8f0;
+    color: #1c6b3c;
+  }
+
+  &.wedocs-alert-danger {
+    background: #fdeeec;
+    color: var(--wedocs-fe-error);
+  }
+}

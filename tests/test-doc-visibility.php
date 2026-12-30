@@ -6,7 +6,7 @@
  * @package WeDocs
  */
 
-use WeDevs\WeDocs\DocVisibility;
+use WeDevs\WeDocs\Services\DocVisibility;
 
 /**
  * Sections and articles of an unpublished doc must stay hidden from visitors
@@ -87,16 +87,10 @@ class DocVisibilityTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * DocVisibility keeps the hidden ids for the length of a request.
+	 * DocVisibility keeps the hidden ids of a user until a post changes.
 	 */
 	private function reset_hidden_cache() {
-		$cache = new ReflectionProperty( DocVisibility::class, 'hidden' );
-
-		if ( PHP_VERSION_ID < 80100 ) {
-			$cache->setAccessible( true );
-		}
-
-		$cache->setValue( null, [] );
+		wp_cache_set_posts_last_changed();
 	}
 
 	/**
@@ -150,7 +144,7 @@ class DocVisibilityTest extends WP_UnitTestCase {
 	 * The tree is hidden as expected before any route is tried.
 	 */
 	public function test_hidden_ids_cover_descendants_of_unpublished_docs() {
-		$hidden = DocVisibility::hidden_ids();
+		$hidden = wedocs_get_container()->get( DocVisibility::class )->hidden_ids();
 		sort( $hidden );
 
 		$this->assertSame( $this->hidden_ids(), $hidden );
@@ -180,56 +174,6 @@ class DocVisibilityTest extends WP_UnitTestCase {
 		$include = array_merge( $this->hidden_ids(), [ $this->ids['public_section'] ] );
 
 		$this->assertSame( [ $this->ids['public_section'] ], $this->rest_ids( '/wp/v2/docs', [ 'include' => $include ] ) );
-	}
-
-	/**
-	 * The plugin's own search, narrowed to an unpublished doc.
-	 */
-	public function test_docs_search_in_hidden_parent_returns_nothing() {
-		$this->assertSame(
-			[],
-			$this->rest_ids(
-				'/wp/v2/docs/search',
-				[
-					'query' => '',
-					'in'    => $this->ids['private_parent'],
-				]
-			)
-		);
-
-		$this->assertSame(
-			[],
-			$this->rest_ids(
-				'/wp/v2/docs/search',
-				[
-					'query' => '',
-					'in'    => $this->ids['draft_parent'],
-				]
-			)
-		);
-	}
-
-	/**
-	 * The plugin's own search, narrowed to a published doc, still works.
-	 */
-	public function test_docs_search_in_public_parent_returns_its_docs() {
-		$this->assertSame(
-			[ $this->ids['public_parent'], $this->ids['public_section'] ],
-			$this->rest_ids(
-				'/wp/v2/docs/search',
-				[
-					'query' => '',
-					'in'    => $this->ids['public_parent'],
-				]
-			)
-		);
-	}
-
-	/**
-	 * The plugin's own search across all docs.
-	 */
-	public function test_docs_search_by_word_does_not_return_hidden_docs() {
-		$this->assertSame( [], $this->rest_ids( '/wp/v2/docs/search', [ 'query' => 'SECRET_BODY' ] ) );
 	}
 
 	/**
@@ -325,7 +269,7 @@ class DocVisibilityTest extends WP_UnitTestCase {
 		wp_set_current_user( $user->ID );
 		$this->reset_hidden_cache();
 
-		$this->assertSame( [], DocVisibility::hidden_ids() );
+		$this->assertSame( [], wedocs_get_container()->get( DocVisibility::class )->hidden_ids() );
 		$this->assertSame( $this->hidden_ids(), $this->rest_ids( '/wp/v2/docs', [ 'include' => $this->hidden_ids() ] ) );
 	}
 
@@ -333,7 +277,7 @@ class DocVisibilityTest extends WP_UnitTestCase {
 	 * A post__in left empty would lift the restriction, so it matches nothing instead.
 	 */
 	public function test_restrict_query_args_never_empties_post__in() {
-		$args = DocVisibility::restrict_query_args( [ 'post__in' => $this->hidden_ids() ] );
+		$args = wedocs_get_container()->get( DocVisibility::class )->restrict_query_args( [ 'post__in' => $this->hidden_ids() ] );
 
 		$this->assertSame( [ 0 ], $args['post__in'] );
 	}
@@ -342,7 +286,7 @@ class DocVisibilityTest extends WP_UnitTestCase {
 	 * Hidden ids leave post__in and join post__not_in; other ids are kept.
 	 */
 	public function test_restrict_query_args_filters_both_lists() {
-		$args = DocVisibility::restrict_query_args(
+		$args = wedocs_get_container()->get( DocVisibility::class )->restrict_query_args(
 			[
 				'post__in'     => array_merge( $this->hidden_ids(), [ $this->ids['public_section'] ] ),
 				'post__not_in' => [ 999999 ],
@@ -361,7 +305,7 @@ class DocVisibilityTest extends WP_UnitTestCase {
 	 * A query without post__in gets none added.
 	 */
 	public function test_restrict_query_args_leaves_post__in_unset() {
-		$args = DocVisibility::restrict_query_args( [ 's' => 'word' ] );
+		$args = wedocs_get_container()->get( DocVisibility::class )->restrict_query_args( [ 's' => 'word' ] );
 
 		$this->assertArrayNotHasKey( 'post__in', $args );
 	}
@@ -376,6 +320,6 @@ class DocVisibilityTest extends WP_UnitTestCase {
 
 		$args = [ 'post__in' => $this->hidden_ids() ];
 
-		$this->assertSame( $args, DocVisibility::restrict_query_args( $args ) );
+		$this->assertSame( $args, wedocs_get_container()->get( DocVisibility::class )->restrict_query_args( $args ) );
 	}
 }

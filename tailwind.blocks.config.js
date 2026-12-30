@@ -2,11 +2,12 @@
 
 // Config for the four block stylesheets that carry Tailwind utilities
 // (Breadcrumb, Sidebar, DocNavigation, QuickSearch). Loaded through `@config`
-// from each of them, exactly like tailwind.config.js is for the admin app.
+// from each of them.
 //
-// Same `important` scope and class-based dark mode as tailwind.config.js. The
-// difference is `content`: the block stylesheets are meant to scan the block
-// sources and the front-end templates only, never the admin app under src/, so
+// `important` scopes every utility to the weDocs container. `darkMode` gates
+// `dark:` behind a `.dark` class that weDocs never sets, so a system in dark
+// mode does not turn the blocks dark. The stylesheets are meant to scan the
+// block sources and the front-end templates only, never the admin app under src/, so
 // a block ships the utilities the blocks use instead of every class the admin
 // app uses. Tailwind 4 still auto-detects sources project-wide on top of this
 // list, so each stylesheet also carries `@source not` exclusions for the admin

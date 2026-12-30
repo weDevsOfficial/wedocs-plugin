@@ -2,15 +2,21 @@
 
 namespace WeDevs\WeDocs\Theme;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+
 /**
  * 2015
  */
-class Twenty_Fifteen {
+class Twenty_Fifteen implements Hookable {
 
     /**
-     * Constructor
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         // remove main actions
         remove_action( 'wedocs_before_main_content', 'wedocs_template_wrapper_start', 10 );
         remove_action( 'wedocs_after_main_content', 'wedocs_template_wrapper_end', 10 );

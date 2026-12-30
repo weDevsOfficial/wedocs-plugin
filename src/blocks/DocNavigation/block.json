@@ -15,6 +15,12 @@
 	},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"spacing": {
 			"padding": true,
 			"margin": true

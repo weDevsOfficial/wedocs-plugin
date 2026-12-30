@@ -18,6 +18,7 @@ import {
 	SpacingPanel,
 	BorderPanel
 } from '../commonControls/CommonControls';
+import { aiNotReadyText, isAiReady } from '../../editor/aiReady';
 
 export default function Edit({ attributes, setAttributes, clientId }) {
 	const {
@@ -80,7 +81,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 		try {
 			const response = await apiFetch({
-				path: `/wp/v2/docs/${postId}/ai-summary`,
+				path: `/wedocs/v1/ai/summaries/${postId}`,
 				method: 'GET',
 			});
 
@@ -112,13 +113,13 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		try {
 			console.log('Generating AI summary for post ID:', postId);
 			const response = await apiFetch({
-				path: `/wp/v2/docs/${postId}/ai-summary/generate`,
+				path: `/wedocs/v1/ai/summaries/${postId}/generate`,
 				method: 'POST',
 			});
 
 			console.log('AI summary response:', response);
 
-			if (response.success && response.summary) {
+			if (response.summary) {
 				setAttributes({ content: response.summary });
 				setHasSavedSummary(true);
 				setSuccess(__('Summary generated and saved successfully!', 'wedocs-plugin'));
@@ -140,7 +141,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 		try {
 			await apiFetch({
-				path: `/wp/v2/docs/${postId}/ai-summary`,
+				path: `/wedocs/v1/ai/summaries/${postId}`,
 				method: 'DELETE',
 			});
 
@@ -162,7 +163,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 		try {
 			await apiFetch({
-				path: `/wp/v2/docs/${postId}/ai-summary`,
+				path: `/wedocs/v1/ai/summaries/${postId}`,
 				method: 'POST',
 				data: {
 					summary: content
@@ -258,6 +259,11 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		<>
 			<InspectorControls>
 				<PanelBody title={__('AI Summary Actions', 'wedocs-plugin')} initialOpen={true}>
+					{!isAiReady() && (
+						<Notice status="warning" isDismissible={false}>
+							{aiNotReadyText()}
+						</Notice>
+					)}
 					{error && (
 						<Notice status="error" isDismissible={false}>
 							{error}
@@ -273,7 +279,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						<Button
 							variant="primary"
 							onClick={generateSummary}
-							disabled={isGenerating || isLoadingSaved}
+							disabled={isGenerating || isLoadingSaved || !isAiReady()}
 							style={{ width: '100%', justifyContent: 'center', marginBottom: '8px' }}
 						>
 							{isGenerating ? (

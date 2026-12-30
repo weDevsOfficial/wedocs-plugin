@@ -24,6 +24,16 @@ export class Base {
     await this.waitForLoading();
   }
 
+  /**
+   * Show the board of a screen, unless this browser has chosen another view.
+   * The first view of the docs is cards, that of the FAQ rows.
+   */
+  async preferBoard(screen: 'docs' | 'faq') {
+    await this.page.addInitScript((key) => {
+      window.localStorage.setItem(key, window.localStorage.getItem(key) ?? 'board');
+    }, `wedocs-view-${screen}`);
+  }
+
   async waitForLoading() {
     await this.page.waitForLoadState('domcontentloaded');
   }
@@ -51,19 +61,11 @@ export class Base {
   }
 
   /**
-   * The docs and settings screens are one React SPA behind a hash route, so a
-   * hash change re-renders without a navigation. Wait for the container, then
-   * for the route's own heading to settle.
+   * The admin is one React app behind a hash route. Its container has no size
+   * of its own, so wait for the title that every screen has.
    */
-  async waitForSpa() {
-    await this.page.waitForSelector(Selectors.spaRoot, { timeout: 60000 });
-    await this.waitForLoading();
-  }
-
-  async waitForFaqApp() {
-    await this.page.waitForSelector(Selectors.faq.root, { timeout: 60000 });
-    // The group list is fetched after mount; the heading renders with it.
-    await this.page.waitForSelector(Selectors.faq.newGroupButton, { timeout: 30000 });
+  async waitForApp() {
+    await this.page.getByTestId(Selectors.admin.title).waitFor({ timeout: 60000 });
   }
 
   /**

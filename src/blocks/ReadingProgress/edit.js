@@ -253,7 +253,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 							<span className="progress-percentage">{progress}%</span>
 						)}
 						{showReadingTime && (
-							<span className="progress-time">📖 {readingTime} read</span>
+							<span className="progress-time">{readingTime} read</span>
 						)}
 					</div>
 				)}

@@ -44,8 +44,17 @@ export default defineConfig({
     // Every feature spec. Reuses the admin auth the setup project saved.
     {
       name: 'chromium',
-      testIgnore: /setup\//,
+      testIgnore: /(setup|paging)\//,
       dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // Lists of more than one page. After all others: on a crowded screen what
+    // another spec has just made is on a page it does not look at. They need
+    // nothing of the setup, so `--no-deps tests/paging` runs them alone.
+    {
+      name: 'paging',
+      testMatch: /paging\//,
+      dependencies: ['chromium'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],

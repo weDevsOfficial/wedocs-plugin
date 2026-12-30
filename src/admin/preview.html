@@ -1,0 +1,34 @@
+<!doctype html>
+<!--
+	Standalone preview of the weDocs admin app, outside WordPress.
+
+	Served by `node tests/js/preview/server.mjs`, which fills the {{...}} slots:
+	the boot fixture in place of what PHP prints, and the WordPress scripts
+	the build expects as globals. wp-admin's own stylesheets are loaded first,
+	as they are on the real page, so the app's resets are exercised, and the
+	parts of the page that full screen hides or resets are here by their ids.
+-->
+<html lang="en" dir="{{dir}}" class="wp-toolbar">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>weDocs admin app preview</title>
+	<link rel="stylesheet" href="/wp-includes/css/admin-bar{{rtl}}.css">
+	<link rel="stylesheet" href="/wp-admin/css/common{{rtl}}.css">
+	<link rel="stylesheet" href="/wp-admin/css/admin-menu{{rtl}}.css">
+	<link rel="stylesheet" href="/wp-admin/css/forms{{rtl}}.css">
+	<link rel="stylesheet" href="/assets/dist/app{{rtl}}.css">
+</head>
+<body class="wp-admin wp-core-ui auto-fold">
+	<div id="wpwrap">
+		<div id="adminmenumain"><div id="adminmenuback"></div><div id="adminmenuwrap"></div></div>
+		<div id="wpcontent">
+			<div id="wpadminbar"></div>
+			<div id="wpbody"><div id="wpbody-content"><div id="wedocs-app"></div></div></div>
+		</div>
+		<div id="wpfooter"></div>
+	</div>
+	<script>window.wedocsBoot = {{boot}};</script>
+	{{scripts}}
+</body>
+</html>

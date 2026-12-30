@@ -2,12 +2,15 @@
 
 namespace WeDevs\WeDocs;
 
-use WP_Query;
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Ai\Client;
+use WeDevs\WeDocs\Services\DocAccess;
+use WeDevs\WeDocs\Services\Search;
 
 /**
  * Frontend Handler Class
  */
-class Frontend {
+class Frontend implements Hookable {
 
     /**
      * Shortcode class
@@ -24,10 +27,44 @@ class Frontend {
     public $theme;
 
     /**
-     * Class Constructor
+     * Doc access.
+     *
+     * @var DocAccess
      */
-    public function __construct() {
+    private $access;
 
+    /**
+     * Search.
+     *
+     * @var Search
+     */
+    private $search;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the services.
+     *
+     * @param Shortcode     $shortcode Shortcodes.
+     * @param Theme_Support $theme     Support for some themes.
+     * @param DocAccess     $access    Doc access.
+     * @param Search        $search    Search.
+     */
+    public function __construct( Shortcode $shortcode, Theme_Support $theme, DocAccess $access, Search $search ) {
+        $this->shortcode = $shortcode;
+        $this->theme     = $theme;
+        $this->access    = $access;
+        $this->search    = $search;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         // filter the search result
         add_action( 'pre_get_posts', [ $this, 'docs_search_filter' ] );
 
@@ -52,20 +89,20 @@ class Frontend {
     }
 
     /**
-     * Initialize the classes
+     * Start the shortcodes and the support for some themes.
      *
      * @return void
      */
     public function init_classes() {
-        $this->shortcode = new Shortcode();
-        $this->theme     = new Theme_Support();
+        $this->shortcode->register_hooks();
+        $this->theme->register_hooks();
     }
 
     /**
-     * Leave the AI Summary block out of a password-protected doc's page.
+     * Leave the AI Summary block out of a password-protected doc's page, and an empty one out of every other page.
      *
      * The view script removes it too, but visitors without JavaScript would
-     * still see the empty block.
+     * still see the empty block. A doc keeps an empty one while the AI can fill it.
      *
      * @since 2.6.3
      *
@@ -74,7 +111,10 @@ class Frontend {
      * @return string
      */
     public function hide_ai_summary_on_protected_doc( $block_content ) {
-        if ( is_singular( 'docs' ) && post_password_required( get_queried_object() ) ) {
+        $is_doc   = is_singular( 'docs' );
+        $is_empty = false !== strpos( $block_content, 'data-has-content="false"' );
+
+        if ( ( $is_doc && post_password_required( get_queried_object() ) ) || ( $is_empty && ! ( $is_doc && wedocs_get_container()->get( Client::class )->is_ready() ) ) ) {
             return '';
         }
 
@@ -93,17 +133,13 @@ class Frontend {
      * @return array
      */
     private function ai_summary_script_data() {
-        $doc         = is_singular( 'docs' ) ? get_queried_object() : null;
-        $ai_settings = wedocs_get_option( 'ai', 'wedocs_settings', [] );
-        $provider    = is_array( $ai_settings ) ? ( $ai_settings['default_provider'] ?? 'openai' ) : '';
-        $configured  = ! empty( $ai_settings['providers'][ $provider ]['api_key'] );
-
+        $doc          = is_singular( 'docs' ) ? get_queried_object() : null;
         $protected    = $doc instanceof \WP_Post && post_password_required( $doc );
-        $can_generate = $configured && $doc instanceof \WP_Post && ! $protected
+        $can_generate = wedocs_get_container()->get( Client::class )->is_ready() && $doc instanceof \WP_Post && ! $protected
             && ( current_user_can( 'edit_post', $doc->ID ) || 'publish' === $doc->post_status );
 
         return [
-            'restUrl'     => esc_url_raw( rest_url( 'wp/v2/docs/' ) ),
+            'restUrl'     => esc_url_raw( rest_url( 'wedocs/v1/ai/summaries/' ) ),
             'protected'   => $protected,
             'canGenerate' => $can_generate,
         ];
@@ -120,20 +156,23 @@ class Frontend {
      */
     public function register_scripts() {
         // All styles goes here
-        wp_register_style( 'wedocs-styles', WEDOCS_ASSETS . '/build/frontend.css', [], filemtime( WEDOCS_PATH . '/assets/build/frontend.css' ) );
+        wp_register_style( 'wedocs-search-note', WEDOCS_ASSETS . '/css/search-note.css', [], WEDOCS_VERSION );
+        // Small enough for WordPress to print it into the page.
+        wp_style_add_data( 'wedocs-search-note', 'path', WEDOCS_PATH . '/assets/css/search-note.css' );
+
+        wp_register_style( 'wedocs-styles', WEDOCS_ASSETS . '/dist/frontend.css', [ 'wedocs-search-note' ], filemtime( WEDOCS_PATH . '/assets/dist/frontend.css' ) );
 
         // All scripts goes here
         wp_register_script( 'wedocs-anchorjs', WEDOCS_ASSETS . '/js/anchor.min.js', [ 'jquery' ], WEDOCS_VERSION, true );
-        wp_register_script( 'wedocs-scripts', WEDOCS_ASSETS . '/js/frontend.js', [ 'jquery', 'wedocs-anchorjs' ], filemtime( WEDOCS_PATH . '/assets/js/frontend.js' ), true );
+        // Marks the words of a search, for the searches that are not made with React.
+        wp_register_script( 'wedocs-mark', WEDOCS_ASSETS . '/dist/mark.js', [], filemtime( WEDOCS_PATH . '/assets/dist/mark.js' ), true );
+        wp_register_script( 'wedocs-scripts', WEDOCS_ASSETS . '/js/frontend.js', [ 'jquery', 'wedocs-anchorjs', 'wedocs-mark' ], filemtime( WEDOCS_PATH . '/assets/js/frontend.js' ), true );
 
         $faq_css_path = WEDOCS_PATH . '/assets/css/faq.css';
         $faq_js_path  = WEDOCS_PATH . '/assets/js/faq.js';
 
         wp_register_style( 'wedocs-faq', WEDOCS_ASSETS . '/css/faq.css', [], file_exists( $faq_css_path ) ? filemtime( $faq_css_path ) : WEDOCS_VERSION );
         wp_register_script( 'wedocs-faq', WEDOCS_ASSETS . '/js/faq.js', [], file_exists( $faq_js_path ) ? filemtime( $faq_js_path ) : WEDOCS_VERSION, true );
-
-        $store_dependencies = require WEDOCS_PATH . '/assets/build/store.asset.php';
-        wp_register_script( 'wedocs-store-js', WEDOCS_ASSETS . '/build/store.js', $store_dependencies['dependencies'], $store_dependencies['version'], true );
 
         ob_start();
         wedocs_get_template_part( 'modals/search', 'modal' );
@@ -149,32 +188,26 @@ class Frontend {
 
         wp_localize_script( 'wedocs-scripts', 'weDocs_Vars', [
             'nonce'              => wp_create_nonce( 'wedocs-ajax' ),
-            'style'              => WEDOCS_ASSETS . '/build/print.css?v=10',
             'ajaxurl'            => admin_url( 'admin-ajax.php' ),
             'powered'            => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),
-            'isSingleDoc'        => is_singular( 'docs' ),
             'isVendorDashboard'  => $this->is_dokan_vendor_dashboard(),
             'vendorDocsBaseUrl'  => $this->is_dokan_vendor_dashboard() && function_exists( 'dokan_get_navigation_url' )
                 ? trailingslashit( dokan_get_navigation_url( 'docs' ) )
                 : '',
             'searchModal'        => $searchModal,
             'docNavLabel'        => __( 'Doc: ', 'wedocs' ),
-            'searchBlankMsg'     => __( 'Search field cannot be blank', 'wedocs' ),
-            'searchEmptyMsg'     => __( 'Your search didn\'t match any documents', 'wedocs' ),
+            'searchBlankMsg'     => wedocs_get_search_note( __( 'Search the docs', 'wedocs' ), __( 'Type a word or a question to find an article.', 'wedocs' ) ),
+            'searchEmptyMsg'     => wedocs_get_search_note( __( 'Your search didn\'t match any documents', 'wedocs' ), __( 'Check the spelling, or try other words.', 'wedocs' ), true ),
             'sectionNavLabel'    => __( 'Section: ', 'wedocs' ),
+            // Where to count a search. Empty for whoever is not counted: this script sends no REST nonce, so the route cannot tell.
+            'countSearchUrl'     => current_user_can( 'edit_docs' ) || $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/count' ) ),
+            // Finds words in the text of the docs, too. The dashboard of a vendor has a list of its own.
+            'searchUrl'          => $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/quick' ) ),
+            'sendErrorMsg'       => __( 'Your message could not be sent. Please try again.', 'wedocs' ),
             'searchModalColors'  => wedocs_get_search_modal_active_colors(),
-            'nonce'             => wp_create_nonce( 'wedocs-ajax' ),
-            'style'             => WEDOCS_ASSETS . '/build/print.css?v=10',
+            'style'             => WEDOCS_ASSETS . '/dist/print.css?v=11',
             'assetsUrl'         => WEDOCS_ASSETS,
-            'ajaxurl'           => admin_url( 'admin-ajax.php' ),
-            'powered'           => sprintf( '&copy; %s, %d. %s<br>%s', get_bloginfo( 'name' ), date( 'Y' ), __( 'Powered by weDocs plugin for WordPress', 'wedocs' ), home_url() ),
             'isSingleDoc'       => true, // Always enable search modal functionality
-            'searchModal'       => $searchModal,
-            'docNavLabel'       => __( 'Doc: ', 'wedocs' ),
-            'searchBlankMsg'    => __( 'Search field cannot be blank', 'wedocs' ),
-            'searchEmptyMsg'    => __( 'Your search didn\'t match any documents', 'wedocs' ),
-            'sectionNavLabel'   => __( 'Section: ', 'wedocs' ),
-            'searchModalColors' => wedocs_get_search_modal_active_colors(),
         ] );
     }
 
@@ -228,10 +261,11 @@ class Frontend {
      * Dokan vendor dashboard context. This filter adds a meta_query to every
      * public WP_Query for the docs post type so vendor docs are automatically
      * excluded from search results, block renders, Elementor widgets, etc.
+     * A vendor may open the page of one too.
      *
      * @since 2.2.7
      *
-     * @param WP_Query $query
+     * @param \WP_Query $query
      *
      * @return void
      */
@@ -249,7 +283,7 @@ class Frontend {
         }
 
         // Don't filter for users who can manage docs (admins).
-        if ( current_user_can( 'edit_docs' ) ) {
+        if ( $this->access->finds_vendor_docs() ) {
             return;
         }
 
@@ -260,6 +294,11 @@ class Frontend {
 
         // Allow opting out of vendor doc filtering for specific queries.
         if ( $query->get( 'wedocs_include_vendor_docs' ) ) {
+            return;
+        }
+
+        // The page of one doc is open to vendors: DocVisibility::hide_single_doc() refuses it to the others.
+        if ( $query->is_main_query() && $query->is_singular() ) {
             return;
         }
 
@@ -290,7 +329,7 @@ class Frontend {
      *
      * @since 2.6.4
      *
-     * @param WP_Query $query
+     * @param \WP_Query $query
      *
      * @return bool
      */
@@ -329,7 +368,7 @@ class Frontend {
     /**
      * Handle the search filtering in search page.
      *
-     * @param WP_Query $query
+     * @param \WP_Query $query
      *
      * @return void
      */
@@ -345,15 +384,7 @@ class Frontend {
         $param = isset( $_GET['search_in_doc'] ) ? sanitize_text_field( $_GET['search_in_doc'] ) : false;
 
         if ( $param && 'all' != $param ) {
-            $parent_doc_id = intval( $param );
-            $post__in      = [ $parent_doc_id => $parent_doc_id ];
-            $children_docs = wedocs_get_posts_children( $parent_doc_id, 'docs' );
-
-            if ( $children_docs ) {
-                $post__in = array_merge( $post__in, wp_list_pluck( $children_docs, 'ID' ) );
-            }
-
-            $query->set( 'post__in', $post__in );
+            $query->set( 'post__in', $this->search->within( intval( $param ) ) );
         }
     }
 

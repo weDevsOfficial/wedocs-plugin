@@ -1,0 +1,178 @@
+/* ─── Pagination ─── */
+
+.wedocs-fe-pagination {
+  @apply mt-6 flex items-center justify-center gap-4;
+}
+
+.wedocs-fe-pages {
+  @apply flex items-center gap-1 text-sm;
+}
+
+.wedocs-fe-page {
+  @apply flex h-10 min-w-10 items-center justify-center rounded-sm border border-line bg-surface px-2 text-text;
+
+  &:hover {
+    @apply border-accent bg-soft text-accent;
+  }
+}
+
+.wedocs-fe-page--current,
+.wedocs-fe-page--current:hover {
+  @apply border-transparent bg-primary text-primary-text;
+}
+
+/* The numbers say it where there is room for them. */
+.wedocs-fe-pagination__info {
+  @apply absolute text-sm;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .wedocs-fe-pagination {
+    @apply justify-between;
+  }
+
+  .wedocs-fe-pages {
+    display: none;
+  }
+
+  .wedocs-fe-pagination__info {
+    @apply static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+/* ─── Accordion ─── */
+
+.wedocs-fe-accordion {
+  @apply flex flex-col gap-3;
+}
+
+.wedocs-fe-accordion__item {
+  @apply rounded-md border border-transparent bg-surface text-text;
+  box-shadow: var(--wedocs-fe-shadow);
+}
+
+.wedocs-fe-accordion__head {
+  @apply flex cursor-pointer items-center justify-between gap-4 rounded-md px-5 py-4 text-base font-medium;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  > .wedocs-fe-icon {
+    @apply text-muted;
+    transition: transform 0.2s;
+  }
+
+  &:hover > .wedocs-fe-icon {
+    @apply text-accent;
+  }
+}
+
+.wedocs-fe-accordion__item[open]:not(.wedocs-fe-accordion__item--closing) > .wedocs-fe-accordion__head > .wedocs-fe-icon {
+  transform: rotate(180deg);
+}
+
+.wedocs-fe-accordion__body {
+  @apply px-5 pb-5 text-base text-muted;
+  line-height: 1.65;
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* A dark theme has light text and links. The card is white in every theme. */
+  a:not([class]) {
+    @apply text-accent;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6, p, li, td, th, strong):not([class*='-color']) {
+    color: inherit;
+  }
+}
+
+.wedocs-fe-faqs + .wedocs-fe-faqs {
+  @apply mt-8;
+}
+
+.wedocs-fe-faqs__icon {
+  @apply size-8 flex-none rounded-sm;
+  object-fit: cover;
+}
+
+/* ─── Feedback ─── */
+
+.wedocs-fe-feedback {
+  @apply gap-4;
+}
+
+.wedocs-fe-feedback__row {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.wedocs-fe-feedback__text {
+  @apply text-base font-medium;
+}
+
+.wedocs-fe-feedback__votes {
+  @apply flex gap-2;
+}
+
+/* ─── Tabs ─── */
+
+.wedocs-fe-tabs__list {
+  @apply flex gap-1 overflow-x-auto border-b;
+}
+
+.wedocs-fe-tabs__tab {
+  @apply min-h-10 cursor-pointer whitespace-nowrap border-b-2 border-transparent bg-transparent px-3 text-sm font-medium;
+  appearance: none;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.wedocs-fe-tabs__tab--open {
+  border-color: var(--wedocs-fe-accent);
+}
+
+.wedocs-fe-tabs__panel {
+  @apply pt-4;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* ─── Skeleton ─── */
+
+.wedocs-fe-skeleton {
+  @apply flex flex-col gap-4 py-4;
+}
+
+.wedocs-fe-skeleton__line {
+  @apply block h-4 rounded-sm bg-line;
+  animation: wedocs-fe-pulse 1.4s ease-in-out infinite;
+
+  &:nth-child(even) {
+    width: 70%;
+  }
+}
+
+@keyframes wedocs-fe-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

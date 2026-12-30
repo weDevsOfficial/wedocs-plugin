@@ -68,10 +68,11 @@ test.describe('[wedocs_faq] shortcode attribute patterns', () => {
   });
 
   test('SF-EMPTY : a group with no FAQs is skipped by hide_empty', async () => {
-    // Created with no FAQs, so it must never reach the frontend.
-    const emptyName = `E2E Empty Group ${Date.now()}`;
+    // Created with no FAQs, so it must never reach the frontend. The same one in
+    // every run: more of them would push the groups of other specs to page 2.
+    const emptyName = 'E2E Empty Group';
     await page.goto(`${front.docsPage}`);
-    await page.waitForSelector('#wedocs-app');
+    await front.waitForApp();
 
     const { createFaqGroup } = await import('../../utils/apiHelper');
     await createFaqGroup(page, emptyName);

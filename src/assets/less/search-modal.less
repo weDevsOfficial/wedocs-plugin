@@ -7,8 +7,21 @@
     display: none;
     height: 100vh;
     position: fixed;
+    // What the browser gives a dialog.
+    margin: 0;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    max-width: none;
+    max-height: none;
     flex-direction: column;
     background-color: #0000004D;
+
+    // The browser gives these a font of its own.
+    button,
+    input {
+        font-family: inherit;
+    }
 
     .doc-search-container {
         padding: 12vh;
@@ -110,10 +123,6 @@
                         text-align: center;
                         color: rgb(148 163 184/1);
 
-                        .doc-empty-search {
-                            padding: 3rem 0;
-                        }
-
                         #doc-search-list {
                             gap: 10px;
                             margin: 0;
@@ -167,6 +176,16 @@
                                                 line-height: 1.25rem;
                                             }
 
+                                            .doc-search-hit-excerpt {
+                                                margin-top: 4px;
+                                                color: #4b5563;
+                                                font-size: 13px;
+                                                font-weight: 400;
+                                                line-height: 1.5;
+                                                text-align: left;
+                                                overflow-wrap: anywhere;
+                                            }
+
                                             .wd-docs-navigation {
                                                 gap: 24px;
                                                 display: flex;
@@ -200,6 +219,7 @@
 
                                         .parent-doc-nav,
                                         .section-doc-nav,
+                                        .doc-search-hit-excerpt,
                                         .doc-search-hit-title {
                                             color: #fff !important;
                                         }
@@ -216,6 +236,10 @@
                                         .doc-search-hit-select-icon {
                                             stroke: #fff;
                                         }
+
+                                        .wedocs-mark {
+                                            background: rgba(0, 0, 0, .25);
+                                        }
                                     }
                                 }
                             }
@@ -226,8 +250,12 @@
         }
     }
 
-    &.active {
+    &[open] {
         display: flex;
+    }
+
+    &::backdrop {
+        background: none;
     }
 }
 

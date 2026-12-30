@@ -40,11 +40,12 @@ test.describe('Docs admin', () => {
     await docs.assertDocListed(DocData.baseline.title);
   });
 
-  test('DA0003 : Dashboard route renders its cards', async () => {
+  test('DA0003 : Dashboard shows the numbers of the docs', async () => {
     await docs.openDashboard();
-    await docs.assertAppMounted();
-    // The dashboard is stat cards; at minimum the SPA must paint content.
-    await expect(page.locator(`${Selectors.spaRoot} >> text=/\\d+/`).first()).toBeVisible();
+    await docs.assertScreen('Dashboard');
+    // The setup made docs, so there are numbers and not the empty screen.
+    await expect(page.locator('#wedocs-app dd').first()).toHaveText(/\d/);
+    await expect(page.getByTestId(Selectors.admin.empty)).toHaveCount(0);
   });
 
   test('DA0004 : Every weDocs submenu entry resolves without a WP error', async () => {

@@ -106,19 +106,15 @@ scopedRootMatch.postcss = true;
  * layer loses to everything unlayered whatever its specificity. wp-admin is
  * unlayered and styles bare elements (`p, .wp-die-message { margin: 1em 0 }`,
  * `h1`-`h6`), so at zero specificity `space-y-*` loses to wp-admin on any `p`
- * or heading child - and to the preflight parity reset in
- * `src/assets/css/index.css`, which has to sit at (0,0,1) to beat wp-admin at
- * all.
+ * or heading child.
  *
  * Tailwind 3 emitted these unwrapped, at the same (0,2,0) as every other scoped
  * utility, so they outranked both. Restoring that shape puts the cascade back:
- * wp-admin element rules < the preflight reset < utilities.
+ * wp-admin element rules < utilities.
  *
  * Only a selector that is ENTIRELY one `:where()` around a compound with a
  * combinator is unwrapped, which is exactly the shape these utilities take.
- * The reset in `index.css` reads `:where(.wedocs-document, …):is(p, …)`, whose
- * `:where()` closes early, so it is left alone - as is every `:where()`
- * Tailwind and daisyUI use inside a larger selector.
+ * A `:where()` inside a larger selector is left alone.
  */
 const unwrapScopedWhere = () => ( {
     postcssPlugin: 'wedocs-unwrap-scoped-where',

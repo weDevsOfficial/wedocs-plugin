@@ -1,0 +1,2 @@
+docs
+wedocs_faq

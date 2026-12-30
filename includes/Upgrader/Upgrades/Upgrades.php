@@ -2,6 +2,8 @@
 
 namespace WeDevs\WeDocs\Upgrader\Upgrades;
 
+use WeDevs\WeDocs\Stores\HousekeepingStore;
+
 class Upgrades {
 
     /**
@@ -24,6 +26,6 @@ class Upgrades {
      * @return string
      */
     public function get_wedocs_installed_version() {
-        return get_option( 'wedocs_version', null );
+        return wedocs_get_container()->get( HousekeepingStore::class )->installed_version();
     }
 }

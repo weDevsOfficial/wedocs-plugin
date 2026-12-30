@@ -2,15 +2,40 @@
 
 namespace WeDevs\WeDocs\Admin;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Voting;
+
 /**
  * Modifier functions in docs list table.
  */
-class Docs_List_Table {
+class Docs_List_Table implements Hookable {
 
     /**
-     * Constructor
+     * Voting.
+     *
+     * @var Voting
      */
-    public function __construct() {
+    private $voting;
+
+    /**
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the service.
+     *
+     * @param Voting $voting Voting.
+     */
+    public function __construct( Voting $voting ) {
+        $this->voting = $voting;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
         add_filter('manage_docs_posts_columns', [$this, 'docs_list_columns']);
         add_action('manage_docs_posts_custom_column', [$this, 'docs_list_columns_row'], 10, 2);
         add_filter('manage_edit-docs_sortable_columns', [$this, 'docs_sortable_columns']);
@@ -54,19 +79,18 @@ class Docs_List_Table {
     public function helpfulness_metabox() {
         global $post;
 
-        $positive = (int) get_post_meta($post->ID, 'positive', true);
-        $negative = (int) get_post_meta($post->ID, 'negative', true);
+        $votes = $this->voting->counts( $post->ID );
     ?>
         <table style="width: 100%;">
             <tr>
                 <td class="wedocs-positive">
                     <span class="dashicons dashicons-thumbs-up"></span>
-                    <?php echo (int) $positive; ?>
+                    <?php echo (int) $votes['yes']; ?>
                 </td>
 
                 <td class="wedocs-negative">
                     <span class="dashicons dashicons-thumbs-down"></span>
-                    <?php echo (int) $negative; ?>
+                    <?php echo (int) $votes['no']; ?>
                 </td>
             </tr>
         </table>
@@ -98,10 +122,9 @@ class Docs_List_Table {
 
     public function docs_list_columns_row($column_name, $post_id) {
         if ('votes' === $column_name) {
-            $positive = get_post_meta($post_id, 'positive', true);
-            $negative = get_post_meta($post_id, 'negative', true);
+            $votes = $this->voting->counts( (int) $post_id );
 
-            echo wp_kses_post( sprintf( '<span class="wedocs-positive">%d</span>/<span class="wedocs-negative">%d</span>', (int) $positive, (int) $negative ) );
+            echo wp_kses_post( sprintf( '<span class="wedocs-positive">%d</span>/<span class="wedocs-negative">%d</span>', $votes['yes'], $votes['no'] ) );
         }
     }
 

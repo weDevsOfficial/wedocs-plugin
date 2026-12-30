@@ -31,6 +31,7 @@
 			"__experimentalTextDecoration": true,
 			"__experimentalLetterSpacing": true,
 			"__experimentalDefaultControls": {
+				"fontFamily": true,
 				"fontSize": true
 			}
 		},
@@ -131,6 +132,5 @@
 	},
 	"textdomain": "wedocs",
 	"editorScript": "file:./index.js",
-	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css"
 }

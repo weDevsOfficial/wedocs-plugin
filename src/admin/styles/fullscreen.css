@@ -1,0 +1,40 @@
+/**
+ * The only rules of the app that reach wp-admin outside it. The app covers the
+ * place of the footer.
+ *
+ * `tests/js/css-scope.js` allows exactly these selectors.
+ */
+
+body:has(#wedocs-app) #wpfooter {
+	display: none;
+}
+
+/* The line along the top while the scripts of the app load. `TopLine` goes on
+ * from here as soon as the app is in its element. */
+@media (prefers-reduced-motion: no-preference) {
+	#wedocs-app:empty::before {
+		content: "";
+		position: fixed;
+		z-index: 50;
+		top: var(--wp-admin--admin-bar--height, 0);
+		inset-inline: 0;
+		height: 3px;
+		background: #4f39f6;
+		transform-origin: left;
+		animation: wedocs-line-start 4s cubic-bezier(0, 0.7, 0.2, 1) both;
+	}
+
+	#wedocs-app:empty:dir(rtl)::before {
+		transform-origin: right;
+	}
+}
+
+@keyframes wedocs-line-start {
+	from {
+		transform: scaleX(0);
+	}
+
+	to {
+		transform: scaleX(0.6);
+	}
+}

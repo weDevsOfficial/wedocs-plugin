@@ -9,39 +9,42 @@ export class SettingsPage extends Base {
 
   async open() {
     await this.navigateToURL(this.settingsPage);
-    await this.waitForSpa();
+    await this.waitForApp();
   }
 
-  async openTab(label: string) {
-    await this.clickFirst(Selectors.settings.tab(label));
-    await this.page.waitForTimeout(500);
+  async openPanel(id: string) {
+    await this.page.getByTestId(Selectors.settings.panel(id)).click();
+    await this.page.waitForURL(new RegExp(`#/settings/(styles/)?${id}`));
   }
 
-  async assertHeading(text: string) {
-    await expect(this.page.locator(Selectors.settings.heading).first()).toContainText(text);
+  /** Choose a template by its picture. The button of it is hidden under that. */
+  async choose(key: string, value: string) {
+    const choice = this.page.getByTestId(Selectors.settings.choice(key, value));
+    await this.page.locator('label').filter({ has: choice }).click();
+    await expect(choice).toBeChecked();
   }
 
-  /** Every shortcode card on the Shortcodes tab, in render order. */
+  /** Every shortcode on the Shortcodes panel, in the order it is shown. */
   async shortcodeCards() {
-    return this.page.evaluate(
-      ({ card, title, badge, example, rows }) =>
-        [...document.querySelectorAll(card)]
-          .map((c) => ({
-            title: c.querySelector(title)?.textContent?.trim() || null,
-            badge: c.querySelector(badge)?.textContent?.trim() || null,
-            example: c.querySelector(example)?.textContent?.trim() || null,
-            attributes: [...c.querySelectorAll(rows)].map(
-              (r) => r.querySelector('td code')?.textContent?.trim() || '',
-            ),
-          }))
-          .filter((c) => c.title),
-      {
-        card: Selectors.settings.shortcodeCard,
-        title: Selectors.settings.shortcodeCardTitle,
-        badge: Selectors.settings.shortcodeCardBadge,
-        example: Selectors.settings.shortcodeExample,
-        rows: Selectors.settings.attributeRows,
-      },
+    const cards = this.page.getByTestId(Selectors.settings.shortcode);
+    await cards.first().waitFor();
+
+    return Promise.all(
+      (await cards.all()).map(async (card) => {
+        const tag = ((await card.getAttribute('data-testid')) ?? '').replace('wedocs-shortcode-', '');
+        const attributes = card.getByTestId(Selectors.settings.attribute(tag));
+
+        return {
+          tag,
+          title: (await card.getByRole('heading').textContent())?.trim() ?? '',
+          plan: (await card.getByText(/^(Free|Pro)$/).first().textContent())?.trim() ?? '',
+          example: (await card.locator('code').first().textContent())?.trim() ?? '',
+          attributes: await attributes.evaluateAll(
+            (rows, start) => rows.map((row) => (row as HTMLElement).dataset.testid!.slice(start)),
+            `wedocs-shortcode-${tag}-`.length,
+          ),
+        };
+      }),
     );
   }
 }

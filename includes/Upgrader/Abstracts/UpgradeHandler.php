@@ -2,6 +2,7 @@
 
 namespace WeDevs\WeDocs\Upgrader\Abstracts;
 
+use WeDevs\WeDocs\Stores\HousekeepingStore;
 use WeDevs\WeDocs\Upgrader\Upgrades\Upgrades;
 
 /**
@@ -43,7 +44,7 @@ abstract class UpgradeHandler {
 
         if ( $need_upgrade ) {
             $this->handle_upgrade();
-            update_option( 'wedocs_version', $this->version );
+            wedocs_get_container()->get( HousekeepingStore::class )->set_installed_version( $this->version );
         }
 
         // Always call next() to continue the upgrade chain,

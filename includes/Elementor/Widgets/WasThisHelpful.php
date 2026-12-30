@@ -575,7 +575,7 @@ class WasThisHelpful extends Widget_Base {
 
                     // Show follow-up or thank you
                     var hasFollowUp = <?php echo $negative_follow_up ? 'true' : 'false'; ?>;
-                    if (vote === 'no' && hasFollowUp) {
+                    if (vote === 'no' ? hasFollowUp : false) {
                         $widget.find('.wedocs-helpful__follow-up').slideDown(200);
                     } else {
                         $widget.find('.wedocs-helpful__actions').fadeOut(150, function() {

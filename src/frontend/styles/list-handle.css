@@ -1,0 +1,84 @@
+/**
+ * The handle on the edge between the list of docs and the article:
+ * templates/list-handle.php. For the doc page and the block "weDocs Sidebar".
+ */
+.wedocs-list-handle {
+  display: none;
+}
+
+/* As high as the window beside a short list, too, but not higher than the page. */
+.wedocs-sidebar:has(> .wedocs-list-handle) {
+  min-height: min(100%, 100vh - var(--wp-admin--admin-bar--height, 0px));
+}
+
+.wedocs-sidebar > .wedocs-list-handle,
+.wp-block-column:not(:last-child) > .wedocs-list-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--handle-end, -8px);
+  display: block;
+  width: 16px;
+  margin: 0;
+  outline: 0;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+
+  /* The line, while it is in use. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 7px;
+    width: 2px;
+    background: var(--wedocs-fe-accent, currentcolor);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  /* The grip with its three dots. It stays in the middle of the window beside a long article. */
+  &::after {
+    content: '';
+    position: sticky;
+    inset-block-start: calc(50vh - 18px);
+    display: block;
+    box-sizing: border-box;
+    width: 12px;
+    height: 36px;
+    margin-inline: 2px;
+    border: 1px solid var(--doc-line, #d1d5db);
+    border-radius: 6px;
+    background: radial-gradient(circle, var(--doc-quiet, #4b5563) 1.25px, transparent 1.75px) center / 10px 11px repeat-y var(--wedocs-fe-surface, #fff);
+  }
+
+  &:is(:hover, :active, :focus-visible)::before {
+    opacity: 1;
+  }
+
+  &:is(:hover, :active, :focus-visible)::after {
+    border-color: var(--wedocs-fe-accent, currentcolor);
+  }
+}
+
+/* The columns of a block layout. WordPress puts them below each other on a phone. */
+@media (max-width: 781px) {
+  .wp-block-column > .wedocs-list-handle[class] {
+    display: none;
+  }
+}
+
+@media (min-width: 782px) {
+  .wp-block-column:has(> .wedocs-list-handle) {
+    --handle-end: -28px;
+
+    position: relative;
+  }
+
+  .wp-block-column:has(> .wedocs-list-handle)[style*='--doc-list'] {
+    flex: 0 0 var(--doc-list) !important;
+
+    + .wp-block-column {
+      flex: 1 1 0 !important;
+    }
+  }
+}

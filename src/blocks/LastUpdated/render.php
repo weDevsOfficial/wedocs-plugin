@@ -18,8 +18,8 @@ $text_color = $attributes['textColor'] ?? '#666666';
 $font_size = $attributes['fontSize'] ?? '14px';
 $font_weight = $attributes['fontWeight'] ?? '400';
 $text_align = $attributes['textAlign'] ?? 'left';
-$padding = $attributes['padding'] ?? ['top' => '10px', 'right' => '0px', 'bottom' => '10px', 'left' => '0px'];
-$margin = $attributes['margin'] ?? ['top' => '0px', 'right' => '0px', 'bottom' => '10px', 'left' => '0px'];
+$padding = (array) ($attributes['padding'] ?? []) + ['top' => '10px', 'right' => '0px', 'bottom' => '10px', 'left' => '0px'];
+$margin = (array) ($attributes['margin'] ?? []) + ['top' => '0px', 'right' => '0px', 'bottom' => '10px', 'left' => '0px'];
 
 // Get post modified date
 global $post;

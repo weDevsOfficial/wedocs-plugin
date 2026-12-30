@@ -64,6 +64,7 @@ if ( ! function_exists( 'wedocs_get_modal_docs_data' ) ) {
             'type' => $modal_docs_source,
             'items' => []
         ];
+        $visibility = wedocs_get_container()->get( \WeDevs\WeDocs\Services\DocVisibility::class );
 
         switch ( $modal_docs_source ) {
             case 'none':
@@ -135,7 +136,7 @@ if ( ! function_exists( 'wedocs_get_modal_docs_data' ) ) {
 
                 // Loop through each post and calculate the vote count
                 foreach ( $docs as $doc ) {
-                    if ( empty( $doc->ID ) ) {
+                    if ( empty( $doc->ID ) || ! $visibility->is_visible( $doc->ID ) ) {
                         continue;
                     }
 
@@ -184,6 +185,9 @@ if ( ! function_exists( 'wedocs_get_modal_docs_data' ) ) {
                 }
                 break;
         }
+
+        // A published doc below a closed one is closed as well.
+        $modal_docs_data['items'] = array_values( array_filter( $modal_docs_data['items'], static fn( $item ) => $visibility->is_visible( $item['id'] ) ) );
 
         return $modal_docs_data;
     }
@@ -361,7 +365,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
                         border-radius: 4px;
                         border: 1px solid #ddd;
                         padding: 2px 4px;
-                        font-family: sans-serif;
+                        font-family: inherit;
                         font-size: 12px;
                         color: <?php echo esc_attr( $search_box_styles['iconColor'] ?? '#6B7280' ); ?>;
                     ">
@@ -479,7 +483,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
                     <?php foreach ( $modal_docs_data['items'] as $item ) : ?>
                         <a href="<?php echo esc_url( $item['permalink'] ); ?>"
                            class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium mr-2 mb-2 transition-colors hover:opacity-80 no-underline"
-                           style="background-color: <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?>20; color: <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?>;"
+                           style="background-color: <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?>20; color: color-mix(in srgb, <?php echo esc_attr( $modal_styles['docLabelColor'] ?? '#3B82F6' ); ?> 60%, var(--wedocs-modal-field-text-color, #111827));"
                            target="_blank">
                             <?php echo esc_html( $item['title'] ); ?>
                         </a>
@@ -490,7 +494,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
                 <!-- Search Results -->
                 <div class="p-4">
                     <div id="search-results" class="space-y-2" role="listbox" aria-label="Search results">
-                        <?php echo wedocs_block_quick_search_get_template( 'empty-state', [ 'message' => __( 'Type at least 2 characters to search...', 'wedocs' ) ] ); ?>
+                        <?php echo wedocs_block_quick_search_get_template( 'empty-state' ); ?>
                     </div>
                 </div>
             </div>
@@ -602,7 +606,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
 
         const performSearch = async (query) => {
             if (!query || query.length < 2) {
-                resultsContainer.innerHTML = <?php echo wp_json_encode( wedocs_block_quick_search_get_template( "empty-state", [ "message" => __( "Type at least 2 characters to search...", "wedocs" ) ] ) ); ?>;
+                resultsContainer.innerHTML = <?php echo wp_json_encode( wedocs_block_quick_search_get_template( "empty-state" ) ); ?>;
                 return;
             }
 
@@ -677,7 +681,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
 
             } catch (error) {
                 console.error('Search error:', error);
-                resultsContainer.innerHTML = <?php echo wp_json_encode( wedocs_block_quick_search_get_template( "empty-state", [ "message" => __( "Search failed. Please try again.", "wedocs" ) ] ) ); ?>;
+                resultsContainer.innerHTML = <?php echo wp_json_encode( wedocs_block_quick_search_get_template( "empty-state", [ "title" => __( "Search failed. Please try again.", "wedocs" ), "hint" => "", "none" => true ] ) ); ?>;
             } finally {
                 // Remove loading state
                 searchInput.classList.remove('opacity-75', 'cursor-wait');
@@ -776,7 +780,7 @@ if ( ! function_exists( 'render_wedocs_quick_search' ) ) {
         if (clearButton) {
             clearButton.addEventListener('click', () => {
                 searchInput.value = '';
-                resultsContainer.innerHTML = <?php echo wp_json_encode( wedocs_block_quick_search_get_template( "empty-state", [ "message" => __( "Type at least 2 characters to search...", "wedocs" ) ] ) ); ?>;
+                resultsContainer.innerHTML = <?php echo wp_json_encode( wedocs_block_quick_search_get_template( "empty-state" ) ); ?>;
             });
         }
 
