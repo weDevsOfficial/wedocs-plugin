@@ -46,7 +46,7 @@ test.each( [
       'templates.progress',
     ],
   ],
-  [ 'templates', undefined, [ 'templates.scheme' ] ],
+  [ 'templates', undefined, [ 'templates.scheme', 'templates.scheme_switch' ] ],
   [ 'general.print', 'on', [] ],
 ] )(
   'after %s with %s stand the options of Pro, and all one can do is ask for them',

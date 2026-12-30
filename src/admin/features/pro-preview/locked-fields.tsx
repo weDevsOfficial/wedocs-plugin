@@ -39,6 +39,15 @@ const LOCKED: Readonly< Record< string, readonly LockedOption[] > > = {
         'wedocs'
       ),
     },
+    {
+      key: 'templates.scheme_switch',
+      label: __( 'Switch for readers', 'wedocs' ),
+      help: __(
+        'A small switch on the docs that changes between light and dark. The browser of the reader remembers it.',
+        'wedocs'
+      ),
+      value: false,
+    },
   ],
   'general.docs_home': [
     {
