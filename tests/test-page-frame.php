@@ -216,4 +216,39 @@ class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
 			wp_clean_themes_cache();
 		}
 	}
+
+	/**
+	 * With no header and no title the docs home starts at the top of the window, as a shortcode and as a block.
+	 *
+	 * @testWith [ "[wedocs]", true ]
+	 *           [ "<!-- wp:shortcode -->\n[wedocs template=\"tiles\"]\n<!-- /wp:shortcode -->", true ]
+	 *           [ "<!-- wp:paragraph {\"align\":\"center\"} -->\n<p>[wedocs]</p>\n<!-- /wp:paragraph -->", true ]
+	 *           [ "<!-- wp:wedocs/wedocs-docs-grid {\"template\":\"tiles\"} /-->", true ]
+	 *           [ "<!-- wp:paragraph --><p>Welcome</p><!-- /wp:paragraph --><!-- wp:wedocs/wedocs-docs-grid /-->", false ]
+	 *           [ "Welcome [wedocs]", false ]
+	 *           [ "<!-- wp:group --><div class=\"wp-block-group\"><!-- wp:wedocs/wedocs-docs-grid /--></div><!-- /wp:group -->", false ]
+	 *
+	 * @param string $content  Content of the page.
+	 * @param bool   $is_first Whether the docs are the first thing in it.
+	 */
+	public function test_the_room_of_the_theme_goes_only_where_nothing_stands_above_the_docs( $content, $is_first ) {
+		$page = self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => $content ] );
+		$off  = [ 'site_header' => 'off', 'page_title' => 'off' ];
+		$cut  = function ( $settings ) use ( $page ) {
+			$frame = $this->open( get_permalink( $page ), $settings );
+			ob_start();
+			$frame->print_width();
+			$css  = ob_get_clean();
+			$room = str_contains( $css, 'margin-top:0!important;padding-top:0!important' );
+
+			$this->assertSame( $room, str_contains( $css, '--wedocs-fe-top:' ), 'The docs bring their own room.' );
+
+			return $room;
+		};
+
+		$this->assertSame( $is_first, $cut( $off ) );
+		$this->assertFalse( $cut( [ 'site_header' => 'off' ] ), 'Below the title.' );
+		$this->assertFalse( $cut( [ 'page_title' => 'off' ] ), 'Below the header.' );
+		$this->assertFalse( $cut( $off + [ 'width' => 'custom' ] ), 'Not at the edges of the window.' );
+	}
 }

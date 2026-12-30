@@ -70,6 +70,16 @@
   line-height: 1.5;
 }
 
+/* And the room above, where the docs start at the top of the window. The three others have a ground that reaches it. */
+.wedocs-frontend:not(
+    [data-wedocs-part$='-help-desk'],
+    [data-wedocs-part$='-blueprint'],
+    [data-wedocs-part$='-panel']
+  )
+  > .wedocs-fe-part {
+  padding-block-start: var(--wedocs-fe-top, 0px);
+}
+
 .wedocs-fe-title,
 .wedocs-fe-subtitle {
   /* On the page, not on a card: the theme's colour. */
