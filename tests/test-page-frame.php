@@ -168,4 +168,52 @@ class WeDocs_Page_Frame_Test extends WeDocs_Security_TestCase {
 		// Every other page keeps the width of the theme.
 		$this->assertStringNotContainsString( 'wedocs-width', $head( self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => 'About us' ] ) ) );
 	}
+
+	/**
+	 * @testWith [ { "width": "full" }, true, "index.php" ]
+	 *           [ { "width": "custom" }, false, "index.php" ]
+	 *           [ { "width": "theme" }, false, "index.php" ]
+	 *           [ { "width": "full" }, true, "templates/index.html" ]
+	 *           [ { "width": "custom" }, false, "templates/index.html" ]
+	 *           [ { "width": "theme" }, false, "templates/index.html" ]
+	 *
+	 * @param array  $saved   Saved settings.
+	 * @param bool   $is_full Whether the docs home reaches the edges of the window.
+	 * @param string $file    What makes the theme a classic one, or one of blocks.
+	 */
+	public function test_only_at_full_width_the_docs_home_goes_to_the_edges_of_the_window( $saved, $is_full, $file ) {
+		$dir   = get_theme_root() . '/wedocs-test-theme';
+		$theme = static fn() => 'wedocs-test-theme';
+		wp_mkdir_p( dirname( "$dir/$file" ) );
+		file_put_contents( "$dir/$file", '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( "$dir/style.css", '/* Theme Name: Test */' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		add_filter( 'pre_option_template', $theme );
+		add_filter( 'pre_option_stylesheet', $theme );
+		wp_clean_themes_cache();
+
+		try {
+			$is_blocks = 'index.php' !== $file;
+			$this->assertSame( $is_blocks, wp_is_block_theme() );
+			$this->make_doc( 'Doc' );
+			$frame = $this->open( get_permalink( self::factory()->post->create( [ 'post_type' => 'page', 'post_content' => '[wedocs]' ] ) ), $saved );
+			ob_start();
+			$frame->print_width();
+			$css   = ob_get_clean();
+			$block = '<!-- wp:wedocs/wedocs-docs-grid {"template":"tiles"%s} /-->';
+
+			$this->assertSame( $is_full, str_contains( $css, '--wedocs-fe-beside:' ) );
+			$this->assertSame( $is_full && ! $is_blocks, str_contains( $css, 'body:has(' . PageFrame::SIDEBARS . ') .wedocs-shortcode-wrap{margin-inline:auto!important;max-width:' . PageFrame::BESIDE_HOME ), 'Not next to a sidebar.' );
+			// A classic theme has no such width.
+			$this->assertSame( $is_full && $is_blocks, str_contains( do_shortcode( '[wedocs]' ), 'class="wedocs-frontend alignfull wedocs-shortcode-wrap' ) );
+			$this->assertSame( $is_full && $is_blocks, str_contains( do_blocks( sprintf( $block, '' ) ), 'wp-block-wedocs-wedocs-docs-grid alignfull' ) );
+			$this->assertStringNotContainsString( 'alignfull', do_blocks( sprintf( $block, ',"align":"wide"' ) ), 'Its owner chose.' );
+		} finally {
+			wp_delete_file( "$dir/$file" );
+			wp_delete_file( "$dir/style.css" );
+			array_map( 'rmdir', array_unique( [ dirname( "$dir/$file" ), $dir ] ) );
+			remove_filter( 'pre_option_template', $theme );
+			remove_filter( 'pre_option_stylesheet', $theme );
+			wp_clean_themes_cache();
+		}
+	}
 }

@@ -63,6 +63,8 @@
 
 .wedocs-fe-part {
   display: flow-root;
+  /* The room to the edge of the window, where the docs home has all of it: `Frontend\PageFrame`. */
+  padding-inline: var(--wedocs-fe-beside, 0px);
   margin-block-end: 24px;
   font-size: 15px;
   line-height: 1.5;
