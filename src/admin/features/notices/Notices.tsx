@@ -1,9 +1,9 @@
-/** Above every screen, for administrators: an update of the database that waits, and a promotion. */
+/** Above every screen, for administrators: an update of the database or of weDocs Pro that waits, its license, and a promotion. */
 
 import { Button, toast } from '@wedevs/plugin-ui';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { DatabaseZap, Gift, KeyRound, X } from 'lucide-react';
+import { CircleArrowUp, DatabaseZap, Gift, KeyRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
@@ -150,6 +150,28 @@ function UpgradeNotice(): JSX.Element | null {
   );
 }
 
+// An older weDocs Pro is paused until it is updated. The other admin pages have a notice for it.
+function ProUpdateNotice(): JSX.Element | null {
+  const { proUpdate } = useBoot();
+
+  return proUpdate ? (
+    <Bar
+      icon={ CircleArrowUp }
+      title={ proUpdate.title }
+      text={ proUpdate.text }
+      action={
+        <LinkButton
+          data-testid="wedocs-notice-pro-update"
+          size="sm"
+          href={ proUpdate.url }
+        >
+          { __( 'Update now', 'wedocs' ) }
+        </LinkButton>
+      }
+    />
+  ) : null;
+}
+
 // weDocs Pro keeps its features back until it has a license.
 function LicenseNotice(): JSX.Element | null {
   const { proLock } = useBoot();
@@ -224,13 +246,18 @@ function PromotionNotice(): JSX.Element | null {
   ) : null;
 }
 
-export function Notices(): JSX.Element | null {
-  // The server gives the state of the update to administrators only.
-  return useBoot().upgrade ? (
+export function Notices(): JSX.Element {
+  return (
     <>
-      <UpgradeNotice />
-      <LicenseNotice />
-      <PromotionNotice />
+      <ProUpdateNotice />
+      { /* The server gives the state of the update to administrators only. */ }
+      { useBoot().upgrade ? (
+        <>
+          <UpgradeNotice />
+          <LicenseNotice />
+          <PromotionNotice />
+        </>
+      ) : null }
     </>
-  ) : null;
+  );
 }

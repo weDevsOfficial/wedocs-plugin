@@ -81,6 +81,29 @@ test( 'the bar says why, leads to the license, and is not on its screen', async 
   expect( ( await bar( '' ) ).textContent ).toBe( '' );
 } );
 
+test( 'a weDocs Pro that is too old: the bar says so and leads to its update', async () => {
+  const bar = async ( proUpdate: typeof boot.proUpdate ) => {
+    window.wedocsBoot = { ...boot, upgrade: null, proUpdate };
+
+    return render(
+      <MemoryRouter>
+        <Notices />
+      </MemoryRouter>
+    );
+  };
+  const url =
+    'https://site.test/wp-admin/admin-post.php?action=wedocs_update_pro_now&_wpnonce=1';
+  const shown = await bar( {
+    title: 'Needs an update.',
+    text: 'Paused.',
+    url,
+  } );
+
+  expect( shown.textContent ).toContain( 'Needs an update. Paused.' );
+  expect( shown.querySelector( 'a' )!.getAttribute( 'href' ) ).toBe( url );
+  expect( ( await bar( null ) ).textContent ).toBe( '' );
+} );
+
 test( 'a locked screen asks for the license and not for a purchase', async () => {
   lock( 'missing' );
   const screen = await render(

@@ -4,6 +4,7 @@ namespace WeDevs\WeDocs\Admin;
 
 use WeDevs\WeDocs\Core\Localization;
 use WeDevs\WeDocs\Core\Plugin;
+use WeDevs\WeDocs\Core\ProGuard;
 use WeDevs\WeDocs\Framework\Contracts\Hookable;
 use WeDevs\WeDocs\Models\Doc;
 use WeDevs\WeDocs\Services\DocAccess;
@@ -173,6 +174,8 @@ class App implements Hookable {
             'isPro'    => $is_pro,
             // Pro is here and waits for its license. Who cannot enter one is told nothing.
             'proLock'  => '' === $lock || current_user_can( 'manage_options' ) ? $lock : 'hidden',
+            // Pro is here and too old for this weDocs. Null for who cannot update it.
+            'proUpdate' => wedocs_get_container()->get( ProGuard::class )->update_offer(),
             'isDokan'  => function_exists( 'dokan' ),
             // Another documentation plugin runs here, so its docs can be brought over.
             'canMigrate' => wedocs_get_container()->get( Migration::class )->is_source_on(),
