@@ -1,0 +1,2346 @@
+{
+ "version": "3.0.0",
+ "as_of": "free b012db53",
+ "entry": "README.md",
+ "documents": [
+  {
+   "id": "wedocs-adr-0001",
+   "file": "0001-one-container-starts-every-service-and-a-service-adds-its-hooks-in-one-method-only.md",
+   "title": "One container starts every service and a service adds its hooks in one method only",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "bootstrap"
+   ],
+   "related": [
+    "wedocs-adr-0002",
+    "wedocs-adr-0004",
+    "wedocs-adr-0005",
+    "wedocs-adr-0007",
+    "wedocs-adr-0019"
+   ],
+   "code_paths": [
+    "wedocs/wedocs.php",
+    "wedocs/includes/Core/Plugin.php",
+    "wedocs/includes/Core/LegacyServices.php",
+    "wedocs/includes/DependencyManagement",
+    "wedocs/includes/Framework/Contracts/Hookable.php",
+    "wedocs/lib/packages"
+   ],
+   "trade_off": "Every object has one place where it is built and one moment when it starts, at the cost of a provider entry for each new class.",
+   "risk": "A class that adds hooks in its constructor or is built twice answers the same event twice, and a service outside a provider cannot be reached by others.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0002",
+   "file": "0002-a-controller-asks-a-service-and-a-service-asks-a-store-and-only-a-store-touches-the-data.md",
+   "title": "A controller asks a service and a service asks a store and only a store touches the data",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "layers"
+   ],
+   "related": [
+    "wedocs-adr-0001",
+    "wedocs-adr-0003",
+    "wedocs-adr-0006",
+    "wedocs-adr-0018",
+    "wedocs-adr-0022",
+    "wedocs-adr-0026"
+   ],
+   "code_paths": [
+    "wedocs/includes/REST",
+    "wedocs/includes/Services",
+    "wedocs/includes/Stores",
+    "wedocs/includes/Models",
+    "wedocs/includes/Contracts/DataStoreInterface.php",
+    "wedocs/tests/contracts/architecture.php"
+   ],
+   "trade_off": "Each question has one answer in one place, at the cost of passing small requests through three classes.",
+   "risk": "A query outside of a store skips the rules on who may read a doc, or gives another number than the same question somewhere else.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0003",
+   "file": "0003-every-route-of-wedocs-lives-in-one-namespace-behind-a-named-permission-check.md",
+   "title": "Every route of weDocs lives in one namespace behind a named permission check",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "rest"
+   ],
+   "related": [
+    "wedocs-adr-0002",
+    "wedocs-adr-0007",
+    "wedocs-adr-0018",
+    "wedocs-adr-0019",
+    "wedocs-adr-0020",
+    "wedocs-adr-0022",
+    "wedocs-adr-0026"
+   ],
+   "code_paths": [
+    "wedocs/includes/REST",
+    "wedocs/includes/API",
+    "wedocs/includes/API.php",
+    "wedocs/includes/Ajax.php",
+    "wedocs/tests/test-security-route-registry.php"
+   ],
+   "trade_off": "Clients get one clean address space with the same errors everywhere, at the cost that the old addresses are gone.",
+   "risk": "A route without a real check opens data to visitors, and a client that still calls an old address gets a 404.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0004",
+   "file": "0004-wedocs-does-not-load-below-its-lowest-php-and-wordpress-versions-and-switches-itself-off.md",
+   "title": "weDocs does not load below its lowest PHP and WordPress versions and switches itself off",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "guards"
+   ],
+   "related": [
+    "wedocs-adr-0001",
+    "wedocs-adr-0005",
+    "wedocs-adr-0006",
+    "wedocs-adr-0017"
+   ],
+   "code_paths": [
+    "wedocs/wedocs.php",
+    "wedocs/tests/test-boot-guards.php",
+    "wedocs/tests/support/guard-runner.php"
+   ],
+   "trade_off": "A site that is too old keeps working without weDocs, at the cost that its docs are not reachable until it is updated.",
+   "risk": "Newer PHP syntax in the main file, or a check after the first require, turns an old site into a white page.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0005",
+   "file": "0005-wedocs-and-its-pro-add-on-run-only-as-a-matching-pair.md",
+   "title": "weDocs and its Pro add-on run only as a matching pair",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "guards",
+    "add-on"
+   ],
+   "related": [
+    "wedocs-adr-0001",
+    "wedocs-adr-0004",
+    "wedocs-adr-0006",
+    "wedocs-adr-0019",
+    "wedocs-adr-0052",
+    "wedocs-adr-0055"
+   ],
+   "code_paths": [
+    "wedocs/includes/Core/ProGuard.php",
+    "wedocs/includes/Core/Plugin.php",
+    "wedocs/includes/functions.php",
+    "wedocs/wedocs.php",
+    "wedocs/tests/test-pro-guard.php"
+   ],
+   "trade_off": "A site with one new and one old plugin loses the extra features for a while, but never runs half of them against code that is gone.",
+   "risk": "An old add-on that starts on a new weDocs calls code that no longer exists, and the site stops with an error.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0006",
+   "file": "0006-data-of-an-older-wedocs-keeps-its-shape-and-an-update-runs-only-the-steps-that-are-needed.md",
+   "title": "Data of an older weDocs keeps its shape and an update runs only the steps that are needed",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "storage",
+    "upgrades"
+   ],
+   "related": [
+    "wedocs-adr-0002",
+    "wedocs-adr-0005",
+    "wedocs-adr-0007",
+    "wedocs-adr-0011",
+    "wedocs-adr-0025",
+    "wedocs-adr-0048"
+   ],
+   "code_paths": [
+    "wedocs/includes/Stores/SettingsStore.php",
+    "wedocs/includes/Stores/StatsStore.php",
+    "wedocs/includes/Services/Upgrader.php",
+    "wedocs/includes/Upgrader",
+    "wedocs/includes/Installer.php",
+    "wedocs/wedocs.php"
+   ],
+   "trade_off": "The new code has to read old shapes, and in return an update changes no docs and a site can go back.",
+   "risk": "A renamed option, meta key or post type makes the docs, votes or settings of a site disappear after the update.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0007",
+   "file": "0007-php-hooks-are-a-promise-and-a-contract-check-guards-every-public-name.md",
+   "title": "PHP hooks are a promise and a contract check guards every public name",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "compatibility"
+   ],
+   "related": [
+    "wedocs-adr-0003",
+    "wedocs-adr-0006",
+    "wedocs-adr-0010",
+    "wedocs-adr-0018",
+    "wedocs-adr-0019"
+   ],
+   "code_paths": [
+    "wedocs/tests/contracts/contracts.php",
+    "wedocs/tests/contracts/runtime.php",
+    "wedocs/tests/contracts/allowed-removals.txt",
+    "wedocs/tests/contracts/baseline",
+    "wedocs/FILTERS.md"
+   ],
+   "trade_off": "Old names stay even where a new one would be nicer, and code written for 2.6.6 goes on working.",
+   "risk": "A hook that is renamed or loses an argument switches off code on other sites without an error message.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0008",
+   "file": "0008-the-admin-is-one-app-on-one-page-and-every-screen-has-an-address-of-its-own.md",
+   "title": "The admin is one app on one page and every screen has an address of its own",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "admin"
+   ],
+   "related": [
+    "wedocs-adr-0003",
+    "wedocs-adr-0007",
+    "wedocs-adr-0009",
+    "wedocs-adr-0010",
+    "wedocs-adr-0011",
+    "wedocs-adr-0026",
+    "wedocs-adr-0052"
+   ],
+   "code_paths": [
+    "wedocs/src/admin",
+    "wedocs/includes/Admin/App.php",
+    "wedocs/includes/Admin/Menu.php",
+    "wedocs/includes/Admin/Admin.php",
+    "wedocs/src/admin/app/router.tsx"
+   ],
+   "trade_off": "Moving between screens is fast and keeps unsaved text safe, at the cost of one page that needs JavaScript.",
+   "risk": "A screen without a route shows Page not found, and a check that is only in the app leaves the data open.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0009",
+   "file": "0009-two-looks-of-the-admin-are-kept-on-two-branches-and-only-the-admin-source-and-the-tests-differ.md",
+   "title": "Two looks of the admin are kept on two branches and only the admin source and the tests differ",
+   "status": "Accepted (open: one look is dropped before the release)",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "admin",
+    "look"
+   ],
+   "related": [
+    "wedocs-adr-0008",
+    "wedocs-adr-0010",
+    "wedocs-adr-0018"
+   ],
+   "code_paths": [
+    "wedocs/src/admin",
+    "wedocs/src/admin/app/AppShell.tsx",
+    "wedocs/src/admin/shared",
+    "wedocs/tests/js",
+    "wedocs/tests/e2e-playwright"
+   ],
+   "trade_off": "The choice between two looks can be made with both in the hand, at the cost of bringing every change to both branches until then.",
+   "risk": "A change that reaches only one branch, or a difference outside of the admin source, turns the choice of a look into a choice of features.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0010",
+   "file": "0010-the-admin-is-built-from-one-shared-kit-and-an-add-on-uses-that-kit-from-the-running-app.md",
+   "title": "The admin is built from one shared kit and an add-on uses that kit from the running app",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "admin",
+    "add-on"
+   ],
+   "related": [
+    "wedocs-adr-0007",
+    "wedocs-adr-0008",
+    "wedocs-adr-0009",
+    "wedocs-adr-0011",
+    "wedocs-adr-0019"
+   ],
+   "code_paths": [
+    "wedocs/src/admin/shared",
+    "wedocs/src/admin/shared/runtime",
+    "wedocs/src/admin/shared/filters/index.ts",
+    "wedocs/src/admin/index.tsx",
+    "wedocs/src/admin/stores",
+    "wedocs/tests/js/runtime.test.ts",
+    "wedocs/tests/js/source-rules.test.ts"
+   ],
+   "trade_off": "An add-on gets screens that look and behave like those of weDocs without shipping a copy, at the cost of a list of names that may never shrink.",
+   "risk": "A second copy of the router, the stores or the toaster in an add-on fails without an error, and a renamed key breaks installed add-ons.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0011",
+   "file": "0011-a-setting-is-described-once-in-php-and-the-screen-draws-itself-from-that.md",
+   "title": "A setting is described once in PHP and the screen draws itself from that",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "settings"
+   ],
+   "related": [
+    "wedocs-adr-0003",
+    "wedocs-adr-0006",
+    "wedocs-adr-0008",
+    "wedocs-adr-0019",
+    "wedocs-adr-0020",
+    "wedocs-adr-0026",
+    "wedocs-adr-0051"
+   ],
+   "code_paths": [
+    "wedocs/includes/Settings",
+    "wedocs/includes/Services/Settings.php",
+    "wedocs/includes/Stores/SettingsStore.php",
+    "wedocs/includes/REST/SettingsController.php",
+    "wedocs/src/admin/features/settings",
+    "wedocs/src/admin/stores/settings/index.ts"
+   ],
+   "trade_off": "A new setting is a few lines in one place, at the cost that a field can only look like one of the kinds the app knows.",
+   "risk": "A field that is read in the code but not described cannot be saved, and one with a wrong default changes every site that never saved.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0012",
+   "file": "0012-php-prints-the-whole-first-screen-of-the-site-and-react-takes-it-over.md",
+   "title": "PHP prints the whole first screen of the site and React takes it over",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "site"
+   ],
+   "related": [
+    "wedocs-adr-0002",
+    "wedocs-adr-0013",
+    "wedocs-adr-0014",
+    "wedocs-adr-0015",
+    "wedocs-adr-0016",
+    "wedocs-adr-0030",
+    "wedocs-adr-0039",
+    "wedocs-adr-0040",
+    "wedocs-adr-0043",
+    "wedocs-adr-0046"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/Renderer.php",
+    "wedocs/includes/Frontend/Html.php",
+    "wedocs/includes/Frontend/Kit.php",
+    "wedocs/src/frontend/index.ts",
+    "wedocs/src/frontend/mount.tsx",
+    "wedocs/src/frontend/request.ts",
+    "wedocs/src/frontend/pages.ts"
+   ],
+   "trade_off": "Readers and search engines get a finished page at once, at the cost of drawing each part twice, in PHP and in React.",
+   "risk": "When the two drawings differ, React throws the first one away and the page jumps, or a click does nothing.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0013",
+   "file": "0013-a-single-doc-page-is-drawn-in-php-and-a-template-file-of-the-theme-wins.md",
+   "title": "A single doc page is drawn in PHP and a template file of the theme wins",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "site",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0012",
+    "wedocs-adr-0014",
+    "wedocs-adr-0016",
+    "wedocs-adr-0033",
+    "wedocs-adr-0034",
+    "wedocs-adr-0035",
+    "wedocs-adr-0044"
+   ],
+   "code_paths": [
+    "wedocs/templates/single-docs.php",
+    "wedocs/templates/doc-page.php",
+    "wedocs/templates/docs-sidebar.php",
+    "wedocs/includes/Frontend.php",
+    "wedocs/includes/Frontend/DocPageBlock.php",
+    "wedocs/includes/Frontend/Renderer.php",
+    "wedocs/src/frontend/single-doc.ts",
+    "wedocs/assets/js/frontend.js"
+   ],
+   "trade_off": "Old theme overrides, hooks and page builders keep working, at the cost that this page does not use the parts of the new site frontend.",
+   "risk": "A renamed file, class or hook of the doc page breaks themes that copied or styled it.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0014",
+   "file": "0014-a-template-is-a-class-with-a-stylesheet-of-its-own-and-an-add-on-can-add-one.md",
+   "title": "A template is a class with a stylesheet of its own and an add-on can add one",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "templates",
+    "add-on"
+   ],
+   "related": [
+    "wedocs-adr-0012",
+    "wedocs-adr-0013",
+    "wedocs-adr-0015",
+    "wedocs-adr-0019",
+    "wedocs-adr-0030",
+    "wedocs-adr-0031",
+    "wedocs-adr-0032",
+    "wedocs-adr-0033",
+    "wedocs-adr-0051"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Frontend/Templates",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/includes/Templates/SiteTemplates.php",
+    "wedocs/src/frontend/parts/home",
+    "wedocs/src/frontend/styles"
+   ],
+   "trade_off": "A new look is a small set of files that no other look notices, at the cost of drawing a docs home in PHP and in React.",
+   "risk": "A template that changes shared data or shared styles changes the other templates with it.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0015",
+   "file": "0015-site-styles-stay-inside-wedocs-and-never-restyle-the-theme.md",
+   "title": "Site styles stay inside weDocs and never restyle the theme",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "site",
+    "styles"
+   ],
+   "related": [
+    "wedocs-adr-0012",
+    "wedocs-adr-0013",
+    "wedocs-adr-0014",
+    "wedocs-adr-0035",
+    "wedocs-adr-0036",
+    "wedocs-adr-0037"
+   ],
+   "code_paths": [
+    "wedocs/src/frontend/postcss.config.js",
+    "wedocs/src/frontend/styles",
+    "wedocs/src/admin/postcss.config.js",
+    "wedocs/src/admin/styles",
+    "wedocs/postcss.config.js",
+    "wedocs/tailwind.blocks.config.js",
+    "wedocs/includes/Assets.php",
+    "wedocs/includes/Frontend/Colors.php"
+   ],
+   "trade_off": "weDocs looks the same in every theme and leaves the theme alone, at the cost of heavier selectors.",
+   "risk": "A rule without the scope of weDocs changes buttons, lists or forms of the whole site.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0016",
+   "file": "0016-a-template-file-in-the-theme-turns-react-off-for-that-part.md",
+   "title": "A template file in the theme turns React off for that part",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "site",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0007",
+    "wedocs-adr-0012",
+    "wedocs-adr-0013",
+    "wedocs-adr-0014",
+    "wedocs-adr-0043",
+    "wedocs-adr-0050"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/Renderer.php",
+    "wedocs/includes/Shortcode.php",
+    "wedocs/includes/functions.php",
+    "wedocs/templates/shortcode.php",
+    "wedocs/templates/shortcode-faq.php",
+    "wedocs/templates/doc-search-form.php"
+   ],
+   "trade_off": "A theme that made its own list of docs keeps it unchanged, at the cost that this site gets no new templates for that list.",
+   "risk": "Drawing a part over the file of a theme throws away work that the owner paid for.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0017",
+   "file": "0017-built-files-are-never-in-the-repository-and-a-package-is-checked-before-it-ships.md",
+   "title": "Built files are never in the repository and a package is checked before it ships",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "build",
+    "release"
+   ],
+   "related": [
+    "wedocs-adr-0001",
+    "wedocs-adr-0004",
+    "wedocs-adr-0015",
+    "wedocs-adr-0018"
+   ],
+   "code_paths": [
+    "wedocs/bin/build.sh",
+    "wedocs/bin/check-package.php",
+    "wedocs/bin/sanitize-dist.mjs",
+    "wedocs/webpack.config.js",
+    "wedocs/webpack.admin.config.js",
+    "wedocs/webpack.frontend.config.js",
+    "wedocs/.github/workflows/deploy-org.yml",
+    "wedocs/.github/workflows/guard-build-untracked.yml"
+   ],
+   "trade_off": "A checkout does not run before it is built, and in return a release always holds exactly what its source gives.",
+   "risk": "A zip without a built file or without a package stops the sites that install it.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0018",
+   "file": "0018-tests-and-contract-checks-guard-the-plugin-and-a-deprecation-fails-the-run.md",
+   "title": "Tests and contract checks guard the plugin and a deprecation fails the run",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "tests"
+   ],
+   "related": [
+    "wedocs-adr-0002",
+    "wedocs-adr-0003",
+    "wedocs-adr-0007",
+    "wedocs-adr-0012",
+    "wedocs-adr-0017",
+    "wedocs-adr-0023"
+   ],
+   "code_paths": [
+    "wedocs/tests",
+    "wedocs/phpunit.xml.dist",
+    "wedocs/phpcs.xml.dist",
+    "wedocs/tests/contracts",
+    "wedocs/tests/js",
+    "wedocs/tests/e2e-playwright",
+    "wedocs/tests/support/class-wedocs-process-guard.php",
+    "wedocs/.github/workflows/phpunit.yml"
+   ],
+   "trade_off": "A change takes longer to get through, and a mistake is found before a site finds it.",
+   "risk": "A test that is skipped, or a run that ends early without a result, looks like a pass.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0019",
+   "file": "0019-an-add-on-extends-wedocs-only-through-hooks-and-published-names.md",
+   "title": "An add-on extends weDocs only through hooks and published names",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "add-on",
+    "hooks"
+   ],
+   "related": [
+    "wedocs-adr-0001",
+    "wedocs-adr-0003",
+    "wedocs-adr-0005",
+    "wedocs-adr-0007",
+    "wedocs-adr-0010",
+    "wedocs-adr-0011",
+    "wedocs-adr-0012",
+    "wedocs-adr-0014",
+    "wedocs-adr-0026"
+   ],
+   "code_paths": [
+    "wedocs/includes/Core/Plugin.php",
+    "wedocs/includes/REST/Manager.php",
+    "wedocs/includes/Settings/SettingsFields.php",
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Services/DocAccess.php",
+    "wedocs/src/admin/shared/filters/index.ts",
+    "wedocs/src/frontend/index.ts",
+    "wedocs/FILTERS.md"
+   ],
+   "trade_off": "weDocs has to offer a place for each wish, and in return it never has to know what an add-on does inside.",
+   "risk": "An add-on that reaches into a class or a table breaks with the next release and nobody sees why.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0020",
+   "file": "0020-a-secret-never-goes-to-the-browser-and-an-error-tells-nothing-about-the-inside.md",
+   "title": "A secret never goes to the browser and an error tells nothing about the inside",
+   "status": "Accepted",
+   "kind": "architecture",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "architecture",
+    "security",
+    "ai"
+   ],
+   "related": [
+    "wedocs-adr-0002",
+    "wedocs-adr-0003",
+    "wedocs-adr-0011",
+    "wedocs-adr-0022",
+    "wedocs-adr-0042",
+    "wedocs-adr-0047"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Settings.php",
+    "wedocs/includes/Services/Ai/Client.php",
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Admin/App.php",
+    "wedocs/src/admin/shared/utils/request.ts",
+    "wedocs/tests/test-security-settings.php"
+   ],
+   "trade_off": "An administrator cannot read back a key and sees a general sentence instead of the raw error, and in return neither can anybody else.",
+   "risk": "A key in the source of a page or in an error message can be used by whoever reads it.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0021",
+   "file": "0021-a-doc-a-section-and-an-article-are-posts-of-one-type-told-apart-by-their-level.md",
+   "title": "A doc a section and an article are posts of one type told apart by their level",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs",
+    "storage"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0025",
+    "wedocs-adr-0027",
+    "wedocs-adr-0050",
+    "wedocs-adr-0053"
+   ],
+   "code_paths": [
+    "wedocs/includes/Models/Doc.php",
+    "wedocs/includes/Post_Types.php",
+    "wedocs/includes/Services/DocAccess.php",
+    "wedocs/includes/Services/SingleDoc.php",
+    "wedocs/templates/doc-children.php",
+    "wedocs/src/admin/features/docs/model.ts"
+   ],
+   "trade_off": "One post type gives every level the same editor and the same rules, at the cost that the level is never stored and has to be counted.",
+   "risk": "Code that asks for a type of its own for sections or articles finds nothing, and a doc below the last level cannot be placed any more.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0022",
+   "file": "0022-a-doc-can-be-read-when-it-and-every-doc-above-it-is-published-or-readable-for-the-user.md",
+   "title": "A doc can be read when it and every doc above it is published or readable for the user",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "visibility",
+    "permissions"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0023",
+    "wedocs-adr-0024",
+    "wedocs-adr-0026",
+    "wedocs-adr-0050"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocAccess.php",
+    "wedocs/includes/Services/DocVisibility.php",
+    "wedocs/includes/Stores/DocStore.php",
+    "wedocs/tests/test-service-doc-visibility.php",
+    "wedocs/tests/test-doc-visibility.php"
+   ],
+   "trade_off": "A closed doc closes everything in it without a change to the articles, at the cost of a look at every doc above for each read.",
+   "risk": "A list or a route that looks only at the status of the article shows content of a doc that its owner has closed.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0023",
+   "file": "0023-a-closed-doc-stays-out-of-every-list-search-feed-sitemap-and-link-of-the-site.md",
+   "title": "A closed doc stays out of every list search feed sitemap and link of the site",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "visibility",
+    "permissions"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0024",
+    "wedocs-adr-0039",
+    "wedocs-adr-0044",
+    "wedocs-adr-0045",
+    "wedocs-adr-0050"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocVisibility.php",
+    "wedocs/includes/Frontend.php",
+    "wedocs/includes/API.php",
+    "wedocs/includes/Services/DocsHome.php",
+    "wedocs/includes/Frontend/MarkdownPages.php",
+    "wedocs/tests/test-doc-visibility.php",
+    "wedocs/tests/test-service-doc-visibility.php"
+   ],
+   "trade_off": "Readers never see a link that leads to nothing, at the cost of one more condition in every query for docs.",
+   "risk": "One list without the rule tells visitors the title of a doc that the owner has closed.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0024",
+   "file": "0024-a-doc-with-a-password-shows-its-title-and-nothing-of-its-text-until-the-password-is-given.md",
+   "title": "A doc with a password shows its title and nothing of its text until the password is given",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "visibility"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0039",
+    "wedocs-adr-0045",
+    "wedocs-adr-0046",
+    "wedocs-adr-0047"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocsHome.php",
+    "wedocs/includes/Services/SearchExcerpt.php",
+    "wedocs/includes/Services/SingleDoc.php",
+    "wedocs/includes/Frontend/MarkdownPages.php",
+    "wedocs/includes/Services/Ai/Summary.php",
+    "wedocs/includes/Stores/DocListStore.php",
+    "wedocs/includes/Frontend.php"
+   ],
+   "trade_off": "Readers see that a protected doc exists and can ask for the password, at the cost that its title is public.",
+   "risk": "A new place that prints a part of the text gives away what the password protects.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0025",
+   "file": "0025-a-doc-goes-to-trash-with-everything-in-it-and-comes-back-the-same-way.md",
+   "title": "A doc goes to Trash with everything in it and comes back the same way",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0022",
+    "wedocs-adr-0026",
+    "wedocs-adr-0048"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocTrash.php",
+    "wedocs/includes/Stores/DocStore.php",
+    "wedocs/includes/REST/DocTrashController.php",
+    "wedocs/includes/REST/DocsController.php",
+    "wedocs/src/admin/features/trash/TrashScreen.tsx",
+    "wedocs/tests/test-service-doc-trash.php",
+    "wedocs/tests/test-docs-rest-trash.php"
+   ],
+   "trade_off": "One click removes or restores a whole tree with its old states, at the cost of a mark on each post that went along.",
+   "risk": "Without the mark a restored doc would come back empty, or with articles that the owner had deleted earlier on purpose.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0026",
+   "file": "0026-administrators-and-editors-work-on-the-docs-and-each-doc-is-asked-for-its-own-rights.md",
+   "title": "Administrators and editors work on the docs and each doc is asked for its own rights",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "permissions"
+   ],
+   "related": [
+    "wedocs-adr-0003",
+    "wedocs-adr-0008",
+    "wedocs-adr-0022",
+    "wedocs-adr-0025",
+    "wedocs-adr-0043",
+    "wedocs-adr-0050",
+    "wedocs-adr-0052"
+   ],
+   "code_paths": [
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Capability.php",
+    "wedocs/includes/Services/DocAccess.php",
+    "wedocs/includes/REST/DocsController.php",
+    "wedocs/includes/Services/Settings.php",
+    "wedocs/includes/Admin/Menu.php",
+    "wedocs/includes/Admin/App.php",
+    "wedocs/includes/Installer.php",
+    "wedocs/tests/test-docs-rest-roles.php",
+    "wedocs/tests/test-settings-rest-roles.php"
+   ],
+   "trade_off": "Two roles can run the docs without any setup, at the cost that authors need an add-on or a filter to take part.",
+   "risk": "A route that asks only for a login, or only for the general right, lets somebody change a doc that is not theirs.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0027",
+   "file": "0027-the-order-of-the-docs-is-stored-on-each-doc-and-a-window-that-is-out-of-date-moves-nothing.md",
+   "title": "The order of the docs is stored on each doc and a window that is out of date moves nothing",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0026",
+    "wedocs-adr-0028",
+    "wedocs-adr-0044"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocTree.php",
+    "wedocs/includes/Stores/DocStore.php",
+    "wedocs/includes/REST/DocsController.php",
+    "wedocs/src/admin/stores/docs/index.ts",
+    "wedocs/src/admin/features/docs/ArticleTree.tsx",
+    "wedocs/tests/test-doc-tree-service.php",
+    "wedocs/tests/test-docs-rest-routes.php"
+   ],
+   "trade_off": "The order people see in the admin is the order readers get, at the cost of a refused move when two people sort at the same time.",
+   "risk": "Saving an order from an old window would undo the work of a colleague without a word.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0028",
+   "file": "0028-the-list-of-docs-can-rename-move-and-publish-an-entry-without-opening-the-editor.md",
+   "title": "The list of docs can rename move and publish an entry without opening the editor",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0026",
+    "wedocs-adr-0027",
+    "wedocs-adr-0029",
+    "wedocs-adr-0053"
+   ],
+   "code_paths": [
+    "wedocs/src/admin/features/docs/EntryDialog.tsx",
+    "wedocs/src/admin/features/docs/EntryMenu.tsx",
+    "wedocs/src/admin/stores/docs/index.ts",
+    "wedocs/includes/REST/DocsController.php",
+    "wedocs/includes/Services/DocTree.php"
+   ],
+   "trade_off": "Small changes take seconds and touch nothing else, at the cost that only a few values can be changed there.",
+   "risk": "A form that sends all its values would overwrite what somebody else changed in the editor meanwhile.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0029",
+   "file": "0029-a-doc-or-a-section-can-have-an-icon-that-is-stored-as-a-name-from-a-fixed-list.md",
+   "title": "A doc or a section can have an icon that is stored as a name from a fixed list",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0028",
+    "wedocs-adr-0031",
+    "wedocs-adr-0032"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/Icons.php",
+    "wedocs/includes/Frontend/icon-list.php",
+    "wedocs/includes/Frontend/icon-list-hugeicons.php",
+    "wedocs/includes/REST/IconsController.php",
+    "wedocs/includes/REST/DocsController.php",
+    "wedocs/includes/Stores/DocStore.php",
+    "wedocs/src/admin/features/docs/IconDialog.tsx",
+    "wedocs/tests/test-docs-rest-icons.php"
+   ],
+   "trade_off": "Icons look the same everywhere and load no file, at the cost that an owner cannot upload an image.",
+   "risk": "Storing the drawing itself in place of the name would put markup from a request into every page.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0030",
+   "file": "0030-the-docs-home-is-a-shortcode-or-a-block-and-one-parameter-list-decides-what-it-holds.md",
+   "title": "The docs home is a shortcode or a block and one parameter list decides what it holds",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs-home",
+    "blocks"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0031",
+    "wedocs-adr-0032",
+    "wedocs-adr-0034",
+    "wedocs-adr-0039",
+    "wedocs-adr-0043",
+    "wedocs-adr-0056"
+   ],
+   "code_paths": [
+    "wedocs/includes/Shortcode.php",
+    "wedocs/includes/Services/DocsHome.php",
+    "wedocs/includes/Frontend/DocsHomePart.php",
+    "wedocs/includes/Frontend/DocsGridBlock.php",
+    "wedocs/src/blocks/DocsGrid",
+    "wedocs/templates/shortcode.php",
+    "wedocs/src/admin/features/settings/shortcodes.ts",
+    "wedocs/tests/test-docs-grid-block.php"
+   ],
+   "trade_off": "Any page can show the docs, and several pages can show different ones, at the cost that the site has to be told which page is the docs home.",
+   "risk": "A default that changes here changes every page on which the shortcode stands without parameters.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0031",
+   "file": "0031-the-docs-home-has-four-looks-and-each-look-follows-only-its-own-options.md",
+   "title": "The docs home has four looks and each look follows only its own options",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs-home",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0014",
+    "wedocs-adr-0030",
+    "wedocs-adr-0032",
+    "wedocs-adr-0035",
+    "wedocs-adr-0037",
+    "wedocs-adr-0052"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Frontend/Templates/HomeTemplate.php",
+    "wedocs/includes/Frontend/Templates/Cards.php",
+    "wedocs/includes/Frontend/Templates/HelpDesk.php",
+    "wedocs/includes/Frontend/Templates/Tiles.php",
+    "wedocs/includes/Frontend/Templates/Directory.php",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/tests/test-doc-templates.php"
+   ],
+   "trade_off": "An owner chooses a finished look and a few switches, at the cost that a look cannot be mixed from parts.",
+   "risk": "An option that a template does not declare has no effect there, and an owner would search for the mistake.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0032",
+   "file": "0032-help-desk-is-made-of-parts-that-an-owner-switches-on-for-the-site-or-for-one-page.md",
+   "title": "Help desk is made of parts that an owner switches on for the site or for one page",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs-home",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0024",
+    "wedocs-adr-0030",
+    "wedocs-adr-0031",
+    "wedocs-adr-0041"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/Templates/HelpDesk.php",
+    "wedocs/includes/Services/DocsHome.php",
+    "wedocs/includes/Stores/DocListStore.php",
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/src/blocks/DocsGrid/TemplateEdit.js",
+    "wedocs/tests/test-doc-templates.php"
+   ],
+   "trade_off": "One look serves a small help centre and a large one, at the cost of more switches than the other looks have.",
+   "risk": "A part that ignores the list of docs of the page would show articles of a product that the page is not about.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0033",
+   "file": "0033-the-page-of-a-doc-has-three-looks-that-share-one-markup.md",
+   "title": "The page of a doc has three looks that share one markup",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0013",
+    "wedocs-adr-0014",
+    "wedocs-adr-0034",
+    "wedocs-adr-0035",
+    "wedocs-adr-0038",
+    "wedocs-adr-0052"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Frontend/Templates/ArticleTemplate.php",
+    "wedocs/includes/Frontend/Templates/Classic.php",
+    "wedocs/includes/Frontend/Templates/Reader.php",
+    "wedocs/includes/Frontend/Templates/Compact.php",
+    "wedocs/templates/doc-page.php",
+    "wedocs/src/frontend/styles/article-reader.css",
+    "wedocs/src/frontend/styles/article-compact.css",
+    "wedocs/tests/test-doc-templates.php"
+   ],
+   "trade_off": "A look is a stylesheet on the same page, so themes and scripts keep working, at the cost that a look cannot add a part of its own without the filter for it.",
+   "risk": "Markup of its own for one look would break the scripts, the tests and the theme files that know the page.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0034",
+   "file": "0034-a-theme-or-an-owner-decides-whether-php-blocks-or-elementor-draw-the-page-of-a-doc.md",
+   "title": "A theme or an owner decides whether PHP blocks or Elementor draw the page of a doc",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0013",
+    "wedocs-adr-0016",
+    "wedocs-adr-0033",
+    "wedocs-adr-0036",
+    "wedocs-adr-0049",
+    "wedocs-adr-0053"
+   ],
+   "code_paths": [
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Frontend.php",
+    "wedocs/includes/Templates/SiteTemplates.php",
+    "wedocs/includes/Templates/TemplateManager.php",
+    "wedocs/includes/Templates/AbstractTemplate.php",
+    "wedocs/includes/Templates/SingleDocTemplate.php",
+    "wedocs/includes/Frontend/DocPageBlock.php",
+    "wedocs/includes/Settings/SettingsFields.php",
+    "wedocs/templates/block-templates/single-docs.html",
+    "wedocs/tests/test-block-template.php",
+    "wedocs/tests/test-doc-page-block.php"
+   ],
+   "trade_off": "Every kind of theme gets a page that fits it, at the cost of three ways to one page.",
+   "risk": "A change made in one way only leaves the sites that use another way without it.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0035",
+   "file": "0035-the-docs-fill-the-window-or-keep-a-width-that-the-owner-chooses-while-the-theme-keeps-the-rest.md",
+   "title": "The docs fill the window or keep a width that the owner chooses while the theme keeps the rest",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc",
+    "docs-home",
+    "theme"
+   ],
+   "related": [
+    "wedocs-adr-0015",
+    "wedocs-adr-0033",
+    "wedocs-adr-0034",
+    "wedocs-adr-0036",
+    "wedocs-adr-0038",
+    "wedocs-adr-0060"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/PageFrame.php",
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/tests/test-page-frame.php"
+   ],
+   "trade_off": "Docs get the room they need in almost any theme, at the cost of rules in the page that reach into the wrappers of the theme.",
+   "risk": "A rule without a limit to the pages of docs would change the width of the whole site.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0036",
+   "file": "0036-the-header-the-footer-and-the-page-title-of-the-theme-can-be-left-out-on-the-pages-of-docs.md",
+   "title": "The header the footer and the page title of the theme can be left out on the pages of docs",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc",
+    "docs-home",
+    "theme"
+   ],
+   "related": [
+    "wedocs-adr-0030",
+    "wedocs-adr-0031",
+    "wedocs-adr-0034",
+    "wedocs-adr-0035",
+    "wedocs-adr-0051"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/PageFrame.php",
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/tests/test-page-frame.php"
+   ],
+   "trade_off": "A help centre can look like a site of its own without a theme for it, at the cost of a list of names that themes use for their header.",
+   "risk": "A part that is emptied after it was built leaves its scripts and windows on the page.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0037",
+   "file": "0037-the-colours-of-the-docs-follow-a-pick-or-the-theme-and-the-text-on-them-stays-readable.md",
+   "title": "The colours of the docs follow a pick or the theme and the text on them stays readable",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc",
+    "docs-home",
+    "theme"
+   ],
+   "related": [
+    "wedocs-adr-0015",
+    "wedocs-adr-0031",
+    "wedocs-adr-0033",
+    "wedocs-adr-0035",
+    "wedocs-adr-0052",
+    "wedocs-adr-0054"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/Colors.php",
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/includes/functions.php",
+    "wedocs/src/frontend/styles/colors.css"
+   ],
+   "trade_off": "Any colour can be picked and still be read, at the cost that a shade on the page can differ from the pick.",
+   "risk": "Printing a picked colour without the check gives white text on yellow.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0038",
+   "file": "0038-the-list-beside-an-article-can-be-made-wider-and-becomes-a-drawer-on-a-small-screen.md",
+   "title": "The list beside an article can be made wider and becomes a drawer on a small screen",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0033",
+    "wedocs-adr-0035",
+    "wedocs-adr-0054",
+    "wedocs-adr-0057"
+   ],
+   "code_paths": [
+    "wedocs/templates/docs-sidebar.php",
+    "wedocs/templates/list-handle.php",
+    "wedocs/templates/doc-picker.php",
+    "wedocs/src/frontend/list-handle.ts",
+    "wedocs/src/frontend/single-doc.ts",
+    "wedocs/src/frontend/styles/doc-drawer-phone.css",
+    "wedocs/src/blocks/Sidebar/render.php",
+    "wedocs/includes/Services/SingleDoc.php",
+    "wedocs/tests/test-doc-page-block.php"
+   ],
+   "trade_off": "Readers with long titles can make room for themselves, at the cost of a value that each browser keeps for itself.",
+   "risk": "A width without limits could push the article off the screen.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0039",
+   "file": "0039-a-search-of-the-docs-shows-only-what-the-reader-may-read-with-a-short-piece-around-the-words.md",
+   "title": "A search of the docs shows only what the reader may read with a short piece around the words",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "search"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0023",
+    "wedocs-adr-0024",
+    "wedocs-adr-0041",
+    "wedocs-adr-0050",
+    "wedocs-adr-0058"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Search.php",
+    "wedocs/includes/Services/SearchExcerpt.php",
+    "wedocs/includes/Stores/SearchStore.php",
+    "wedocs/includes/REST/SearchController.php",
+    "wedocs/src/frontend/search.ts",
+    "wedocs/src/frontend/dialogs/Search.tsx",
+    "wedocs/src/frontend/mark.ts",
+    "wedocs/src/blocks/QuickSearch",
+    "wedocs/templates/modals/search-modal.php",
+    "wedocs/templates/doc-search-form.php",
+    "wedocs/includes/Widget.php",
+    "wedocs/tests/test-search-excerpt.php",
+    "wedocs/tests/test-engagement-rest-routes.php"
+   ],
+   "trade_off": "Readers find a doc while they type and see why it was found, at the cost of a request for nearly every word.",
+   "risk": "A search that skips the reading rule prints titles and sentences out of closed docs.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0040",
+   "file": "0040-a-reader-votes-once-on-a-doc-and-every-vote-counts-for-everybody-to-see.md",
+   "title": "A reader votes once on a doc and every vote counts for everybody to see",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "feedback"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0041",
+    "wedocs-adr-0042",
+    "wedocs-adr-0057",
+    "wedocs-adr-0058"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Voting.php",
+    "wedocs/includes/Stores/FeedbackStore.php",
+    "wedocs/includes/REST/FeedbackController.php",
+    "wedocs/includes/Ajax.php",
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Frontend/FeedbackPart.php",
+    "wedocs/templates/content-feedback.php",
+    "wedocs/src/blocks/HelpfulFeedback",
+    "wedocs/tests/test-engagement-rest-routes.php",
+    "wedocs/tests/test-engagement-ajax-parity.php"
+   ],
+   "trade_off": "Voting needs no account, at the cost that visitors behind one address share one vote for a doc.",
+   "risk": "A second way to vote that does not know the first one lets each reader vote twice.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0041",
+   "file": "0041-the-dashboard-counts-what-readers-do-and-not-who-they-are.md",
+   "title": "The dashboard counts what readers do and not who they are",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "dashboard",
+    "privacy"
+   ],
+   "related": [
+    "wedocs-adr-0032",
+    "wedocs-adr-0039",
+    "wedocs-adr-0040",
+    "wedocs-adr-0042",
+    "wedocs-adr-0046",
+    "wedocs-adr-0055",
+    "wedocs-adr-0057",
+    "wedocs-adr-0058"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Analytics.php",
+    "wedocs/includes/Stores/StatsStore.php",
+    "wedocs/includes/Stores/AnalyticsStore.php",
+    "wedocs/includes/REST/AnalyticsController.php",
+    "wedocs/src/admin/features/dashboard",
+    "wedocs/tests/test-engagement-dashboard.php",
+    "wedocs/tests/test-engagement-views.php"
+   ],
+   "trade_off": "Owners see which docs work without a service from outside, at the cost of numbers that leave some views out on purpose.",
+   "risk": "Counting without the filters would show the work of the team and of crawlers as interest of readers.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0042",
+   "file": "0042-a-message-from-a-reader-goes-by-mail-to-the-owner-and-never-to-an-address-from-the-request.md",
+   "title": "A message from a reader goes by mail to the owner and never to an address from the request",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "feedback",
+    "mail"
+   ],
+   "related": [
+    "wedocs-adr-0040",
+    "wedocs-adr-0049",
+    "wedocs-adr-0058"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/FeedbackMail.php",
+    "wedocs/includes/REST/FeedbackController.php",
+    "wedocs/includes/Ajax.php",
+    "wedocs/includes/Stores/FeedbackStore.php",
+    "wedocs/includes/Settings/SettingsFields.php",
+    "wedocs/templates/content-modal.php",
+    "wedocs/src/frontend/dialogs/Help.tsx",
+    "wedocs/src/blocks/HelpfulModal",
+    "wedocs/includes/Elementor/Widgets/NeedHelp.php",
+    "wedocs/tests/test-engagement-rest-routes.php",
+    "wedocs/tests/test-engagement-elementor.php"
+   ],
+   "trade_off": "Readers reach a person with one form, at the cost that the site has to be able to send mail.",
+   "risk": "A recipient that comes with the request would turn the form into a way to send mail to anybody.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0043",
+   "file": "0043-faq-are-questions-in-groups-that-a-page-shows-with-one-shortcode-or-block.md",
+   "title": "FAQ are questions in groups that a page shows with one shortcode or block",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "faq"
+   ],
+   "related": [
+    "wedocs-adr-0026",
+    "wedocs-adr-0028",
+    "wedocs-adr-0030",
+    "wedocs-adr-0045"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Faqs.php",
+    "wedocs/includes/Stores/FaqStore.php",
+    "wedocs/includes/REST/FaqsController.php",
+    "wedocs/includes/REST/FaqGroupsController.php",
+    "wedocs/includes/Post_Types.php",
+    "wedocs/includes/Frontend/FaqPart.php",
+    "wedocs/includes/Shortcode.php",
+    "wedocs/src/blocks/Faq",
+    "wedocs/src/admin/features/faq",
+    "wedocs/tests/test-faq-rest-routes.php",
+    "wedocs/tests/test-faq-rest-roles.php",
+    "wedocs/tests/test-faq-rest-parity.php"
+   ],
+   "trade_off": "Short answers are written fast in one screen, at the cost that a question has no page of its own.",
+   "risk": "Deleting a group without a look at the questions in it deletes answers for good.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0044",
+   "file": "0044-around-the-text-of-a-doc-stand-the-parts-that-lead-on-and-each-has-a-rule-of-its-own.md",
+   "title": "Around the text of a doc stand the parts that lead on and each has a rule of its own",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0023",
+    "wedocs-adr-0027",
+    "wedocs-adr-0033",
+    "wedocs-adr-0052",
+    "wedocs-adr-0054",
+    "wedocs-adr-0063"
+   ],
+   "code_paths": [
+    "wedocs/templates/doc-page.php",
+    "wedocs/templates/doc-top.php",
+    "wedocs/templates/doc-label.php",
+    "wedocs/includes/Services/SingleDoc.php",
+    "wedocs/includes/Services/DocTree.php",
+    "wedocs/includes/functions.php",
+    "wedocs/assets/js/frontend.js",
+    "wedocs/src/blocks/DocNavigation",
+    "wedocs/src/blocks/Breadcrumb",
+    "wedocs/src/blocks/LastUpdated",
+    "wedocs/src/blocks/PrintButton",
+    "wedocs/tests/test-single-doc-rows.php",
+    "wedocs/tests/test-doc-tree-service.php"
+   ],
+   "trade_off": "A reader always sees where they are and where to go, at the cost of many small parts around the text.",
+   "risk": "A part that asks only for published neighbours can lead into a doc that is closed.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0045",
+   "file": "0045-every-doc-also-answers-as-markdown-under-the-same-reading-rules-as-its-page.md",
+   "title": "Every doc also answers as Markdown under the same reading rules as its page",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "markdown",
+    "ai"
+   ],
+   "related": [
+    "wedocs-adr-0022",
+    "wedocs-adr-0023",
+    "wedocs-adr-0024",
+    "wedocs-adr-0041",
+    "wedocs-adr-0046",
+    "wedocs-adr-0053"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/MarkdownPages.php",
+    "wedocs/includes/Frontend/Markdown.php",
+    "wedocs/tests/test-markdown-pages.php"
+   ],
+   "trade_off": "AI tools read the docs without guessing at the page, at the cost of a second answer for each doc.",
+   "risk": "A Markdown answer without the reading rules would hand out the text of a closed doc.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0046",
+   "file": "0046-the-browser-may-load-the-next-doc-before-the-click-and-that-load-changes-nothing.md",
+   "title": "The browser may load the next doc before the click and that load changes nothing",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "single-doc",
+    "speed"
+   ],
+   "related": [
+    "wedocs-adr-0041",
+    "wedocs-adr-0045",
+    "wedocs-adr-0053",
+    "wedocs-adr-0057"
+   ],
+   "code_paths": [
+    "wedocs/includes/Frontend/Prerender.php",
+    "wedocs/includes/Services/Analytics.php",
+    "wedocs/includes/REST/AnalyticsController.php",
+    "wedocs/src/frontend/styles/single-doc.css",
+    "wedocs/src/frontend/single-doc.ts",
+    "wedocs/tests/test-engagement-views.php"
+   ],
+   "trade_off": "The next doc is there at the moment of the click, at the cost of some pages that are loaded and never read.",
+   "risk": "A link that does something when it is opened would do it while the pointer rests on it.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0047",
+   "file": "0047-ai-writes-only-with-the-key-of-the-site-and-only-what-a-person-asks-for.md",
+   "title": "AI writes only with the key of the site and only what a person asks for",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "ai"
+   ],
+   "related": [
+    "wedocs-adr-0020",
+    "wedocs-adr-0024",
+    "wedocs-adr-0026",
+    "wedocs-adr-0045",
+    "wedocs-adr-0052",
+    "wedocs-adr-0058"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Ai",
+    "wedocs/includes/Contracts/AiProviderInterface.php",
+    "wedocs/includes/REST/AiController.php",
+    "wedocs/includes/REST/AiSummaryController.php",
+    "wedocs/includes/Settings/SettingsFields.php",
+    "wedocs/includes/Services/Settings.php",
+    "wedocs/includes/functions.php",
+    "wedocs/src/editor",
+    "wedocs/tests/test-ai-rest-roles.php",
+    "wedocs/tests/test-ai-rest-routes.php"
+   ],
+   "trade_off": "The owner chooses the provider and pays it directly, at the cost of getting a key first.",
+   "risk": "A route without a limit or a right would spend the money of the site.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0048",
+   "file": "0048-betterdocs-articles-move-into-one-doc-with-a-section-for-each-category.md",
+   "title": "BetterDocs articles move into one doc with a section for each category",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "migration"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0025",
+    "wedocs-adr-0026",
+    "wedocs-adr-0053"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Migration.php",
+    "wedocs/includes/Stores/MigrationStore.php",
+    "wedocs/includes/REST/MigrationController.php",
+    "wedocs/includes/Admin/Migrate.php",
+    "wedocs/src/admin/features/migration",
+    "wedocs/tests/test-migration-rest.php"
+   ],
+   "trade_off": "A site changes its plugin without copying a text, at the cost that BetterDocs is switched off at the end.",
+   "risk": "A second run that does not know the first one would make every section twice.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0049",
+   "file": "0049-elementor-gets-widgets-for-the-parts-of-the-docs-and-one-ready-template-for-the-page.md",
+   "title": "Elementor gets widgets for the parts of the docs and one ready template for the page",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "elementor"
+   ],
+   "related": [
+    "wedocs-adr-0034",
+    "wedocs-adr-0039",
+    "wedocs-adr-0040",
+    "wedocs-adr-0042",
+    "wedocs-adr-0052"
+   ],
+   "code_paths": [
+    "wedocs/includes/Elementor.php",
+    "wedocs/includes/Elementor/Widgets",
+    "wedocs/includes/Elementor/Templates",
+    "wedocs/includes/Stores/WidgetStore.php",
+    "wedocs/includes/Services/Search.php",
+    "wedocs/tests/test-engagement-elementor.php",
+    "wedocs/tests/test-elementor-inline-scripts.php",
+    "wedocs/tests/test-security-elementor-settings.php"
+   ],
+   "trade_off": "Sites that build with Elementor design the doc page like any other, at the cost of parts that weDocs keeps up to date twice.",
+   "risk": "A widget that trusts what the browser sends would let a visitor choose what it queries or whom it mails.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0050",
+   "file": "0050-a-doc-can-be-for-dokan-vendors-only-and-then-shows-in-their-dashboard-and-nowhere-else.md",
+   "title": "A doc can be for Dokan vendors only and then shows in their dashboard and nowhere else",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "dokan",
+    "visibility"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0022",
+    "wedocs-adr-0023",
+    "wedocs-adr-0026",
+    "wedocs-adr-0039"
+   ],
+   "code_paths": [
+    "wedocs/includes/Dokan/VendorDashboard.php",
+    "wedocs/includes/Services/DocAccess.php",
+    "wedocs/includes/Services/DocVisibility.php",
+    "wedocs/includes/Services/DocTree.php",
+    "wedocs/includes/Frontend.php",
+    "wedocs/includes/Post_Types.php",
+    "wedocs/templates/vendor-docs.php",
+    "wedocs/templates/vendor-single-doc.php",
+    "wedocs/tests/test-vendor-dashboard.php"
+   ],
+   "trade_off": "A marketplace can write for its vendors in the same place as for its customers, at the cost of one more rule in every list.",
+   "risk": "A list without the rule shows customers what is meant for vendors.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0051",
+   "file": "0051-the-settings-show-a-live-preview-and-nothing-changes-on-the-site-before-it-is-saved.md",
+   "title": "The settings show a live preview and nothing changes on the site before it is saved",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "settings",
+    "templates"
+   ],
+   "related": [
+    "wedocs-adr-0011",
+    "wedocs-adr-0031",
+    "wedocs-adr-0033",
+    "wedocs-adr-0035",
+    "wedocs-adr-0036",
+    "wedocs-adr-0041"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/DocTemplates.php",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/includes/Services/Settings.php",
+    "wedocs/includes/Frontend/DocPageBlock.php",
+    "wedocs/src/admin/shared/components/PagePreview.tsx",
+    "wedocs/templates/doc-page-canvas.php",
+    "wedocs/tests/test-doc-templates.php",
+    "wedocs/tests/test-doc-page-block.php"
+   ],
+   "trade_off": "Owners see their own page in a new look before they choose, at the cost of a second way to read each value.",
+   "risk": "A preview that works from any link could show a site other than it is.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0052",
+   "file": "0052-without-the-pro-add-on-its-features-are-named-in-the-admin-and-never-shown-to-readers.md",
+   "title": "Without the Pro add-on its features are named in the admin and never shown to readers",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "add-on",
+    "admin"
+   ],
+   "related": [
+    "wedocs-adr-0005",
+    "wedocs-adr-0008",
+    "wedocs-adr-0009",
+    "wedocs-adr-0019",
+    "wedocs-adr-0026",
+    "wedocs-adr-0031",
+    "wedocs-adr-0033",
+    "wedocs-adr-0050",
+    "wedocs-adr-0055"
+   ],
+   "code_paths": [
+    "wedocs/src/admin/features/pro-preview",
+    "wedocs/src/admin/features/premium",
+    "wedocs/src/admin/features/settings/panels.ts",
+    "wedocs/src/admin/shared/nav/index.ts",
+    "wedocs/includes/Core/Blocks.php",
+    "wedocs/includes/Settings/TemplateFields.php",
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Services/Promotion.php",
+    "wedocs/includes/Admin/Promotion.php",
+    "wedocs/includes/Admin/Menu.php",
+    "wedocs/src/editor/ProPreviews.js",
+    "wedocs/src/blocks/AISummary",
+    "wedocs/src/blocks/ReadingProgress",
+    "wedocs/src/blocks/DocActions",
+    "wedocs/src/blocks/FontSizeSwitcher",
+    "wedocs/src/blocks/TableOfContents",
+    "wedocs/src/blocks/Contributors",
+    "wedocs/src/blocks/SocialShare",
+    "wedocs/src/blocks/Changelog"
+   ],
+   "trade_off": "Owners see what the add-on would bring at the place where they would use it, at the cost of entries that open an offer.",
+   "risk": "A locked feature that reaches the site would show readers something that does not work.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0053",
+   "file": "0053-the-address-of-an-article-holds-its-doc-and-its-section-and-there-is-no-archive.md",
+   "title": "The address of an article holds its doc and its section and there is no archive",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs",
+    "addresses"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0023",
+    "wedocs-adr-0028",
+    "wedocs-adr-0030",
+    "wedocs-adr-0045",
+    "wedocs-adr-0048"
+   ],
+   "code_paths": [
+    "wedocs/includes/Post_Types.php",
+    "wedocs/includes/Installer.php",
+    "wedocs/includes/Frontend/PageFrame.php",
+    "wedocs/includes/functions.php",
+    "wedocs/src/admin/features/docs/EntryDialog.tsx",
+    "wedocs/tests/test-security-hidden-doc-addresses.php"
+   ],
+   "trade_off": "An address tells a reader where they are, at the cost that moving an article changes its address.",
+   "risk": "Changing the first part of the address breaks every link to the docs at once.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0054",
+   "file": "0054-the-docs-can-be-read-in-any-language-in-both-directions-and-without-a-mouse.md",
+   "title": "The docs can be read in any language in both directions and without a mouse",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "accessibility",
+    "language"
+   ],
+   "related": [
+    "wedocs-adr-0010",
+    "wedocs-adr-0015",
+    "wedocs-adr-0037",
+    "wedocs-adr-0038",
+    "wedocs-adr-0044",
+    "wedocs-adr-0046"
+   ],
+   "code_paths": [
+    "wedocs/includes/Core/Localization.php",
+    "wedocs/includes/Frontend/Renderer.php",
+    "wedocs/includes/Frontend/Kit.php",
+    "wedocs/includes/Frontend/Html.php",
+    "wedocs/includes/Frontend/Colors.php",
+    "wedocs/includes/Admin/App.php",
+    "wedocs/includes/functions.php",
+    "wedocs/src/frontend/kit",
+    "wedocs/src/frontend/styles",
+    "wedocs/tests/test-localization.php",
+    "wedocs/tests/test-multibyte-string-truncation.php"
+   ],
+   "trade_off": "Everybody can use the docs, at the cost of a check of each new part with a keyboard, a screen reader and a language from right to left.",
+   "risk": "A part that works with the mouse only shuts out readers without a word.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0055",
+   "file": "0055-data-about-the-use-of-a-site-is-sent-only-after-an-administrator-agrees.md",
+   "title": "Data about the use of a site is sent only after an administrator agrees",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "privacy"
+   ],
+   "related": [
+    "wedocs-adr-0041",
+    "wedocs-adr-0052",
+    "wedocs-adr-0057",
+    "wedocs-adr-0064"
+   ],
+   "code_paths": [
+    "wedocs/includes/Appsero/Client.php",
+    "wedocs/includes/Appsero/Insights.php",
+    "wedocs/includes/Appsero/License.php",
+    "wedocs/includes/Admin.php"
+   ],
+   "trade_off": "The makers learn which versions and languages matter from sites that agree, at the cost of a question after the installation.",
+   "risk": "Sending anything before the answer would break the rules of the plugin directory and the trust of the owner.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0056",
+   "file": "0056-the-settings-know-which-pages-show-the-docs-and-can-put-a-shortcode-on-a-page.md",
+   "title": "The settings know which pages show the docs and can put a shortcode on a page",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "settings",
+    "blocks"
+   ],
+   "related": [
+    "wedocs-adr-0011",
+    "wedocs-adr-0030",
+    "wedocs-adr-0043",
+    "wedocs-adr-0049",
+    "wedocs-adr-0051"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/ShortcodePages.php",
+    "wedocs/includes/Stores/PageStore.php",
+    "wedocs/includes/REST/ShortcodePagesController.php",
+    "wedocs/src/admin/features/settings/ShortcodeHelp.tsx",
+    "wedocs/src/admin/features/settings/AddToPage.tsx",
+    "wedocs/src/admin/features/settings/PageCheck.tsx",
+    "wedocs/src/admin/features/settings/shortcodes.ts",
+    "wedocs/src/admin/stores/settings/index.ts",
+    "wedocs/tests/test-shortcode-pages.php"
+   ],
+   "trade_off": "Owners need not remember where a shortcode stands, at the cost of a look through the pages when the panel opens.",
+   "risk": "A docs home without the shortcode is an empty page for readers, and nobody notices.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0057",
+   "file": "0057-the-browser-of-a-reader-keeps-only-what-the-reader-did-and-nothing-for-tracking.md",
+   "title": "The browser of a reader keeps only what the reader did and nothing for tracking",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "privacy"
+   ],
+   "related": [
+    "wedocs-adr-0038",
+    "wedocs-adr-0040",
+    "wedocs-adr-0041",
+    "wedocs-adr-0046",
+    "wedocs-adr-0055",
+    "wedocs-adr-0064"
+   ],
+   "code_paths": [
+    "wedocs/src/frontend/list-handle.ts",
+    "wedocs/src/frontend/single-doc.ts",
+    "wedocs/includes/Stores/FeedbackStore.php",
+    "wedocs/templates/list-handle.php",
+    "wedocs/src/admin/shared/components/ViewSwitch.tsx",
+    "wedocs/src/admin/app/useMenuMode.ts",
+    "wedocs/includes/Services/Analytics.php"
+   ],
+   "trade_off": "Comfort works without an account, at the cost that it stays on one device.",
+   "risk": "A new value in the browser without a look at this list can make a site need a consent that it does not ask for.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0058",
+   "file": "0058-every-open-request-has-a-limit-for-one-address-and-a-full-limit-answers-429.md",
+   "title": "Every open request has a limit for one address and a full limit answers 429",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "security",
+    "rest"
+   ],
+   "related": [
+    "wedocs-adr-0003",
+    "wedocs-adr-0039",
+    "wedocs-adr-0040",
+    "wedocs-adr-0041",
+    "wedocs-adr-0042",
+    "wedocs-adr-0047"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/RateLimiter.php",
+    "wedocs/includes/Stores/HousekeepingStore.php",
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Services/Search.php",
+    "wedocs/includes/Services/Voting.php",
+    "wedocs/includes/Services/FeedbackMail.php",
+    "wedocs/includes/Services/Analytics.php",
+    "wedocs/includes/Services/Ai",
+    "wedocs/tests/test-engagement-rest-roles.php",
+    "wedocs/tests/test-ai-rest-roles.php"
+   ],
+   "trade_off": "The site stays usable when somebody sends many requests, at the cost that people behind one address share a limit.",
+   "risk": "An open route without a limit can fill the database, the mailbox or the bill of an AI provider.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0059",
+   "file": "0059-the-first-activation-makes-a-page-for-the-docs-gives-the-rights-and-opens-wedocs-once.md",
+   "title": "The first activation makes a page for the docs gives the rights and opens weDocs once",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "setup"
+   ],
+   "related": [
+    "wedocs-adr-0006",
+    "wedocs-adr-0026",
+    "wedocs-adr-0030",
+    "wedocs-adr-0041",
+    "wedocs-adr-0053"
+   ],
+   "code_paths": [
+    "wedocs/includes/Installer.php",
+    "wedocs/includes/Admin.php",
+    "wedocs/includes/Services/Upgrader.php",
+    "wedocs/includes/Stores/HousekeepingStore.php",
+    "wedocs/includes/functions.php",
+    "wedocs/wedocs.php",
+    "wedocs/tests/test-db-version.php"
+   ],
+   "trade_off": "A new site has a working docs home after one click, at the cost of a page that the owner did not make.",
+   "risk": "Running the first steps again on an old site would make a second docs page.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0060",
+   "file": "0060-three-themes-get-a-wrapper-of-their-own-and-every-other-theme-gets-the-general-one.md",
+   "title": "Three themes get a wrapper of their own and every other theme gets the general one",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "theme"
+   ],
+   "related": [
+    "wedocs-adr-0013",
+    "wedocs-adr-0016",
+    "wedocs-adr-0034",
+    "wedocs-adr-0035"
+   ],
+   "code_paths": [
+    "wedocs/includes/Theme_Support.php",
+    "wedocs/includes/Theme/Twenty_Fifteen.php",
+    "wedocs/includes/Theme/Twenty_Seventeen.php",
+    "wedocs/includes/Theme/Astra.php",
+    "wedocs/includes/functions.php",
+    "wedocs/templates/single-docs.php"
+   ],
+   "trade_off": "Known themes look right without a file from the owner, at the cost of code for single themes.",
+   "risk": "Taking a hook away breaks themes that put their own wrapper around the docs.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0061",
+   "file": "0061-the-list-of-docs-that-wordpress-has-stays-open-beside-the-screen-of-wedocs.md",
+   "title": "The list of docs that WordPress has stays open beside the screen of weDocs",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "admin",
+    "docs"
+   ],
+   "related": [
+    "wedocs-adr-0008",
+    "wedocs-adr-0025",
+    "wedocs-adr-0026",
+    "wedocs-adr-0040",
+    "wedocs-adr-0063"
+   ],
+   "code_paths": [
+    "wedocs/includes/Admin/Docs_List_Table.php",
+    "wedocs/includes/Admin.php",
+    "wedocs/includes/Admin/Admin.php",
+    "wedocs/includes/Post_Types.php",
+    "wedocs/src/admin/styles/fullscreen.css"
+   ],
+   "trade_off": "Work on many docs at once is possible without a screen for it, at the cost of two places that show docs.",
+   "risk": "Blocking the list would take bulk editing and the columns of other plugins away.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0062",
+   "file": "0062-blocks-load-their-stylesheets-only-where-they-stand-and-a-block-about-a-doc-says-so-elsewhere.md",
+   "title": "Blocks load their stylesheets only where they stand and a block about a doc says so elsewhere",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "blocks",
+    "speed"
+   ],
+   "related": [
+    "wedocs-adr-0015",
+    "wedocs-adr-0030",
+    "wedocs-adr-0034",
+    "wedocs-adr-0044",
+    "wedocs-adr-0052"
+   ],
+   "code_paths": [
+    "wedocs/includes/Assets.php",
+    "wedocs/includes/Core/Blocks.php",
+    "wedocs/src/blocks/components/docsOnly.js",
+    "wedocs/src/blocks/index.js",
+    "wedocs/includes/Theme_Support.php",
+    "wedocs/tests/test-block-template.php"
+   ],
+   "trade_off": "Pages without docs stay light, at the cost of a filter for the few pages where weDocs cannot see its blocks.",
+   "risk": "A page that draws a block in an unusual way can lose its stylesheet.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0063",
+   "file": "0063-docs-have-tags-of-their-own-that-lead-across-sections.md",
+   "title": "Docs have tags of their own that lead across sections",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "docs"
+   ],
+   "related": [
+    "wedocs-adr-0021",
+    "wedocs-adr-0023",
+    "wedocs-adr-0044",
+    "wedocs-adr-0053",
+    "wedocs-adr-0061"
+   ],
+   "code_paths": [
+    "wedocs/includes/Post_Types.php",
+    "wedocs/includes/Admin/Menu.php",
+    "wedocs/includes/Admin/Admin.php",
+    "wedocs/includes/functions.php",
+    "wedocs/includes/Services/SingleDoc.php",
+    "wedocs/templates/doc-label.php"
+   ],
+   "trade_off": "One article can belong to several topics without a second place in the tree, at the cost of another thing to keep in order.",
+   "risk": "Using the tags of the blog for docs would mix posts and docs on one page.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0064",
+   "file": "0064-wedocs-talks-to-another-server-only-for-a-reason-that-is-on-this-list.md",
+   "title": "weDocs talks to another server only for a reason that is on this list",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "privacy"
+   ],
+   "related": [
+    "wedocs-adr-0029",
+    "wedocs-adr-0041",
+    "wedocs-adr-0047",
+    "wedocs-adr-0052",
+    "wedocs-adr-0055",
+    "wedocs-adr-0057"
+   ],
+   "code_paths": [
+    "wedocs/includes/Services/Ai/Client.php",
+    "wedocs/includes/Services/Promotion.php",
+    "wedocs/includes/Appsero/Client.php",
+    "wedocs/includes/Appsero/Insights.php",
+    "wedocs/includes/Stores/HousekeepingStore.php",
+    "wedocs/src/admin/shared/components/WhatsNew.tsx"
+   ],
+   "trade_off": "An owner can say what leaves the site, at the cost of a record for each new request.",
+   "risk": "A request that nobody knows about breaks a promise in the privacy text of a site.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0065",
+   "file": "0065-the-docs-screen-loads-every-doc-once-and-lets-a-user-look-at-it-in-three-ways.md",
+   "title": "The docs screen loads every doc once and lets a user look at it in three ways",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "admin",
+    "docs"
+   ],
+   "related": [
+    "wedocs-adr-0008",
+    "wedocs-adr-0009",
+    "wedocs-adr-0021",
+    "wedocs-adr-0026",
+    "wedocs-adr-0027",
+    "wedocs-adr-0028"
+   ],
+   "code_paths": [
+    "wedocs/src/admin/features/docs/DocsScreen.tsx",
+    "wedocs/src/admin/features/docs/model.ts",
+    "wedocs/src/admin/features/docs/useDocAddress.ts",
+    "wedocs/src/admin/shared/components/ViewSwitch.tsx",
+    "wedocs/src/admin/shared/components/Pager.tsx",
+    "wedocs/src/admin/stores/docs/index.ts",
+    "wedocs/includes/REST/DocsController.php",
+    "wedocs/tests/test-docs-rest-board.php"
+   ],
+   "trade_off": "Searching and changing the view are instant, at the cost of loading all titles when the screen opens.",
+   "risk": "Loading the texts along with the titles would make the screen slow on a site with many docs.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0066",
+   "file": "0066-a-single-block-draws-one-part-of-the-docs-and-its-author-sets-how-it-looks.md",
+   "title": "A single block draws one part of the docs and its author sets how it looks",
+   "status": "Accepted (retroactive: documents existing code)",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "blocks"
+   ],
+   "related": [
+    "wedocs-adr-0030",
+    "wedocs-adr-0034",
+    "wedocs-adr-0039",
+    "wedocs-adr-0040",
+    "wedocs-adr-0042",
+    "wedocs-adr-0044",
+    "wedocs-adr-0062"
+   ],
+   "code_paths": [
+    "wedocs/src/blocks/Sidebar",
+    "wedocs/src/blocks/QuickSearch",
+    "wedocs/src/blocks/Search",
+    "wedocs/src/blocks/Breadcrumb",
+    "wedocs/src/blocks/LastUpdated",
+    "wedocs/src/blocks/HelpfulFeedback",
+    "wedocs/src/blocks/HelpfulModal",
+    "wedocs/src/blocks/PrintButton",
+    "wedocs/src/blocks/DocNavigation",
+    "wedocs/src/blocks/DocPage",
+    "wedocs/src/blocks/commonControls",
+    "wedocs/src/blocks/components",
+    "wedocs/src/blocks/helpers",
+    "wedocs/src/blocks/CustomControls",
+    "wedocs/templates/modals"
+   ],
+   "trade_off": "An owner can build a page of a doc from parts, at the cost that the settings for templates do not reach these parts.",
+   "risk": "A changed default in a block changes every page on which the block was saved without that value.",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-adr-0067",
+   "file": "0067-every-block-with-a-text-offers-the-fonts-of-wordpress-and-all-its-text-follows.md",
+   "title": "Every block with a text offers the fonts of WordPress and all its text follows",
+   "status": "Accepted",
+   "kind": "business-rule",
+   "scope": "free",
+   "look": "both",
+   "areas": [
+    "blocks",
+    "design"
+   ],
+   "related": [
+    "wedocs-adr-0015",
+    "wedocs-adr-0030",
+    "wedocs-adr-0034",
+    "wedocs-adr-0062",
+    "wedocs-adr-0066"
+   ],
+   "code_paths": [
+    "wedocs/includes/Core/Blocks.php",
+    "wedocs/src/blocks/"
+   ],
+   "trade_off": "One font picker that every owner knows from WordPress, at the cost of no choice of a font on a site whose theme names no fonts",
+   "risk": "A block that draws its frame by hand and is left out of the rule shows the font in the editor and not on the site",
+   "last_verified": "2026-12-30"
+  },
+  {
+   "id": "wedocs-eval-business-questions",
+   "file": "eval/business-questions.md",
+   "title": "Business questions",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-readme",
+   "file": "reference/README.md",
+   "title": "Reference pages",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-admin-app",
+   "file": "reference/admin-app.md",
+   "title": "The admin app",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-ai",
+   "file": "reference/ai.md",
+   "title": "AI",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-blocks-and-data",
+   "file": "reference/blocks-and-data.md",
+   "title": "Blocks, shortcodes, post types, options and meta keys",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-blocks-shortcodes-and-elementor",
+   "file": "reference/blocks-shortcodes-and-elementor.md",
+   "title": "Blocks shortcodes and Elementor",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-bootstrap-and-container",
+   "file": "reference/bootstrap-and-container.md",
+   "title": "Bootstrap and container",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-build-release-and-tests",
+   "file": "reference/build-release-and-tests.md",
+   "title": "Build release and tests",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-data-and-stores",
+   "file": "reference/data-and-stores.md",
+   "title": "Data and stores",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-docs-and-sections",
+   "file": "reference/docs-and-sections.md",
+   "title": "Docs and sections",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-docs-home-and-templates",
+   "file": "reference/docs-home-and-templates.md",
+   "title": "Docs home and templates",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-engagement",
+   "file": "reference/engagement.md",
+   "title": "Engagement",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-hooks",
+   "file": "reference/hooks.md",
+   "title": "Every PHP and JavaScript hook",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-overview",
+   "file": "reference/overview.md",
+   "title": "The whole system in pictures and tables",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-rest-and-permissions",
+   "file": "reference/rest-and-permissions.md",
+   "title": "REST and permissions",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-rest-routes",
+   "file": "reference/rest-routes.md",
+   "title": "Every REST route",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-security-model",
+   "file": "reference/security-model.md",
+   "title": "The security model",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-settings",
+   "file": "reference/settings.md",
+   "title": "Every setting",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-single-doc-page",
+   "file": "reference/single-doc-page.md",
+   "title": "The page of a doc",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-site-frontend",
+   "file": "reference/site-frontend.md",
+   "title": "The site frontend",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-upgrades-and-guards",
+   "file": "reference/upgrades-and-guards.md",
+   "title": "Upgrades and guards",
+   "kind": "reference"
+  },
+  {
+   "id": "wedocs-ref-verification",
+   "file": "reference/verification-3.0.0.md",
+   "title": "Claims checked against the code (3.0.0)",
+   "kind": "reference"
+  }
+ ]
+}
