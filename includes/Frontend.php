@@ -156,7 +156,11 @@ class Frontend implements Hookable {
      */
     public function register_scripts() {
         // All styles goes here
-        wp_register_style( 'wedocs-styles', WEDOCS_ASSETS . '/dist/frontend.css', [], filemtime( WEDOCS_PATH . '/assets/dist/frontend.css' ) );
+        wp_register_style( 'wedocs-search-note', WEDOCS_ASSETS . '/css/search-note.css', [], WEDOCS_VERSION );
+        // Small enough for WordPress to print it into the page.
+        wp_style_add_data( 'wedocs-search-note', 'path', WEDOCS_PATH . '/assets/css/search-note.css' );
+
+        wp_register_style( 'wedocs-styles', WEDOCS_ASSETS . '/dist/frontend.css', [ 'wedocs-search-note' ], filemtime( WEDOCS_PATH . '/assets/dist/frontend.css' ) );
 
         // All scripts goes here
         wp_register_script( 'wedocs-anchorjs', WEDOCS_ASSETS . '/js/anchor.min.js', [ 'jquery' ], WEDOCS_VERSION, true );
@@ -193,8 +197,8 @@ class Frontend implements Hookable {
                 : '',
             'searchModal'        => $searchModal,
             'docNavLabel'        => __( 'Doc: ', 'wedocs' ),
-            'searchBlankMsg'     => __( 'Search field cannot be blank', 'wedocs' ),
-            'searchEmptyMsg'     => __( 'Your search didn\'t match any documents', 'wedocs' ),
+            'searchBlankMsg'     => wedocs_get_search_note( __( 'Search the docs', 'wedocs' ), __( 'Type a word or a question to find an article.', 'wedocs' ) ),
+            'searchEmptyMsg'     => wedocs_get_search_note( __( 'Your search didn\'t match any documents', 'wedocs' ), __( 'Check the spelling, or try other words.', 'wedocs' ), true ),
             'sectionNavLabel'    => __( 'Section: ', 'wedocs' ),
             // Where to count a search. Empty for whoever is not counted: this script sends no REST nonce, so the route cannot tell.
             'countSearchUrl'     => current_user_can( 'edit_docs' ) || $this->is_dokan_vendor_dashboard() ? '' : esc_url_raw( rest_url( 'wedocs/v1/search/count' ) ),
@@ -210,8 +214,8 @@ class Frontend implements Hookable {
             'isSingleDoc'       => true, // Always enable search modal functionality
             'searchModal'       => $searchModal,
             'docNavLabel'       => __( 'Doc: ', 'wedocs' ),
-            'searchBlankMsg'    => __( 'Search field cannot be blank', 'wedocs' ),
-            'searchEmptyMsg'    => __( 'Your search didn\'t match any documents', 'wedocs' ),
+            'searchBlankMsg'    => wedocs_get_search_note( __( 'Search the docs', 'wedocs' ), __( 'Type a word or a question to find an article.', 'wedocs' ) ),
+            'searchEmptyMsg'    => wedocs_get_search_note( __( 'Your search didn\'t match any documents', 'wedocs' ), __( 'Check the spelling, or try other words.', 'wedocs' ), true ),
             'sectionNavLabel'   => __( 'Section: ', 'wedocs' ),
             'searchModalColors' => wedocs_get_search_modal_active_colors(),
         ] );

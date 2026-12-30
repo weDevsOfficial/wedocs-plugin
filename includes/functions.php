@@ -1579,3 +1579,24 @@ if ( ! function_exists( 'wedocs_sanitize_tag_name' ) ) {
         return in_array( $tag, $allowed, true ) ? $tag : $fallback;
     }
 }
+
+/**
+ * What a search window shows in place of results: before the first word, and when nothing was found.
+ *
+ * @since WEDOCS_SINCE
+ *
+ * @param string $title Short sentence.
+ * @param string $hint  What the reader can do next.
+ * @param bool   $none  Whether a search found nothing.
+ *
+ * @return string HTML.
+ */
+function wedocs_get_search_note( $title, $hint = '', $none = false ) {
+    return sprintf(
+        '<div class="wedocs-search-note%1$s"><span class="wedocs-search-note__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3%2$s"></path></svg></span><span class="wedocs-search-note__title">%3$s</span>%4$s</div>',
+        $none ? ' wedocs-search-note--none' : '',
+        $none ? 'M13.5 8.5l-5 5M8.5 8.5l5 5' : '',
+        esc_html( $title ),
+        '' === $hint ? '' : '<span class="wedocs-search-note__hint">' . esc_html( $hint ) . '</span>'
+    );
+}

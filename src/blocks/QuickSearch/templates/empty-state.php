@@ -1,29 +1,15 @@
 <?php
 /**
- * Empty State Template
- * 
- * @param string $message Message to display
- * @param string $icon Icon to show (optional)
- * @param array $modal_styles Modal styling attributes
+ * What the window shows in place of results.
+ *
+ * @param string $title Short sentence.
+ * @param string $hint  What the reader can do next.
+ * @param bool   $none  Whether a search found nothing.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
 
-$message = $message ?? __( 'Type at least 2 characters to search...', 'wedocs' );
-$icon = $icon ?? '';
-$modal_styles = $modal_styles ?? [];
-?>
-
-<div class="text-center py-8">
-    <?php if ( $icon ) : ?>
-        <div class="mb-4">
-            <?php echo $icon; ?>
-        </div>
-    <?php endif; ?>
-    
-    <p class="text-gray-500" style="color: <?php echo esc_attr( $modal_styles['emptyStateTextColor'] ?? '#6B7280' ); ?>;">
-        <?php echo esc_html( $message ); ?>
-    </p>
-</div>
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function.
+echo wedocs_get_search_note( $title ?? __( 'Search the docs', 'wedocs' ), $hint ?? __( 'Type at least 2 characters to search...', 'wedocs' ), $none ?? false );

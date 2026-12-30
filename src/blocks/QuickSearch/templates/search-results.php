@@ -14,14 +14,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $results = $results ?? [];
 $modal_styles = $modal_styles ?? [];
-$empty_message = $empty_message ?? __( 'No results found. Try different keywords.', 'wedocs' );
+$empty_message = $empty_message ?? __( 'No results found.', 'wedocs' );
 $result_image_type = $result_image_type ?? 'icon';
 
 ?>
 
 <div class="space-y-2">
     <?php if ( empty( $results ) ) : ?>
-        <p class="text-gray-500 text-center py-4"><?php echo esc_html( $empty_message ); ?></p>
+        <?php echo wedocs_get_search_note( $empty_message, __( 'Check the spelling, or try other words.', 'wedocs' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?>
     <?php else : ?>
         <?php foreach ( $results as $doc ) : ?>
             <?php
