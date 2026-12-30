@@ -46,6 +46,7 @@ composer.lock
 appsero.json
 
 # Docs / misc
+docs
 readme.md
 README.md
 CHANGELOG.md
