@@ -3,7 +3,7 @@ id: wedocs-adr-0027
 title: "The order of the docs is stored on each doc and a window that is out of date moves nothing"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: business-rule
@@ -94,4 +94,4 @@ The new look has no way to drag the docs themselves. Their order can be changed 
 
 ADR 0021, ADR 0026, ADR 0028, ADR 0044; [docs and sections](reference/docs-and-sections.md), [REST routes](reference/rest-routes.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

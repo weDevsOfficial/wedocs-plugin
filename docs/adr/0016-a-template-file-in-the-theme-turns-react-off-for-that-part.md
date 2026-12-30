@@ -3,7 +3,7 @@ id: wedocs-adr-0016
 title: "A template file in the theme turns React off for that part"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: architecture
@@ -92,4 +92,4 @@ The settings do not say that a theme overrides the docs home, although the choic
 
 ADR 0007, ADR 0012, ADR 0013, ADR 0014, ADR 0043, ADR 0050. Reference pages: [the site frontend](reference/site-frontend.md), [blocks and data](reference/blocks-and-data.md), [every hook](reference/hooks.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

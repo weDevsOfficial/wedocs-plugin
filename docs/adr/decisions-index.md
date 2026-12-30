@@ -3,7 +3,7 @@ id: wedocs-decisions-index
 title: "Decisions index (weDocs 3.0.0 (free plugin))"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [index]
@@ -205,4 +205,4 @@ Every record of this folder with its trade-off and with what goes wrong when it 
 - ADR 0024: [A doc with a password shows its title and nothing of its text until the password is given](0024-a-doc-with-a-password-shows-its-title-and-nothing-of-its-text-until-the-password-is-given.md)
 
 
-_Generated from free 9f6c92ed on 2026-12-30._
+_Generated from free 86a00fd8 on 2026-12-30._

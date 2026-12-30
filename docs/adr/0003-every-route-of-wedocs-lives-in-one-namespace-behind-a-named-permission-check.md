@@ -3,7 +3,7 @@ id: wedocs-adr-0003
 title: "Every route of weDocs lives in one namespace behind a named permission check"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: architecture
@@ -90,4 +90,4 @@ The answer to a reached limit holds the seconds to wait as `retry_after` in its 
 
 ADR 0002, ADR 0007, ADR 0018, ADR 0019, ADR 0020, ADR 0022, ADR 0026. Reference pages: [REST and permissions](reference/rest-and-permissions.md), [every REST route](reference/rest-routes.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

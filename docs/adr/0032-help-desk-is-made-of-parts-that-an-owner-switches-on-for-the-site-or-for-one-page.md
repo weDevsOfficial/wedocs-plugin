@@ -3,7 +3,7 @@ id: wedocs-adr-0032
 title: "Help desk is made of parts that an owner switches on for the site or for one page"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: business-rule
@@ -99,4 +99,4 @@ None found while verifying.
 
 ADR 0022, ADR 0024, ADR 0030, ADR 0031, ADR 0041; [docs home and templates](reference/docs-home-and-templates.md), [settings](reference/settings.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

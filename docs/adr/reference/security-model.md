@@ -3,7 +3,7 @@ id: wedocs-ref-security-model
 title: "The security model"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [security, architecture]
@@ -113,4 +113,4 @@ The rules that keep closed docs closed and the site safe, in one place. Each one
 
 None that a site owner has to act on. The table above says what is stored about readers.
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

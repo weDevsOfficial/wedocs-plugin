@@ -3,7 +3,7 @@ id: wedocs-adr-0035
 title: "The docs fill the window or keep a width that the owner chooses while the theme keeps the rest"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: business-rule
@@ -41,6 +41,7 @@ Themes give a page the width of a blog post, about 700 pixels. A doc with a list
 - **[Free]** The rules are printed only on a doc and on the docs home: `free:includes/Frontend/PageFrame.php::start()`. The docs home is the page of `general.docs_home`, and every page with `[wedocs]` or the block "weDocs Docs Grid": `::is_docs_home()`.
 - **[Free]** At full width the page of a doc reaches the edges of the window, without a frame and without round corners.
 - **[Free]** The docs home reaches the edges, too, and its text keeps a distance of 20 to 50 pixels from them: `::BESIDE`. On a block theme it gets the class `alignfull`, unless the owner gave the block the width "wide": `::widen_shortcode()` and `::widen_block()`.
+- **[Free]** When the settings leave out the header of the site and the title of the page, and the docs are the first thing on it, the room of the theme above them goes at full width: `::is_at_top()`. The Help Desk, Blueprint and Panel templates then touch the top of the window. The others keep a room of 12 to 40 pixels, and a block with the width "wide" keeps the room it has at its sides.
 - **[Free]** Where a sidebar of the theme stands beside the docs, they keep to the room that the theme leaves: `::SIDEBARS`.
 - **[Free]** The text of a doc without a list beside it keeps a width that can be read.
 - **[Free]** The block template and Elementor have a width of their own. In the block template of weDocs it is 90 percent.
@@ -60,6 +61,7 @@ A theme gives its content 640 pixels. The owner leaves "Full": on a window of 19
 
 - A shortcode inside a column or a group is as wide as that column.
 - A theme can give its wrappers a fixed width or room at the sides. The rules take both away around the docs, but not around the header or a sidebar of the theme.
+- A text of the page above the docs keeps the room of the theme. So does the room that the owner gave the block, or a section of Elementor.
 - A value that somebody writes into the option by hand, such as 50, becomes 600.
 - A preview shows the width that is being tried, before it is saved.
 
@@ -78,7 +80,7 @@ None for 3.0.0.
 
 ## Known gaps
 
-The rules were tested with a number of themes, not with all.
+The rules were tested with 26 themes, not with all. A theme can print a part of its own above the docs that weDocs does not know, such as breadcrumbs.
 
 ## Rules for agents
 
@@ -90,4 +92,4 @@ The rules were tested with a number of themes, not with all.
 
 ADR 0015, ADR 0033, ADR 0034, ADR 0036, ADR 0038, ADR 0060; [single doc page](reference/single-doc-page.md), [docs home and templates](reference/docs-home-and-templates.md), [settings](reference/settings.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
