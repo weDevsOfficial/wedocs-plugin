@@ -34,6 +34,11 @@ foreach ( $files as $file ) {
     }
 }
 
+// Papers for developers stay in the repository.
+if ( is_dir( "$root/docs" ) ) {
+    $wrong[] = 'docs/ is for developers and does not ship';
+}
+
 $own  = array_filter( $files, static fn( $file ) => ! preg_match( '#(^|/)(vendor|lib|dependencies|node_modules)/#', $file ) );
 $code = '';
 
