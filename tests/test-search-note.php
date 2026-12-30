@@ -28,6 +28,9 @@ class WeDocs_Search_Note_Test extends WP_UnitTestCase {
 	}
 
 	public function test_its_stylesheet_comes_with_the_one_of_the_window() {
+		// Another test can have emptied the list of styles.
+		wedocs_get_container()->get( \WeDevs\WeDocs\Frontend::class )->register_scripts();
+
 		$this->assertContains( 'wedocs-search-note', wp_styles()->registered['wedocs-styles']->deps );
 	}
 }
