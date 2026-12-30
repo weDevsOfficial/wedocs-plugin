@@ -50,14 +50,15 @@ class DocListStore {
      *
      * @since WEDOCS_SINCE
      *
-     * @param int $limit Most of them.
+     * @param int   $limit Most of them.
+     * @param array $args  More arguments of WP_Query: which docs to look in.
      *
      * @return \WP_Post[]
      */
-    public function most_viewed( int $limit ): array {
+    public function most_viewed( int $limit, array $args = [] ): array {
         return $this->open_articles(
             $limit,
-            [
+            $args + [
                 'meta_key' => AnalyticsStore::VIEWS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- only docs that were viewed have it.
                 'orderby'  => [
                     'meta_value_num' => 'DESC',
@@ -72,14 +73,15 @@ class DocListStore {
      *
      * @since WEDOCS_SINCE
      *
-     * @param int $limit Most articles.
+     * @param int   $limit Most articles.
+     * @param array $args  More arguments of WP_Query: which docs to look in.
      *
      * @return \WP_Post[]
      */
-    public function last_changed( int $limit ): array {
+    public function last_changed( int $limit, array $args = [] ): array {
         return $this->open_articles(
             $limit,
-            [
+            $args + [
                 'orderby' => [
                     'modified' => 'DESC',
                     'ID'       => 'DESC',
@@ -94,13 +96,13 @@ class DocListStore {
      * @since WEDOCS_SINCE
      *
      * @param int   $limit Most articles.
-     * @param array $order Arguments of WP_Query for their order.
+     * @param array $args  More arguments of WP_Query: their order, and which docs to look in.
      *
      * @return \WP_Post[]
      */
-    private function open_articles( int $limit, array $order ): array {
+    private function open_articles( int $limit, array $args ): array {
         $docs = ( new \WP_Query() )->query(
-            $order + [
+            $args + [
                 'post_type'              => 'docs',
                 'post_status'            => 'publish',
                 'post_parent__not_in'    => [ 0 ],
@@ -110,6 +112,9 @@ class DocListStore {
                 'update_post_term_cache' => false,
             ]
         );
+
+        // The flag of vendors, the rules of weDocs Pro and the permalink all ask for the docs above.
+        DocStore::load_ancestors( wp_list_pluck( $docs, 'ID' ), true );
 
         return array_filter( $docs, static fn( $doc ) => ! DocStore::is_for_vendors( $doc->ID ) );
     }

@@ -69,8 +69,8 @@ class HelpDesk extends HomeTemplate {
         $data['columns'] = (int) $options['columns'];
         $data['dark']    = 'on' === $options['dark_topics'];
         $groups          = [
-            $this->group( 'trending', __( 'Trending articles', 'wedocs' ), $trending ? $this->cards( $home->popular( self::CARDS ), $options, $home ) : [] ),
-            $this->group( 'recent', __( 'Recently updated', 'wedocs' ), 'on' === $options['recent'] ? $this->cards( $home->recent( self::CARDS ), $options, $home ) : [] ),
+            $this->group( 'trending', __( 'Trending articles', 'wedocs' ), $trending ? $this->cards( $home->popular( self::CARDS, $options ), $options, $home ) : [] ),
+            $this->group( 'recent', __( 'Recently updated', 'wedocs' ), 'on' === $options['recent'] ? $this->cards( $home->recent( self::CARDS, $options ), $options, $home ) : [] ),
         ];
 
         $data['groups']     = array_values( array_filter( $groups ) );

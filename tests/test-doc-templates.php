@@ -319,21 +319,58 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		$add   = function () {
 			update_post_meta( $this->tree()[2], AnalyticsStore::VIEWS_META, 5 );
 		};
-		$count = static function () use ( $wpdb ) {
+		$count = static function ( $list = '' ) use ( $wpdb ) {
 			wp_cache_flush();
 			$before = $wpdb->num_queries;
-			$page   = do_shortcode( '[wedocs]' );
+			$page   = do_shortcode( "[wedocs $list]" );
 
 			return [ $wpdb->num_queries - $before, preg_match_all( '/data-testid="wedocs-home-trending-\d/', $page ) ];
 		};
 
+		$other = $this->tree()[0];
 		$add();
-		$few = $count();
+		$few     = $count();
+		$few_out = $count( "exclude=\"$other\"" );
 		array_map( $add, range( 1, 14 ) );
 		$many = $count();
 
 		$this->assertSame( [ 1, 10 ], [ $few[1], $many[1] ] );
 		$this->assertLessThanOrEqual( $few[0] + 2, $many[0] );
+		// The docs above the articles are not on this page of the list, so nothing else has loaded them.
+		$this->assertLessThanOrEqual( $few[0] + 4, $count( 'paginate="1"' )[0] );
+		$this->assertLessThanOrEqual( $few_out[0] + 4, $count( "exclude=\"$other\" paginate=\"1\"" )[0] );
+	}
+
+	public function test_help_desk_takes_articles_from_the_docs_of_its_list_only() {
+		[ $doc, $section, $article ] = $this->tree();
+		[ $other, , $outside ]       = $this->tree();
+		$empty                       = self::factory()->post->create( [ 'post_type' => 'docs' ] );
+		// More than are asked for, all read more often than the one of the list.
+		$busy = self::factory()->post->create_many( 51, [ 'post_type' => 'docs', 'post_parent' => $other ] );
+
+		foreach ( [ $article => 1, $outside => 99 ] + array_fill_keys( $busy, 50 ) as $id => $views ) {
+			update_post_meta( $id, AnalyticsStore::VIEWS_META, $views );
+		}
+
+		foreach ( [ 'trending="on" recent="on"' => [ 'trending', 'recent' ], '' => [ 'popular' ] ] as $parts => $names ) {
+			$page = fn( $list ) => do_shortcode( "[wedocs template=\"help-desk\" $parts $list]" );
+
+			foreach ( [ "include=\"$doc\"", "exclude=\"$other\"", "include=\"$doc\" exclude=\"$doc\"" ] as $list ) {
+				foreach ( $names as $name ) {
+					preg_match_all( "/data-testid=\"wedocs-home-$name-(\d+)\"/", $page( $list ), $found );
+					// The section was changed too, but nobody has read it.
+					$this->assertEqualsCanonicalizing( 'recent' === $name ? [ $section, $article ] : [ $article ], $found[1], "$name, $list" );
+				}
+			}
+
+			foreach ( $names as $name ) {
+				// The article that was read most is not among the last ones that were changed.
+				$first = 'recent' === $name ? max( $busy ) : $outside;
+				$this->assertStringContainsString( "wedocs-home-$name-$first\"", $page( '' ) );
+				$this->assertStringContainsString( "wedocs-home-$name-$first\"", $page( "include=\"$other\"" ) );
+				$this->assertStringNotContainsString( "wedocs-home-$name", $page( "include=\"$empty\"" ), 'Nothing below it.' );
+			}
+		}
 	}
 
 	/**

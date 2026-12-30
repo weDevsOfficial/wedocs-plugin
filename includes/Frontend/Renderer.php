@@ -132,6 +132,10 @@ class Renderer {
             }
         }
 
+        // Articles come from the docs of this list only.
+        $options['include'] = $args['include'] ?? '';
+        $options['exclude'] = $args['exclude'] ?? '';
+
         $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );
 
         if ( isset( $tried['general.collapse_articles'] ) ) {
