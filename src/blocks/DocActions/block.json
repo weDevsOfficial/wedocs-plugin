@@ -10,6 +10,12 @@
 	"example": {},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"anchor": true,
 		"align": ["left", "center", "right", "wide", "full"],
 		"spacing": {
@@ -37,6 +43,10 @@
 		"showClaude": {
 			"type": "boolean",
 			"default": true
+		},
+		"showGemini": {
+			"type": "boolean",
+			"default": false
 		},
 		"buttonStyle": {
 			"type": "string",
@@ -111,6 +121,7 @@
 	},
 	"textdomain": "wedocs-plugin",
 	"editorScript": "file:./index.js",
+	"render": "file:./render.php",
 	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css",
 	"viewScript": "file:./view.js"

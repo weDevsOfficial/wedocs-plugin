@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { Base } from './base';
 import { Selectors } from './selectors';
 
@@ -9,162 +9,77 @@ export class FaqPage extends Base {
 
   async open() {
     await this.navigateToURL(this.faqPage);
-    await this.waitForFaqApp();
+    await this.waitForApp();
   }
 
-  /**
-   * Reload and wait for the group list to actually render.
-   *
-   * waitForFaqApp() only proves the app mounted: the "New FAQ Group" button
-   * paints before the groups are fetched, so counting rows straight after a
-   * plain reload reads zero and looks like the data vanished.
-   */
+  /** Reload and wait for the groups, which are fetched after the app is there. */
   async reloadAndWait() {
     await this.page.reload();
-    await this.waitForFaqApp();
-    await this.page.waitForFunction(
-      () => (document.querySelectorAll('#wedocs-faq-app div.border.border-gray-300').length > 0),
-      undefined,
-      { timeout: 30000 },
-    );
+    await this.waitForApp();
+    await this.page.getByTestId(Selectors.admin.column).first().waitFor({ timeout: 30000 });
   }
 
-  async assertAppMounted() {
-    await this.assertVisible(Selectors.faq.root);
-  }
-
-  /**
-   * The heading renders exactly one <h1>. A second one was a real regression
-   * once (the template heading duplicated FaqApp's), so assert the count.
-   */
   async headingCount(): Promise<number> {
-    return this.page.locator(Selectors.faq.heading).count();
+    return this.page.locator('h1:visible').count();
+  }
+
+  /** The column of a group, found by its exact name. */
+  group(title: string): Locator {
+    return this.page
+      .getByTestId(Selectors.admin.column)
+      .filter({ has: this.page.getByRole('heading', { name: title, exact: true }) });
+  }
+
+  /** The card of a question, found by its exact text. */
+  question(text: string): Locator {
+    return this.page
+      .getByTestId(Selectors.admin.card)
+      .filter({ has: this.page.getByRole('heading', { name: text, exact: true }) });
+  }
+
+  private async choose(menu: Locator, action: string) {
+    await menu.click();
+    await this.page.getByTestId(Selectors.admin.action(action)).click();
+  }
+
+  /** Send the open form and wait until it is gone, which it is only when the server took it. */
+  private async saveForm() {
+    await this.page.getByTestId(Selectors.admin.save).click();
+    await expect(this.page.getByTestId(Selectors.admin.form)).toHaveCount(0);
   }
 
   async createGroup(title: string) {
-    await this.clickFirst(Selectors.faq.newGroupButton);
-    await this.page.waitForSelector(Selectors.faq.modalTitleInput);
-    await this.fillFirst(Selectors.faq.modalTitleInput, title);
-    await this.clickFirst(Selectors.faq.modalCreate);
-    await this.page.waitForSelector(Selectors.faq.modal, { state: 'detached' });
+    await this.page.getByTestId(Selectors.faq.newGroup).click();
+    await this.page.getByTestId(Selectors.admin.field('name')).fill(title);
+    await this.saveForm();
     await this.assertGroupVisible(title);
   }
 
   async renameGroup(from: string, to: string) {
-    await this.clickFirst(Selectors.faq.editGroup(from));
-    await this.page.waitForSelector(Selectors.faq.modalTitleInput);
-    await this.fillFirst(Selectors.faq.modalTitleInput, to);
-    await this.clickFirst(Selectors.faq.modalSave);
-    await this.page.waitForSelector(Selectors.faq.modal, { state: 'detached' });
+    await this.groupAction(from, 'edit');
+    await this.page.getByTestId(Selectors.admin.field('name')).fill(to);
+    await this.saveForm();
     await this.assertGroupVisible(to);
   }
 
-  /**
-   * Confirm dialogs are keyed on their button, never on [role="dialog"].
-   * Headless UI puts that role on a `relative` wrapper whose only children are
-   * `fixed`, so the wrapper has no box and Playwright never reports it visible,
-   * even while the dialog is on screen and interactive.
-   */
-  private async confirmVia(trigger: string, confirmButton: string) {
-    await this.clickFirst(trigger);
-    await this.page.waitForSelector(confirmButton, { state: 'visible' });
-    await this.clickFirst(confirmButton);
-    await this.page.waitForSelector(confirmButton, { state: 'detached' });
-
-    // A failed duplicate swaps in an error dialog instead of closing quietly;
-    // surface its message rather than letting the next assertion guess.
-    const failure = this.page.locator('[role="dialog"]:has-text("Duplication Failed")');
-
-    if (await failure.count()) {
-      throw new Error(`FAQ action reported a failure dialog: ${(await failure.first().textContent())?.trim()}`);
-    }
+  async groupAction(title: string, action: string) {
+    await this.choose(this.group(title).getByTestId(Selectors.faq.groupMenu), action);
   }
 
   async deleteGroup(title: string) {
-    await this.confirmVia(Selectors.faq.deleteGroup(title), Selectors.faq.confirmDelete);
+    await this.groupAction(title, 'delete');
+    await this.page.getByTestId(Selectors.admin.confirmYes).click();
+    await expect(this.page.getByTestId(Selectors.admin.confirm)).toHaveCount(0);
   }
 
-  async duplicateGroup(title: string) {
-    await this.confirmVia(Selectors.faq.duplicateGroup(title), Selectors.faq.confirmDuplicate);
-  }
-
-  /**
-   * Expanded state, read from the DOM rather than from the control.
-   *
-   * Collapsing animates the panel to `max-height: 0px`; it does NOT unmount the
-   * rows, so waiting for them to detach never resolves, and they keep a
-   * bounding box so Playwright still calls them visible. The panel height is
-   * the only honest signal. The expand button cannot stand in for it either:
-   * its aria-label is hard-coded to "Expand FAQ group" in both directions and
-   * it carries no aria-expanded.
-   */
-  async isGroupExpanded(title: string): Promise<boolean> {
-    return this.page.evaluate((groupTitle) => {
-      const rows = [...document.querySelectorAll('#wedocs-faq-app div.border.border-gray-300')];
-      const row = rows.find((r) => r.textContent?.includes(groupTitle));
-
-      if (!row) {
-        return false;
-      }
-
-      const panel = row.querySelector('[style*="max-height"]') as HTMLElement | null;
-      const open = !panel || panel.style.maxHeight !== '0px';
-
-      return open && row.querySelectorAll('.text-base.font-medium.text-gray-700').length > 0;
-    }, title);
-  }
-
-  private async waitForExpanded(title: string, expected: boolean) {
-    await this.page.waitForFunction(
-      ({ groupTitle, want }) => {
-        const rows = [...document.querySelectorAll('#wedocs-faq-app div.border.border-gray-300')];
-        const row = rows.find((r) => r.textContent?.includes(groupTitle));
-
-        if (!row) {
-          return false;
-        }
-
-        const panel = row.querySelector('[style*="max-height"]') as HTMLElement | null;
-        const open = (!panel || panel.style.maxHeight !== '0px')
-          && row.querySelectorAll('.text-base.font-medium.text-gray-700').length > 0;
-
-        return open === want;
-      },
-      { groupTitle: title, want: expected },
-      { timeout: 20000 },
-    );
-  }
-
-  async expandGroup(title: string) {
-    if (await this.isGroupExpanded(title)) {
-      return;
-    }
-
-    await this.clickFirst(Selectors.faq.toggleExpand(title));
-    await this.waitForExpanded(title, true);
-  }
-
-  async collapseGroup(title: string) {
-    if (!(await this.isGroupExpanded(title))) {
-      return;
-    }
-
-    await this.clickFirst(Selectors.faq.toggleExpand(title));
-    await this.waitForExpanded(title, false);
-  }
-
-  /**
-   * Flip a group's active switch and wait for the write to land, not for a
-   * fixed delay: reloading before the request settles reads back the old value
-   * and looks exactly like a persistence bug.
-   */
+  /** Flip a group and wait for the write to land: a reload before that reads the old value. */
   async toggleGroupStatus(title: string) {
     const [response] = await Promise.all([
       this.page.waitForResponse(
-        (r) => /wedocs-faq-groups/.test(r.url()) && r.request().method() !== 'GET',
+        (r) => /wedocs\/v1\/faq-groups\//.test(decodeURIComponent(r.url())) && r.request().method() !== 'GET',
         { timeout: 20000 },
       ),
-      this.clickFirst(Selectors.faq.groupToggle(title)),
+      this.groupAction(title, 'toggle'),
     ]);
 
     if (!response.ok()) {
@@ -173,45 +88,28 @@ export class FaqPage extends Base {
   }
 
   async addFaq(groupTitle: string, question: string, answer: string) {
-    // The form stays open after a save, and the button toggles it, so clicking
-    // again when it is already open would close it.
-    if (!(await this.page.locator(Selectors.faq.questionInput).count())) {
-      await this.clickFirst(Selectors.faq.addFaqButton(groupTitle));
-    }
+    await this.group(groupTitle).getByTestId(Selectors.faq.addQuestion).click();
+    await this.page.getByTestId(Selectors.admin.field('question')).fill(question);
+    await this.page.getByTestId(Selectors.admin.form).locator(Selectors.faq.editor).fill(answer);
+    await this.saveForm();
+  }
 
-    await this.page.waitForSelector(Selectors.faq.questionInput);
-    await this.fillFirst(Selectors.faq.questionInput, question);
-
-    // The answer is a Tiptap editor, so type into the contenteditable body.
-    const editor = this.page.locator(Selectors.faq.answerInput).first();
-    await editor.waitFor({ state: 'visible' });
-    await editor.click();
-    await editor.fill(answer).catch(async () => {
-      await this.page.keyboard.type(answer);
-    });
-
-    await this.clickFirst(Selectors.faq.createFaq);
-    await this.page.waitForTimeout(1500);
+  async editFaq(question: string) {
+    await this.choose(this.question(question).getByTestId(Selectors.admin.cardMenu), 'edit');
+    await this.page.getByTestId(Selectors.admin.field('question')).waitFor();
   }
 
   async assertGroupVisible(title: string) {
-    await expect(this.page.locator(Selectors.faq.groupRow(title)).first()).toBeVisible();
+    await expect(this.group(title)).toBeVisible();
   }
 
   async assertGroupAbsent(title: string) {
-    await expect(this.page.locator(Selectors.faq.groupRow(title))).toHaveCount(0);
+    await expect(this.group(title)).toHaveCount(0);
   }
 
-  async groupCount(): Promise<number> {
-    return this.page.locator(Selectors.faq.groupTitles).count();
-  }
-
-  /**
-   * Text of the last toast raised. Every FAQ action reports through SweetAlert2,
-   * which is what makes a rejected request visible instead of silent.
-   */
+  /** Text of the last message. A rejected request must not be silent. */
   async lastToast(): Promise<string | null> {
-    const toast = this.page.locator(Selectors.faq.toastTitle).first();
+    const toast = this.page.locator(Selectors.faq.toast).first();
 
     try {
       await toast.waitFor({ state: 'visible', timeout: 5000 });
@@ -221,8 +119,7 @@ export class FaqPage extends Base {
     }
   }
 
-  /** Tiptap mounts one editor per FAQ; collapsed groups must mount none. */
   async mountedEditorCount(): Promise<number> {
-    return this.page.locator('#wedocs-faq-app .ProseMirror').count();
+    return this.page.locator(Selectors.faq.editor).count();
   }
 }

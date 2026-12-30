@@ -1,0 +1,202 @@
+/* ─── Text of the doc ─── */
+
+.wedocs-frontend.wedocs-docpage > .wedocs-single-content {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 32px 0 64px;
+  padding-inline-start: 44px;
+  border: 0 solid var(--doc-line);
+  border-inline-start-width: 1px;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+
+  .wedocs-docpage__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+    min-height: 44px;
+    margin: 0 0 32px;
+  }
+
+  /* The last two places and the arrow between them; the picker has the doc. */
+  ol.wedocs-breadcrumb {
+    display: flex;
+    /* All the room there is: the limit of the section below is a share of it. */
+    flex: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    line-height: 24px;
+    list-style: none;
+
+    li {
+      display: block;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:not(:nth-last-child(-n + 3)) {
+        display: none;
+      }
+
+      a:focus-visible {
+        outline-offset: -2px;
+      }
+
+      /* A long title gives way before the section does. */
+      &:nth-last-child(3) {
+        flex-shrink: 0;
+        max-width: 45%;
+      }
+
+      &.delimiter {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        background: var(--wedocs-fe-muted);
+        mask: var(--doc-chevron) center / contain no-repeat;
+        rotate: -90deg;
+
+        [dir='rtl'] & {
+          rotate: 90deg;
+        }
+      }
+    }
+
+    a {
+      color: var(--doc-quiet);
+      font-weight: 400;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--wedocs-fe-accent);
+      }
+    }
+
+    .current {
+      color: var(--doc-title);
+    }
+  }
+
+  .wedocs-docpage__meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    color: var(--wedocs-fe-muted);
+    font-size: 14px;
+    line-height: 20px;
+
+    > * + time {
+      margin-inline-start: 10px;
+      padding-inline-start: 10px;
+      border-inline-start: 1px solid #b3bac5;
+    }
+  }
+
+  .wedocs-docpage__minutes {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    /* An open book. */
+    &::before {
+      content: '';
+      width: 18px;
+      height: 18px;
+      background: currentcolor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M9 4.6C8 3.6 6.600 3.200 4.900 3.200H1.700v10.600h3.500c1.700 0 2.900.300 3.800 1.300.900-1 2.100-1.300 3.800-1.300h3.500V3.200h-3.200C11.400 3.200 10 3.600 9 4.600Zm0 0v10.500'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+  }
+
+  /* The block has a look of its own, and its place is where it stands. */
+  .wedocs-print-button {
+    position: static;
+  }
+
+  .wedocs-print-article:not(.wedocs-print-button) {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    margin-inline: 4px -12px;
+    border-radius: 8px;
+    color: var(--wedocs-fe-muted);
+    font-size: 16px;
+    text-decoration: none;
+    translate: none;
+
+    &:hover {
+      background: var(--wedocs-fe-hover);
+      color: var(--wedocs-fe-accent);
+    }
+  }
+
+  /* No card for the text, also where the theme gives one to every article. */
+  > article {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  > article > .entry-header {
+    display: block;
+    max-width: none;
+    margin: 0 0 36px;
+    padding: 0;
+    border: 0;
+    text-align: start;
+
+    .wedocs-docpage__label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      color: var(--doc-quiet);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 24px;
+
+      &::before {
+        content: '';
+        flex: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--wedocs-fe-primary);
+      }
+    }
+
+    .entry-title {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      color: var(--doc-title);
+      font-family: inherit;
+      font-size: clamp(30px, 2.9vw, 40px);
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+  }
+}

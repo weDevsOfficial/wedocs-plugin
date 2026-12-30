@@ -2,15 +2,21 @@
 
 namespace WeDevs\WeDocs\Theme;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+
 /**
  * Twenty Seventeen Support
  */
-class Twenty_Seventeen {
+class Twenty_Seventeen implements Hookable {
 
     /**
-     * Constructor
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         add_filter( 'body_class', [ $this, 'body_classes' ], 99 );
 
         // remove main actions

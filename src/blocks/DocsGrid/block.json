@@ -17,6 +17,12 @@
 	},
 	"supports": {
 		"html": false,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		},
 		"align": ["wide", "full"],
 		"anchor": true,
 		"color": {
@@ -43,6 +49,43 @@
 	"style": "file:./style-index.css",
 	"render": "file:./render.php",
 	"attributes": {
+    "template": {
+      "type": "string",
+      "default": ""
+    },
+    "heading": {
+      "type": "string",
+      "default": ""
+    },
+    "trending": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "recent": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "products": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "darkTopics": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "categories": {
+      "type": "string",
+      "enum": ["", "on", "off"],
+      "default": ""
+    },
+    "showHeading": {
+      "type": "boolean",
+      "default": true
+    },
     "docStyle": {
       "type": "string",
       "default": "1x1"

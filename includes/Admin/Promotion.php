@@ -1,16 +1,41 @@
 <?php
 
-namespace Wedevs\WeDocs\Admin;
+namespace WeDevs\WeDocs\Admin;
+
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Promotion as Promotions;
 
 /**
  * Promotional offer class
  */
-class Promotion {
+class Promotion implements Hookable {
 
 	/**
-	 * Constructor
+	 * Promotions.
+	 *
+	 * @var Promotions
 	 */
-	public function __construct() {
+	private $promotions;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since WEDOCS_SINCE Takes the service.
+	 *
+	 * @param Promotions $promotions Promotions.
+	 */
+	public function __construct( Promotions $promotions ) {
+		$this->promotions = $promotions;
+	}
+
+	/**
+	 * Add the service's actions and filters.
+	 *
+	 * @since WEDOCS_SINCE
+	 *
+	 * @return void
+	 */
+	public function register_hooks(): void {
 		add_action( 'wp_ajax_wedocs_dismiss_promotional_offer_notice', array( $this, 'dismiss_promotional_offer' ) );
 		add_action( 'admin_notices', array( $this, 'promotional_offer' ) );
 	}
@@ -27,42 +52,15 @@ class Promotion {
 			return;
 		}
 
-		$promos = get_transient( WEDOCS_PROMO_KEY );
+		$promos = $this->promotions->current();
 
-		if ( false === $promos ) {
-			$promo_notice_url = WEDOCS_PROMO_URL;
-			$response         = wp_remote_get( $promo_notice_url, array( 'timeout' => 15 ) );
-			$promos           = wp_remote_retrieve_body( $response );
-
-			if ( is_wp_error( $response ) || $response['response']['code'] !== 200 ) {
-				$promos = '[]';
-			}
-
-			set_transient( WEDOCS_PROMO_KEY, $promos, DAY_IN_SECONDS );
-		}
-
-		$promos = ! is_array( $promos ) ? json_decode( $promos, true ) : $promos;
-
-		if ( empty( $promos ) || ! is_array( $promos ) ) {
+		if ( ! $promos ) {
 			return;
 		}
 
-		$promos['logo_url'] = WEDOCS_LOGO_URL;
-
-		$current_time = wedocs_convert_utc_to_est();
-
-		if (
-			isset( $promos['start_date'] )
-			&& isset( $promos['end_date'] )
-			&& strtotime( $promos['start_date'] ) < strtotime( $current_time )
-			&& strtotime( $current_time ) < strtotime( $promos['end_date'] )
-			) {
-			// Only show notice on dashboard, weDocs pages, and doc tags page.
-			$screen = get_current_screen();
-			if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'toplevel_page_wedocs', 'edit-doc_tag' ), true ) ) {
-				return;
-			}
-
+		// Only on the dashboard and the doc tags page. The screens of weDocs show it themselves.
+		$screen = get_current_screen();
+		if ( $screen && in_array( $screen->id, array( 'dashboard', 'edit-doc_tag' ), true ) ) {
 			$this->generate_notice( $promos );
 		}
 	}
@@ -80,11 +78,6 @@ class Promotion {
 		$title        = ! empty( $args['title'] ) ? $args['title'] : '';
 		$action_url   = ! empty( $args['action_url'] ) ? $args['action_url'] : '';
 		$action_title = ! empty( $args['action_title'] ) ? $args['action_title'] : '';
-		$hide_notice  = get_option( $option_name, 'no' );
-
-		if ( 'hide' === $hide_notice ) {
-			return;
-		}
 		?>
 		<div class="notice notice-success wedocs-notice" id="wedocs-promotion-notice">
 			<div class="wedocs-logo-wrapper">
@@ -93,7 +86,7 @@ class Promotion {
 			<div class="wedocs-notice-content-wrapper">
 				<h3><?php echo esc_html( $title ); ?></h3>
 				<p><b><?php echo esc_html( $content ); ?></b></p>
-				<a href="<?php echo esc_url_raw( $action_url ); ?>" class="button button-primary"><?php echo esc_html( $action_title ); ?></a>
+				<a href="<?php echo esc_url( $action_url ); ?>" class="button button-primary"><?php echo esc_html( $action_title ); ?></a>
 			</div>
 			<button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php esc_attr_e( 'Dismiss this notice.', 'wedocs' ); ?></span></button>
 		</div>
@@ -178,7 +171,8 @@ class Promotion {
 		if ( ! empty( $_POST['dismissed'] ) ) {
 			$offer_key = ! empty( $_POST['option_name'] ) ? sanitize_text_field( wp_unslash( $_POST['option_name'] ) ) : '';
 
-			update_option( $offer_key, 'hide' );
+			// Only the key of a promotion, never any other option.
+			$this->promotions->hide( $offer_key );
 		}
 	}
 }

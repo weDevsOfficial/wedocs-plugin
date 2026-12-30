@@ -59,6 +59,7 @@
 					transition: color 0.2s ease;
 
 					&:hover {
+						color: var(--wedocs-toc-hover, var(--list-item-sytle, inherit));
 						text-decoration: underline;
 					}
 

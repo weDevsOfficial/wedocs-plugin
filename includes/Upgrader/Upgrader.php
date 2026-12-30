@@ -2,9 +2,20 @@
 
 namespace WeDevs\WeDocs\Upgrader;
 
-use WeDevs\WeDocs\Upgrader\Upgrades\Upgrades;
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+use WeDevs\WeDocs\Services\Upgrader as UpgraderService;
 
-class Upgrader {
+/**
+ * Runs the update of the weDocs database in the background action.
+ */
+class Upgrader implements Hookable {
+
+    /**
+     * Upgrader service.
+     *
+     * @var UpgraderService
+     */
+    private $service;
 
     /**
      * Check upgrader version.
@@ -16,10 +27,25 @@ class Upgrader {
     protected $need_upgrade = false;
 
     /**
-     * Upgrader class constructor.
+     * Constructor.
+     *
+     * @since WEDOCS_SINCE Takes the service.
+     *
+     * @param UpgraderService $service Upgrader service.
      */
-    public function __construct() {
-        add_action( 'wedocs_upgrader_runner', array( $this, 'do_upgrade' ) );
+    public function __construct( UpgraderService $service ) {
+        $this->service = $service;
+    }
+
+    /**
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
+     */
+    public function register_hooks(): void {
+        add_action( UpgraderService::ACTION, array( $this, 'do_upgrade' ) );
     }
 
     /**
@@ -30,11 +56,7 @@ class Upgrader {
      * @return $this
      */
     public function calculate() {
-        $upgrades          = new Upgrades();
-        $installed_version = $upgrades->get_wedocs_installed_version();
-        $upgrader_version  = array_key_last( $upgrades->class_list );
-
-        $this->need_upgrade = version_compare( $upgrader_version, $installed_version, '>' );
+        $this->need_upgrade = $this->service->state()['need_upgrade'];
 
         return $this;
     }
@@ -58,21 +80,6 @@ class Upgrader {
      * @return void
      */
     public function do_upgrade() {
-        $upgrades   = new Upgrades();
-        $class_list = ( $upgrades )->class_list;
-        $class_list = array_reverse( $class_list );
-
-        $upgrade_initiator = null;
-        foreach ( $class_list as $class_name ) {
-            $upgrade = new $class_name();
-            if ( ! is_null( $upgrade_initiator ) ) {
-                $upgrade->setUpgrade( $upgrade_initiator );
-            }
-
-            $upgrade_initiator = $upgrade;
-        }
-
-        $upgrade_initiator->check();
-        update_option( 'wedocs_upgrader_runner', 'done' );
+        $this->service->run();
     }
 }

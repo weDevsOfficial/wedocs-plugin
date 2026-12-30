@@ -4,18 +4,20 @@ import { Fragment, useState } from '@wordpress/element';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {
     PanelBody,
+    Spinner,
     SelectControl,
     ToggleControl,
     PanelRow,
     FormTokenField
 } from '@wordpress/components';
 import StyleControls from './StyleControls';
+import TemplateEdit from './TemplateEdit';
+import TemplatePicker from '../components/TemplatePicker';
 
-const Edit = ({ attributes, setAttributes }) => {
+const GridEdit = ({ attributes, clientId, setAttributes }) => {
     const blockProps = useBlockProps();
     const { useSelect } = wp.data;
     const [currentPage, setCurrentPage] = useState(1);
-    const [loading, setLoading] = useState(false);
 
     const {
         hideDocGrid,
@@ -247,26 +249,19 @@ const Edit = ({ attributes, setAttributes }) => {
             order: order
         });
 
-        // Get all sections (docs children)
-        const allSections = docs ? getEntityRecords('postType', 'docs', {
+        // Sections and articles are picked out of these by their parent.
+        const all = getEntityRecords('postType', 'docs', {
             status: 'publish',
-            parent_in: docs.map(doc => doc.id),
             per_page: -1
-        }) : null;
-
-        // Get all articles (sections children)
-        const allArticles = allSections ? getEntityRecords('postType', 'docs', {
-            status: 'publish',
-            parent_in: allSections.map(section => section.id),
-            per_page: -1
-        }) : null;
+        });
 
         return {
             pages: docs,
-            sections: allSections,
-            articles: allArticles
+            sections: all,
+            articles: all
         };
     }, [orderBy, order]);
+    const loading = !pages || !articles;
 
     const processDocsData = () => {
         if (!pages || !sections || !articles) return [];
@@ -481,6 +476,7 @@ const Edit = ({ attributes, setAttributes }) => {
 
     return (
         <Fragment>
+            <TemplatePicker kind="home" none={__('Block grid', 'wedocs')} noneThumb="cards" attributes={attributes} clientId={clientId} setAttributes={setAttributes} />
             <InspectorControls>
                 <PanelBody
                     title={__('Doc Grid Settings', 'wedocs')}
@@ -576,6 +572,9 @@ const Edit = ({ attributes, setAttributes }) => {
                             ) : (
                                 displayDocs.map((doc) => renderGridItem(doc, applyStyles()))
                             )}
+                            {!loading && !displayDocs.length && (
+                                <p data-testid="wedocs-grid-empty">{__('No docs to show. Publish a doc, or see which ones this block excludes.', 'wedocs')}</p>
+                            )}
                         </div>
                         {renderPagination(processDocsData())}
                     </div>
@@ -584,5 +583,9 @@ const Edit = ({ attributes, setAttributes }) => {
         </Fragment>
     );
 };
+
+// The grid of the block itself, until somebody chooses a template.
+const Edit = (props) =>
+    props.attributes.template ? <TemplateEdit {...props} /> : <GridEdit {...props} />;
 
 export default Edit;

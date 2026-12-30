@@ -2,15 +2,21 @@
 
 namespace WeDevs\WeDocs;
 
+use WeDevs\WeDocs\Framework\Contracts\Hookable;
+
 /**
  * Elementor Integration Class
  */
-class Elementor {
+class Elementor implements Hookable {
 
     /**
-     * Initialize the class
+     * Add the service's actions and filters.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @return void
      */
-    public function __construct() {
+    public function register_hooks(): void {
         add_action('elementor/widgets/register', [$this, 'register_widgets']);
         add_action('elementor/elements/categories_registered', [$this, 'register_widget_category']);
 

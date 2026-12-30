@@ -18,6 +18,12 @@ on:
   pull_request:
     branches: ['develop']
 
+# A package that comes from GitHub (@wedevs/plugin-ui) is built when it is
+# installed, and its build leaves out every path with node_modules in it. The
+# store of pnpm/action-setup is in such a path.
+env:
+  npm_config_store_dir: /home/runner/.pnpm-store
+
 jobs:
   test:
     name: e2e (${{ matrix.group }})
@@ -40,6 +46,8 @@ jobs:
             folders: tests/faq tests/frontend
           - group: admin
             folders: tests/docs tests/settings
+          - group: paging
+            folders: tests/paging --no-deps
 
     steps:
       - name: Checkout wedocs
@@ -57,7 +65,7 @@ jobs:
 
       # wedocs.php requires vendor/autoload.php outright, so without composer the
       # plugin fatals on load and wp-env start exits 255 before a spec ever runs.
-      # assets/build is gitignored too, so the admin bundle has to be built here
+      # assets/dist is gitignored too, so the admin bundle has to be built here
       # or every SPA spec fails on an empty container.
       - name: Build wedocs
         run: |

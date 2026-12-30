@@ -1,0 +1,13 @@
+/**
+ * The kit and the parts of the site frontend.
+ *
+ * Classes start with `wedocs-fe-` and are drawn twice, by PHP and by React, so
+ * a look belongs here and not in a list of utilities on the element. The
+ * scope and the weight of every rule come from postcss.config.js.
+ */
+@import './tokens.css';
+@import './colors.css';
+@import './site/kit.css';
+@import './site/home.css';
+@import './site/parts.css';
+@import './site/dialog.css';

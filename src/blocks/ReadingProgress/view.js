@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 		// Initialize reading time display
 		if (timeEl) {
-			timeEl.textContent = `📖 ${readingTimeMinutes} min read`;
+			timeEl.textContent = `${readingTimeMinutes} min read`;
 		}
 
 		// Get content boundaries
@@ -112,9 +112,9 @@ document.addEventListener('DOMContentLoaded', function() {
 				if (progress >= 100) {
 					timeEl.textContent = '✓ Complete';
 				} else if (remainingMinutes === 0) {
-					timeEl.textContent = '📖 < 1 min';
+					timeEl.textContent = '< 1 min';
 				} else {
-					timeEl.textContent = `📖 ${remainingMinutes} min left`;
+					timeEl.textContent = `${remainingMinutes} min left`;
 				}
 			}
 		}

@@ -1,4 +1,4 @@
-import AiDocWriterImageUploadPreview from '../components/ProPreviews/AiDocWriterImageUploadPreview';
+import AiDocWriterImageUploadPreview from './AiDocWriterImageUploadPreview';
 
 wp.hooks.addFilter(
 	'wedocs_ai_doc_writer_modal_fields',

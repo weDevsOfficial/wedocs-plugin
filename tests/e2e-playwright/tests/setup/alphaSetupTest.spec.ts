@@ -2,6 +2,7 @@ import { Browser, BrowserContext, Page, test, chromium, expect } from '@playwrig
 import { BasicLoginPage } from '../../pages/basicLogin';
 import { DocsPage } from '../../pages/docs';
 import { FaqPage } from '../../pages/faq';
+import { Selectors } from '../../pages/selectors';
 import { Users } from '../../utils/testData';
 import { saveAdminAuth } from '../../utils/auth';
 import { saveBaseline } from '../../utils/baseline';
@@ -38,28 +39,28 @@ test.describe('Login and Setup (Free)', () => {
     await docs.assertMenuVisible();
   });
 
-  test('LS0003 : Docs SPA mounts', { tag: ['@Basic'] }, async () => {
+  test('LS0003 : Docs screen opens', { tag: ['@Basic'] }, async () => {
     const docs = new DocsPage(page);
     await docs.open();
-    await docs.assertAppMounted();
+    await docs.assertScreen('Docs');
     await docs.assertNewDocButton();
   });
 
-  test('LS0004 : Dashboard route opens', { tag: ['@Basic'] }, async () => {
+  test('LS0004 : Dashboard screen opens', { tag: ['@Basic'] }, async () => {
     const docs = new DocsPage(page);
     await docs.openDashboard();
-    await docs.assertAppMounted();
+    await docs.assertScreen('Dashboard');
   });
 
-  test('LS0005 : FAQ app mounts', { tag: ['@Basic'] }, async () => {
+  test('LS0005 : FAQ screen opens', { tag: ['@Basic'] }, async () => {
     const faq = new FaqPage(page);
     await faq.open();
-    await faq.assertAppMounted();
+    await expect(page.getByTestId(Selectors.admin.title)).toHaveText('FAQ');
   });
 
-  test('LS0006 : FAQ page renders exactly one h1', { tag: ['@Basic'] }, async () => {
+  test('LS0006 : A screen has exactly one h1', { tag: ['@Basic'] }, async () => {
     const faq = new FaqPage(page);
-    // FaqApp renders its own heading; a template heading on top produced two.
+    // A heading of the page around the app would make two.
     expect(await faq.headingCount()).toBe(1);
   });
 

@@ -706,7 +706,7 @@ class DocsHamburgerMenu extends Widget_Base {
                 $overlay.on('click', closePanel);
 
                 $(document).on('keydown', function(e) {
-                    if (e.key === 'Escape' && $panel.hasClass('active')) {
+                    if (e.key === 'Escape' ? $panel.hasClass('active') : false) {
                         closePanel();
                     }
                 });
