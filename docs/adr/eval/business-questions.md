@@ -3,7 +3,7 @@ id: wedocs-eval-business-questions
 title: "Business questions"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [evaluation]
@@ -601,4 +601,4 @@ Run of 2026-12-30: 80 questions, 73 right at once, 7 corrected.
 - **Code:** `free:src/blocks/Breadcrumb/render.php`
 - **Record:** [ADR 0066](../0066-a-single-block-draws-one-part-of-the-docs-and-its-author-sets-how-it-looks.md)
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](../reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](../reference/verification-3.0.0.md)._

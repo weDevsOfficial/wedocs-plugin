@@ -3,7 +3,7 @@ id: wedocs-adr-0051
 title: "The settings show a live preview and nothing changes on the site before it is saved"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -92,4 +92,4 @@ None found while verifying.
 
 ADR 0011, ADR 0031, ADR 0033, ADR 0035, ADR 0036, ADR 0041; [docs home and templates](reference/docs-home-and-templates.md), [single doc page](reference/single-doc-page.md), [settings](reference/settings.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

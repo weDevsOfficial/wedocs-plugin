@@ -3,7 +3,7 @@ id: wedocs-adr-0018
 title: "Tests and contract checks guard the plugin and a deprecation fails the run"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: architecture
@@ -93,4 +93,4 @@ No workflow runs `pnpm run test:admin`, the type check or `contracts.php`. They 
 
 ADR 0002, ADR 0003, ADR 0007, ADR 0012, ADR 0017, ADR 0023. Reference pages: [build, release and tests](reference/build-release-and-tests.md), [the security model](reference/security-model.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

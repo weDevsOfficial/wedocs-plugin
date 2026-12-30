@@ -3,7 +3,7 @@ id: wedocs-ref-upgrades-and-guards
 title: "Upgrades and guards"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [upgrades, guards]
@@ -88,4 +88,4 @@ An older release finds its data where it was. It does not know the tables, the g
 - The notice about an outdated Pro add-on is not shown on the page of weDocs itself, see ADR 0005.
 - Nothing is removed when weDocs is deleted.
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

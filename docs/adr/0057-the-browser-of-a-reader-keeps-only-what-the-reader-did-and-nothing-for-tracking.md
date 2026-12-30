@@ -3,7 +3,7 @@ id: wedocs-adr-0057
 title: "The browser of a reader keeps only what the reader did and nothing for tracking"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -88,4 +88,4 @@ None found while verifying.
 
 ADR 0038, ADR 0040, ADR 0041, ADR 0046, ADR 0055, ADR 0064; [engagement](reference/engagement.md), [single doc page](reference/single-doc-page.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

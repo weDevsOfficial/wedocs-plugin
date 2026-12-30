@@ -3,7 +3,7 @@ id: wedocs-adr-0050
 title: "A doc can be for Dokan vendors only and then shows in their dashboard and nowhere else"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -91,4 +91,4 @@ None found while verifying.
 
 ADR 0021, ADR 0022, ADR 0023, ADR 0026, ADR 0039; [docs and sections](reference/docs-and-sections.md), [REST routes](reference/rest-routes.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

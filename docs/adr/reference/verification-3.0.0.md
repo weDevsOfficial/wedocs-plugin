@@ -3,7 +3,7 @@ id: wedocs-ref-verification
 title: "Claims checked against the code (3.0.0)"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [verification]
@@ -12,7 +12,7 @@ last_verified: 2026-12-30
 
 # Claims checked against the code (3.0.0)
 
-Every citation of this folder was looked up in the code at free b012db53. Line numbers stand only here, because they move.
+Every citation of this folder was looked up in the code at free 7bc2e39c. Line numbers stand only here, because they move.
 
 ## How it was checked
 
@@ -37,7 +37,7 @@ Every citation of this folder was looked up in the code at free b012db53. Line n
 
 ## Citations
 
-610 places in the code are cited, 863 times, and all of them exist.
+611 places in the code are cited, 864 times, and all of them exist.
 
 | Place | Line | Cited in |
 |---|---|---|
@@ -556,6 +556,7 @@ Every citation of this folder was looked up in the code at free b012db53. Line n
 | `free:src/blocks/LastUpdated/render.php` | 1 | 0066 |
 | `free:src/blocks/PrintButton/render.php` | 1 | 0066 |
 | `free:src/blocks/QuickSearch/render.php` | 1 | 0066, eval/business-questions |
+| `free:src/blocks/QuickSearch/style.css` | 1 | 0067 |
 | `free:src/blocks/ReadingProgress/block.json` | 1 | 0067 |
 | `free:src/blocks/Search/save.js` | 1 | 0066 |
 | `free:src/blocks/Sidebar/render.php` | 1 | 0066 |
@@ -652,4 +653,4 @@ Every citation of this folder was looked up in the code at free b012db53. Line n
 | `free:wedocs.php::wedocs_check_environment()` | 85 | 0004, bootstrap-and-container |
 | `free:wedocs.php::wedocs_get_container()` | 271 | 0001, bootstrap-and-container |
 
-_Generated from free b012db53 on 2026-12-30._
+_Generated from free 7bc2e39c on 2026-12-30._

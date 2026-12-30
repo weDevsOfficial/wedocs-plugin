@@ -3,7 +3,7 @@ id: wedocs-adr-0023
 title: "A closed doc stays out of every list search feed sitemap and link of the site"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -93,4 +93,4 @@ None found while verifying.
 
 ADR 0022, ADR 0024, ADR 0039, ADR 0044, ADR 0045, ADR 0050; [docs and sections](reference/docs-and-sections.md), [REST routes](reference/rest-routes.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

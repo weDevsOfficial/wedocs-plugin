@@ -3,7 +3,7 @@ id: wedocs-ref-rest-and-permissions
 title: "REST and permissions"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [rest, permissions]
@@ -137,4 +137,4 @@ The REST server of WordPress. Nothing else.
 - There is no `Retry-After` header with a 429.
 - The document `REST-API.md` in the plugin folder is written by hand. The route for pages with a shortcode, `shortcode-pages`, is missing there.
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

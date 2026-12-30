@@ -3,7 +3,7 @@ id: wedocs-adr-0010
 title: "The admin is built from one shared kit and an add-on uses that kit from the running app"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: architecture
@@ -93,4 +93,4 @@ The list of design system parts in `window.wedocs.ui` is only tested with five s
 
 ADR 0007, ADR 0008, ADR 0009, ADR 0011, ADR 0019. Reference pages: [the admin app](reference/admin-app.md), [every hook](reference/hooks.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

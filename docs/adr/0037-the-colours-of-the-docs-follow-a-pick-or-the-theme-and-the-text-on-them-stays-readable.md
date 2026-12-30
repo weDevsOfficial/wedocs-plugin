@@ -3,7 +3,7 @@ id: wedocs-adr-0037
 title: "The colours of the docs follow a pick or the theme and the text on them stays readable"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: business-rule
@@ -89,4 +89,4 @@ None found while verifying.
 
 ADR 0015, ADR 0031, ADR 0033, ADR 0035, ADR 0052, ADR 0054; [single doc page](reference/single-doc-page.md), [docs home and templates](reference/docs-home-and-templates.md), [settings](reference/settings.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

@@ -3,7 +3,7 @@ id: wedocs-adr-0009
 title: "Two looks of the admin are kept on two branches and only the admin source and the tests differ"
 status: "Accepted (open: one look is dropped before the release)"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: architecture
@@ -90,4 +90,4 @@ The decision is open. This record describes both looks as they are now.
 
 ADR 0008, ADR 0010, ADR 0018. Reference pages: [the admin app](reference/admin-app.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

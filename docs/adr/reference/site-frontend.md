@@ -3,7 +3,7 @@ id: wedocs-ref-site-frontend
 title: "The site frontend"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [site, architecture]
@@ -123,4 +123,4 @@ None. The site is the same on both branches.
 - The docs home and the FAQ are drawn twice, and no test compares the two drawings. See ADR 0012.
 - The settings do not tell an owner that a file of the theme draws a part. See ADR 0016.
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

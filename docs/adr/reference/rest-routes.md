@@ -3,7 +3,7 @@ id: wedocs-ref-rest-routes
 title: "Every REST route"
 status: Accepted
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 areas: [rest, permissions]
@@ -69,4 +69,4 @@ This page is generated from the running plugin and its code. Do not edit it by h
 
 50 handlers.
 
-_Generated from free b012db53 on 2026-12-30._
+_Generated from free 7bc2e39c on 2026-12-30._

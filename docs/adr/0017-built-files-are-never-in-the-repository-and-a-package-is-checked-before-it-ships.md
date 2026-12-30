@@ -3,7 +3,7 @@ id: wedocs-adr-0017
 title: "Built files are never in the repository and a package is checked before it ships"
 status: "Accepted"
 version: 3.0.0
-as_of: "free b012db53"
+as_of: "free 7bc2e39c"
 scope: free
 look: both
 kind: architecture
@@ -94,4 +94,4 @@ The check of the package finds only names that stand in the code as a whole. A n
 
 ADR 0001, ADR 0004, ADR 0015, ADR 0018. Reference pages: [build, release and tests](reference/build-release-and-tests.md).
 
-_Verified against free `b012db53` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `7bc2e39c` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
