@@ -3,7 +3,7 @@ id: wedocs-adr-0046
 title: "The browser may load the next doc before the click and that load changes nothing"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: business-rule
@@ -87,4 +87,4 @@ None found while verifying.
 
 ADR 0041, ADR 0045, ADR 0053, ADR 0057; [single doc page](reference/single-doc-page.md), [REST routes](reference/rest-routes.md), [hooks](reference/hooks.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

@@ -3,7 +3,7 @@ id: wedocs-adr-0005
 title: "weDocs and its Pro add-on run only as a matching pair"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: architecture
@@ -89,4 +89,4 @@ Below the bar, the screens of the add-on and the button "Upgrade to Pro" look as
 
 ADR 0001, ADR 0004, ADR 0006, ADR 0019, ADR 0052, ADR 0055. Reference pages: [upgrades and guards](reference/upgrades-and-guards.md), [bootstrap and container](reference/bootstrap-and-container.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

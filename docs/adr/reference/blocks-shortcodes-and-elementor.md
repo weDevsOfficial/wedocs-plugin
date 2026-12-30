@@ -3,7 +3,7 @@ id: wedocs-ref-blocks-shortcodes-and-elementor
 title: "Blocks shortcodes and Elementor"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [blocks, elementor]
@@ -150,4 +150,4 @@ None. The panel Shortcodes in the settings has the same content.
 - The file `includes/Elementor/Widgets/Search.php` holds a widget that is not registered.
 - Some blocks and widgets do not follow the switches under General, see ADR 0040 and ADR 0042.
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

@@ -3,7 +3,7 @@ id: wedocs-adr-readme
 title: "Architecture decision records of weDocs"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [overview]
@@ -25,7 +25,7 @@ This folder says which rules weDocs 3.0.0 follows and why. It is written for peo
 
 ## The version
 
-The records describe weDocs 3.0.0 at commit `9f6c92ed`. "Before" means 2.6.6. Most rules were decided while the plugin was rewritten and were written down afterwards. The status of such a record says "retroactive". When the code and a record differ, the code is right and the record needs a correction.
+The records describe weDocs 3.0.0 at commit `86a00fd8`. "Before" means 2.6.6. Most rules were decided while the plugin was rewritten and were written down afterwards. The status of such a record says "retroactive". When the code and a record differ, the code is right and the record needs a correction.
 
 ## How to read a record
 
@@ -177,4 +177,4 @@ A script fills this list from the records.
 4. Prove each rule with a place in the code. What cannot be proved goes to "Known gaps".
 5. When a rule changes, write a new record that names the old one as superseded. Do not rewrite history in the old one.
 
-_Verified against free `9f6c92ed` on 2026-12-30._
+_Verified against free `86a00fd8` on 2026-12-30._

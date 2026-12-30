@@ -3,7 +3,7 @@ id: wedocs-adr-0008
 title: "The admin is one app on one page and every screen has an address of its own"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: architecture
@@ -92,4 +92,4 @@ Without JavaScript the page is empty.
 
 ADR 0003, ADR 0007, ADR 0009, ADR 0010, ADR 0011, ADR 0026, ADR 0052. Reference pages: [the admin app](reference/admin-app.md), [every REST route](reference/rest-routes.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

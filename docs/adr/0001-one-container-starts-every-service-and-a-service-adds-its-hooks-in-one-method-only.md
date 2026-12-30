@@ -3,7 +3,7 @@ id: wedocs-adr-0001
 title: "One container starts every service and a service adds its hooks in one method only"
 status: "Accepted"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: architecture
@@ -92,4 +92,4 @@ The rule against hooks in a constructor is checked by a script only for the fold
 
 ADR 0002, ADR 0004, ADR 0005, ADR 0007, ADR 0019. Reference pages: [bootstrap and container](reference/bootstrap-and-container.md), [the whole system](reference/overview.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

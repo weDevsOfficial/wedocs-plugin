@@ -3,7 +3,7 @@ id: wedocs-ref-build-release-and-tests
 title: "Build release and tests"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [build, release, tests]
@@ -104,4 +104,4 @@ Each branch has its own expectations in some tests of the scripts and of the bro
 - The browser tests use one browser, Chromium.
 - PHP below the limit is tested by hand with an old PHP.
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._

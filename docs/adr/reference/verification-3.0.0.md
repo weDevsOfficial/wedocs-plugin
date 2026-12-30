@@ -3,7 +3,7 @@ id: wedocs-ref-verification
 title: "Claims checked against the code (3.0.0)"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [verification]
@@ -12,7 +12,7 @@ last_verified: 2026-12-30
 
 # Claims checked against the code (3.0.0)
 
-Every citation of this folder was looked up in the code at free 9f6c92ed. Line numbers stand only here, because they move.
+Every citation of this folder was looked up in the code at free 86a00fd8. Line numbers stand only here, because they move.
 
 ## How it was checked
 
@@ -37,7 +37,7 @@ Every citation of this folder was looked up in the code at free 9f6c92ed. Line n
 
 ## Citations
 
-613 places in the code are cited, 866 times, and all of them exist.
+614 places in the code are cited, 867 times, and all of them exist.
 
 | Place | Line | Cited in |
 |---|---|---|
@@ -174,6 +174,7 @@ Every citation of this folder was looked up in the code at free 9f6c92ed. Line n
 | `free:includes/Frontend/PageFrame.php::drop_part()` | 121 | 0036 |
 | `free:includes/Frontend/PageFrame.php::drop_template()` | 123 | 0036 |
 | `free:includes/Frontend/PageFrame.php::drop_title()` | 122 | 0036 |
+| `free:includes/Frontend/PageFrame.php::is_at_top()` | 247 | 0035 |
 | `free:includes/Frontend/PageFrame.php::is_docs_home()` | 97 | 0035 |
 | `free:includes/Frontend/PageFrame.php::start()` | 84 | 0001, 0035, 0036, eval/business-questions |
 | `free:includes/Frontend/PageFrame.php::widen_block()` | 107 | 0035 |
@@ -655,4 +656,4 @@ Every citation of this folder was looked up in the code at free 9f6c92ed. Line n
 | `free:wedocs.php::wedocs_check_environment()` | 85 | 0004, bootstrap-and-container |
 | `free:wedocs.php::wedocs_get_container()` | 271 | 0001, bootstrap-and-container |
 
-_Generated from free 9f6c92ed on 2026-12-30._
+_Generated from free 86a00fd8 on 2026-12-30._

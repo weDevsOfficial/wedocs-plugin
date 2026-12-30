@@ -3,7 +3,7 @@ id: wedocs-adr-0048
 title: "BetterDocs articles move into one doc with a section for each category"
 status: "Accepted (retroactive: documents existing code)"
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 kind: business-rule
@@ -92,4 +92,4 @@ None found while verifying.
 
 ADR 0021, ADR 0025, ADR 0026, ADR 0053; [docs and sections](reference/docs-and-sections.md), [REST routes](reference/rest-routes.md).
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](reference/verification-3.0.0.md)._

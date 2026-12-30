@@ -3,7 +3,7 @@ id: wedocs-ref-readme
 title: "Reference pages"
 status: Accepted
 version: 3.0.0
-as_of: "free 9f6c92ed"
+as_of: "free 86a00fd8"
 scope: free
 look: both
 areas: [reference]
@@ -32,7 +32,7 @@ These pages describe weDocs 3.0.0 by topic. The [records](../README.md) say whic
 
 | Code | Commit |
 |---|---|
-| Free plugin | `9f6c92ed` |
+| Free plugin | `86a00fd8` |
 | Version | 3.0.0, compared with 2.6.6 |
 
 ## Pages written by hand
@@ -75,4 +75,4 @@ A page about one part of the plugin has numbered sections: 1 purpose, 2 entry po
 
 The pages about the whole system, security, build and updates have a shape of their own, because the numbered sections do not fit them.
 
-_Verified against free `9f6c92ed` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
+_Verified against free `86a00fd8` on 2026-12-30; the places in the code are listed in [the claims list](verification-3.0.0.md)._
