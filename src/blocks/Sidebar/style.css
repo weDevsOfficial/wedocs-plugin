@@ -266,8 +266,8 @@
     }
 }
 
-/* The font of the theme, as the text around it. The reset above sets one of its own. */
-.wedocs-document.wedocs-sidebar-block,
-.wedocs-sidebar-block > .wedocs-document {
+/* The font of the theme, as the text around it. The reset above sets one of its own.
+   Twice the class: the reset comes later in the built file. */
+.wedocs-document.wedocs-document {
     font-family: inherit;
 }

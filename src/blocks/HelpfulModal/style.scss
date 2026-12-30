@@ -117,6 +117,11 @@
 		box-sizing: border-box;
 		transform: scale(0.9);
 		transition: transform 0.3s ease;
+
+		/* The browser gives these a font of its own. Whatever the theme says wins. */
+		:where(button, input, textarea) {
+			font-family: inherit;
+		}
 	}
 
 	&.show .modal-content {
