@@ -212,6 +212,13 @@ class PageFrame implements Hookable {
         ];
         $css   = '';
 
+        if ( 'none' === $width ) {
+            // Up to the edges of the window: no room of the theme beside a doc, unless that is for its header or sidebar too.
+            $rules['body:not(:has(#secondary,.sidebar)) :has(.wedocs-docbanner,.wedocs-docpage>.wedocs-sidebar):not(:has([role=banner],.site-header,header.wp-block-template-part))'] = 'padding-inline:0!important;margin-inline:0';
+            // And no frame, as where the docs are a card on the page.
+            $rules['.wedocs-docbanner,.wedocs-docpage:has(>.wedocs-sidebar)'] = 'max-width:none!important;width:100%!important;margin-block:0!important;border-radius:0';
+        }
+
         foreach ( $rules as $selector => $rule ) {
             $css .= $selector . '{' . $rule . '!important' . ( str_starts_with( $selector, 'body' ) ? '' : ';margin-inline:auto!important' ) . '}';
         }
