@@ -172,17 +172,27 @@ abstract class HomeTemplate {
         if ( isset( $uses['popular'] ) ) {
             $data['popular'] = [
                 'label' => Html::plain( __( 'Most read', 'wedocs' ) ),
-                'docs'  => 'on' === $options['popular'] ? array_map(
-                    static fn( $doc ) => [
-                        'id'    => $doc->ID,
-                        'title' => Html::plain( $doc->post_title, 60 ),
-                        'url'   => esc_url_raw( (string) get_permalink( $doc ) ),
-                    ],
-                    $home->popular( 4 )
-                ) : [],
+                'docs'  => 'on' === $options['popular'] ? array_map( [ self::class, 'article' ], $home->popular( 4 ) ) : [],
             ];
         }
 
         return $data;
+    }
+
+    /**
+     * Get what a link to an article needs.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param \WP_Post $doc Article the reader may read.
+     *
+     * @return array{id: int, title: string, url: string}
+     */
+    protected static function article( \WP_Post $doc ): array {
+        return [
+            'id'    => $doc->ID,
+            'title' => Html::plain( $doc->post_title, 60 ),
+            'url'   => esc_url_raw( (string) get_permalink( $doc ) ),
+        ];
     }
 }

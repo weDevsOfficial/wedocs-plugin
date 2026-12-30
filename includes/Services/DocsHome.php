@@ -257,6 +257,19 @@ class DocsHome {
     }
 
     /**
+     * Get the articles that were changed last, as far as the current reader may read them.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $limit Most articles.
+     *
+     * @return \WP_Post[]
+     */
+    public function recent( int $limit ): array {
+        return array_slice( array_values( $this->readable( $this->store->last_changed( $limit * 5 ) ) ), 0, $limit );
+    }
+
+    /**
      * Get the docs that are open to every reader.
      *
      * @since WEDOCS_SINCE

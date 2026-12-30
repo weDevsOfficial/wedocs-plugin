@@ -4,11 +4,29 @@ import type { PartProps } from '../../mount';
 import { SearchField, target, useDocsHome } from './shared';
 import type { Entry, HomeData } from './shared';
 
+interface CardGroup {
+  id: string;
+  label: string;
+  cards: ( Pick< Entry, 'id' | 'title' | 'url' | 'icon' > & {
+    note: string;
+  } )[];
+}
+
 interface DeskData extends HomeData {
   heading: string;
   popular: NonNullable< HomeData[ 'popular' ] >;
   /** Places in `docs` whose icons make up the band. */
   pattern: number[];
+  /** Articles as cards, above the docs. */
+  groups: CardGroup[];
+  /** The sections of the docs as cards, below them. */
+  categories: CardGroup | null;
+  /** Whether the list of docs shows. */
+  products: boolean;
+  /** Its name, '' while it stands alone. */
+  productsLabel: string;
+  /** Whether it stands on a dark band. */
+  dark: boolean;
 }
 
 function Topic( { entry, newTab }: { entry: Entry; newTab: boolean } ) {
@@ -39,6 +57,39 @@ function Topic( { entry, newTab }: { entry: Entry; newTab: boolean } ) {
         ) }
       </div>
     </li>
+  );
+}
+
+function Group( {
+  group: { id: name, label, cards },
+  newTab,
+}: {
+  group: CardGroup;
+  newTab: boolean;
+} ) {
+  return (
+    <section
+      className="wedocs-fe-desk__group"
+      data-testid={ `wedocs-home-${ name }` }
+    >
+      <h3 className="wedocs-fe-desk__subheading">{ label }</h3>
+      <ul className="wedocs-fe-desk__cards">
+        { cards.map( ( { id, title, url, icon, note } ) => (
+          <li key={ id }>
+            <a
+              className="wedocs-fe-desk__card"
+              href={ url }
+              data-testid={ `wedocs-home-${ name }-${ id }` }
+              { ...target( newTab ) }
+            >
+              { !! icon?.length && <Drawing shapes={ icon } /> }
+              <span>{ title }</span>
+              { note && <span className="wedocs-fe-desk__note">{ note }</span> }
+            </a>
+          </li>
+        ) ) }
+      </ul>
+    </section>
   );
 }
 
@@ -91,21 +142,33 @@ export default function HelpDesk( {
           </div>
         ) }
       </div>
-      <ul
-        ref={ list }
-        className={ cx(
-          'wedocs-fe-desk__topics',
-          `wedocs-fe-desk__topics--${ data.columns }`,
-          'wedocs-docs-list'
-        ) }
-        tabIndex={ moved ? -1 : undefined }
-        data-testid="wedocs-home-list"
-      >
-        { data.docs.map( ( entry ) => (
-          <Topic key={ entry.url } entry={ entry } newTab={ data.newTab } />
-        ) ) }
-      </ul>
-      { data.pagination && (
+      { data.groups.map( ( group ) => (
+        <Group key={ group.id } group={ group } newTab={ data.newTab } />
+      ) ) }
+      { data.products && data.productsLabel && (
+        <h3 className="wedocs-fe-desk__subheading">{ data.productsLabel }</h3>
+      ) }
+      { data.products && (
+        <ul
+          ref={ list }
+          className={ cx(
+            'wedocs-fe-desk__topics',
+            `wedocs-fe-desk__topics--${ data.columns }`,
+            data.dark && 'wedocs-fe-desk__topics--dark',
+            'wedocs-docs-list'
+          ) }
+          tabIndex={ moved ? -1 : undefined }
+          data-testid="wedocs-home-list"
+        >
+          { data.docs.map( ( entry ) => (
+            <Topic key={ entry.url } entry={ entry } newTab={ data.newTab } />
+          ) ) }
+        </ul>
+      ) }
+      { data.categories && (
+        <Group group={ data.categories } newTab={ data.newTab } />
+      ) }
+      { data.pagination && ( data.products || data.categories ) && (
         <Pagination
           data={ data.pagination }
           testId="wedocs-home-pagination"

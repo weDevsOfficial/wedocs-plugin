@@ -55,18 +55,57 @@ class DocListStore {
      * @return \WP_Post[]
      */
     public function most_viewed( int $limit ): array {
-        $docs = ( new \WP_Query() )->query(
+        return $this->open_articles(
+            $limit,
             [
+                'meta_key' => AnalyticsStore::VIEWS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- only docs that were viewed have it.
+                'orderby'  => [
+                    'meta_value_num' => 'DESC',
+                    'ID'             => 'ASC',
+                ],
+            ]
+        );
+    }
+
+    /**
+     * Get the articles that were changed last.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int $limit Most articles.
+     *
+     * @return \WP_Post[]
+     */
+    public function last_changed( int $limit ): array {
+        return $this->open_articles(
+            $limit,
+            [
+                'orderby' => [
+                    'modified' => 'DESC',
+                    'ID'       => 'DESC',
+                ],
+            ]
+        );
+    }
+
+    /**
+     * Get published articles without a password that are not for vendors.
+     *
+     * @since WEDOCS_SINCE
+     *
+     * @param int   $limit Most articles.
+     * @param array $order Arguments of WP_Query for their order.
+     *
+     * @return \WP_Post[]
+     */
+    private function open_articles( int $limit, array $order ): array {
+        $docs = ( new \WP_Query() )->query(
+            $order + [
                 'post_type'              => 'docs',
                 'post_status'            => 'publish',
                 'post_parent__not_in'    => [ 0 ],
                 'has_password'           => false,
                 'posts_per_page'         => $limit,
-                'meta_key'               => AnalyticsStore::VIEWS_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- only docs that were viewed have it.
-                'orderby'                => [
-                    'meta_value_num' => 'DESC',
-                    'ID'             => 'ASC',
-                ],
                 'no_found_rows'          => true,
                 'update_post_term_cache' => false,
             ]

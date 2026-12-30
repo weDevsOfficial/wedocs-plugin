@@ -81,6 +81,11 @@ test.describe('Templates', () => {
 
     const preview = page.getByTestId(S.preview).first().contentFrame();
     await expect(preview.getByTestId(F.band).getByRole('heading', { name: heading })).toBeAttached();
+
+    // React keeps what the server drew: the docs on the dark band.
+    await expect(preview.locator('.wedocs-fe-desk__topics--dark')).toHaveCount(0);
+    await page.getByTestId(S.field('templates.dark_topics')).click();
+    await expect(preview.locator('.wedocs-fe-desk__topics--dark')).toBeAttached();
   });
 
   test('TM0003 : Only who may change the settings sees a preview', async () => {

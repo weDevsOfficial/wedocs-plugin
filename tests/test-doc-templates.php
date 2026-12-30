@@ -258,9 +258,82 @@ class WeDocs_Doc_Templates_Test extends WP_UnitTestCase {
 		$this->store( [ 'home' => 'help-desk', 'icons' => 'off', 'text' => 'off', 'count' => 'off', 'popular' => 'off' ] );
 		$page = do_shortcode( '[wedocs]' );
 
-		foreach ( [ '<rect', 'About money.', '1 article', 'wedocs-home-popular', 'wedocs-fe-desk__pattern' ] as $gone ) {
+		foreach ( [ '<rect', 'About money.', '1 article', 'wedocs-home-popular', 'wedocs-fe-desk__pattern', 'wedocs-home-trending', 'wedocs-home-recent', 'wedocs-home-categories', 'topics--dark', 'Browse by product' ] as $gone ) {
 			$this->assertStringNotContainsString( $gone, $page );
 		}
+	}
+
+	public function test_help_desk_shows_the_most_read_articles_as_cards_the_reader_may_read() {
+		[ , , $article ] = $this->tree();
+		[ , , $locked ]  = $this->tree();
+		[ , , $hidden ]  = $this->tree();
+
+		wp_update_post( [ 'ID' => $article, 'post_title' => 'A <i>& B' ] );
+		wp_update_post( [ 'ID' => $locked, 'post_password' => 'x' ] );
+		wp_update_post( [ 'ID' => $hidden, 'post_status' => 'private' ] );
+
+		foreach ( [ $article, $locked, $hidden ] as $id ) {
+			update_post_meta( $id, AnalyticsStore::VIEWS_META, 5 );
+		}
+
+		$this->store( [ 'home' => 'help-desk', 'trending' => 'on', 'dark_topics' => 'on' ] );
+		$page = do_shortcode( '[wedocs]' );
+
+		$this->assertStringContainsString( "data-testid=\"wedocs-home-trending-$article\"", $page );
+		$this->assertStringNotContainsString( '<i>', $page );
+		$this->assertStringNotContainsString( "wedocs-home-trending-$locked", $page );
+		$this->assertStringNotContainsString( "wedocs-home-trending-$hidden", $page );
+		$this->assertStringNotContainsString( 'data-testid="wedocs-home-popular"', $page, 'The cards stand in for the links.' );
+		$this->assertStringContainsString( 'wedocs-fe-desk__topics--dark', $page );
+
+		delete_post_meta( $article, AnalyticsStore::VIEWS_META );
+		$this->assertStringNotContainsString( 'wedocs-home-trending', do_shortcode( '[wedocs]' ), 'Nothing without a view.' );
+	}
+
+	public function test_help_desk_shows_the_parts_that_are_on() {
+		[ $doc, $section, $article ]    = $this->tree();
+		[ , $hidden_section, $hidden ]  = $this->tree( [ 'post_title' => 'Second' ] );
+		wp_update_post( [ 'ID' => $hidden_section, 'post_status' => 'private' ] );
+		wp_update_post( [ 'ID' => $hidden, 'post_status' => 'private' ] );
+
+		$this->store( [ 'home' => 'help-desk', 'recent' => 'on', 'categories' => 'on' ] );
+		$page = do_shortcode( '[wedocs]' );
+
+		$this->assertStringContainsString( "data-testid=\"wedocs-home-recent-$article\"", $page );
+		$this->assertStringContainsString( "data-testid=\"wedocs-home-categories-$section\"", $page );
+		$this->assertStringContainsString( 'wedocs-fe-desk__note">Payments</span>', $page, 'Two docs can have a section of the same name.' );
+		$this->assertStringContainsString( 'Browse by product</h3>', $page );
+		$this->assertStringContainsString( "wedocs-home-doc-$doc\"", $page );
+		$this->assertStringNotContainsString( "wedocs-home-recent-$hidden\"", $page );
+		$this->assertStringNotContainsString( "wedocs-home-categories-$hidden_section\"", $page );
+
+		$this->store( [ 'home' => 'help-desk', 'products' => 'off' ] );
+		$this->assertStringNotContainsString( 'data-testid="wedocs-home-list"', do_shortcode( '[wedocs]' ) );
+	}
+
+	public function test_the_cards_of_help_desk_are_the_same_queries_for_few_and_many_articles() {
+		global $wpdb;
+
+		$this->store( [ 'home' => 'help-desk', 'trending' => 'on', 'recent' => 'on', 'categories' => 'on' ] );
+
+		$add   = function () {
+			update_post_meta( $this->tree()[2], AnalyticsStore::VIEWS_META, 5 );
+		};
+		$count = static function () use ( $wpdb ) {
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$page   = do_shortcode( '[wedocs]' );
+
+			return [ $wpdb->num_queries - $before, preg_match_all( '/data-testid="wedocs-home-trending-\d/', $page ) ];
+		};
+
+		$add();
+		$few = $count();
+		array_map( $add, range( 1, 14 ) );
+		$many = $count();
+
+		$this->assertSame( [ 1, 10 ], [ $few[1], $many[1] ] );
+		$this->assertLessThanOrEqual( $few[0] + 2, $many[0] );
 	}
 
 	/**
