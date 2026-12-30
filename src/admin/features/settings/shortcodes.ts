@@ -39,6 +39,18 @@ const DEFAULT = {
   label: __( 'As in the settings', 'wedocs' ),
 };
 
+const part = ( name: string, label: string ): ShortcodeAttribute => ( {
+  name,
+  label,
+  type: 'select',
+  choices: [
+    DEFAULT,
+    { value: 'on', label: __( 'Show', 'wedocs' ) },
+    { value: 'off', label: __( 'Hide', 'wedocs' ) },
+  ],
+  description: __( 'For the template Help desk.', 'wedocs' ),
+} );
+
 export const FREE: readonly Shortcode[] = [
   {
     tag: 'wedocs',
@@ -125,6 +137,11 @@ export const FREE: readonly Shortcode[] = [
         ],
         description: '',
       },
+      part( 'trending', __( 'Trending articles', 'wedocs' ) ),
+      part( 'recent', __( 'Recently updated', 'wedocs' ) ),
+      part( 'products', __( 'Browse by product', 'wedocs' ) ),
+      part( 'dark_topics', __( 'Dark background for the docs', 'wedocs' ) ),
+      part( 'categories', __( 'Browse by category', 'wedocs' ) ),
     ],
   },
   {

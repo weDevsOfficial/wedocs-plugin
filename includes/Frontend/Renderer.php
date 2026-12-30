@@ -126,8 +126,10 @@ class Renderer {
             $options['heading'] = $args['heading'];
         }
 
-        if ( in_array( $args['show_heading'] ?? '', [ 'on', 'off' ], true ) ) {
-            $options['show_heading'] = $args['show_heading'];
+        foreach ( DocTemplates::OWN as $name ) {
+            if ( in_array( $args[ $name ] ?? '', [ 'on', 'off' ], true ) ) {
+                $options[ $name ] = $args[ $name ];
+            }
         }
 
         $data = DocsHomePart::data( $args, $this->docs_home->articles( $args['docs'] ) );

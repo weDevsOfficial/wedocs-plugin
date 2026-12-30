@@ -59,9 +59,8 @@ class Shortcode implements Hookable {
             'template' => '',
             'heading'  => '',
             // '' is what the settings say.
-            'new_tab'      => '',
-            'show_heading' => '',
-        ];
+            'new_tab'  => '',
+        ] + array_fill_keys( DocTemplates::OWN, '' );
 
         // The other templates show every section, or how many articles there are in all.
         if ( 'cards' !== wedocs_get_container()->get( DocTemplates::class )->home( (string) ( ( (array) $args )['template'] ?? '' ) )->id() ) {
@@ -109,7 +108,6 @@ class Shortcode implements Hookable {
                 'total_pages'   => $page['pages'],
                 'template'      => (string) $args['template'],
                 'heading'       => sanitize_text_field( $args['heading'] ),
-                'show_heading'  => (string) $args['show_heading'],
                 /**
                  * Filters whether docs home links open in a new tab.
                  *
@@ -124,7 +122,7 @@ class Shortcode implements Hookable {
                     'wedocs_docs_home_open_in_new_tab',
                     ! in_array( strtolower( (string) $new_tab ), [ 'no', 'false', '0', 'off' ], true )
                 ),
-            )
+            ) + array_intersect_key( $args, array_flip( DocTemplates::OWN ) )
         );
 
         $renderer  = wedocs_get_container()->get( Renderer::class );

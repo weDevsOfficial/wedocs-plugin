@@ -20,6 +20,15 @@ const COUNTS = [
     ...Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1), value: String(i + 1) })),
 ];
 
+/** The parts of Help desk by attribute. The settings say what shows until the block does. */
+const PARTS = {
+    trending: __('Trending articles', 'wedocs'),
+    recent: __('Recently updated', 'wedocs'),
+    products: __('Browse by product', 'wedocs'),
+    darkTopics: __('Dark background for the docs', 'wedocs'),
+    categories: __('Browse by category', 'wedocs'),
+};
+
 const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
     const { docsPerPage, excludeDocs, heading, showHeading, order, orderBy, sectionsPerDoc, template } = attributes;
     const set = (name) => (value) => setAttributes({ [name]: value });
@@ -116,6 +125,22 @@ const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
                         __next40pxDefaultSize
                         __nextHasNoMarginBottom
                     />
+                    {'help-desk' === template &&
+                        Object.entries(PARTS).map(([name, title]) => (
+                            <SelectControl
+                                key={name}
+                                label={title}
+                                value={attributes[name]}
+                                options={[
+                                    { label: __('As in the settings', 'wedocs'), value: '' },
+                                    { label: __('Show', 'wedocs'), value: 'on' },
+                                    { label: __('Hide', 'wedocs'), value: 'off' },
+                                ]}
+                                onChange={set(name)}
+                                __next40pxDefaultSize
+                                __nextHasNoMarginBottom
+                            />
+                        ))}
                     <p>
                         {__('Columns, icons, colours and the search are those of weDocs, Settings, Templates.', 'wedocs')}
                     </p>
@@ -123,7 +148,17 @@ const TemplateEdit = ({ attributes, clientId, setAttributes }) => {
             </InspectorControls>
             <ServerPreview
                 block="wedocs/wedocs-docs-grid"
-                attributes={{ template, heading, showHeading, docsPerPage, sectionsPerDoc, excludeDocs, order, orderBy }}
+                attributes={{
+                    template,
+                    heading,
+                    showHeading,
+                    docsPerPage,
+                    sectionsPerDoc,
+                    excludeDocs,
+                    order,
+                    orderBy,
+                    ...Object.fromEntries(Object.keys(PARTS).map((name) => [name, attributes[name]])),
+                }}
             />
         </>
     );
